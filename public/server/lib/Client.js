@@ -4,6 +4,7 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
+import Squad, { SQUAD_CONFIG } from "./Squad.js";
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -706,6 +707,7 @@ class Disconnect {
         this.team = client.team;
         this.inventory = client.inventory;
         this.craftAttempts = client.craftAttempts;
+        this.mobsKilled = client.mobsKilled;
 
         Client.disconnects.set(this.userId, this);
 
@@ -740,6 +742,9 @@ export default class Client {
         this.inventory = {};
         this.craftAttempts = {};
         this.handlingCraft = false;
+        this.mobsKilled = {};
+        this.mobsKilledDirty = true;
+        this.lastMobsKilledSent = 0;
         this.camera = new Camera();
 
         /**
@@ -768,6 +773,9 @@ export default class Client {
         this.xp = 1;
 
         this.lastChat = 0;
+
+        this.squad = null;
+        this.lastSquadCommand = 0;
         this.frownyMessages = 0;
     }
 
@@ -813,6 +821,12 @@ export default class Client {
         }
 
         this.levelProgress = this.level < 2 ? this.xp / xpForLevel(this.level) : (this.xp - xpForLevel(this.level - 1)) / (xpForLevel(this.level) - xpForLevel(this.level - 1));
+    }
+
+    recordMobKill(mobIndex, rarity) {
+        const entry = (this.mobsKilled[mobIndex] ??= { tiers: {} });
+        entry.tiers[rarity] = (entry.tiers[rarity] ?? 0) + 1;
+        this.mobsKilledDirty = true;
     }
 
     get healthAdjustement() {
@@ -894,6 +908,8 @@ export default class Client {
                     this.team = dc.team;
                     this.inventory = dc.inventory;
                     this.craftAttempts = dc.craftAttempts;
+                    this.mobsKilled = dc.mobsKilled ?? {};
+                    this.mobsKilledDirty = true;
                     this.addXP(0);
 
                     if (dc.body) {
@@ -949,6 +965,7 @@ export default class Client {
                 if (state.isTDM) {
                     this.body.team = -this.team;
                 }
+                Squad.applyTeam(this);
                 state.alivePlayers.push(this);
                 break;
             case SERVER_BOUND.INPUTS: {
@@ -1326,7 +1343,25 @@ export default class Client {
                     return;
                 }
 
-                const message = reader.getStringUTF8();
+                let message = reader.getStringUTF8();
+                let squadOnly = false;
+
+                const squadText = Squad.parseChat(message);
+
+                if (squadText !== null) {
+                    if (!this.squad) {
+                        return this.systemMessage("You are not in any squad.", "#ff5555");
+                    }
+
+                    if (!squadText) {
+                        return this.systemMessage("Usage: /squad [msg]", "#ffaa00");
+                    }
+
+                    message = squadText;
+                    squadOnly = true;
+                } else if (Squad.handleCommand(this, message)) {
+                    return;
+                }
 
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.masterPermissions < 2) {
@@ -1389,7 +1424,11 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
+                if (squadOnly) {
+                    this.squad.members.forEach(c => c.chatMessage("[Squad] " + this.username, message, SQUAD_CONFIG.COLOR));
+                } else {
+                    state.clients.forEach(c => c.chatMessage(this.username, message, this.squad && c.squad === this.squad ? SQUAD_CONFIG.COLOR : this.nameColor));
+                }
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!state.useCraftingProtocol) {
@@ -1468,6 +1507,10 @@ export default class Client {
                 writer.setStringUTF8(data.color);
                 writer.setFloat32(data.duration);
                 break;
+            case CLIENT_BOUND.SQUAD:
+            case CLIENT_BOUND.MOBS_KILLED:
+                writer.setStringUTF8(JSON.stringify(data));
+                break;
             case CLIENT_BOUND.CRAFT_INIT: // Craft init packet
                 if (!state.useCraftingProtocol) {
                     return;
@@ -1506,6 +1549,8 @@ export default class Client {
     }
 
     onClose() {
+        Squad.leave(this, true);
+
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
             // if (this.body /* && !this.body.health.isDead && this.level >= 20 */) {
@@ -1650,6 +1695,12 @@ export default class Client {
         });
 
         state.router.postMessage(writer.build());
+
+        if (this.mobsKilledDirty && performance.now() - this.lastMobsKilledSent > 750) {
+            this.mobsKilledDirty = false;
+            this.lastMobsKilledSent = performance.now();
+            this.talk(CLIENT_BOUND.MOBS_KILLED, this.mobsKilled);
+        }
 
         if (globalThis._MAP_CELLS?.length) {
             this.__sentTerrainScores ??= false;

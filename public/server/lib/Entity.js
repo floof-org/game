@@ -3,6 +3,7 @@ import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, quickDi
 import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPossiblePetal } from "./config.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
+import Squad from "./Squad.js";
 
 const EMPTY_PETAL_CONFIG = new PetalConfig("Empty", 0, 0, 0);
 PetalConfig.idAccumulator--;
@@ -2601,33 +2602,32 @@ export class Mob extends Entity {
 
         const topDamagers = this.getTopDamagers(3, ENTITY_TYPES.PLAYER);
         let killText = '';
-        topDamagers.forEach(damager => {
-            if (damager.clientID > 0) {
-                const client = state.clients.get(damager.clientID);
 
-                if (client) {
-                    client.addXP((Math.random() * 0.3 + 0.7) * Math.pow(3, this.rarity + 1));
+        const looters = Squad.resolveLooters(this.getTopDamagers(Infinity, ENTITY_TYPES.PLAYER), this.health.maxHealth);
+        looters.forEach(({ client }) => {
+            client.addXP((Math.random() * 0.3 + 0.7) * Math.pow(3, this.rarity + 1));
 
-                    const output = [];
-                    for (const drop of mobConfigs[this.index].drops) {
-                        if (Math.random() > drop.chance) {
-                            continue;
-                        }
+            if (!this.friendly) {
+                client.recordMobKill(this.index, this.rarity);
+            }
 
-                        const rarity = getDropRarity(this.rarity, client.highestRarity + 5);
-                        if (rarity < drop.minRarity) {
-                            continue;
-                        }
-
-                        output.push(new Drop(this, client, drop.index, rarity));
-                    }
-
-                    for (let i = 0; i < output.length; i++) {
-                        output[i].x += Math.cos(i / output.length * Math.PI * 2) * 30;
-                        output[i].y += Math.sin(i / output.length * Math.PI * 2) * 30;
-                    }
+            const output = [];
+            for (const drop of mobConfigs[this.index].drops) {
+                if (Math.random() > drop.chance) {
+                    continue;
                 }
 
+                const rarity = getDropRarity(this.rarity, client.highestRarity + 5);
+                if (rarity < drop.minRarity) {
+                    continue;
+                }
+
+                output.push(new Drop(this, client, drop.index, rarity));
+            }
+
+            for (let i = 0; i < output.length; i++) {
+                output[i].x += Math.cos(i / output.length * Math.PI * 2) * 30;
+                output[i].y += Math.sin(i / output.length * Math.PI * 2) * 30;
             }
         });
 
