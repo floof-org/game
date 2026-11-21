@@ -889,7 +889,7 @@ export const petalConfigs = [
     new PetalConfig("Amulet of Fire", 15, 95, 1.1).setIcon(1, 1, "Amulet", 0).setSize(1.55).setDescription("A rare relic infused with the power of fire. An aura emanates from the player once it is equipped which deals massive damage to mobs. It converts sandstorm summons into firestorms. Does not stack. For more info type /info [rarity] amuletoffire.")
         .setDrawing(new Drawing().addAction("rotate", 45).addAction("beginPath").addAction("polygon", 3, 1.1, 0).addAction("paint", "#f4c952", .3, .2).addAction("closePath").addAction("beginPath").addAction("polygon", 3, .4, 0).addAction("paint", "#cf4b44", .1, .2).addAction("closePath")
         ),
-    new PetalConfig("fire.aura", 15, 9000, 520).setSize(0.25).setDescription("[object null object]")
+    new PetalConfig("fire.aura", 15, 9000, [520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 5200, 1200]).setSize(0.25).setDescription("[object null object]")
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#fc4503", .1, .2).addAction("opacity", 1).addAction("closePath")
         ),
     new PetalConfig("Shade", 105, 95, 1.1).setSize(0.85).setDescription(["The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 0.5s",
@@ -1172,7 +1172,7 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Faster"))
         .addDrop(petalIDOf("Web"), .5)
         .addDrop(petalIDOf("Third Eye"), .025, 5),
-    new MobConfig("Beetle", 30, 10, 30, 3)
+    new MobConfig("Beetle", 30, 10, 30, 3, 10)
         .setAggressive(1)
         .addDrop(petalIDOf("Iris"))
         .addDrop(petalIDOf("Pincer"), .8)
@@ -1218,7 +1218,7 @@ export const mobConfigs = [
         })
         .addDrop(petalIDOf("Peas"))
         .addDrop(petalIDOf("Antennae"), .5, 2),
-    new MobConfig("Pupa", 40, 10, 33, 1)
+    new MobConfig("Pupa", 40, 10, 33, 1, 18)
         .setAggressive(1)
         .setProjectile({
             petalIndex: petalIDOf("Rock"),
@@ -1237,12 +1237,12 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Rock"))
         .addDrop(petalIDOf("Wing"))
         .addDrop(petalIDOf("Heavy"), .5, 2),
-    new MobConfig("Sandstorm", 45, 15, 35, 3)
+    new MobConfig("Sandstorm", 45, 15, 35, 3, 26)
         .setSandstormMovement(1)
         .addDrop(petalIDOf("Sand"))
         .addDrop(petalIDOf("Glass"), .7)
         .addDrop(petalIDOf("Stick"), .2, 2),
-    new MobConfig("Scorpion", 45, 54.5, 32.5, 3)
+    new MobConfig("Scorpion", 45, 54.5, 32.5, 3, 12)
         .setAggressive(1)
         .setStrafes(30, 15, 1.25)
         .setProjectile({
@@ -1276,12 +1276,12 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Bone"))
         .addDrop(petalIDOf("Lightning"), .2)
         .addDrop(petalIDOf("Fire Spellbook"), .03),
-    new MobConfig("Jellyfish", 62, 74, 35, 2.5)
+    new MobConfig("Jellyfish", 62, 74, 35, 2.5, 43)
         .setAggressive(1)
         .setLightning([75, 75, 75, 65, 65, 65, 55, 55, 55, 45, 35, 25], [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], 125, 2 * .5 * .85 * 1.25 * 2.5 * 5)
         .addDrop(petalIDOf("Lightning"))
         .addDrop(petalIDOf("Jelly")),
-    new MobConfig("Cactus", 50, 20, 30, 0)
+    new MobConfig("Cactus", 50, 20, 30, 0, 14)
         .setPushability(0.5)
         .addDrop(petalIDOf("Cactus"))
         .addDrop(petalIDOf("Stinger"), .8),
@@ -1309,28 +1309,28 @@ export const mobConfigs = [
         .setPushability(0)
         .addDrop(petalIDOf("Dirt"))
         .addDrop(petalIDOf("Ant Egg"), .5),
-    new MobConfig("Baby Fire Ant", 10, 10, 15, 2)
+    new MobConfig("Baby Fire Ant", 10, 10, 15, 2, 8)
         .setSizeStep(2)
         .addDrop(petalIDOf("Light"), .5)
         .addDrop(petalIDOf("Yucca"), .5),
-    new MobConfig("Worker Fire Ant", 15, 10, 15, 3.25)
+    new MobConfig("Worker Fire Ant", 15, 10, 15, 3.25, 7)
         .setSizeStep(2)
         .setNeutral(1)
         .addDrop(petalIDOf("Light"), .5)
         .addDrop(petalIDOf("Yucca"), .5),
-    new MobConfig("Soldier Fire Ant", 25, 10, 15, 3.5)
+    new MobConfig("Soldier Fire Ant", 25, 10, 15, 3.5, 6)
         .setSizeStep(2)
         .setAggressive(1)
         .addDrop(petalIDOf("Faster"), .5)
         .addDrop(petalIDOf("Glass"), .5),
-    new MobConfig("Queen Fire Ant", 100, 10, 25, 3.5)
+    new MobConfig("Queen Fire Ant", 100, 10, 25, 3.5, 22)
         .setSizeStep(2)
         .setAggressive(1)
         .setPushability(0.8)
         .addDrop(petalIDOf("Primrose"), .5)
         .addDrop(petalIDOf("Dirt"), .5)
         .addDrop(petalIDOf("Ant Egg"), .8),
-    new MobConfig("Fire Ant Hole", 250, 2, 22, 0)
+    new MobConfig("Fire Ant Hole", 250, 2, 22, 0, 20)
         .setPushability(0)
         .addDrop(petalIDOf("Dirt"))
         .addDrop(petalIDOf("Ant Egg"), .5)
@@ -1368,7 +1368,7 @@ export const mobConfigs = [
     new MobConfig("Ant Egg", 20, 1, 15, 0)
         .addDrop(petalIDOf("Ant Egg")),
     new MobConfig("Queen Ant Egg", 20, 1, 15, 0),
-    new MobConfig("Fire Ant Egg", 20, 2, 15, 0)
+    new MobConfig("Fire Ant Egg", 20, 2, 15, 0, 11)
         .setSizeStep(2)
         .addDrop(petalIDOf("Ant Egg")),
     new MobConfig("Queen Fire Ant Egg", 20, 2, 15, 0)
@@ -1380,7 +1380,7 @@ export const mobConfigs = [
         .setDamageReduction(.125)
         .addDrop(petalIDOf("Dahlia"))
         .addDrop(petalIDOf("Yin Yang"), .15),
-    new MobConfig("Shiny Ladybug", 25, 10, 25, 2.5)
+    new MobConfig("Shiny Ladybug", 25, 10, 25, 2.5, 17)
         .setNeutral(1)
         .addDrop(petalIDOf("Primrose"))
         .addDrop(petalIDOf("Yggdrasil"), .15, 3),
@@ -1401,11 +1401,11 @@ export const mobConfigs = [
         .setCentipedeMovement(1)
         .addDrop(petalIDOf("Peas"), .5)
         .addDrop(petalIDOf("Leaf"), .5),
-    new MobConfig("Desert Centipede", 20, 10, 16, 5)
+    new MobConfig("Desert Centipede", 20, 10, 16, 5, 26)
         .setDesertCentipedeMovement(1)
         .addDrop(petalIDOf("Powder"), .5)
         .addDrop(petalIDOf("Sand"), .5),
-    new MobConfig("Desert Centipede", 20, 10, 16, 5)
+    new MobConfig("Desert Centipede", 20, 10, 16, 5, 26)
         .setSystem(1)
         .setDesertCentipedeMovement(1)
         .addDrop(petalIDOf("Powder"), .5)
@@ -1479,7 +1479,7 @@ export const mobConfigs = [
         })
         .addDrop(petalIDOf("Pollen"))
         .addDrop(petalIDOf("Honey")),
-    new MobConfig("Moth", 25, 10, 25, 3)
+    new MobConfig("Moth", 25, 10, 25, 3, 13)
         .setMoveInSines(1)
         .setNeutral(1)
         .setFleeAtLowHealth(1)
@@ -1629,17 +1629,17 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Square Egg"), .1)
         .addDrop(petalIDOf("Triangle Egg"), .05)
         .addDrop(petalIDOf("Pentagon Egg"), .01),
-    new MobConfig("Sandstone", 75, 5, 32, 0)
+    new MobConfig("Sandstone", 75, 5, 32, 0, 15)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, .3, 0).addAction("paint", "#d4be94", .225, .2).addAction("beginPath").addAction("dipPolygon", 8, .6, .3, 0).addAction("fill", "#dbc9a6").addAction("beginPath").addAction("dipPolygon", 8, .4, .3, 0).addAction("fill", "#d4be94")
         )
     ,
-    new MobConfig("Beetle Pod", 40, 2, 30, 0)
+    new MobConfig("Beetle Pod", 40, 2, 30, 0, 11)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1.1, 1, Math.PI).addAction("paint", "#7e519a", .2, .2).addAction("beginPath").addAction("circle", 0, 0, 1).addAction("paint", "#7e519a", .2, .2).addAction("beginPath").addAction("circle", 0, 0, .5).addAction("fill", "#915db0")
         ),
-    new MobConfig("Beetle Hole", 300, 2, 35, 0).setPushability(0)
+    new MobConfig("Beetle Hole", 300, 2, 35, 0, 25).setPushability(0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1.1, 1, 0).addAction("fill", "#774c91").addAction("beginPath").addAction("circle", 0, 0, 1).addAction("fill", "#774c91").addAction("beginPath").addAction("dipPolygon", 6, .75 + .06, .75, Math.PI * 1.5).addAction("fill", "#69437f").addAction("beginPath").addAction("circle", 0, 0, .75).addAction("fill", "#69437f").addAction("beginPath").addAction("dipPolygon", 5, .5 + .05, .5, 0).addAction("fill", "#5a3a6e").addAction("beginPath").addAction("circle", 0, 0, .5).addAction("fill", "#5a3a6e")
         ),
-    new MobConfig("ӇЄҲƛƓƠƝ", 300, 22, 30, 0)
+    new MobConfig("ӇЄҲƛƓƠƝ", 300, 22, 30, 0, 50)
         .setDrawing(new Drawing()
             .addAction("beginPath")
             .addAction("opacity", 0.5)
@@ -1695,34 +1695,34 @@ export const mobConfigs = [
                 .addAction("closePath")
         )
     ,
-    new MobConfig("Desert Shrub", 40, 10, 12, 0).setThornSpawn(0.6, "Thorn.projectile", 14)
+    new MobConfig("Desert Shrub", 40, 10, 12, 0, 31).setThornSpawn(0.6, "Thorn.projectile", 14)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, -3, 0).addAction("stroke", "#91775a", .2, 0).addAction("dipPolygon", 5, .7, -3, .4).addAction("stroke", "#91775a", .2, 0).addAction("dipPolygon", 4, .5, -1.5, .3).addAction("stroke", "#91775a", .2, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("rotate", 360 / 7).addAction("moveTo", 1.05, .065).addAction("lineTo", 1.25, 0).addAction("lineTo", 1.05, -.065).addAction("stroke", "#91775a", .1, 0).addAction("closePath").addAction("rotate", 360 / 7).addAction("beginPath").addAction("dipPolygon", 3, .45, -1, 0).addAction("paint", "#3AB54A", .2, .3).addAction("dipPolygon", 5, .35, -1.5, 0).addAction("paint", "#FC93C5", .2, .2).addAction("beginPath").addAction("circle", 0, 0, .15).addAction("fill", "#fcebff")
         )
     ,
-    new MobConfig("Lilypad", 40, 10, 40, 0)
+    new MobConfig("Lilypad", 40, 10, 40, 0, 35)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("arc", 0, 0, 1, Math.PI * 1 / 4, Math.PI * 2).addAction("lineTo", 0, 0).addAction("paint", "#3AB54A", .2, .2)
         ),
     new MobConfig("Lilypad (Summon)", 40, 10, 40, 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("arc", 0, 0, 1, Math.PI * 1 / 4, Math.PI * 2).addAction("lineTo", 0, 0).addAction("paint", "#ffe763", .2, .2)
         )
     ,
-    new MobConfig("Puddle", 40, 10, 50, 0)
+    new MobConfig("Puddle", 40, 10, 50, 0, 42)
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", .45).addAction("moveTo", 1, 0).addAction("quadraticCurveTo", 1.0321587991342152, 0.5417187271752805, 0.5680647467311558, 0.8229838658936565).addAction("quadraticCurveTo", 0.13152049608924002, 1.0831687359981133, -0.3546048870425357, 0.9350162426854148).addAction("quadraticCurveTo", -0.8601230017445436, 0.7620024865701919, -0.970941817426052, 0.23931566428755768).addAction("quadraticCurveTo", -1.0352882573974829, -0.2551756373054311, -0.748510748171101, -0.6631226582407953).addAction("quadraticCurveTo", -0.4074808820334939, -1.0744387830148376, 0.1205366802553232, -0.992708874098054).addAction("quadraticCurveTo", 0.6433585356470011, -0.9320657510771945, 0.88545602565321, -0.4647231720437684).addAction("quadraticCurveTo", 1, -0.2, 1, 0).addAction("fill", "#fffde6").addAction("opacity", .9).addAction("stroke", "#fffde6", .2, 0).addAction("opacity", 1).addAction("beginPath").addAction("moveTo", 0, 0).addAction("arc", 0, 0, .3, Math.PI * 1 / 4, Math.PI * 2).addAction("lineTo", 0, 0).addAction("paint", "#3AB54A", .1, .2)
         ),
-    new MobConfig("Salt Flat", 40, 10, 25, 0).setFixedDamageReflection()
+    new MobConfig("Salt Flat", 40, 10, 25, 0, 29).setFixedDamageReflection()
         .setDrawing(new Drawing().addAction("rotate", 15).addAction("beginPath").addAction("dipPolygon", 6, 1, .6, 0).addAction("paint", "#eee1c2", .2, .2).addAction("beginPath").addAction("dipPolygon", 6, .55, .6, Math.PI / 2).addAction("paint", "#f5eddb", .2, 0).addAction("beginPath").addAction("dipPolygon", 6, .4, .6, 0).addAction("paint", "#eee1c2", .2, 0).addAction("beginPath").addAction("spikeBall", 6, .275, 0).addAction("paint", "#f5eddb", .2, 0)
         ),
-    new MobConfig("Firestorm", 135, 45, 35, 3).setSandstormMovement(1).setThornSpawn(0.3, "fire.projectile", 14)
+    new MobConfig("Firestorm", 135, 45, 35, 3, 40).setSandstormMovement(1).setThornSpawn(0.3, "fire.projectile", 14)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, "date_0.0025").addAction("paint", "#e86d48", .3, 0).addAction("beginPath").addAction("polygon", 7, .75, "date_-0.002").addAction("paint", "#d06240", .3, 0).addAction("beginPath").addAction("polygon", 7, .5, "date_0.0015").addAction("paint", "#b95739", .3, 0).addAction("beginPath").addAction("polygon", 7, .25, "date_-0.001").addAction("paint", "#a24c32", .3, 0)
         ),
     new MobConfig("Firestorm (Summon)", 135, 45, 35, 3).setSandstormMovement(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, "date_0.0025").addAction("paint", "#fce803", .3, 0).addAction("beginPath").addAction("polygon", 7, .75, "date_-0.002").addAction("paint", "#e3d642", .3, 0).addAction("beginPath").addAction("polygon", 7, .5, "date_0.0015").addAction("paint", "#c9bf47", .3, 0).addAction("beginPath").addAction("polygon", 7, .25, "date_-0.001").addAction("paint", "#999243", .3, 0)
         ),
-    new MobConfig("Evil Desert Centipede", 25, 10, 16, 5.5).setAggressive(1).setCentipedeMovement(1)
+    new MobConfig("Evil Desert Centipede", 25, 10, 16, 5.5, 19).setAggressive(1).setCentipedeMovement(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, -0.875, 0.375).addAction("circle", 0, 0.875, 0.375).addAction("closePath").addAction("paint", "#222222", .2, 0).addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("paint", "#e86d48", .2, .2).addAction("beginPath").addAction("moveTo", 0.75, -0.2).addAction("quadraticCurveTo", 1.2, -0.3, 1.3, -0.5).addAction("moveTo", 0.75, 0.2).addAction("quadraticCurveTo", 1.2, 0.3, 1.3, 0.5).addAction("paint", "#222222", .2, 0).addAction("closePath")
         )
     ,
-    new MobConfig("Evil Desert Centipede", 25, 10, 16, 5.5).setSystem(1).setAggressive(1).setCentipedeMovement(1)
+    new MobConfig("Evil Desert Centipede", 25, 10, 16, 5.5, 19).setSystem(1).setAggressive(1).setCentipedeMovement(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, -0.875, 0.375).addAction("circle", 0, 0.875, 0.375).addAction("closePath").addAction("paint", "#222222", .2, 0).addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("paint", "#e86d48", .2, .2)
         ),
     new MobConfig("Jelly (Summon)", 0.00001, 0.00001, 15, 0)
@@ -1757,7 +1757,7 @@ export const mobConfigs = [
                 .addAction("closePath")
                 .addAction("fill", "#d4b4d3")
         ),
-    new MobConfig("Sunlit Frog", 25, 10, 18, 30).setMovesInBursts(1).setNeutral(1)
+    new MobConfig("Sunlit Frog", 25, 10, 18, 30, 8).setMovesInBursts(1).setNeutral(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -.50, .75).addAction("lineTo", .23, 1.09).addAction("moveTo", .23, 1.09).addAction("lineTo", .36, 1.26).addAction("moveTo", .23, 1.09).addAction("lineTo", .45, 1.08).addAction("stroke", "#ada259", .12, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -.50, -.75).addAction("lineTo", .23, -1.09).addAction("moveTo", .23, -1.09).addAction("lineTo", .45, -1.08).addAction("moveTo", .23, -1.09).addAction("lineTo", .36, -1.26).addAction("stroke", "#ada259", .12, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", .60, .30).addAction("lineTo", 1.16, .51).addAction("moveTo", 1.16, .51).addAction("lineTo", 1.28, .63).addAction("moveTo", 1.16, .51).addAction("lineTo", 1.33, .49).addAction("stroke", "#ada259", .11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", .60, -.30).addAction("lineTo", 1.16, -.51).addAction("moveTo", 1.16, -.51).addAction("lineTo", 1.33, -.49).addAction("moveTo", 1.16, -.51).addAction("lineTo", 1.28, -.63).addAction("stroke", "#ada259", .11, 0).addAction("closePath")
             .addAction("beginPath")
             .addAction("moveTo", .12, .92)
@@ -1799,7 +1799,7 @@ export const mobConfigs = [
             .addAction("fill", "#000000")
             .addAction("beginPath").addAction("circle", .55, .50, .20).addAction("fill", "#000000").addAction("beginPath").addAction("circle", .55, -.50, .20).addAction("fill", "#000000")
         ),
-    new MobConfig("Moonlit Frog", 25, 10, 18, 32).setMovesInBursts(1).setNeutral(1)
+    new MobConfig("Moonlit Frog", 25, 10, 18, 32, 8).setMovesInBursts(1).setNeutral(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -.50, .75).addAction("lineTo", .23, 1.09).addAction("moveTo", .23, 1.09).addAction("lineTo", .36, 1.26).addAction("moveTo", .23, 1.09).addAction("lineTo", .45, 1.08).addAction("stroke", "#3d178e", .12, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -.50, -.75).addAction("lineTo", .23, -1.09).addAction("moveTo", .23, -1.09).addAction("lineTo", .45, -1.08).addAction("moveTo", .23, -1.09).addAction("lineTo", .36, -1.26).addAction("stroke", "#3d178e", .12, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", .60, .30).addAction("lineTo", 1.16, .51).addAction("moveTo", 1.16, .51).addAction("lineTo", 1.28, .63).addAction("moveTo", 1.16, .51).addAction("lineTo", 1.33, .49).addAction("stroke", "#3d178e", .11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", .60, -.30).addAction("lineTo", 1.16, -.51).addAction("moveTo", 1.16, -.51).addAction("lineTo", 1.33, -.49).addAction("moveTo", 1.16, -.51).addAction("lineTo", 1.28, -.63).addAction("stroke", "#3d178e", .11, 0).addAction("closePath")
             .addAction("beginPath")
             .addAction("moveTo", .12, .92)
@@ -2437,6 +2437,21 @@ export const BOSS_ABILITIES = {
             freeze: true
         }
     },
+    ӇЄҲƛƓƠƝ: {
+        NotTrust: {
+            projectile: "ӇЄҲƛƓƠƝ",
+            pattern: "ring",
+            count: 40,
+            duration: 5 * 1000,
+            interval: 30 * 1000,
+            shotInterval: 320,
+            speed: 10,
+            healthMultiplier: 50,
+            damageMultiplier: 100,
+            sizeMultiplier: 1.2,
+            freeze: true
+        }
+    },
     Sandstorm: {
         sandRing: {
             projectile: "Thorn.projectile",
@@ -2456,6 +2471,175 @@ export const BOSS_ABILITIES = {
             interval: 60 * 1000,
             sizeDivisor: 2,
             speedMultiplier: 2
+        }
+    },
+    Pupa: {
+        sandRing: {
+            projectile: "Heavy",
+            pattern: "ring",
+            count: 4,
+            duration: 8 * 1000,
+            interval: 80 * 1000,
+            shotInterval: 150,
+            speed: 6,
+            healthMultiplier: 100,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            freeze: true,
+            movement: {
+                type: "wave",
+                amplitude: 250,
+                frequency: 1
+            }
+        }
+    },
+    "Salt Flat": {
+        saltRing: {
+            projectile: "Salt",
+            pattern: "ring",
+            count: 8,
+            duration: 10 * 1000,
+            interval: 80 * 1000,
+            shotInterval: 450,
+            speed: 4,
+            healthMultiplier: 100,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            freeze: true,
+            movement: {
+                type: "wave",
+                amplitude: 175,
+                frequency: 0.04
+            }
+        }
+    },
+    Moth: {
+        LensRing: {
+            projectile: "Lens",
+            pattern: "ring",
+            count: 2,
+            duration: 10 * 1000,
+            interval: 80 * 1000,
+            shotInterval: 350,
+            speed: 6,
+            healthMultiplier: 100,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            freeze: true,
+            movement: {
+                type: "wave",
+                amplitude: 175,
+                frequency: 0.04
+            }
+        }
+    },
+    "Sunlit Frog": {
+        BulletHell: {
+            projectile: "Copper",
+            pattern: "aimed",
+            count: 1,
+            duration: 2 * 1000,
+            interval: 100 * 1000,
+            shotInterval: 50,
+            speed: 18,
+            healthMultiplier: 200,
+            damageMultiplier: 250,
+            sizeMultiplier: 2,
+            aimAtTarget: true
+        }
+    },
+    "Moonlit Frog": {
+        BulletHell: {
+            projectile: "Dark Spine",
+            pattern: "aimed",
+            count: 1,
+            duration: 2 * 1000,
+            interval: 100 * 1000,
+            shotInterval: 50,
+            speed: 18,
+            healthMultiplier: 200,
+            damageMultiplier: 250,
+            sizeMultiplier: 2,
+            aimAtTarget: true
+        }
+    },
+    Cactus: {
+        StingerRing: {
+            projectile: "Stinger",
+            pattern: "ring",
+            count: 3,
+            duration: 10 * 1000,
+            interval: 10 * 1000,
+            shotInterval: 350,
+            speed: 12,
+            healthMultiplier: 100,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            freeze: true,
+            movement: {
+                type: "boomerang",
+                outboundTicks: 20
+            }
+        }
+    },
+    Firestorm: {
+        aura: {
+            projectile: "fire.aura",
+            pattern: "ring",
+            count: 1,
+            interval: 100 * 1000,
+            speed: 0,
+            healthMultiplier: 100,
+            damageMultiplier: 120,
+            sizeMultiplier: 3.5,
+            freeze: true,
+        }
+    },
+    Sandstone: {
+        sandRing: {
+            projectile: "Thorn.projectile",
+            pattern: "ring",
+            count: 6,
+            speed: 0,
+            interval: 8000,
+            healthMultiplier: 80,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            movement: {
+                type: "orbit",
+                radius: 200,
+                rotationSpeed: 0.3
+            }
+        }
+    },
+    "Desert Shrub": {
+        thornRing: {
+            projectile: "Thorn.projectile",
+            pattern: "ring",
+            count: 6,
+            speed: 0,
+            interval: 1 * 1000,
+            healthMultiplier: 80,
+            damageMultiplier: 120,
+            sizeMultiplier: 1.5,
+            movement: {
+                type: "orbit",
+                radius: 250,
+                rotationSpeed: 0.5
+            }
+        },
+        thornHell: {
+            projectile: "Thorn.projectile",
+            pattern: "ring",
+            count: 15,
+            duration: 5 * 1000,
+            interval: 30 * 1000,
+            shotInterval: 100,
+            speed: 9,
+            healthMultiplier: 50,
+            damageMultiplier: 100,
+            sizeMultiplier: 1.2,
+            freeze: true
         }
     },
     Jellyfish: {
@@ -2524,6 +2708,14 @@ export const BOSS_ABILITIES = {
             healRatio: 0.15
         }
     },
+    Lilypad: {
+        regen: {
+            kind: "heal",
+            duration: 0,
+            interval: 10 * 1000,
+            healRatio: 0.25
+        }
+    },
     "Desert Centipede": {
         sandSpiral: {
             projectile: "Thorn.projectile",
@@ -2554,10 +2746,21 @@ export const BOSS_ABILITY_DESCRIPTIONS = {
     "Worker Fire Ant": ["Sprays fire projectiles while darting forward.", "Fires in random directions."],
     "Soldier Fire Ant": ["Charges at high speed.", "Launches a powerful aimed fire lance."],
     "Baby Fire Ant": ["Erupts into a ring of fire projectiles.", "Freezes in place while firing."],
-    Sandstorm: ["Summons a ring of sand thorns.", "Speeds up after shrunk."],
+    ӇЄҲƛƓƠƝ: ["Unleashes a massive ring of projectiles."],
+    Sandstorm: ["Summons a ring of sand thorns.", "Speeds up after shrinking."],
+    Pupa: ["Fires heavy projectiles that travel in a wave-like pattern."],
+    "Salt Flat": ["Fires waves of salt projectiles in every direction."],
+    Moth: ["Unleashes two large lenses that weave through the air."],
+    "Sunlit Frog": ["Rapidly fires powerful Copper projectiles at its target."],
+    "Moonlit Frog": ["Rapidly fires powerful Dark Spine projectiles at its target."],
+    Cactus: ["Throws returning Stingers that boomerang back toward it."],
+    Firestorm: ["Creates a massive, stationary fire aura around itself."],
+    Sandstone: ["Summons six rotating sand thorns around itself."],
+    "Desert Shrub": ["Surrounds itself with rotating thorns.", "Unleashes a massive ring of thorns."],
     Jellyfish: ["Calls chain lightning down on nearby targets.", "Also fires a ring of electric missiles."],
     "Evil Desert Centipede": ["Sprays poisonous Pincer projectiles.", "Burrows to move much faster."],
     "Shiny Ladybug": ["Fires a radiant ring of thorns.", "Heals itself over time."],
+    Lilypad: ["Periodically restores its own health."],
     "Desert Centipede": ["Spins a spiral of sand thorns.", "Burrows to move much faster."]
 };
 

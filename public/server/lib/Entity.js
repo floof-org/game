@@ -106,6 +106,16 @@ function bossFireProjectiles(mob, ability, state) {
         petal.x = mob.x + Math.cos(angle) * mob.size * 0.55;
         petal.y = mob.y + Math.sin(angle) * mob.size * 0.55;
 
+        petal.bossMovement = ability.movement
+            ? {
+                ...ability.movement,
+                startX: petal.x,
+                startY: petal.y,
+                startAngle: angle,
+                ticks: 0
+            }
+            : null;
+
         petal.facing = angle;
         petal.moveAngle = angle;
     }
@@ -138,6 +148,8 @@ function triggerBossAbility(mob, ability, state) {
     }
 
     if (ability.kind === "heal") {
+        if (mob.poison.timer > 0) return;
+
         mob.health.health = Math.min(
             mob.health.maxHealth,
             mob.health.health + mob.health.maxHealth * (ability.healRatio ?? .1)
@@ -2623,6 +2635,99 @@ export class Petal extends Entity {
         return [targetAngle, targ];
     }
 
+    updateBossMovement() {
+        const movement = this.bossMovement;
+
+        if (!movement) return false;
+
+        const speed = this.speed * this.moveStrength;
+
+        movement.ticks++;
+
+        switch (movement.type) {
+            case "orbit": {
+                const angle = movement.startAngle + movement.ticks * (movement.rotationSpeed ?? 0.04);
+                const radius = this.parent.size * 0.55 + (movement.radius ?? 100);
+
+                this.x = movement.startX + Math.cos(angle) * radius;
+                this.y = movement.startY + Math.sin(angle) * radius;
+
+                this.moveAngle = angle + Math.PI / 2;
+                this.facing = this.moveAngle;
+
+                this.velocity.x = 0;
+                this.velocity.y = 0;
+
+                return true;
+            }
+
+            case "wave": {
+                const angle = movement.startAngle;
+                const frequency = movement.frequency ?? 0.08;
+                const amplitude = movement.amplitude ?? 40;
+
+                const distance = speed * movement.ticks;
+
+                // Oscillate perpendicular to the projectile's original direction.
+                const offset = Math.sin(distance * frequency) * amplitude;
+
+                this.x = movement.startX +
+                    Math.cos(angle) * distance -
+                    Math.sin(angle) * offset;
+
+                this.y = movement.startY +
+                    Math.sin(angle) * distance +
+                    Math.cos(angle) * offset;
+
+                this.moveAngle = angle + Math.atan2(
+                    amplitude * frequency * Math.cos(distance * frequency),
+                    1
+                );
+
+                this.facing = this.moveAngle;
+
+                this.velocity.x = 0;
+                this.velocity.y = 0;
+
+                return true;
+            }
+
+            case "boomerang": {
+                const outboundTicks = movement.outboundTicks ?? 30;
+
+                if (movement.ticks <= outboundTicks) {
+                    this.x += Math.cos(movement.startAngle) * speed;
+                    this.y += Math.sin(movement.startAngle) * speed;
+
+                    this.moveAngle = movement.startAngle;
+                } else {
+                    const dx = movement.startX - this.x;
+                    const dy = movement.startY - this.y;
+                    const distance = Math.hypot(dx, dy);
+
+                    if (distance <= speed || distance === 0) {
+                        this.destroy();
+                        return "destroyed";
+                    }
+
+                    this.moveAngle = Math.atan2(dy, dx);
+
+                    this.x += Math.cos(this.moveAngle) * speed;
+                    this.y += Math.sin(this.moveAngle) * speed;
+                }
+
+                this.facing = this.moveAngle;
+
+                this.velocity.x = 0;
+                this.velocity.y = 0;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     update() {
         if (this.dandelionBind) {
             this.x = this.dandelionBind.x + Math.cos(this.facing) * (this.size + this.dandelionBind.size * 1.2);
@@ -2654,8 +2759,15 @@ export class Petal extends Entity {
             return super.update();
         }
 
-        this.velocity.x += Math.cos(this.moveAngle) * this.speed * this.moveStrength;
-        this.velocity.y += Math.sin(this.moveAngle) * this.speed * this.moveStrength;
+        const bossMovementHandled = this.updateBossMovement();
+
+        if (bossMovementHandled === "destroyed") return;
+
+        if (!bossMovementHandled) {
+            this.velocity.x += Math.cos(this.moveAngle) * this.speed * this.moveStrength;
+            this.velocity.y += Math.sin(this.moveAngle) * this.speed * this.moveStrength;
+        }
+
         this.facing += this.spinSpeed;
 
         if (this.faceInRelation !== false) {
@@ -3416,6 +3528,7 @@ export class Mob extends Entity {
         this.damage = stats.damage;
         this.size = stats.size;
         this.speed = config.speed;
+        this.XP = isSummon ? 0 : config.XP;
         this.index = config.id;
         this.rarity = rarity;
         // MobConfig#setDensity grows the value by 1.25^tier, which is tuned for
@@ -4463,7 +4576,8 @@ export class Mob extends Entity {
         }
 
         for (const group of eligibleGroups) {
-            const xp = (Math.random() * 0.3 + 0.7) * Math.pow(3, this.rarity + 1) * (this.isBoss ? 3 : 1);
+            const xp = this.config.tiers[this.rarity].XP * (this.isBoss ? 3 : 1);
+
             for (const client of group.members) {
                 client.addXP(xp);
             }
@@ -4484,6 +4598,8 @@ export class Mob extends Entity {
             }
             const msg = `x${group.amount} ${group.rarityData.name} ${group.itemName} dropped by ${playerNames}`;
             state.clients.forEach(client => {
+                if (client.disableAnnouncements) return;
+
                 client.systemMessage(msg, group.rarityData.color);
             });
         }
@@ -4525,7 +4641,11 @@ export class Mob extends Entity {
             }
 
             if (announceText) {
-                state.clients.forEach(c => c.systemMessage(announceText, tiers[this.rarity].color));
+                state.clients.forEach(c => {
+                    if (c.disableAnnouncements) return;
+
+                    c.systemMessage(announceText, tiers[this.rarity].color);
+                });
             }
         }
     }

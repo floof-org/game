@@ -79,7 +79,7 @@ const VALID_COMMANDS = new Set([
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
     "/transfersquad", "/unbansquad", "/memberlist", "/squadcommands",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
-    "/title", "/setxp"
+    "/title", "/setxp", "/xp", "/disableannouncements", "/da"
 ]);
 
 function normalizeName(str) {
@@ -219,24 +219,36 @@ function resolveModerationTarget(playerName) {
     return discordId ? { discordId, playerName, client: null } : null;
 }
 
-function formatNumber(num) {
-    const abs = Math.abs(num);
-    const suffixes = [
-        ["Nd", 1e60], ["Od", 1e57], ["Spd", 1e54], ["Sxd", 1e51],
-        ["Qid", 1e48], ["Qad", 1e45], ["Td", 1e42], ["Dd", 1e39],
-        ["Ud", 1e36], ["Dc", 1e33],
-        ["Nv", 1e30], ["Oc", 1e27], ["Sp", 1e24], ["Sx", 1e21],
-        ["Qt", 1e18], ["Qd", 1e15], ["t", 1e12], ["b", 1e9], ["m", 1e6], ["k", 1e3]
-    ];
+function formatNumber(n) {
+    if (n === 1) return "";
 
-    for (const [suffix, value] of suffixes) {
-        if (abs >= value) {
-            const formatted = (num / value).toFixed(2).replace(/\.?0+$/, "");
-            return formatted + suffix;
-        }
-    }
+    const format = (value, suffix) => {
+        const rounded = Math.round(value * 100) / 100;
+        return ` ${Number(rounded.toFixed(2))}${suffix}`;
+    };
 
-    return Math.round(num).toString();
+    if (n >= 1e60) return format(n / 1e60, "Nd");
+    if (n >= 1e57) return format(n / 1e57, "Od");
+    if (n >= 1e54) return format(n / 1e54, "Spd");
+    if (n >= 1e51) return format(n / 1e51, "Sxd");
+    if (n >= 1e48) return format(n / 1e48, "Qid");
+    if (n >= 1e45) return format(n / 1e45, "Qad");
+    if (n >= 1e42) return format(n / 1e42, "Td");
+    if (n >= 1e39) return format(n / 1e39, "Dd");
+    if (n >= 1e36) return format(n / 1e36, "Ud");
+    if (n >= 1e33) return format(n / 1e33, "Dc");
+    if (n >= 1e30) return format(n / 1e30, "Nv");
+    if (n >= 1e27) return format(n / 1e27, "Oc");
+    if (n >= 1e24) return format(n / 1e24, "Sp");
+    if (n >= 1e21) return format(n / 1e21, "Sx");
+    if (n >= 1e18) return format(n / 1e18, "Qt");
+    if (n >= 1e15) return format(n / 1e15, "Qd");
+    if (n >= 1e12) return format(n / 1e12, "t");
+    if (n >= 1e9) return format(n / 1e9, "b");
+    if (n >= 1e6) return format(n / 1e6, "m");
+    if (n >= 1e3) return format(n / 1e3, "k");
+
+    return ` ${Number(n.toFixed(2))}`;
 }
 
 function formatAmount(n) {
@@ -1839,9 +1851,11 @@ export default class Client {
                 "/drops [rarity name] [mob name] - Shows the drop chances for the specified rarity and mob.",
                 "/rarities - Shows all rarities.",
                 "/craft [rarity] <petal> <amount> - Spends 5 of the same petal to roll for 1 petal of the next rarity. Amount defaults to everything you own of that petal.",
-                "/pity - Shows the craft chance of every rarity and how much pity each failure adds.",
+                "/pity <rarity> <petal> - Shows the craft chance of every rarity and how much pity each failure adds.",
                 "/online - Shows all currently online players.",
                 "/die - Kills you.",
+                "/xp - Shows your current xp and required xp for next level.",
+                "/disableannouncements - Disables all in-game announcements for you only. (alias /da )",
                 "/infocommands - Shows all related commands that give info of something.",
                 "/squadcommands - Shows all squad commands.",
                 "/admincommands - Shows all admin commands."
@@ -3543,13 +3557,24 @@ export default class Client {
             // Rarity names can be multiple words (e.g. Absolute Fictional),
             // so match the longest leading token run.
             let rarityIndex = -1;
+
             for (let i = args.length; i > 0; i--) {
                 const candidate = args.slice(0, i).join(" ").toLowerCase().replace(/\s+/g, "");
                 const found = rarityOrder.indexOf(candidate);
+
                 if (found !== -1) {
                     rarityIndex = found;
                     args.splice(0, i);
                     break;
+                }
+            }
+
+            if (rarityIndex === -1 && /^\d+$/.test(args[0] ?? "")) {
+                const num = Number(args[0]);
+
+                if (num >= 0 && num < rarityOrder.length) {
+                    rarityIndex = num;
+                    args.splice(0, 1);
                 }
             }
 
@@ -3802,9 +3827,10 @@ export default class Client {
             const finalHealth = mob.health * rarityData.health;
             const finalDamage = mob.damage * rarityData.damage;
             const armor = rarityData.armor ?? 0;
+            const finalXP = (mob.XP ?? 1) * (rarityData.XP ?? 1);
 
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
         }
@@ -3929,9 +3955,11 @@ export default class Client {
             const finalHealth = mob.health * rarityData.health;
             const finalDamage = mob.damage * rarityData.damage;
             const armor = rarityData.armor ?? 0;
+            const xpMultiplier = globalThis.RARITY_TABLE?.[rarityIndex]?.XP ?? 1;
+            const finalXP = (mob.XP ?? 1) * xpMultiplier * 3;
 
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
 
@@ -4373,9 +4401,9 @@ export default class Client {
                     const rounded = Math.round(value * 10) / 10;
                     return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}${suffix}`;
                 };
+                if (n >= 1e18) return format(n / 1e18, "Qt");
+                if (n >= 1e15) return format(n / 1e15, "Qd");
                 if (n >= 1e12) return format(n / 1e12, "t");
-                if (n >= 1e15) return format(n / 1e15, "qd");
-                if (n >= 1e18) return format(n / 1e18, "qt");
                 if (n >= 1e9) return format(n / 1e9, "b");
                 if (n >= 1e6) return format(n / 1e6, "m");
                 if (n >= 1e3) return format(n / 1e3, "k");
@@ -4600,10 +4628,19 @@ export default class Client {
                     return;
                 }
 
-                const baseDamage =
+                const rawDamage =
                     fireAura?.damage ??
                     fireAura?.dmg ??
                     fireAura?.auraDamage;
+
+                if (rawDamage == null) {
+                    this.systemMessage("Base aura damage not found.", "#ff5e5e");
+                    return;
+                }
+
+                const baseDamage = Array.isArray(rawDamage)
+                    ? rawDamage[Math.min(tier, rawDamage.length - 1)]
+                    : rawDamage;
 
                 if (baseDamage == null) {
                     this.systemMessage("Base aura damage not found.", "#ff5e5e");
@@ -4634,10 +4671,39 @@ export default class Client {
             return;
         }
 
-        // disable join announcements
-        if (commandCheck("/disablejoin") || commandCheck("/disablejoinannouncements")) {
+        // xp
+        if (commandCheck("/xp")) {
+            const requiredXP = xpForLevel(this.level);
+            const remainingXP = Math.max(0, requiredXP - this.xp);
+            const progress = requiredXP > 0
+                ? (this.xp / requiredXP) * 100
+                : 100;
 
+            const formatXP = n => {
+                const formatted = formatNumber(n);
+                return formatted.replace(/(\.\d*?[1-9])0+([a-zA-Z]*)$|\.0+([a-zA-Z]*)$/, "$1$2$3");
+            };
+
+            this.systemMessage(
+                `Level: ${this.level} | XP: ${formatXP(this.xp)} / ${formatXP(requiredXP)} (${progress.toFixed(2)}%) | Remaining: ${formatXP(remainingXP)} XP`,
+                "#b3ff5d"
+            );
+
+            return;
         }
+
+        // disable announcements
+        if (commandCheck("/da") || commandCheck("/disableannouncements")) {
+            this.disableAnnouncements = !this.disableAnnouncements;
+
+            this.systemMessage(
+                `Announcements ${this.disableAnnouncements ? "disabled" : "enabled"}.`,
+                this.disableAnnouncements ? "#ff5555" : "#b3ff5d"
+            );
+
+            return;
+        }
+
         if (commandCheck("/coords")) {
             this.systemMessage(`Your position: ${this.body?.x}, ${this.body?.y}`)
         }

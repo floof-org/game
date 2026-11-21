@@ -214,26 +214,36 @@ setInterval(() => {
                 }
             }
             if (wildMobCountOfRarity(info.rarity) < RARITY_MOB_CAP) {
-            const mob = new Mob(info.position);
-            mob.define(cfg, info.rarity);
+                const mob = new Mob(info.position);
+                mob.define(cfg, info.rarity);
 
-            if (info.rarity >= state.announceRarity && state.announceRarity > -1) {
-                if (!tiers[info.rarity]) console.error(`Rarity returns undefined: ${info.rarity}`);
-                else state.clients.forEach(c => c.systemMessage(applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!", tiers[info.rarity].color));
-            }
+                if (info.rarity >= state.announceRarity && state.announceRarity > -1) {
+                    if (!tiers[info.rarity]) {
+                        console.error(`Rarity returns undefined: ${info.rarity}`);
+                    } else {
+                        state.clients.forEach(c => {
+                            if (c.disableAnnouncements) return;
+
+                            c.systemMessage(
+                                applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!",
+                                tiers[info.rarity].color
+                            );
+                        });
+                    }
+                }
             }
         } else if (state.isLineMap) {
             const cfg = mobConfigs[getMobIndex()];
             const info = state.lineMapMobSpawn(cfg);
             if (wildMobCountOfRarity(info.rarity) < RARITY_MOB_CAP) {
-            const mob = new Mob(info.position);
-            mob.define(cfg, info.rarity);
+                const mob = new Mob(info.position);
+                mob.define(cfg, info.rarity);
             }
         } else {
             const rarity = Mob.TEMPORARY_RANDOM_RARITY();
             if (wildMobCountOfRarity(rarity) < RARITY_MOB_CAP) {
-            const mob = new Mob(state.random());
-            mob.define(mobConfigs[getMobIndex()], rarity);
+                const mob = new Mob(state.random());
+                mob.define(mobConfigs[getMobIndex()], rarity);
             }
         }
     }

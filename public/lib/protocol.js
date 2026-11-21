@@ -597,39 +597,39 @@ export class PetalTier {
 }
 
 export const RARITY_TABLE = {
-    0: { health: 2.25, damage: 0.01, size: 1, armor: 0 },
-    1: { health: 6.7, damage: 0.1, size: 1.05, armor: 1 },
-    2: { health: 17.5, damage: 0.5, size: 1.10, armor: 4 },
-    3: { health: 53.7, damage: 1, size: 1.15, armor: 10 },
-    4: { health: 114.6, damage: 2.85, size: 1.40, armor: 25 },
-    5: { health: 1000.4, damage: 4, size: 1.80, armor: 51 },
-    6: { health: 3600.7, damage: 6.7, size: 2.25, armor: 100 },
-    7: { health: 6000.9, damage: 18.95, size: 3.10, armor: 360 },
-    8: { health: 10000.3, damage: 30.2, size: 3.65, armor: 630 },
-    9: { health: 27000.2, damage: 44.24, size: 4, armor: 1200 },
-    10: { health: 196000, damage: 55.85, size: 4.25, armor: 6900 },
-    11: { health: 512000, damage: 110, size: 4.4, armor: 8200 },
-    12: { health: 3040000, damage: 320, size: 4.6, armor: 47540 },
-    13: { health: 9216000, damage: 1200, size: 4.8, armor: 265000 },
-    14: { health: 84400000, damage: 3100, size: 5, armor: 402000 },
-    15: { health: 318800000, damage: 22000, size: 5.2, armor: 1375900 },
-    16: { health: 920760056, damage: 91000, size: 5.4, armor: 5100000 },
-    17: { health: 13527600560, damage: 560000, size: 5.6, armor: 17100000 },
-    18: { health: 56832000000, damage: 3400000, size: 5.8, armor: 85870000 },
-    19: { health: 186080000000, damage: 9990000, size: 6, armor: 248000000 },
-    20: { health: 1012000000000, damage: 23000000, size: 6.2, armor: 830000000 },
-    21: { health: 9960000000000, damage: 148700000, size: 6.4, armor: 5100000000 },
-    22: { health: 14000000000000, damage: 948700000, size: 6.6, armor: 12900000000 },
-    23: { health: 107900000000000, damage: 3500000000, size: 6.8, armor: 17400000000 },
-    24: { health: 340000000000000, damage: 4900000000, size: 7, armor: 132100000000 },
-    25: { health: 1274000000000000, damage: 6000000000, size: 7.2, armor: 331200000000 },
-    26: { health: 2590000000000000, damage: 14000000000, size: 7.4, armor: 967630000000 },
+    0: { health: 2.25, damage: 0.01, size: 1, armor: 0, XP: 0.2 },
+    1: { health: 6.7, damage: 0.1, size: 1.05, armor: 1, XP: 0.7 },
+    2: { health: 17.5, damage: 0.5, size: 1.10, armor: 4, XP: 2 },
+    3: { health: 53.7, damage: 1, size: 1.15, armor: 10, XP: 6 },
+    4: { health: 114.6, damage: 2.85, size: 1.40, armor: 25, XP: 20 },
+    5: { health: 1000.4, damage: 4, size: 1.80, armor: 51, XP: 61 },
+    6: { health: 3600.7, damage: 6.7, size: 2.25, armor: 100, XP: 185 },
+    7: { health: 6000.9, damage: 18.95, size: 3.10, armor: 360, XP: 557 },
+    8: { health: 10000.3, damage: 30.2, size: 3.65, armor: 630, XP: 1673 },
+    9: { health: 27000.2, damage: 44.24, size: 4, armor: 1200, XP: 5019 },
+    10: { health: 196000, damage: 55.85, size: 4.25, armor: 6900, XP: 15057 },
+    11: { health: 512000, damage: 110, size: 4.4, armor: 8200, XP: 45172 },
+    12: { health: 3040000, damage: 320, size: 4.6, armor: 47540, XP: 135517 },
+    13: { health: 9216000, damage: 1200, size: 4.8, armor: 265000, XP: 406552 },
+    14: { health: 84400000, damage: 3100, size: 5, armor: 402000, XP: 1219657 },
+    15: { health: 318800000, damage: 22000, size: 5.2, armor: 1375900, XP: 3658971 },
+    16: { health: 920760056, damage: 91000, size: 5.4, armor: 5100000, XP: 10976913 },
+    17: { health: 13527600560, damage: 560000, size: 5.6, armor: 17100000, XP: 32930741 },
+    18: { health: 56832000000, damage: 3400000, size: 5.8, armor: 85870000, XP: 98792224 },
+    19: { health: 186080000000, damage: 9990000, size: 6, armor: 248000000, XP: 296376674 },
+    20: { health: 1012000000000, damage: 23000000, size: 6.2, armor: 830000000, XP: 889130022 },
+    21: { health: 9960000000000, damage: 148700000, size: 6.4, armor: 5100000000, XP: 2667390066 },
+    22: { health: 14000000000000, damage: 948700000, size: 6.6, armor: 12900000000, XP: 8002170200 },
+    23: { health: 107900000000000, damage: 3500000000, size: 6.8, armor: 17400000000, XP: 24006510600 },
+    24: { health: 340000000000000, damage: 4900000000, size: 7, armor: 132100000000, XP: 72019531802 },
+    25: { health: 1274000000000000, damage: 6000000000, size: 7.2, armor: 331200000000, XP: 216058595407 },
+    26: { health: 2590000000000000, damage: 14000000000, size: 7.4, armor: 967630000000, XP: 648175786223 },
     // Rarity 27 armor is tuned around a r16 Fire Missile and a r16 Zinc:
     // the missile alone cannot break it, but the same missile with the
     // r16 Zinc armor debuff can.
-    27: { health: 140704000000000000, damage: 71000000000, size: 7.6, armor: 28000000000000 },
-    28: { health: 906800000000000000, damage: 222000000000, size: 8, armor: 156000000000000 },
-    29: { health: 6700000000000000000, damage: 3700000000000, size: 10, armor: 361000000000000 }
+    27: { health: 140704000000000000, damage: 71000000000, size: 7.6, armor: 28000000000000, XP: 1944527358671 },
+    28: { health: 906800000000000000, damage: 222000000000, size: 8, armor: 156000000000000, XP: 5833582076015 },
+    29: { health: 6700000000000000000, damage: 3700000000000, size: 10, armor: 361000000000000, XP: 17500746228045 }
 };
 
 export const SUMMON_STATS = {
@@ -671,16 +671,19 @@ export class MobTier {
     static SIZE_STEP = 3.5;
     static RANGE_SCALE = 0.988;
 
-    constructor(tier, health, damage, size) {
+    constructor(tier, health, damage, size, xp) {
         const rarityData = RARITY_TABLE[Math.min(tier, 29)] ?? {};
 
         this.baseHealth = health;
         this.baseDamage = damage;
         this.baseSize = size;
+        this.baseXP = xp;
+
         this.health = health * (rarityData.health ?? 1);
         this.damage = damage * (rarityData.damage ?? 1);
         this.size = size;
         this.armor = rarityData.armor ?? 0;
+        this.XP = xp * (rarityData.XP ?? 1);
 
         this.damageReduction = 0;
 
@@ -1518,13 +1521,13 @@ export class MobConfig {
         const output = [];
 
         for (let i = 0; i < tiers.length; i++) {
-            output.push(new MobTier(i, this.health, this.damage, this.size));
+            output.push(new MobTier(i, this.health, this.damage, this.size, this.XP));
         }
 
         return output;
     }
 
-    constructor(name, health, damage, size, speed) {
+    constructor(name, health, damage, size, speed, xp = 1) {
         this.id = MobConfig.idAccumulator++;
         this.name = name;
 
@@ -1534,6 +1537,8 @@ export class MobConfig {
         this.damage = damage;
         this.size = size;
         this.speed = speed;
+        this.XP = xp ?? 1;
+        
         this.aggressive = false;
         this.neutral = false;
 
