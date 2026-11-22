@@ -79,7 +79,7 @@ const VALID_COMMANDS = new Set([
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
     "/transfersquad", "/unbansquad", "/memberlist", "/squadcommands",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
-    "/title", "/setxp", "/xp", "/disableannouncements", "/da"
+    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block"
 ]);
 
 function normalizeName(str) {
@@ -994,6 +994,7 @@ export default class Client {
         this.mobsKilled = {};
         this.handlingCraft = false;
         this.camera = new Camera();
+        this.blockedUsers = new Set();
 
         // Last time anything arrived on this socket. The browser pings every second,
         // so this is what separates a live client from a ghost one whose TCP
@@ -1806,7 +1807,13 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
+                const discordId = String(this.userId ?? "");
+
+                state.clients.forEach(c => {
+                    if (c.blockedUsers?.has(discordId)) return;
+
+                    c.chatMessage(this.username, message, this.nameColor);
+                });
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!state.useCraftingProtocol) {
@@ -1854,6 +1861,7 @@ export default class Client {
                 "/pity <rarity> <petal> - Shows the craft chance of every rarity and how much pity each failure adds.",
                 "/online - Shows all currently online players.",
                 "/die - Kills you.",
+                "/block [player] - Prevents the selected player from sending messages to you.",
                 "/xp - Shows your current xp and required xp for next level.",
                 "/disableannouncements - Disables all in-game announcements for you only. (alias /da )",
                 "/infocommands - Shows all related commands that give info of something.",
@@ -1874,7 +1882,7 @@ export default class Client {
 
             this.systemMessage(`Online players (${online.length}):`, "#00f2ff");
             for (const client of page) {
-                this.systemMessage(`- ${client.username} (ID: ${client.id})`, "#55ff55");
+                this.systemMessage(`- ${client.username} (ID: ${client.id})`, "#ffffff");
             }
             if (pageNumber > 1) {
                 this.systemMessage(`Page ${pageNumber} of ${Math.ceil(online.length / pageSize) || 1}.`, "#00f2ff");
@@ -2580,6 +2588,45 @@ export default class Client {
 
                 this.systemMessage(`Banned ${resolved.playerName} ${reason}.`, "#55ff55");
             })();
+
+            return;
+        }
+
+        // /block
+        if (commandCheck("/block")) {
+            const playerName = e.slice(6).trim();
+
+            if (!playerName) {
+                this.systemMessage("Usage: /block [player]", "#ffaa00");
+                return;
+            }
+
+            const target = findTargetClient(playerName);
+
+            if (!target) {
+                this.systemMessage(`Player "${playerName}" is not online.`, "#ff5555");
+                return;
+            }
+
+            if (target === this) {
+                this.systemMessage("You cannot block yourself.", "#ff5555");
+                return;
+            }
+
+            const discordId = String(target.userId ?? "");
+
+            if (!discordId) {
+                this.systemMessage("This player doesn't have a valid Discord ID.", "#ff5555");
+                return;
+            }
+
+            if (this.blockedUsers.has(discordId)) {
+                this.blockedUsers.delete(discordId);
+                this.systemMessage(`Unblocked ${target.username}.`, "#55ff55");
+            } else {
+                this.blockedUsers.add(discordId);
+                this.systemMessage(`Blocked ${target.username}.`, "#55ff55");
+            }
 
             return;
         }
