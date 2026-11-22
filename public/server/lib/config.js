@@ -2327,7 +2327,17 @@ export const BOSS_NAMES = [
     "Jellyfish",
     "Evil Desert Centipede",
     "Shiny Ladybug",
-    "Desert Centipede"
+    "Desert Centipede",
+    "Sandstone",
+    "Pupa",
+    "Moth",
+    "Sunlit Frog",
+    "Moonlit Frog",
+    "Lilypad",
+    "Salt Flat",
+    "Firestorm",
+    "Desert Shrub",
+    "ӇЄҲƛƓƠƝ"
 ];
 
 // Ability data ported from WhiteHole.js Beetle/Scorpion and extended for the
