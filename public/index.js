@@ -5,13 +5,14 @@ import { mouse, keyMap, releaseFloatingText } from "./lib/net.js";
 import { colors, chatGradient, isHalloween, lerp, options, SERVER_URL, shakeElement, formatLargeNumber } from "./lib/util.js";
 import { BIOME_BACKGROUNDS, BIOME_TYPES, DEV_CHEAT_IDS, SERVER_BOUND, terrains, WEARABLES } from "./lib/protocol.js";
 import { drawMob, drawUIMob, drawPetal, getPetalIcon, drawUIPetal, petalTooltip, mobTooltip, drawThirdEye, drawAntennae, pentagram, drawAmulet, drawPetalIconWithRatio, drawArmor } from "./lib/renders.js";
-import { beginDragDrop, DRAG_TYPE_DESTROY, DRAG_TYPE_MAINDOCKER, DRAG_TYPE_SECONDARYDOCKER, dragConfig, inventoryDragConfig, updateAndDrawDragDrop, updateAndDrawInventoryDragDrop } from "./lib/dragAndDrop.js";
+import { activeSnapTarget, beginDragDrop, DRAG_TYPE_DESTROY, DRAG_TYPE_MAINDOCKER, DRAG_TYPE_SECONDARYDOCKER, dragConfig, handleSlotDrop, inventoryDragConfig, updateAndDrawDragDrop, updateAndDrawInventoryDragDrop } from "./lib/dragAndDrop.js";
 import { loadAndRenderChangelogs, showMenu, showMenus } from "./lib/menus.js";
 import { updateAccountMenu } from './lib/auth.js';
 import SpatialHashGrid from "./server/lib/SpatialHashGrid.js";
 import "./lib/inventory.js";
 import "./lib/craftMenu.js";
 
+import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
 
 const mobRenderSpatialHash = new SpatialHashGrid();
@@ -500,6 +501,18 @@ window.addEventListener("mouseup", (e) => {
     }
 });
 
+dragConfig.removeTarget = () => {
+    const button = document.querySelector("#bottomButtons #inventory");
+    if (!button) return null;
+
+    const rect = button.getBoundingClientRect();
+    const scale = uiScale() / window.devicePixelRatio;
+    return {
+        x: (rect.left + rect.width / 2) / scale,
+        y: (rect.top + rect.height / 2) / scale,
+    };
+};
+
 function processDrop() {
     let drag = {
         type: dragConfig.type,
@@ -514,7 +527,7 @@ function processDrop() {
     for (let i = 0; i < net.state.slots.length; i++) {
         const slot = net.state.slots[i];
 
-        if (slot.icon && slot.icon.x < mX && slot.icon.x + slot.icon.size > mX && slot.icon.y < mY && slot.icon.y + slot.icon.size > mY) {
+        if (slot.rect && mX >= slot.rect.x && mX <= slot.rect.x + slot.rect.size && mY >= slot.rect.y && mY <= slot.rect.y + slot.rect.size) {
             drop = {
                 type: DRAG_TYPE_MAINDOCKER,
                 index: i,
@@ -527,7 +540,7 @@ function processDrop() {
         for (let i = 0; i < net.state.secondarySlots.length; i++) {
             const slot = net.state.secondarySlots[i];
 
-            if (slot.icon && slot.icon.x < mX && slot.icon.x + slot.icon.size > mX && slot.icon.y < mY && slot.icon.y + slot.icon.size > mY) {
+            if (slot.rect && mX >= slot.rect.x && mX <= slot.rect.x + slot.rect.size && mY >= slot.rect.y && mY <= slot.rect.y + slot.rect.size) {
                 drop = {
                     type: DRAG_TYPE_SECONDARYDOCKER,
                     index: i,
@@ -550,29 +563,27 @@ function processDrop() {
     }
     */
 
-    if (drop === null && drag.type === DRAG_TYPE_SECONDARYDOCKER) {
-        drag = {
-            index: 0,
-            rarity: 0,
-        };
-        drop = {
-            type: 2,
-            index: dragConfig.index,
-            rarity: 0,
-            petalIndex: 0,
-        };
+    if (dragConfig.unequip) {
+        if (net.state.socket?.readyState !== WebSocket.OPEN) {
+            return false;
+        }
+
         net.state.socket.talk(SERVER_BOUND.INVENTORY_CHANGE_LOADOUT, {
-            drag,
-            drop,
+            drag: {
+                index: 0,
+                rarity: 0,
+            },
+            drop: {
+                type: drag.type === DRAG_TYPE_MAINDOCKER ? 3 : 2,
+                index: dragConfig.index,
+                rarity: 0,
+                petalIndex: 0,
+            },
         });
         return true;
     }
 
     if (drop === null || (drop.type === drag.type && drop.index === drag.index)) {
-        return false;
-    }
-
-    if (drag.type === DRAG_TYPE_MAINDOCKER && drop.type === DRAG_TYPE_SECONDARYDOCKER) {
         return false;
     }
 
@@ -871,7 +882,7 @@ function makeWaveIcon(entry, mode, key) {
       return canvas;
 }
 
-function getWaveIcon(entry) {
+export function getWaveIcon(entry) {
   const animated =
   wavesGradientOn() &&
   entry.rarity >= getGradientMinRarity();
@@ -927,6 +938,7 @@ function drawGlowParticles(ctx, t, size, clipX, clipY, clipW, clipH, clipR, now)
     for (let p = 0; p < count; p++) {
         const seed = t * 1000 + p * 97;
         const sideMode = rand01(seed + 10);
+        const scale = size / 128;
 
         let startX, startY;
 
@@ -941,7 +953,10 @@ function drawGlowParticles(ctx, t, size, clipX, clipY, clipW, clipH, clipR, now)
         const angle = -0.35 + rand01(seed + 2) * 1.2;
         const vx = Math.cos(angle);
         const vy = Math.sin(angle);
-        const travel = now * GLOW_PARTICLE_SPEED;
+
+        const particleSpeed = GLOW_PARTICLE_SPEED * scale;
+
+        const travel = now * particleSpeed;
 
         const x = ((((startX + vx * travel) % span) + span) % span) - GLOW_PARTICLE_MARGIN;
         const y = ((((startY + vy * travel) % span) + span) % span) - GLOW_PARTICLE_MARGIN;
@@ -978,7 +993,7 @@ function drawGlowParticles(ctx, t, size, clipX, clipY, clipW, clipH, clipR, now)
     ctx.restore();
 }
 
-function wavesSweepGradient(ctx, t, base, now) {
+function wavesSweepGradient(ctx, t, base, now, size) {
     now = Number.isFinite(now) ? now : performance.now();
 
     const custom = wavesTierVisual(t);
@@ -986,7 +1001,14 @@ function wavesSweepGradient(ctx, t, base, now) {
     const time = (now * 0.07) % 512;
     const offset = time - 256;
 
-    const g = ctx.createLinearGradient(offset - 160, offset - 160, offset + 160, offset + 160);
+    const extent = size * (160 / 120);
+
+    const g = ctx.createLinearGradient(
+        offset - extent,
+        offset - extent,
+        offset + extent,
+        offset + extent
+    );
 
     const soft = custom.soft ?? mixColors(base, "#ffffff", 0.06);
     const main = custom.base ?? base;
@@ -1038,11 +1060,13 @@ function wavesDrawGradient2(ctx, t, x, y, size, clipHeight = size) {
 
     const now = performance.now();
 
+    const scale = size / 120;
+
     const band = size * sizeMul;
 
     const travelDistance = size + band * 2;
 
-    const pxPerMs = Math.max(speed, 0.001) * 0.05;
+    const pxPerMs = Math.max(speed, 0.001) * 0.05 * scale;
 
     const lineDuration = travelDistance / pxPerMs;
 
@@ -1214,9 +1238,14 @@ function wavesDrawGradient3(ctx, t, x, y, size, clipHeight = size) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
 
-    const pxPerMs = 0.04 * speed;
 
-    const MAX_RADIUS = (Math.hypot(size * 0.5, size * 0.5) + 40) * 3;
+    const scale = size / 120;
+    const pxPerMs = 0.04 * speed * scale;
+
+    const margin = 40 * scale;
+
+    const MAX_RADIUS =
+        (Math.hypot(size * 0.5, size * 0.5) + margin) * 3;
 
     const ringCount = rings.length || 1;
 
@@ -1264,7 +1293,7 @@ function wavesDrawGradient3(ctx, t, x, y, size, clipHeight = size) {
 
             if (elapsed < 0) continue;
 
-            const radius = 1 + elapsed * pxPerMs;
+            const radius = scale + elapsed * pxPerMs;
 
             if (radius <= 0 || radius > MAX_RADIUS) {
                 continue;
@@ -1272,7 +1301,7 @@ function wavesDrawGradient3(ctx, t, x, y, size, clipHeight = size) {
 
             const ring = rings[infiniteLoop ? ((index % ringCount) + ringCount) % ringCount : Math.floor((linearSpawnTime % cycleLength) / delay)];
 
-            wavesDrawGradient3Ring(ctx, ring, radius, cx, cy);
+            wavesDrawGradient3Ring(ctx, ring, radius, cx, cy, size);
         }
     } else {
         const START_RADIUS = MAX_RADIUS * 0.22 * 1.15;
@@ -1327,7 +1356,7 @@ function wavesDrawGradient3(ctx, t, x, y, size, clipHeight = size) {
         });
 
         for (const item of drawList) {
-            wavesDrawGradient3Ring(ctx, rings[item.ringId], item.radius, cx, cy);
+            wavesDrawGradient3Ring(ctx, rings[item.ringId], item.radius, cx, cy, size);
         }
     }
 
@@ -1335,15 +1364,17 @@ function wavesDrawGradient3(ctx, t, x, y, size, clipHeight = size) {
     ctx.restore();
 }
 
-function wavesDrawGradient3Ring(ctx, ring, radius, cx, cy) {
+function wavesDrawGradient3Ring(ctx, ring, radius, cx, cy, size) {
     const coreColor = ring.color;
 
     const glowColor = ring.glow;
 
-    const GLOW_WIDTH = 20;
-    const GLOW_OFFSET = -7;
+    const scale = size / 120;
 
-    const innerR = Math.max(0, radius + GLOW_OFFSET);
+    const GLOW_WIDTH = 20 * scale;
+    const GLOW_OFFSET = -7 * scale;
+
+    const innerR = Math.max(scale * 0.001, radius + GLOW_OFFSET);
 
     const outerR = innerR + GLOW_WIDTH;
 
@@ -1427,7 +1458,7 @@ function wavesFillStyle(ctx, rarity, base, ratio = null, now, x, y, size) {
 
     const safeNow = Number.isFinite(now) ? now : performance.now();
 
-    return wavesSweepGradient(ctx, rarity, base, safeNow);
+    return wavesSweepGradient(ctx, rarity, base, safeNow, size);
 }
 
 function wavesBorderStyle(rarity) {
@@ -1784,6 +1815,7 @@ function draw() {
         if (keyMap.has("g")) {
             ctx.globalAlpha = 0.3;
             ctx.beginPath();
+
             ctx.arc(drawX, drawY, entity.size * scale * 1.4, 0, Math.PI * 2);
             ctx.fillStyle = net.state.tiers[entity.rarity].color;
             ctx.fill();
@@ -1792,14 +1824,6 @@ function draw() {
             text(net.state.tiers[entity.rarity].name, drawX, drawY, entity.size * scale * 1.15, net.state.tiers[entity.rarity].color);
         }
     });
-
-    function formatAmount(n) {
-        if (n >= 1e12) return "x" + (n / 1e12).toFixed(1) + "t";
-        if (n >= 1e9) return "x" + (n / 1e9).toFixed(1) + "b";
-        if (n >= 1e6) return "x" + (n / 1e6).toFixed(1) + "m";
-        if (n >= 1e3) return "x" + (n / 1e3).toFixed(1) + "k";
-        return "x" + n;
-    }
 
     net.state.drops.forEach((entity) => {
         const oldTransform = ctx.getTransform();
@@ -1829,7 +1853,7 @@ function draw() {
         ctx.drawImage(getPetalIcon(entity.index, entity.rarity), -0.5, -0.5, 1, 1);
 
         if ((entity.amount ?? 1) > 1) {
-            const text = formatAmount(entity.amount);
+            const text = "x" + formatAmount(entity.amount);
 
             ctx.font = "bold 0.35px Ubuntu";
             ctx.fillStyle = "#ffffff";
@@ -1899,6 +1923,28 @@ function draw() {
             drawBar(drawX - barSize, drawX + barSize, drawY + barSize + 13 * scale, barthicc, colors["???"]);
             drawBar(drawX - barSize, drawX - barSize + barSize * 2 * entity.secondaryHealthBar, drawY + barSize + 13 * scale, 0.667 * barthicc, colors.legendary);
             drawBar(drawX - barSize, drawX - barSize + barSize * 2 * entity.healthRatio, drawY + barSize + 13 * scale, 0.667 * barthicc, entity.poisoned ? mixColors(colors.common, colors.irisPurple, 0.5 + Math.sin(performance.now() / 333 + entity.id * 3) * 0.5) : colors.common);
+
+             if (options.showDebug) {
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                const maxHealth =
+                    net.state.mobConfigs[entity.index]?.tiers[entity.rarity]?.health ?? 100;
+
+                const currentHealth = maxHealth * entity.healthRatio;
+                const healthPercent = Math.floor(entity.healthRatio * 1000) / 10;
+
+                const healthText = `${formatAmount(currentHealth)}/${formatAmount(maxHealth)} (${healthPercent}%)`;
+                const healthFontSize = Math.max(6, Math.min(9.25 * scale, barSize * 0.12));
+
+                text(
+                    healthText,
+                    drawX,
+                    drawY + barSize + 13 * scale - barthicc * 0.3 + 3 * scale,
+                    healthFontSize,
+                    "#FFFFFF"
+                );
+            }
 
             ctx.textAlign = "left";
             const mobDisplayName = entity.isBoss ? `${net.state.mobConfigs[entity.index].name} (Boss)` : net.state.mobConfigs[entity.index].name;
@@ -2155,6 +2201,7 @@ function draw() {
         }
 
         let secondaryBoxSize = net.state.isInDestroy ? 65 : boxSize * 0.75;
+        const snapTarget = activeSnapTarget();
 
         if (dragConfig.enabled) {
             dragConfig.item.realSize = boxSize;
@@ -2171,6 +2218,7 @@ function draw() {
             const slot = net.state.slots[i];
             const x = width / 2 - ((boxSize + padding) * net.state.slots.length) / 2 + (boxSize + padding) * i + padding / 2;
             const y = height - boxSize - secondaryBoxSize - padding * 3;
+            slot.rect = { x, y, size: boxSize };
 
             ctx.globalAlpha = 0.5;
             ctx.fillStyle = mixColors(colors.unique, "#000000", 0.2);
@@ -2185,6 +2233,17 @@ function draw() {
             ctx.closePath();
             ctx.fill();
             ctx.globalAlpha = 1;
+
+            if (snapTarget && snapTarget.type === DRAG_TYPE_MAINDOCKER && snapTarget.index === i) {
+                ctx.save();
+                ctx.strokeStyle = "#ffffff";
+                ctx.globalAlpha = 0.55 + 0.25 * Math.sin(performance.now() / 120);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(x - 2, y - 2, boxSize + 4, boxSize + 4, 6);
+                ctx.stroke();
+                ctx.restore();
+            }
 
             if (slot.index !== -1 && (!dragConfig.enabled || dragConfig.type !== DRAG_TYPE_MAINDOCKER || dragConfig.index !== i)) {
                 if (slot.icon === undefined) {
@@ -2225,12 +2284,7 @@ function draw() {
                             dragConfig.index = i;
                             dragConfig.item.stableSize = boxSize;
 
-                            dragConfig.onDrop = () => {
-                                if (!processDrop()) {
-                                    slot.icon.x = mouse.x / uScale - boxSize / 2;
-                                    slot.icon.y = mouse.y / uScale - boxSize / 2;
-                                }
-                            };
+                            dragConfig.onDrop = (item, tap) => handleSlotDrop(item, tap, processDrop);
                         }
                     }
                 }
@@ -2263,6 +2317,7 @@ function draw() {
             for (let i = 0; i < net.state.slots.length; i++) {
                 const slot = net.state.secondarySlots[i];
                 const x = width / 2 - ((secondaryBoxSize + padding) * net.state.slots.length) / 2 + (secondaryBoxSize + padding) * i + padding / 2;
+                slot.rect = { x, y, size: secondaryBoxSize };
 
                 ctx.globalAlpha = 0.5;
                 ctx.fillStyle = mixColors(colors.unique, "#000000", 0.2);
@@ -2277,6 +2332,17 @@ function draw() {
                 ctx.closePath();
                 ctx.fill();
                 ctx.globalAlpha = 1;
+
+                if (snapTarget && snapTarget.type === DRAG_TYPE_SECONDARYDOCKER && snapTarget.index === i) {
+                    ctx.save();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.globalAlpha = 0.55 + 0.25 * Math.sin(performance.now() / 120);
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(x - 2, y - 2, secondaryBoxSize + 4, secondaryBoxSize + 4, 6);
+                    ctx.stroke();
+                    ctx.restore();
+                }
 
                 if (slot.icon === undefined) {
                     slot.icon = new net.IconItem();
@@ -2306,12 +2372,7 @@ function draw() {
                             dragConfig.index = i;
                             dragConfig.item.stableSize = secondaryBoxSize;
 
-                            dragConfig.onDrop = () => {
-                                if (!processDrop()) {
-                                    slot.icon.x = mouse.x / uScale - boxSize / 2;
-                                    slot.icon.y = mouse.y / uScale - boxSize / 2;
-                                }
-                            };
+                            dragConfig.onDrop = (item, tap) => handleSlotDrop(item, tap, processDrop);
                         }
                     }
                 }
