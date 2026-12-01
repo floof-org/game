@@ -3950,7 +3950,13 @@ export class Mob extends Entity {
             return;
         }
 
-        if (state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.isBoss ? 60 * 60 * 1000 : (this.health.ratio <= .8 ? 180_000 : 90_000))) < performance.now()) {
+        const despawnDuration = this.despawnDuration ?? (this.isBoss ? 60 * 60 * 1000 : (this.health.ratio <= .8 ? 180_000 : 90_000));
+
+        const despawnExpired = this.despawnDuration !== undefined
+            ? this.despawnDuration !== Infinity && this.despawnStartTime + this.despawnDuration < performance.now()
+            : (this.lastSeen + despawnDuration < performance.now());
+
+        if (state.mobsExpire && (this.head === null || this.head.health.isDead) && despawnExpired) {
             // A mob that players are actively fighting holds on instead of
             // despawning with everyone's credit, as in WhiteHole.js. Self-damage
             // (an egg hatching on its own) does not count as a player.

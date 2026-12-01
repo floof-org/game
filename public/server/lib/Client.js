@@ -5514,7 +5514,7 @@ export default class Client {
             const args = e.substring(9).trim().split(/\s+/).filter(Boolean);
 
             if (args.length < 4) {
-                this.systemMessage("Usage: /spawnmob [rarity] [mob] [boss] [x] [y] <amount>, or ~ ~ for your position", "#ffaa00");
+                this.systemMessage("Usage: /spawnmob [rarity] [mob] <boss> [x] [y] <amount> <duration>, or ~ ~ for your position", "#ffaa00");
                 return;
             }
 
@@ -5548,6 +5548,19 @@ export default class Client {
             if (bossArgIndex !== -1) {
                 args.splice(bossArgIndex, 1);
                 isBossSpawn = true;
+            }
+
+            let despawnDuration = null;
+
+            // Optional duration at the end of the command.
+            // "permanent" prevents the mob from despawning.
+            const lastArg = args.at(-1);
+
+            if (lastArg?.toLowerCase() === "permanent") {
+                despawnDuration = Infinity;
+                args.pop();
+            } else if (args.length >= 5 && !isNaN(lastArg) && Number(lastArg) >= 0) {
+                despawnDuration = Number(args.pop());
             }
 
             let amount = 1;
@@ -5600,14 +5613,22 @@ export default class Client {
 
             for (let i = 0; i < amount; i++) {
                 try {
+                    let mob;
+
                     if (isBossSpawn) {
-                        createBoss({ x, y }, config, rarityIndex);
+                        mob = createBoss({ x, y }, config, rarityIndex);
                     } else {
-                        const mob = new Mob({ x, y });
+                        mob = new Mob({ x, y });
                         mob.define(config, rarityIndex);
                         mob.x = x;
                         mob.y = y;
                     }
+
+                    if (mob && despawnDuration !== null) {
+                        mob.despawnDuration = despawnDuration;
+                        mob.despawnStartTime = performance.now();
+                    }
+
                     spawned++;
                 } catch (err) {
                     console.error("[spawnmob]", mobName, rarityIndex, err);
