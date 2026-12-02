@@ -4,6 +4,7 @@ import { StarfishData } from "./renders.js";
 import { joystick } from ".././index.js";
 import * as util from "./util.js";
 import { formatLargeNumber } from "./util.js";
+import { copySquadCode, setupChatCommands, updateSquad } from "./squad.js";
 
 const floatingTextTrackers = new Map();
 /** @type {{x: number, y: number, time: number}[]} */
@@ -903,7 +904,260 @@ export class ClientLightning {
     }
 }
 
+const CHAT_STYLE = `
+    #chat {
+        display: none;
+        position: fixed;
+        left: 60px;
+        bottom: 12px;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        font-size: 14px;
+        color: #fff;
+        pointer-events: none;
+    }
+
+    #chat.focused {
+        pointer-events: auto;
+    }
+
+    #chatBox {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-sizing: border-box;
+        width: var(--chat-w, 330px);
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.4);
+        pointer-events: auto;
+    }
+
+    #chat.focused #chatBox {
+        background: #fff;
+        box-shadow: 0 0 0 2px #000;
+    }
+
+    #chatMode {
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    #chatMode.global {
+        color: #fff;
+    }
+
+    #chatMode.squad {
+        color: #5a9fdb;
+    }
+
+    #chat.focused #chatMode.global {
+        color: #555;
+    }
+
+    #chatField {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        line-height: 1.5;
+    }
+
+    #chat.focused #chatField {
+        color: #000;
+    }
+
+    #chatField::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    #chat.focused #chatField::placeholder {
+        color: rgba(0, 0, 0, 0.4);
+    }
+
+    #chatContent,
+    #chatCommands {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        box-sizing: border-box;
+        width: var(--chat-w, 330px);
+        max-width: calc(100vw - 80px);
+        max-height: 45vh;
+        margin-bottom: 8px;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    #chat.focused #chatContent,
+    #chat.focused #chatCommands {
+        height: var(--chat-h, 220px);
+        max-height: none;
+        border-radius: 4px;
+    }
+
+    #chat.focused #chatContent {
+        overflow-y: auto;
+        pointer-events: auto;
+        padding: 4px;
+        background: rgba(0, 0, 0, 0.35);
+    }
+
+    #chatContent > :first-child {
+        margin-top: auto;
+    }
+
+    #chatResize {
+        display: none;
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 1;
+        width: 14px;
+        height: 14px;
+        cursor: nesw-resize;
+        touch-action: none;
+        opacity: 0.4;
+        transition: opacity 0.15s;
+        background: linear-gradient(225deg, #fff 0 45%, transparent 45%);
+        pointer-events: auto;
+    }
+
+    #chatResize:hover,
+    #chat.resizing #chatResize {
+        opacity: 1;
+    }
+
+    #chat.focused #chatResize {
+        display: block;
+    }
+
+    #chat,
+    #chatBox,
+    #chatField,
+    #chatContent,
+    #chatCommands {
+        transition: none;
+    }
+
+    .chat-item {
+        max-width: 100%;
+        padding: 1px 6px;
+        border-radius: 3px;
+        background: rgba(0, 0, 0, 0.35);
+        color: #fff;
+        overflow-wrap: anywhere;
+        transition: opacity 0.6s;
+    }
+
+    .chat-item.faded {
+        opacity: 0;
+    }
+
+    .chat-item.gone {
+        display: none;
+    }
+
+    #chat.focused .chat-item {
+        display: block;
+        opacity: 1;
+    }
+
+    #chatCommands {
+        display: none;
+        gap: 0;
+        padding: 6px 8px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.55);
+        overflow-y: auto;
+        text-shadow: 0 0 2px #000, 0 0 2px #000;
+        pointer-events: auto;
+    }
+
+    #chat.show-commands #chatContent {
+        display: none;
+    }
+
+    #chat.show-commands #chatCommands {
+        display: flex;
+    }
+
+    .chat-commands-sub {
+        margin-bottom: 6px;
+        font-size: 12px;
+        opacity: 0.8;
+    }
+
+    .chat-command {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 2px 3px;
+        background: rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+    }
+
+    .chat-command * {
+        pointer-events: none;
+    }
+
+    .chat-command:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+`;
+
+function buildChatDom() {
+    document.getElementById("chatInput")?.remove();
+
+    const style = document.createElement("style");
+    style.textContent = CHAT_STYLE;
+    document.head.appendChild(style);
+
+    const root = document.createElement("div");
+    root.id = "chat";
+    root.innerHTML = `
+        <div id="chatBox">
+            <span id="chatMode" class="global">[Global]</span>
+            <input type="text" maxlength="128" id="chatField" placeholder="Press Enter to chat" autocomplete="off" />
+        </div>
+        <div id="chatCommands"></div>
+        <div id="chatContent"></div>
+        <div id="chatResize"></div>
+    `;
+    const menuContainer = document.getElementById("menuContainer");
+
+    if (menuContainer) {
+        menuContainer.before(root);
+    } else {
+        document.body.appendChild(root);
+    }
+
+    return root;
+}
+
 export class ChatMessage {
+    static MAX_MESSAGES = 100;
+    static FADE_AFTER = 12000;
+
+    static modes = ["Global", "Squad"];
+    static mode = 0;
+
+    /**
+     * @type {ChatMessage[]}
+     */
+    static allMessages = [];
+
+    static showInput = false;
+    static root = buildChatDom();
+    static content = document.getElementById("chatContent");
+    static modeLabel = document.getElementById("chatMode");
+    static element = document.getElementById("chatField");
+
     constructor(type, ...args) {
         this.type = type;
 
@@ -912,43 +1166,193 @@ export class ChatMessage {
                 this.username = args[0];
                 this.message = args[1];
                 this.color = args[2];
-
-                this.completeMessage = this.username + ": " + this.message;
                 break;
             case 1: // System
                 this.message = args[0];
                 this.color = args[1];
-                this.completeMessage = this.message;
                 break;
         }
 
-        this.y = canvas.height;
-        this.ticker = 0;
-
-        ChatMessage.messages.push(this);
+        this.element = ChatMessage.render(this);
         ChatMessage.allMessages.push(this);
+
+        while (ChatMessage.allMessages.length > ChatMessage.MAX_MESSAGES) {
+            ChatMessage.allMessages.shift().element.remove();
+        }
     }
 
-    /**
-     * @type {ChatMessage[]}
-     */
-    static messages = [];
-    static allMessages = [];
+    static render(message) {
+        const item = document.createElement("div");
+        item.className = "chat-item";
 
-    static showInput = false;
-    static element = document.getElementById("chatInput");
+        if (message.type === 0) {
+            const name = document.createElement("span");
+            name.textContent = message.username;
+            ChatMessage.paint(name, message.color);
+
+            const body = document.createElement("span");
+            body.textContent = ": " + message.message;
+
+            item.append(name, body);
+        } else {
+            item.textContent = message.message;
+            ChatMessage.paint(item, message.color);
+        }
+
+        const content = ChatMessage.content;
+        const stickToBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 4;
+
+        content.appendChild(item);
+
+        if (stickToBottom) {
+            content.scrollTop = content.scrollHeight;
+        }
+
+        setTimeout(() => item.classList.add("faded"), ChatMessage.FADE_AFTER);
+        setTimeout(() => item.classList.add("gone"), ChatMessage.FADE_AFTER + 600);
+
+        return item;
+    }
+
+    static paint(element, color) {
+        if (typeof color === "string" && color.startsWith("gradient")) {
+            const args = color.slice(color.indexOf("(") + 1, color.lastIndexOf(")")).split(",").map(v => v.trim());
+
+            element.style.backgroundImage = `linear-gradient(90deg, ${args[2] || "#000000"}, ${args[3] || "#ffffff"})`;
+            element.style.backgroundClip = "text";
+            element.style.webkitBackgroundClip = "text";
+            element.style.color = "transparent";
+            return;
+        }
+
+        element.style.color = color || "#FFFFFF";
+    }
+
+    static open() {
+        ChatMessage.element.focus();
+    }
+
+    static close() {
+        ChatMessage.element.blur();
+    }
+
+    static cycleMode() {
+        ChatMessage.mode = (ChatMessage.mode + 1) % ChatMessage.modes.length;
+        ChatMessage.updateMode();
+    }
+
+    static updateMode() {
+        const name = ChatMessage.modes[ChatMessage.mode];
+
+        ChatMessage.modeLabel.textContent = `[${name}]`;
+        ChatMessage.modeLabel.className = name.toLowerCase();
+    }
 
     static send() {
         const message = ChatMessage.element.value.trim();
 
         if (message.length > 0) {
-            state.socket?.talk(SERVER_BOUND.CHAT_MESSAGE, message);
+            const squadChat = ChatMessage.mode === 1 && !message.startsWith("/");
+
+            if (/^\/squad[-_]code\b/i.test(message)) {
+                copySquadCode();
+            }
+
+            state.socket?.talk(SERVER_BOUND.CHAT_MESSAGE, squadChat ? "/squad " + message : message);
             ChatMessage.element.value = "";
         }
 
-        ChatMessage.showInput = false;
+        ChatMessage.close();
     }
 }
+
+ChatMessage.element.addEventListener("focus", () => {
+    ChatMessage.showInput = true;
+    ChatMessage.root.classList.add("focused");
+    ChatMessage.element.placeholder = "Tab to change chat";
+    ChatMessage.content.scrollTop = ChatMessage.content.scrollHeight;
+});
+
+ChatMessage.element.addEventListener("blur", () => {
+    ChatMessage.showInput = false;
+    ChatMessage.root.classList.remove("focused");
+    ChatMessage.element.placeholder = "Press Enter to chat";
+});
+
+ChatMessage.element.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+        ChatMessage.close();
+    } else if (e.key === "Tab") {
+        e.preventDefault();
+
+        if (!ChatMessage.element.value.startsWith("/")) {
+            ChatMessage.cycleMode();
+        }
+    }
+});
+
+ChatMessage.modeLabel.addEventListener("click", () => {
+    ChatMessage.cycleMode();
+    ChatMessage.element.focus();
+});
+
+for (const type of ["mousedown", "mouseup", "contextmenu", "wheel"]) {
+    ChatMessage.root.addEventListener(type, e => e.stopPropagation());
+}
+
+ChatMessage.root.addEventListener("mousedown", e => {
+    if (e.target !== ChatMessage.element) {
+        e.preventDefault();
+    }
+});
+
+setupChatCommands(ChatMessage.root, ChatMessage.element, document.getElementById("chatCommands"));
+
+ChatMessage.updateMode();
+
+const chatSize = { w: 330, h: 220 };
+
+try {
+    Object.assign(chatSize, JSON.parse(localStorage.chatSize));
+} catch { }
+
+function setChatSize(w, h) {
+    chatSize.w = Math.min(Math.max(w, 220), Math.min(window.innerWidth - 100, 900));
+    chatSize.h = Math.min(Math.max(h, 100), window.innerHeight * 0.8);
+    ChatMessage.root.style.setProperty("--chat-w", chatSize.w + "px");
+    ChatMessage.root.style.setProperty("--chat-h", chatSize.h + "px");
+}
+
+setChatSize(chatSize.w, chatSize.h);
+
+const resizeHandle = document.getElementById("chatResize");
+let resizing = null;
+
+resizeHandle.addEventListener("pointerdown", e => {
+    resizing = { x: e.clientX, y: e.clientY, w: chatSize.w, h: chatSize.h };
+    resizeHandle.setPointerCapture(e.pointerId);
+    ChatMessage.root.classList.add("resizing");
+});
+
+resizeHandle.addEventListener("pointermove", e => {
+    if (resizing) {
+        setChatSize(resizing.w + e.clientX - resizing.x, resizing.h + resizing.y - e.clientY);
+    }
+});
+
+function stopResizing() {
+    if (resizing) {
+        resizing = null;
+        ChatMessage.root.classList.remove("resizing");
+
+        try {
+            localStorage.chatSize = JSON.stringify(chatSize);
+        } catch { }
+    }
+}
+
+resizeHandle.addEventListener("pointerup", stopResizing);
+resizeHandle.addEventListener("pointercancel", stopResizing);
 
 new ChatMessage(1, "Welcome to the game!", "#FFFFFF");
 
@@ -1043,8 +1447,7 @@ ChatMessage.allMessages.push = function () {
         if (captured) {
             const ai = ChatMessage.allMessages.indexOf(m);
             if (ai !== -1) ChatMessage.allMessages.splice(ai, 1);
-            const mi = ChatMessage.messages.indexOf(m);
-            if (mi !== -1) ChatMessage.messages.splice(mi, 1);
+            m.element.remove();
             continue;
         }
 
@@ -1202,7 +1605,9 @@ export class ClientSocket extends WebSocket {
     onClose(ev) {
         const { code, reason, wasClean, timeStamp } = ev;
         console.log("Disconnected from lobby:", JSON.stringify({ code, reason, wasClean, timeStamp }));
-        state.disconnected = true;    
+        state.disconnected = true;
+        ChatMessage.close();
+        ChatMessage.root.style.display = "none";
     }
 
     onMessage(event) {
@@ -1216,6 +1621,8 @@ export class ClientSocket extends WebSocket {
                 break;
             case CLIENT_BOUND.READY:
                 console.log("Ready");
+                updateSquad({ inSquad: false });
+                ChatMessage.root.style.display = "flex";
                 this.spawn();
                 state.usesNewInventory = false;
                 break;
@@ -1875,6 +2282,9 @@ export class ClientSocket extends WebSocket {
       
           break;
       }
+      case CLIENT_BOUND.SQUAD:
+          updateSquad(JSON.parse(reader.getStringUTF8()));
+          break;
       case CLIENT_BOUND.MOBS_KILLED: {
           state.MOBS_KILLED = JSON.parse(reader.getStringUTF8());
       
