@@ -1353,6 +1353,15 @@ export default class Client {
                         return found
                     }
                     if (message.startsWith("/new_squad")) {
+                        let found = false;
+                        state.squads.forEach((data, key) => {
+                            if (data.members.includes(this)) {
+                                found = true;
+                            }
+                        })
+                        if (found) {
+                            return this.systemMessage("You are already in a squad.", "#de00cb");
+                        }
                         function randomString() {
                             const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
                             let result = "";
