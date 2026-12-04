@@ -1345,9 +1345,9 @@ export default class Client {
                     let msg = null;
                     function findSquad(t) {
                         let found = null
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                             if (data.members.includes(t)) {
-                                found = {key: key, data: data}
+                                found = {key: data, key: data}
                             }
                         })
                         return found
@@ -1367,7 +1367,7 @@ export default class Client {
                     }
                     if (message.startsWith("/set_squad_public")) {
                         let found = false;
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     found = true;
                                     if (data.leader === this.username) {
@@ -1383,7 +1383,7 @@ export default class Client {
                     }
                     if (message.startsWith("/squad_code")) {
                         let found = false;
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     this.systemMessage(`Squad code: ${key}`, "#de00cb")
                                     found = true;
@@ -1393,7 +1393,7 @@ export default class Client {
                     }
                     if (message.startsWith("/find_public_squad")) {
                         let found = false;
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                             if (data.members.includes(this)) {
                                 found = true;
                             }
@@ -1401,7 +1401,7 @@ export default class Client {
                         if (found) {
                             return this.systemMessage("You are already in a squad.", "#de00cb");
                         }
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                                 if (data.public === true && !data.kicks.includes(this.username) && !data.members.includes(this)) {
                                     data.members.push(this);
                                     data.members.forEach( c => {
@@ -1420,7 +1420,7 @@ export default class Client {
                     }
                     if (message.startsWith("/set_squad_private")) {
                         let found = false;
-                        state.squads.forEach((key, data) => {
+                        state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     if (data.leader === this.username) {
                                         data.public = false;
@@ -1436,7 +1436,7 @@ export default class Client {
                     if (ssplit.length > 1) {
                         msg = ssplit[1];
                         if (message.startsWith("/squad ")) {
-                            state.squads.forEach((key, data) => {
+                            state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     data.members.forEach( c => {
                                         c.chatMessage(`[Squad] ${this.username}`, msg, "#de00cb")
@@ -1446,7 +1446,7 @@ export default class Client {
                         }
                         if (message.startsWith("/join_squad ")) {
                             let found = false;
-                            state.squads.forEach((key, data) => {
+                            state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     found = true;
                                 }
@@ -1454,7 +1454,7 @@ export default class Client {
                             if (found) {
                                 return this.systemMessage("You are already in a squad.", "#de00cb");
                             }
-                            state.squads.forEach((key, data) => {
+                            state.squads.forEach((data, key) => {
                                 if (key === msg && !data.members.includes(this) && !data.kicks.includes(this.username)) {
                                     data.members.push(this);
                                     data.members.forEach( c => {
@@ -1468,7 +1468,7 @@ export default class Client {
                             }
                         }
                         if (message.startsWith("/kick_squad ")) { 
-                            state.squads.forEach((key, data) => {
+                            state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     if (data.leader === this.username) {
                                         data.members.filter(c => c.username === msg && (c.systemMessage(`You have been kicked from the squad.`, "#de00cb"), data.kicks.push(c.username), this.systemMessage(`Kicked ${c.username}.`, "#de00cb")));
