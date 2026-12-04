@@ -1470,17 +1470,38 @@ export default class Client {
                                 this.systemMessage(`Squad ${msg} not found.`, "#de00cb")
                             }
                         }
-                        if (message.startsWith("/kick_squad ")) { 
+                        if (message.startsWith("/kick_squad ")) {
                             state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     if (data.leader === this.username) {
-                                        data.members.filter(c => c.username === msg && (c.systemMessage(`You have been kicked from the squad.`, "#de00cb"), data.kicks.push(c.username), this.systemMessage(`Kicked ${c.username}.`, "#de00cb")));
+                                        const target = data.members.find(c => c.username === msg);
+                                        if (target) {
+                                            data.members = data.members.filter(c => c !== target);
+                                            data.kicks.push(target.username);
+                                            target.systemMessage(`You have been kicked from the squad.`, "#de00cb");
+                                            this.systemMessage(`Kicked ${target.username}.`, "#de00cb");
+                                            data.members.forEach(c => {
+                                                c.systemMessage(`${target.username} has been kicked from the squad.`, "#de00cb");
+                                            });
+                                        } else {
+                                            this.systemMessage(`${msg} is not in your squad.`, "#de00cb");
+                                        }
                                     }
                                     else {
-                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
+                                        this.systemMessage("You are not the leader of this squad.", "#de00cb");
                                     }
                                 }
-                            })
+                            });
+                        }
+                        if (message.startsWith("/leave_squad")) {
+                            state.squads.forEach((data, key) => {
+                                if (data.members.includes(this)) {
+                                    data.members = data.members.filter(c => c !== this);
+                                    data.members.forEach(c => {
+                                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
+                                    })
+                                }
+                            });
                         }
                     }
                 }

@@ -25,7 +25,7 @@ const state = {
     isLineMap: false,
     biome: 0,
 
-    announceRarity: 1e+10,
+    announceRarity: 25,
 
     gamemode: GAMEMODES.FFA,
     useCraftingProtocol: false,
