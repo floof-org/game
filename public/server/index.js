@@ -1,4 +1,4 @@
-import state from "./lib/state.js";
+import { getMainRoom, listRooms, roomOfClient, setTickHandler } from "./lib/rooms.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
 import { AIPlayer, Mob, Player } from "./lib/Entity.js";
@@ -7,7 +7,7 @@ import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
 
-function createWave(n) {
+function createWave(state, n) {
     const output = [];
 
     if (state.mobTable?.length > 0) {
@@ -73,7 +73,7 @@ function createWave(n) {
     return output;
 }
 
-function getMobIndex() {
+function getMobIndex(state) {
     if (state.mobTable?.length > 0) {
         return state.mobTable[Math.random() * state.mobTable.length | 0];
     }
@@ -107,7 +107,8 @@ function getMobIndex() {
 }
 
 // Game loop
-setInterval(() => {
+function tickRoom(room) {
+    const state = room.state;
     const startTime = performance.now();
 
     state.spatialHash.clear();
@@ -136,19 +137,19 @@ setInterval(() => {
                 state.width = state.height = Math.min(1024 + 36 * 2.25 * state.currentWave, Math.pow(128, 2));
 
                 state.clients.forEach(client => client.sendRoom());
-                const mobIndexes = createWave(state.maxMobs);
+                const mobIndexes = createWave(state, state.maxMobs);
 
                 for (let i = 0; i < state.maxMobs; i++) {
                     if (mobIndexes[i] === -1) {
                         new AIPlayer(
-                            state.random(),
+                            state, state.random(),
                             Math.max(0, getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1)),
                             state.currentWave
                         );
                         continue;
                     }
 
-                    const mob = new Mob(state.random());
+                    const mob = new Mob(state, state.random());
                     mob.define(mobConfigs[mobIndexes[i]], getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1));
                     state.aliveMobs.push(mob);
                 }
@@ -175,7 +176,7 @@ setInterval(() => {
         if (state.gamemode === GAMEMODES.MMO) {
             // No mob spawning in MMO mode until we have proper PvE zones
         } else if (state.gamemode === GAMEMODES.MAZE) {
-            let cfg = mobConfigs[getMobIndex()];
+            let cfg = mobConfigs[getMobIndex(state)];
             const info = state.spawnNearPlayer(cfg);
             if (info.tile?.spawn !== undefined) {
                 const spawner = state.mapData.mobSpawners.find(spawner => { spawner.id == info.tile?.spawn });
@@ -187,7 +188,7 @@ setInterval(() => {
                     }
                 }
             }
-            const mob = new Mob(info.position);
+            const mob = new Mob(state, info.position);
             mob.define(cfg, info.rarity);
 
             if (info.rarity >= state.announceRarity && state.announceRarity > -1) {
@@ -195,27 +196,31 @@ setInterval(() => {
                 else state.clients.forEach(c => c.systemMessage(applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!", tiers[info.rarity].color));
             }
         } else if (state.isLineMap) {
-            const cfg = mobConfigs[getMobIndex()];
+            const cfg = mobConfigs[getMobIndex(state)];
             const info = state.lineMapMobSpawn(cfg);
-            const mob = new Mob(info.position);
+            const mob = new Mob(state, info.position);
             mob.define(cfg, info.rarity);
         } else {
-            const mob = new Mob(state.random());
-            mob.define(mobConfigs[getMobIndex()], Mob.TEMPORARY_RANDOM_RARITY());
+            const mob = new Mob(state, state.random());
+            mob.define(mobConfigs[getMobIndex(state)], Mob.TEMPORARY_RANDOM_RARITY());
         }
     }
 
     state.lag.totalTime += performance.now() - startTime;
     state.lag.ticks++;
-}, 1000 / 22.5);
+}
+setTickHandler(tickRoom);
 
 let k = 0;
 setInterval(() => {
-    state.lag.mspt = state.lag.totalTime / Math.max(1, state.lag.ticks);
-    state.lag.fps = state.lag.ticks;
+    for (const room of listRooms()) {
+        const state = room.state;
+        state.lag.mspt = state.lag.totalTime / Math.max(1, state.lag.ticks);
+        state.lag.fps = state.lag.ticks;
 
-    state.lag.totalTime = 0;
-    state.lag.ticks = 0;
+        state.lag.totalTime = 0;
+        state.lag.ticks = 0;
+    }
 
     // CHANGE THIS
     if (!Router.isSandbox && ++k % 5 === 0) {
@@ -225,37 +230,43 @@ setInterval(() => {
 
 // Drops update
 setInterval(() => {
-    state.drops.forEach(d => d.update());
-    state.lightning.forEach(l => l.update());
+    for (const room of listRooms()) {
+        const state = room.state;
+        state.drops.forEach(d => d.update());
+        state.lightning.forEach(l => l.update());
+    }
 }, 256);
 
 // World update loop
-setInterval(() => state.clients.forEach(c => c.worldUpdate()), 1000 / 25);
+setInterval(() => {
+    for (const room of listRooms()) {
+        room.state.clients.forEach(c => c.worldUpdate());
+    }
+}, 1000 / 25);
 
 // Router server through worker through socket
-state.router = new Router();
 
 switch (globalThis.environmentName) {
     case "browser":
         self.onmessage = async ({ data }) => {
             switch (data[0]) {
                 case 0x00:
-                    state.router.addClient(u8ToU16(data, 1), u8ToString(data, 4), data[3]);
+                    getMainRoom().router.addClient(u8ToU16(data, 1), u8ToString(data, 4), data[3]);
                     break;
                 case 0x01:
-                    state.router.pipeMessage(u8ToU16(data, 1), new DataView(data.buffer, data.byteOffset + 3, data.byteLength - 3));
+                    (roomOfClient(u8ToU16(data, 1)) ?? getMainRoom()).router.pipeMessage(u8ToU16(data, 1), new DataView(data.buffer, data.byteOffset + 3, data.byteLength - 3));
                     break;
                 case 0x02:
-                    state.router.removeClient(u8ToU16(data, 1));
+                    (roomOfClient(u8ToU16(data, 1)) ?? getMainRoom()).router.removeClient(u8ToU16(data, 1));
                     break;
                 case "start":
-                    state.router.begin(data);
-                    if (data[2]) new ModdingAPI();
+                    getMainRoom().router.begin(data);
+                    if (data[2]) new ModdingAPI(getMainRoom().state);
                     break;
             }
         }
 
-        state.router.postMessage = data => self.postMessage(data);
+        getMainRoom().router.postMessage = data => self.postMessage(data);
         break;
     case "node":
         throw new Error("Node environment not supported");
@@ -334,7 +345,7 @@ switch (globalThis.environmentName) {
                 perMessageDeflate: true,
                 async open(socket) {
                     socket.binaryType = "arraybuffer";
-                    const client = state.router.addClient(socket.data.socketID, socket.data.userId, keys.includes(socket.data.searchParams.get("clientKey")));
+                    const client = getMainRoom().router.addClient(socket.data.socketID, socket.data.userId, keys.includes(socket.data.searchParams.get("clientKey")));
 
                     if (client) {
                         bunSendMap.set(socket.data.socketID, socket);
@@ -345,7 +356,7 @@ switch (globalThis.environmentName) {
                 },
 
                 close(socket) {
-                    state.router.removeClient(socket.data.socketID);
+                    (roomOfClient(socket.data.socketID) ?? getMainRoom()).router.removeClient(socket.data.socketID);
                     bunSendMap.delete(socket.data.socketID);
 
                     if (lobbySocket.readyState === WebSocket.OPEN && socket.data.searchParams.has("analytics")) {
@@ -366,7 +377,7 @@ switch (globalThis.environmentName) {
                         return;
                     }
 
-                    state.router.pipeMessage(socket.data.socketID, new DataView(data));
+                    (roomOfClient(socket.data.socketID) ?? getMainRoom()).router.pipeMessage(socket.data.socketID, new DataView(data));
                 }
             },
 
@@ -392,7 +403,7 @@ switch (globalThis.environmentName) {
 
         lobbySocket.onopen = () => {
             console.log("Connected to server");
-            state.router.begin(["start", Bun.env.GAMEMODE, Bun.env.MODDED == "true", crypto.randomUUID(), +Bun.env.BIOME, Bun.env.CRAFTING == "true"]);
+            getMainRoom().router.begin(["start", Bun.env.GAMEMODE, Bun.env.MODDED == "true", crypto.randomUUID(), +Bun.env.BIOME, Bun.env.CRAFTING == "true"]);
 
             lobbySocket.onmessage = event => {
                 const data = new Uint8Array(event.data);
@@ -413,11 +424,11 @@ switch (globalThis.environmentName) {
         lobbySocket.onclose = () => {
             console.log("Disconnected from server");
 
-            state.clients.forEach(c => c.kick("Connection to lobby server lost"));
+            for (const room of listRooms()) room.state.clients.forEach(c => c.kick("Connection to lobby server lost"));
             setTimeout(() => process.exit(), 1000);
         }
 
-        state.router.postMessage = u8 => {
+        getMainRoom().router.postMessage = u8 => {
             switch (u8[0]) {
                 case ROUTER_PACKET_TYPES.PIPE_PACKET:
                     const sock = bunSendMap.get(u8ToU16(u8, 1));
@@ -446,7 +457,7 @@ switch (globalThis.environmentName) {
 }
 
 let hasDoneItBefore = false;
-function sendMockups() {
+function sendMockups(state) {
     state.router.postMessage(new Uint8Array([0x02, ...stringToU8(JSON.stringify(encodeEverything(tiers, petalConfigs, mobConfigs)))]));
 
     if (hasDoneItBefore) {
@@ -456,7 +467,7 @@ function sendMockups() {
     hasDoneItBefore = true;
 }
 
-sendMockups();
+sendMockups(getMainRoom().state);
 
 class ModdingAPI {
     static TRANSFERRABLE_TYPES = {
@@ -493,7 +504,8 @@ class ModdingAPI {
     /** @type {BroadcastChannel|null} */
     #channel = null;
 
-    constructor() {
+    constructor(state) {
+        this.state = state;
         this.#channel = new BroadcastChannel("floofModdingAPI");
         this.#channel.onmessage = e => this.parseModdingAPICommand(e.data);
     }
@@ -536,7 +548,7 @@ class ModdingAPI {
                     return;
                 }
 
-                const mob = new Mob(state.random());
+                const mob = new Mob(this.state, this.state.random());
                 mob.define(mobConfigs[args[0]], args[1]);
                 this.floofModdingResponse(jobID, true, "Mob spawned successfully", {
                     id: mob.id,
@@ -549,9 +561,9 @@ class ModdingAPI {
                         y: mob.y
                     }
                 });
-                if (state.isWaves) {
-                    state.aliveMobs.push(mob)
-                    state.maxMobs++
+                if (this.state.isWaves) {
+                    this.state.aliveMobs.push(mob)
+                    this.state.maxMobs++
                 }
             } break;
             case "setRoomInfo":
@@ -580,24 +592,24 @@ class ModdingAPI {
                     }
                 }
 
-                state.dynamicRoom = args[0];
+                this.state.dynamicRoom = args[0];
 
-                if (!state.dynamicRoom) {
-                    state.width = args[1];
-                    state.height = args[2];
-                    state.maxMobs = args[3];
-                    state.currentWave = args[4] - 1
-                    state.livingMobCount = 0
+                if (!this.state.dynamicRoom) {
+                    this.state.width = args[1];
+                    this.state.height = args[2];
+                    this.state.maxMobs = args[3];
+                    this.state.currentWave = args[4] - 1
+                    this.state.livingMobCount = 0
                 }
 
-                state.clients.forEach(client => client.sendRoom());
+                this.state.clients.forEach(client => client.sendRoom());
 
                 this.floofModdingResponse(jobID, true, "Room info set successfully", {
-                    dynamic: state.dynamicRoom,
-                    width: state.width,
-                    height: state.height,
-                    mobCount: state.maxMobs,
-                    wave: state.currentWave
+                    dynamic: this.state.dynamicRoom,
+                    width: this.state.width,
+                    height: this.state.height,
+                    mobCount: this.state.maxMobs,
+                    wave: this.state.currentWave
                 });
                 break;
             case "getRoomInfo":
@@ -607,11 +619,11 @@ class ModdingAPI {
                 }
 
                 this.floofModdingResponse(jobID, true, "Room info fetched successfully", {
-                    dynamic: state.dynamicRoom,
-                    width: state.width,
-                    height: state.height,
-                    mobCount: state.maxMobs,
-                    wave: state.wave
+                    dynamic: this.state.dynamicRoom,
+                    width: this.state.width,
+                    height: this.state.height,
+                    mobCount: this.state.maxMobs,
+                    wave: this.state.wave
                 });
                 break;
             case "getPlayers":
@@ -622,7 +634,7 @@ class ModdingAPI {
 
                 const players = [];
 
-                state.clients.forEach(client => {
+                this.state.clients.forEach(client => {
                     players.push({
                         clientID: client.id,
                         username: client.username,
@@ -666,7 +678,7 @@ class ModdingAPI {
 
                 const mobs = [];
 
-                state.entities.forEach(entity => {
+                this.state.entities.forEach(entity => {
                     if (entity.type === ENTITY_TYPES.MOB) {
                         mobs.push({
                             id: entity.id,
@@ -711,7 +723,7 @@ class ModdingAPI {
 
                 petalConfigs.push(ModdingAPI.assignTransferrableType(options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig));
 
-                sendMockups();
+                sendMockups(this.state);
 
                 this.floofModdingResponse(jobID, true, "Custom petal created successfully", options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
             } break;
@@ -733,9 +745,9 @@ class ModdingAPI {
 
                 petalConfigs[options.id] = ModdingAPI.assignTransferrableType(options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
 
-                sendMockups();
+                sendMockups(this.state);
 
-                state.entities.forEach(e => {
+                this.state.entities.forEach(e => {
                     if (e.type !== ENTITY_TYPES.PLAYER) {
                         return;
                     }
@@ -768,7 +780,7 @@ class ModdingAPI {
                     return;
                 }
 
-                const client = state.clients.get(args[0]);
+                const client = this.state.clients.get(args[0]);
 
                 if (!client) {
                     this.floofModdingResponse(jobID, false, "Client not found. Try to fetch the players and find the client ID you need");
@@ -820,7 +832,7 @@ class ModdingAPI {
 
                 PetalConfig.idAccumulator = petalConfigs.length;
 
-                state.entities.forEach(e => {
+                this.state.entities.forEach(e => {
                     if (e.type !== ENTITY_TYPES.PLAYER) {
                         return;
                     }
@@ -836,7 +848,7 @@ class ModdingAPI {
                     });
                 });
 
-                sendMockups();
+                sendMockups(this.state);
 
                 this.floofModdingResponse(jobID, true, "Petal deleted successfully", {
                     index: args[0]
@@ -855,7 +867,7 @@ class ModdingAPI {
                     return;
                 }
 
-                const client = state.clients.get(args[0]);
+                const client = this.state.clients.get(args[0]);
 
                 if (!client) {
                     this.floofModdingResponse(jobID, false, "Client not found. Try to fetch the players and find the client ID you need");
@@ -899,7 +911,7 @@ class ModdingAPI {
                     return;
                 }
 
-                const mob = new AIPlayer(state.random(), args[0], args[1] - 1);
+                const mob = new AIPlayer(this.state, this.state.random(), args[0], args[1] - 1);
                 this.floofModdingResponse(jobID, true, "AI Flower spawned successfully", {
                     id: mob.id,
                     level: mob.client.level,

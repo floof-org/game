@@ -20,10 +20,8 @@ const MAP_TYPES = {
 };
 
 
-
 export default async function initTerrain(state, type) {
-    let mapSrc = MAP_TYPES.standard,
-    map = [];
+    let mapSrc = MAP_TYPES.standard, map = [];
     if ((isHalloween && type === BIOME_TYPES.HALLOWEEN) || Math.random() > 1) { // temp disable for now
         map = generateRandomMap(56, 56, false);
     } else {
@@ -66,6 +64,7 @@ export default async function initTerrain(state, type) {
             map = mapSrc;
         }
     }
+
 
     // O(1) lookup index over cells, built once at load. The JSON map format on disk
     // is unchanged; this only adds an in-memory structure derived from it.
@@ -125,7 +124,7 @@ export default async function initTerrain(state, type) {
 
                 const object = new Terrain(state, {
                     x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
-                    y: (j - state.terrainGridHeight / 2 + .5) * size * 2
+                    y: (j - state.terrainGridWidth / 2 + .5) * size * 2
                 }, size, flags);
 
                 object.gridX = i;

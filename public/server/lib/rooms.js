@@ -4,6 +4,11 @@ import { Player } from "./Entity.js";
 import { GAMEMODES } from "../../lib/protocol.js";
 const rooms = new Map();
 let nextRoomId = 1;
+let mainRoom = null;
+let tickRoom = null;
+export function setTickHandler(fn) {
+    tickRoom = fn;
+}
 export function createRoom(options = {}) {
     const id = options.id ?? nextRoomId++;
     if (id >= nextRoomId) nextRoomId = id + 1;
@@ -20,7 +25,7 @@ export function createRoom(options = {}) {
         tick: null,
     };
     state.router = room.router;
-    room.tick = setInterval(() => tickRoom(room), 1000 / 20);
+    room.tick = setInterval(() => { if (tickRoom) tickRoom(room); }, 1000 / 22.5);
     rooms.set(room.id, room);
     console.log(`Room ${room.id} (${room.name}) created`);
     return room;
@@ -28,17 +33,17 @@ export function createRoom(options = {}) {
 export function getRoom(id) {
     return rooms.get(id) ?? null;
 }
+export function getMainRoom(options = {}) {
+    if (!mainRoom) mainRoom = createRoom({ id: 0, name: "main", ...options });
+    return mainRoom;
+}
 export function listRooms() {
-    return [...rooms.values()].map(r => ({
-        id: r.id,
-        name: r.name,
-        players: r.state.playerCount,
-        gamemode: r.state.gamemode,
-    }));
+    return [...rooms.values()];
 }
 export function deleteRoom(id) {
     const room = rooms.get(id);
     if (!room) return false;
+    if (room === mainRoom) mainRoom = null;
     clearInterval(room.tick);
     for (const client of room.state.clients.values()) {
         client.kick("Room closed");
@@ -66,19 +71,21 @@ export function roomOfClient(numericID) {
 export function movePlayer(client, targetRoom) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
     if (!targetRoom || oldRoom === targetRoom) return false;
-    client.leaveSquad?.();
-    client.body?.destroy();
-    client.body = null;
-    const old = oldRoom.state;
-    old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
-    old.playerCount = Math.max(0, old.playerCount - 1);
-    old.clients.delete(client.id);
-    clientRoom.delete(client.id);
+    if (oldRoom) {
+        client.leaveSquad?.();
+        client.body?.destroy();
+        client.body = null;
+        const old = oldRoom.state;
+        old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
+        old.playerCount = Math.max(0, old.playerCount - 1);
+        old.clients.delete(client.id);
+        clientRoom.delete(client.id);
+    }
     const s = targetRoom.state;
     client.state = s;
     s.clients.set(client.id, client);
     s.playerCount++;
-    client.body = new Player(s.getPlayerSpawn(client));
+    client.body = new Player(s, s.getPlayerSpawn(client));
     s.alivePlayers.push(client);
     clientRoom.set(client.id, targetRoom);
     client.sendRoom();
@@ -86,7 +93,8 @@ export function movePlayer(client, targetRoom) {
     return true;
 }
 export function joinRoom(client, roomId, createOptions = {}) {
-    let room = getRoom(roomId);
+    let room = roomId == null ? getMainRoom() : getRoom(roomId);
     if (!room) room = createRoom({ id: roomId, ...createOptions });
     return movePlayer(client, room);
 }
+getMainRoom();

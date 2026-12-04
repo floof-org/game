@@ -163,11 +163,11 @@ function applyBiome(s, int) {
     }
 }
 
-export default class Router {    
+export default class Router {
     constructor(state) {
         this.state = state;
     }
-    
+
     static encoder = new TextEncoder();
     static decoder = new TextDecoder();
 
@@ -189,7 +189,7 @@ export default class Router {
             }
         }
 
-        const client = new Client(numericID, userId, isAdmin);
+        const client = new Client(numericID, userId, isAdmin, this.state);
 
         if (this.state.clients.size > 35) {
             client.kick("Lobby is full, create another one");
@@ -236,21 +236,21 @@ export default class Router {
                 this.state.announceRarity = 30;
 
                 // setTimeout(() => {
-                //     this.state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
+                //     state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
 
                 //     setTimeout(() => {
-                //         this.state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
+                //         state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
 
                 //         setTimeout(() => {
-                //             this.state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
-                //             this.state.clients.forEach(c => c.kick("Lobby Closed"));
+                //             state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
+                //             state.clients.forEach(c => c.kick("Lobby Closed"));
 
                 //             setTimeout(() => process.exit(), 1E3);
                 //         }, 60000);
                 //     }, 240000);
                 // }, 1000 * 60 * 60 * 8);
 
-                await initTerrain(this.state.biome);
+                await initTerrain(this.state, this.state.biome);
                 break;
             case "ffa":
                 this.state.isTDM = false;
@@ -261,7 +261,7 @@ export default class Router {
                 this.state.gamemode = GAMEMODES.MMO;
                 this.state.biome = BIOME_TYPES.CRYPT;
                 this.state.mobsExpire = true;
-                await initTerrain(this.state.biome);
+                await initTerrain(this.state, this.state.biome);
                 break;
             case "tdm":
                 this.state.isTDM = true;
@@ -294,7 +294,7 @@ export default class Router {
             "  - Biome: " + BIOME_BACKGROUNDS[message[4]].name,
             "  - Modded: " + (message[2] ? "Yes" : "No"),
             "  - Crafting: " + (message[5] ? "Yes" : "No"),
-            // "  - Admin UUID: " + this.state.secretKey,
+            // "  - Admin UUID: " + state.secretKey,
             "  - Spawn Table: " + (this.state.mobTable ? mobTableIntoChances(this.state.mobTable) : "None")
         ].join("\n"));
     }
