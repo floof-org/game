@@ -1,612 +1,929 @@
-function HTMLifyCode(code) {
-    return code.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;");
+import { getMainRoom, listRooms, roomOfClient, setTickHandler } from "./lib/rooms.js";
+import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
+import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
+import { AIPlayer, Mob, Player } from "./lib/Entity.js";
+import Router from "./lib/Router.js";
+import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
+import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
+import SpatialHashGrid from './lib/SpatialHashGrid.js';
+
+function createWave(state, n) {
+    const output = [];
+
+    if (state.mobTable?.length > 0) {
+        for (let i = 0; i < n; i++) {
+            output.push(state.mobTable[Math.random() * state.mobTable.length | 0]);
+        }
+
+        return output;
+    }
+
+    let hasHole = false,
+        demons = 0,
+        aiPlayers = 0;
+
+    for (let i = 0; i < n; i++) {
+        while (true) {
+            if (Math.random() > .925 && aiPlayers < 3) {
+                aiPlayers++;
+                output.push(-1);
+                break;
+            }
+
+            const index = Math.random() * mobConfigs.length | 0;
+            const name = mobConfigs[index].name.toLowerCase();
+
+            if (mobConfigs[index].isSystem) {
+                continue;
+            }
+
+            if (mobConfigs[index].tiers[0].antHoleSpawns?.length > 0) {
+                if (hasHole) {
+                    continue;
+                }
+
+                hasHole = true;
+            } else if (name.includes("ant") || name.includes("termite") || name.includes("system")) {
+                continue;
+            }
+
+            if (name.includes("queen") && name.includes("egg")) {
+                continue;
+            }
+
+            if (name.includes("shiny") || name.includes("angelic")) {
+                if (Math.random() > .01) {
+                    continue;
+                }
+            }
+
+            if (name.includes("demon")) {
+                if (demons >= n * .125) {
+                    continue;
+                }
+
+                demons++;
+            }
+
+            output.push(index);
+            break;
+        }
+    }
+
+    return output;
 }
 
-const waits = [];
+function getMobIndex(state) {
+    if (state.mobTable?.length > 0) {
+        return state.mobTable[Math.random() * state.mobTable.length | 0];
+    }
 
-function apply(id, language, code) {
-    const element = document.getElementById(id);
-    const codeElement = document.createElement("code");
-    codeElement.innerHTML = HTMLifyCode(code);
-    codeElement.classList.add("language-" + language);
-    element.appendChild(codeElement);
+    let k = 0;
 
-    waits.push(element);
+    while (k++ < 100) {
+        const index = Math.random() * mobConfigs.length | 0;
+        const name = mobConfigs[index].name.toLowerCase();
+
+        if (mobConfigs[index].tiers[0].antHoleSpawns?.length > 0 && Math.random() > .9) {
+            return index;
+        }
+
+        if ((name.includes("ant") || name.includes("termite")) && Math.random() > .2) {
+            continue;
+        }
+
+        if (name.includes("demon") && Math.random() > .995) {
+            return index;
+        }
+
+        if (mobConfigs[index].isSystem) {
+            continue;
+        }
+
+        return index;
+    }
+
+    return 0;
 }
 
-apply("syncPetalIndex", "javascript", `floof.syncPetalIndex("Stinger"); // 4
-floof.syncPetalIndex("something that doesn't exist"); // -1`);
+// Game loop
+function tickRoom(room) {
+    const state = room.state;
+    const startTime = performance.now();
 
-apply("syncMobIndex", "javascript", `floof.syncMobIndex("Bee"); // 2
-floof.syncMobIndex("something that doesn't exist"); // -1`);
+    state.spatialHash.clear();
+    state.viewsSpatialHash.clear();
+    SpatialHashGrid.configure(state.width, state.height);
+    state.entities.forEach(entity => entity.update());
+    state.entities.forEach(entity => { if (entity._AABB) entity.collide() });
 
-apply("syncRarityIndex", "javascript", `floof.syncRarityIndex("Epic"); // 3
-floof.syncRarityIndex("something that doesn't exist"); // -1`);
+    switch (state.gamemode) {
+        case GAMEMODES.FFA:
+        case GAMEMODES.TDM:
+            const oldMapSize = state.width;
+            const newMapSize = 1024 + 32 * 8 * (state.clients.size - 1);
 
-apply("nextAvailableIndices", "javascript", `floof.syncNextAvailablePetalIndex(); // 42
-floof.syncNextAvailableMobIndex(); // 17`);
+            if (oldMapSize !== newMapSize) {
+                state.width = state.height = newMapSize;
+                state.maxMobs = 10 + 2 * (state.clients.size - 1);
 
-apply("help", "javascript", `floof.help();`);
+                state.clients.forEach(client => client.sendRoom());
+            }
+            break;
+        case GAMEMODES.WAVES: {
+            if (state.isWaves && state.livingMobCount <= 0) {
+                state.currentWave++;
+                state.maxMobs = Math.min(64, 6 + 2 * state.currentWave);
+                state.width = state.height = Math.min(1024 + 36 * 2.25 * state.currentWave, Math.pow(128, 2));
 
-apply("asyncResponseTemplate", "json", `{
-    ok: Boolean,
-    message: "did you do it right or why did you fail",
-    data: Object|Array|Number|String
-}`);
+                state.clients.forEach(client => client.sendRoom());
+                const mobIndexes = createWave(state, state.maxMobs);
 
-apply("getPlayersRequest", "javascript", `const players = await floof.getPlayers();`);
+                for (let i = 0; i < state.maxMobs; i++) {
+                    if (mobIndexes[i] === -1) {
+                        new AIPlayer(
+                            state, state.random(),
+                            Math.max(0, getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1)),
+                            state.currentWave
+                        );
+                        continue;
+                    }
 
-apply("getPlayersResponse", "json", `{
-    "ok": true,
-    "message": "Players fetched successfully",
-    "data": [{
-        "uuid": "3f4f317f-9896-44bd-8156-ccb6be8c0b93",
-        "clientID": 1,
-        "username": "guest",
-        "slots": {
-            "primary": [{
-                "index": 0,
-                "rarity": 2,
-                "indexName": "Basic",
-                "rarityName": "Rare"
-            }, {
-                "index": 0,
-                "rarity": 2,
-                "indexName": "Basic",
-                "rarityName": "Rare"
-            }, {
-                "index": 0,
-                "rarity": 2,
-                "indexName": "Basic",
-                "rarityName": "Rare"
-            }, {
-                "index": 0,
-                "rarity": 2,
-                "indexName": "Basic",
-                "rarityName": "Rare"
-            }, {
-                "index": 0,
-                "rarity": 2,
-                "indexName": "Basic",
-                "rarityName": "Rare"
-            }],
-            "secondary": [{
-                "index": 10,
-                "rarity": 0,
-                "indexName": "Bone",
-                "rarityName": "Common"
-            }, null, {
-                "index": 7,
-                "rarity": 0,
-                "indexName": "Cactus",
-                "rarityName": "Common"
-            }, {
-                "index": 20,
-                "rarity": 0,
-                "indexName": "Pollen",
-                "rarityName": "Common"
-            }, {
-                "index": 20,
-                "rarity": 1,
-                "indexName": "Pollen",
-                "rarityName": "Uncommon"
-            }],
-            "highestRarity": 2
-        },
-        "level": {
-            "xp": 8,
-            "level": 3,
-            "progress": 0.1709
-        },
-        "body": {
-            "id": 21,
-            "position": {
-                "x": 175.93368503038386,
-                "y": -351.6682874515918
+                    const mob = new Mob(state, state.random());
+                    mob.define(mobConfigs[mobIndexes[i]], getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1));
+                    state.aliveMobs.push(mob);
+                }
+            }
+        } break;
+        case GAMEMODES.LINE: {
+            const oldW = state.width;
+            const oldH = state.height;
+
+            state.width = 1024 * 16;
+            state.height = 1024 * 4;
+            state.maxMobs = 10 + 2 * (state.clients.size - 1);
+
+            if (oldW !== state.width || oldH !== state.height) {
+                state.clients.forEach(client => client.sendRoom());
+            }
+        } break;
+        case GAMEMODES.MAZE:
+            state.maxMobs = 10;
+            break;
+    }
+
+    if (!state.isWaves && state.livingMobCount < state.maxMobs && Math.random() > .9) {
+        if (state.gamemode === GAMEMODES.MMO) {
+            // No mob spawning in MMO mode until we have proper PvE zones
+        } else if (state.gamemode === GAMEMODES.MAZE) {
+            let cfg = mobConfigs[getMobIndex(state)];
+            const info = state.spawnNearPlayer(cfg);
+            if (info.tile?.spawn !== undefined) {
+                const spawner = state.mapData.mobSpawners.find(spawner => { spawner.id == info.tile?.spawn });
+                if (spawner && spawner.availableMobs.length) {
+                    const spawn = spawner.availableMobs[spawner.availableMobs.length * Math.random() | 0]
+                    cfg = mobConfigs[spawn[0]]
+                    if (spawn[1] !== true) {
+                        info.rarity = Math.min(spawn[1], spawner.maxRarity);
+                    }
+                }
+            }
+            const mob = new Mob(state, info.position);
+            mob.define(cfg, info.rarity);
+
+            if (info.rarity >= state.announceRarity && state.announceRarity > -1) {
+                if (!tiers[info.rarity]) console.error(`Rarity returns undefined: ${info.rarity}`);
+                else state.clients.forEach(c => c.systemMessage(applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!", tiers[info.rarity].color));
+            }
+        } else if (state.isLineMap) {
+            const cfg = mobConfigs[getMobIndex(state)];
+            const info = state.lineMapMobSpawn(cfg);
+            const mob = new Mob(state, info.position);
+            mob.define(cfg, info.rarity);
+        } else {
+            const mob = new Mob(state, state.random());
+            mob.define(mobConfigs[getMobIndex(state)], Mob.TEMPORARY_RANDOM_RARITY());
+        }
+    }
+
+    state.lag.totalTime += performance.now() - startTime;
+    state.lag.ticks++;
+}
+setTickHandler(tickRoom);
+
+let k = 0;
+setInterval(() => {
+    for (const room of listRooms()) {
+        const state = room.state;
+        state.lag.mspt = state.lag.totalTime / Math.max(1, state.lag.ticks);
+        state.lag.fps = state.lag.ticks;
+
+        state.lag.totalTime = 0;
+        state.lag.ticks = 0;
+    }
+
+    // CHANGE THIS
+    if (!Router.isSandbox && ++k % 5 === 0) {
+        // console.log("FPS:", state.lag.fps, "MSPT:", state.lag.mspt.toFixed(2));
+    }
+}, 1000);
+
+// Drops update
+setInterval(() => {
+    for (const room of listRooms()) {
+        const state = room.state;
+        state.drops.forEach(d => d.update());
+        state.lightning.forEach(l => l.update());
+    }
+}, 256);
+
+// World update loop
+setInterval(() => {
+    for (const room of listRooms()) {
+        room.state.clients.forEach(c => c.worldUpdate());
+    }
+}, 1000 / 25);
+
+// Router server through worker through socket
+
+switch (globalThis.environmentName) {
+    case "browser":
+        self.onmessage = async ({ data }) => {
+            switch (data[0]) {
+                case 0x00:
+                    getMainRoom().router.addClient(u8ToU16(data, 1), u8ToString(data, 4), data[3]);
+                    break;
+                case 0x01:
+                    (roomOfClient(u8ToU16(data, 1)) ?? getMainRoom()).router.pipeMessage(u8ToU16(data, 1), new DataView(data.buffer, data.byteOffset + 3, data.byteLength - 3));
+                    break;
+                case 0x02:
+                    (roomOfClient(u8ToU16(data, 1)) ?? getMainRoom()).router.removeClient(u8ToU16(data, 1));
+                    break;
+                case "start":
+                    getMainRoom().router.begin(data);
+                    if (data[2]) new ModdingAPI(getMainRoom().state);
+                    break;
             }
         }
-    }]
-}`);
 
-apply("getMobsRequest", "javascript", `const mobs = await floof.getMobs();`);
-
-apply("getMobsResponse", "json", `{
-    "ok": true,
-    "message": "Mobs fetched successfully",
-    "data": [{
-        "id": 2,
-        "index": 3,
-        "rarity": 0,
-        "indexName": "Spider",
-        "rarityName": "Common",
-        "position": {
-            "x": -40.52584171108902,
-            "y": -95.4858263836243
+        getMainRoom().router.postMessage = data => self.postMessage(data);
+        break;
+    case "node":
+        throw new Error("Node environment not supported");
+    case "bun": {
+        if (Bun.env.ENV_DONE !== "true") {
+            await Bun.write("./.env", [
+                "ENV_DONE=false",
+                "ROUTING_SERVER=https://routing.supercord.dev",
+                "GAME_NAME=dedicated lobby",
+                "MODDED=false",
+                "GAMEMODE=maze",
+                `SECRET=${Array.from(crypto.getRandomValues(new Uint8Array(24))).map(e => e.toString(16).padStart(2, "0")).join("")}`,
+                "ADMIN_KEYS=devkey,devkey2",
+                "BIOME=0",
+                "HOST=dedicated.floof.supercord.dev",
+                "PORT=3005",
+                "TLS_DIRECTORY=false"
+            ].join("\n"));
+            console.warn("Please fill out the .env file with the correct values. Set ENV_DONE to 'true' when done.");
+            process.exit();
         }
-    }, {
-        "id": 3,
-        "index": 6,
-        "rarity": 0,
-        "indexName": "Roach",
-        "rarityName": "Common",
-        "position": {
-            "x": -28.068029594052902,
-            "y": -342.3576587417483
+
+        if (Bun.env.MODDED !== "true" && Bun.env.MODDED !== "false") {
+            console.error("MODDED must be 'true' or 'false'");
+            process.exit();
         }
-    }, {
-        "id": 5,
-        "index": 0,
-        "rarity": 0,
-        "indexName": "Ladybug",
-        "rarityName": "Common",
-        "position": {
-            "x": 174.24373963651712,
-            "y": 9.697125856823213
+
+        if (!["ffa", "tdm", "waves", "line", "maze", "mmo"].includes(Bun.env.GAMEMODE)) {
+            console.error("GAMEMODE must be 'ffa', 'tdm', 'waves', 'line', 'maze', or 'mmo'");
+            process.exit();
         }
-    }, {
-        "id": 8,
-        "index": 4,
-        "rarity": 0,
-        "indexName": "Beetle",
-        "rarityName": "Common",
-        "position": {
-            "x": -186.62759176657633,
-            "y": 420.0208018087663
+
+        if (!/^[0-9a-f]{48}$/i.test(Bun.env.SECRET)) {
+            console.error("SECRET must be a 48 character hex string");
+            process.exit();
         }
-    }, {
-        "id": 10,
-        "index": 0,
-        "rarity": 2,
-        "indexName": "Ladybug",
-        "rarityName": "Rare",
-        "position": {
-            "x": -370.51889782073056,
-            "y": 419.2796338071397
+
+        if (!Bun.env.ADMIN_KEYS.split(",").every(e => typeof e === "string")) {
+            console.error("ADMIN_KEYS must be a comma separated list of strings");
+            process.exit();
         }
-    }, {
-        "id": 13,
-        "index": 3,
-        "rarity": 2,
-        "indexName": "Spider",
-        "rarityName": "Rare",
-        "position": {
-            "x": -187.88140002608478,
-            "y": 287.53151727329697
+
+        if (Bun.env.BIOME == -1) {
+            console.log("BIOME is set to -1, selecting random biome");
+            Bun.env.BIOME = isHalloween ? BIOME_TYPES.HALLOWEEN : (Math.random() * 8 | 0);
         }
-    }, {
-        "id": 15,
-        "index": 3,
-        "rarity": 2,
-        "indexName": "Spider",
-        "rarityName": "Rare",
-        "position": {
-            "x": 24.383916208695847,
-            "y": 78.48064371951968
+
+        const keys = Bun.env.ADMIN_KEYS.split(",").filter(e => e.length > 3);
+
+        let bunSocketID = 1;
+        const bunSendMap = new Map();
+        const ipCounts = new Map();
+        const server = Bun.serve({
+            async fetch(req) {
+                const cookie = req.headers.get('cookie');
+                const userId = await fetch(`${process.env.AUTH_SERVER}/api/user/id`, { headers: { cookie } }).then(response => response.json());
+                if (userId?.error) return new Response(":(");
+                const ip = server.requestIP(req);
+                if (!ip?.address) return new Response(":(");
+
+                const success = server.upgrade(req, {
+                    data: {
+                        socketID: bunSocketID++,
+                        searchParams: new URLSearchParams(req.url.split("?").slice(1).join("?")),
+                        begin: performance.now(),
+                        ip: ip.address,
+                        userId
+                    }
+                });
+
+                if (success) return undefined;
+                return new Response("Hello world");
+            },
+
+            websocket: {
+                perMessageDeflate: true,
+                async open(socket) {
+                    socket.binaryType = "arraybuffer";
+                    const client = getMainRoom().router.addClient(socket.data.socketID, socket.data.userId, keys.includes(socket.data.searchParams.get("clientKey")));
+
+                    if (client) {
+                        bunSendMap.set(socket.data.socketID, socket);
+                        let ct = (ipCounts.get(socket.data.ip) ?? 0) + 1;
+                        if (ct > 100) return client.kick("Too many connections from this IP");
+                        ipCounts.set(socket.data.ip, ct);
+                    } else socket.close(4001, "Rejected");
+                },
+
+                close(socket) {
+                    (roomOfClient(socket.data.socketID) ?? getMainRoom()).router.removeClient(socket.data.socketID);
+                    bunSendMap.delete(socket.data.socketID);
+
+                    if (lobbySocket.readyState === WebSocket.OPEN && socket.data.searchParams.has("analytics")) {
+                        lobbySocket.send(new Uint8Array([ROUTER_PACKET_TYPES.ANALYTICS_DATA, ...stringToU8(socket.data.searchParams.get("analytics")), ...stringToU8((performance.now() - socket.data.begin).toFixed(2))]));
+                    }
+
+                    let ct = (ipCounts.get(socket.data.ip) ?? 0) - 1;
+
+                    if (ct <= 0) {
+                        ipCounts.delete(socket.data.ip);
+                    } else {
+                        ipCounts.set(socket.data.ip, ct);
+                    }
+                },
+
+                message(socket, data) {
+                    if (typeof data === "string") {
+                        return;
+                    }
+
+                    (roomOfClient(socket.data.socketID) ?? getMainRoom()).router.pipeMessage(socket.data.socketID, new DataView(data));
+                }
+            },
+
+            port: +Bun.env.DEDICATED_LOBBY_PORT,
+            tls: Bun.env.TLS_DIRECTORY !== "false" ? {
+                key: Bun.file(`${Bun.env.TLS_DIRECTORY}/privkey.pem`),
+                cert: Bun.file(`${Bun.env.TLS_DIRECTORY}/fullchain.pem`)
+            } : undefined
+        });
+
+        const timezone = -Math.floor(new Date().getTimezoneOffset() / 60);
+
+        const lobbySocket = new WebSocket(`${Bun.env.ROUTING_SERVER.replace('http', 'ws')}/ws/lobby?gameName=${Bun.env.GAME_NAME}&isModded=${Bun.env.MODDED == "true" ? "yes" : "no"}&gamemode=${Bun.env.GAMEMODE}&secretKey=${Bun.env.SECRET}&isPrivate=no&biome=${Bun.env.BIOME}&directConnect=${Bun.env.HOST},${timezone}&analytics=${ANALYTICS_DATA}`, {
+            origin: Bun.env.HOST,
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36"
+            }
+        });
+
+        lobbySocket.binaryType = "arraybuffer";
+
+        const wait = [];
+
+        lobbySocket.onopen = () => {
+            console.log("Connected to server");
+            getMainRoom().router.begin(["start", Bun.env.GAMEMODE, Bun.env.MODDED == "true", crypto.randomUUID(), +Bun.env.BIOME, Bun.env.CRAFTING == "true"]);
+
+            lobbySocket.onmessage = event => {
+                const data = new Uint8Array(event.data);
+
+                if (data[0] === 255) {
+                    const ok = data[1] === 1;
+
+                    if (!ok) throw new Error("Request rejected by server");
+
+                    console.log("Lobby Verified", new TextDecoder().decode(data.slice(2, -1)));
+                    return;
+                }
+            }
+
+            wait.forEach(fn => fn());
         }
-    }, {
-        "id": 16,
-        "index": 4,
-        "rarity": 0,
-        "indexName": "Beetle",
-        "rarityName": "Common",
-        "position": {
-            "x": 163.06685331837113,
-            "y": -311.74400329426703
+
+        lobbySocket.onclose = () => {
+            console.log("Disconnected from server");
+
+            for (const room of listRooms()) room.state.clients.forEach(c => c.kick("Connection to lobby server lost"));
+            setTimeout(() => process.exit(), 1000);
         }
-    }]
-}`);
 
-apply("spawnMobRequest", "javascript", `const mob = await floof.spawnMob(6, 3); // With direct numbers
-const mob = await floof.spawnMob(floof.syncPetalIndex("Roach"), floof.syncRarityIndex("Epic")); // With petal and rarity names
-const mob = await floof.spawnMob("Roach", "Epic"); // With petal and rarity names`);
-
-apply("spawnMobResponse", "json", `{
-    "ok": true,
-    "message": "Mob spawned successfully",
-    "data": {
-        "id": 14,
-        "index": 6,
-        "rarity": 3,
-        "indexName": "Roach",
-        "rarityName": "Epic",
-        "position": {
-            "x": -56.68164204262098,
-            "y": 396.59460488905347
-        }
-    }
-}`);
-
-apply("spawnAIFlowerRequest", "javascript", `const flower = await floof.spawnAIPlayer(3, 25)`);
-
-apply("spawnAIFlowerResponse", "json", `{
-    "ok": true,
-    "message": "AI Flower spawned successfully",
-    "data": {
-        "id": 280,
-        "level": 25,
-        "highestRarity": 2,
-        "position": {
-            "x": -5653.70581523381,
-            "y": -846.0383555133021
-        }
-    }
-}`);
-
-apply("getRoomInfoRequest", "javascript", `const roomInfo = await floof.getRoomInfo();`);
-
-apply("getRoomInfoResponse", "json", `{
-    "ok": true,
-    "message": "Room info fetched successfully",
-    "data": {
-        "dynamic": false,
-        "width": 16384,
-        "height": 4096,
-        "mobCount": 10
-    }
-}`);
-
-apply("setRoomInfoRequest", "javascript", `const roomInfo = await floof.setRoomInfo(true); // Make the map dynamically resize
-const roomInfo = await floof.setRoomInfo(false, 32 * 32, 32 * 128, 64, 0); // Set the map size to a larger rectangle with 64 mobs`);
-
-apply("setRoomInfoResponse", "json", `{
-    "ok": true,
-    "message": "Room info set successfully",
-    "data": {
-        "dynamic": false,
-        "width": 1024,
-        "height": 4096,
-        "mobCount": 64,
-        "wave": -1
-    }
-}`);
-
-apply("getPetalInfoRequest", "javascript", `const petalInfo = await floof.getPetalInfo("Lightning");`);
-
-apply("getPetalInfoResponse", "json", `{
-    "ok": true,
-    "message": "Petal info fetched successfully",
-    "data": <PetalConfig:Lightning>
-}`);
-
-apply("addCustomPetalStructure", "javascript", `class PetalConfig {
-    // (name: string, cooldown: int, health: float, damage: float)
-    // Cooldown is in ticks, 22 ticks = 1 second
-    constructor(name, cooldown, health, damage) {}
-
-    // (name: string)
-    setName(name) {}
-
-    // (description: string)
-    setDescription(description) {}
-
-    // (cooldown: int)
-    // Cooldown is in ticks, 22 ticks = 1 second
-    setCooldown(cooldown) {}
-
-    // (health: float)
-    setHealth(health) {}
-
-    // (damage: float)
-    setDamage(damage) {}
-
-    // (sizeRatio: float)
-    // This is multiplicatively applied to the size of the petal
-    setSize(sizeRatio) {}
-
-    // (count: int|int[], clumps: bool)
-    // You can provide an array of integers for count, or just provide one integer
-    setMulti(count, clumps) {}
-
-    // (customDrawing: Drawing)
-    // Drawing is a class that you can use to create custom drawings,
-    // you must provide an instance of the Drawing class to this function
-    setDrawing(customDrawing) {}
-
-    // (extraRadians: float)
-    setExtraRadians(extraRadians) {}
-
-    // (extraHealth: float)
-    // This will automatically scale to each tier
-    setExtraHealth(extraHealth) {}
-
-    // (constantHeal: float, healsInDefense: bool)
-    // This will automatically scale to each tier
-    // If you don't provide healsInDefense, it will default to false
-    setConstantHeal(constantHeal, healsInDefense) {}
-
-    // (wingMovement: bool)
-    setWingMovement(wingMovement) {}
-
-    // (damageReduction: float)
-    // This will automatically scale to each tier
-    setDamageReduction(damageReduction) {}
-
-    // (speedMultiplier: float)
-    // This will automatically scale to each tier
-    setSpeedMultiplier(speedMultiplier) {}
-
-    // (extraSize)
-    // This will automatically scale to each tier
-    // This is additively applied to the size of the flower
-    setSizeMultiplier(sizeMultiplier) {}
-
-    // (launchedSpeed: float, launchedRange: float)
-    // This will make the petal launchable
-    // If the launchedSpeed is 0, the petal will stand still
-    setLaunchable(launchedSpeed, launchedRange) {}
-
-    // (healing: float)
-    // This will automatically scale to each tier
-    // This is the rose-type healing
-    setHealing(healing) {}
-
-    // (yinYangMovement: bool)
-    setYinYangMovement(yinYangMovement) {}
-
-    // (speedMultiplier: float, duration: float)
-    // The speed multipliier will be applied to the enemy for the duration (in seconds)
-    setEnemySpeedMultiplier(speedMultiplier, duration) {}
-
-    // (damage: float, duration: float)
-    // This will automatically scale to each tier
-    // The scaled damage will be applied to the enemy for the duration (in seconds)
-    setPoison(poisonDamage, duration) {}
-
-    // (shootIndex: int)
-    // shootIndex must be the index of a prior existing petal
-    // Shooting will occur on "fire" input and will kill the petal after shooting the shootIndex petal
-    setShootOut(shootIndex) {}
-
-    // (extraRange: float)
-    // This will automatically scale to each tier
-    // This is additively applied to the petal range of the player
-    setExtraRange(extraRange) {}
-
-    // (wearable: bool)
-    // You should also setMulti(0, false) with this to remove gaps in the petal ring
-    setWearable(wearable) {}
-
-    // (index: int, rarity: int|int[], timer: int)
-    // The index must be a valid mob index
-    // The rarity may be an array of rarities, or just one rarity index
-    // The timer is in ticks, 22 ticks = 1 second
-    setSpawnable(index, rarity, timer) {}
-
-    // (extraVision: float)
-    // This will automatically scale to each tier
-    // This is additively applied to the vision of the player
-    setExtraVision(extraVision) {}
-
-    // (index: int, count: int)
-    // The index must be a valid petal index
-    // The count is the number of splits that will occur
-    setSplits(index, count) {}
-
-    // (cooldown: int, range: float, heal: float)
-    // Cooldown is in ticks, 22 ticks = 1 second
-    // Range and heal will automatically scale to each tier
-    // This will heal teammates and yourself within range
-    setHealSpit(cooldown, range, heal) {}
-
-    // (cooldown: int, range: float, damage: float, poison: { damage: float, duration: float }, speedDebuff: { multiplier: float, duration: float })
-    // Cooldown is in ticks, 22 ticks = 1 second
-    // range, damage, poison.damage, and speedDebuff.multiplier will automatically scale to each tier
-    // poison.duration and speedDebuff.duration are in seconds, but also increase with tier
-    setPentagramAbility(cooldown, range, damage, poison, speedDebuff) {}
-
-    // (bounces: int|int[], range: float, damage: float)
-    // Bounces may be an array of integers, or just one integer
-    // This will automatically scale range and damage to each tier
-    setLightning(bounces, range, damage) {}
-
-    // (extraPickupRange: float)
-    // This will automatically scale to each tier
-    setExtraPickupRange(extraPickupRange) {}
-
-    // (damageReflection: float)
-    // This will automatically scale to each tier
-    // damageReflection is a percentage of the damage inflicted
-    setDamageReflection(damageReflection) {}
-
-    // (attractsLightning: bool)
-    setAttractsLightning(attractsLightning) {}
-
-    // (density: float)
-    // This will automatically scale to each tier
-    setDensity(density) {}
-
-    // (healthRegain: float)
-    // This will automatically scale to each tier
-    setDeathDefying(healthRegain) {}
-
-    // (phases: bool)
-    setPhases(phases) {}
-
-    // (maxDamage: float|float[], period: int|int[])
-    // If maxDamage is not an array, it will scale to each tier
-    setAbsorbsDamage(maxDamage, period) {}
-
-    // (canPlaceDown: bool)
-    setPlaceDown(canPlaceDown) {}
-
-    // (shield: float|float[])
-    setShield(shield) {}
-
-    // (length: float|float[], delay: int|int[])
-    // Delay is in ticks
-    setBoost(length, delay) {}
-
-    // (healBack: float|float[])
-    // This will automatically scale to each tier if it is not an array
-    setHealBack(healBack) {}
-
-    // (attractsAggro: bool)
-    setAttractsAggro(attractsAggro) {}
-
-    // (lighting: int)
-    // Used for adding lighting radius in the halloween mode darkness
-    setLighting(lighting) {}
-}
-    
-class Drawing {
-    constructor() {}
-
-    // (action: string, ...args: any[])
-    // The action is a string that represents a drawing action
-    // The args are the arguments for the action
-    // For all except the ones listed below, the args are the same as their HTML Canvas counterparts
-    addAction(action, ...args) {}
-
-    // Specific actions
-    // circle: x, y, radius
-    // rect: x, y, width, height
-    // text: x, y, size, textString
-    // line: x1, y1, x2, y2
-    // stroke: color, lineWidth
-    // fill: color
-    // paint: color, lineWidth
-    // polygon: sides, radius, rotation
-    // spikeBall: sides, radius, rotation
-    // dipPolygon: sides, radius, dipMult
-    // opacity: opacity
-    // blur: color, strength
-    // noBlur
-}`);
-
-apply("addCustomPetalRequest", "javascript", `const cfg = new floof.PetalConfig("My 1st Custom", 23, 10, 10);
-cfg.setSize(2);
-cfg.setMulti(4, true);
-cfg.setDrawing(new floof.Drawing().addAction("circle", 0, 0, 1).addAction("fill", "#55CACA"));
-const petalRes = await floof.createCustomPetal(cfg);`);
-
-apply("addCustomPetalResponse", "json", `{
-    "ok": true,
-    "message": "Custom petal created successfully",
-    "data": <PetalConfig:My 1st Custom>
-}`);
-
-apply("editCustomPetalRequest", "javascript", `const cfg = (await floof.getPetalInfo("Lightning")).data;
-cfg.setDamage(1);
-cfg.setMulti(5, false);
-const petalRes = await floof.editCustomPetal(cfg);`);
-
-apply("editCustomPetalResponse", "json", `{
-    "ok": true,
-    "message": "Custom petal edited successfully",
-    "data": <PetalConfig:Lightning>
-}`);
-
-apply("deletePetalRequest", "javascript", `const petalRes = await floof.deletePetal("My 1st Custom");`);
-
-apply("setSlotRequest", "javascript", `const slot = await floof.setSlot(1, 1, 3, 4); // Set the 2nd slot of the 1st player to a Legendary Heavy
-const slot = await floof.setSlot(1, 1, "Heavy", "Legendary"); // With petal and rarity names`);
-
-apply("setSlotResponse", "json", `{
-    "ok": true,
-    "message": "Slot set successfully",
-    "data": {
-        "clientID": 1,
-        "slotIndex": 1,
-        "petalIndex": 3,
-        "rarity": 4,
-        "indexName": "Heavy",
-        "rarityName": "Legendary"
-    }
-}`);
-
-apply("setSlotAmountRequest", "javascript", `const player = await floof.setSlotAmount(1, 10); // Set the amount of slots of the 1st player to 10`);
-
-apply("setSlotAmountResponse", "json", `{
-    "ok": true,
-    "message": "Slot amount set successfully",
-    "data": {
-        "clientID": 1,
-        "body": {
-            "id": 4,
-            "slots": [{
-                "index": 0,
-                "rarity": 1,
-                "indexName": "Basic",
-                "rarityName": "Uncommon"
-            }, {
-                "index": 1,
-                "rarity": 1,
-                "indexName": "Light",
-                "rarityName": "Uncommon"
-            }, {
-                "index": 2,
-                "rarity": 2,
-                "indexName": "Faster",
-                "rarityName": "Rare"
-            }, {
-                "index": 3,
-                "rarity": 2,
-                "indexName": "Heavy",
-                "rarityName": "Rare"
-            }, {
-                "index": 4,
-                "rarity": 1,
-                "indexName": "Stinger",
-                "rarityName": "Uncommon"
-            }, {
-                "index": 5,
-                "rarity": 2,
-                "indexName": "Rice",
-                "rarityName": "Rare"
-            }, {
-                "index": 6,
-                "rarity": 2,
-                "indexName": "Rock",
-                "rarityName": "Rare"
-            }, {
-                "index": 7,
-                "rarity": 2,
-                "indexName": "Cactus",
-                "rarityName": "Rare"
-            }, {
-                "index": 8,
-                "rarity": 2,
-                "indexName": "Leaf",
-                "rarityName": "Rare"
-            }, {
-                "index": 9,
-                "rarity": 2,
-                "indexName": "Wing",
-                "rarityName": "Rare"
-            }],
-            "position": {
-                "x": -82.15935779354982,
-                "y": -85.6559851709967
+        getMainRoom().router.postMessage = u8 => {
+            switch (u8[0]) {
+                case ROUTER_PACKET_TYPES.PIPE_PACKET:
+                    const sock = bunSendMap.get(u8ToU16(u8, 1));
+
+                    if (sock != null && sock.readyState === WebSocket.OPEN) {
+                        sock.send(u8.slice(3));
+                    }
+                    break;
+                case ROUTER_PACKET_TYPES.CLOSE_CLIENT:
+                    bunSendMap.get(u8ToU16(u8, 1))?.close();
+                    break;
+                default:
+                    if (lobbySocket.readyState === WebSocket.OPEN) {
+                        lobbySocket.send(u8);
+                        console.log(`Lobby ready state: ${lobbySocket.readyState}`)
+                    } else {
+                        console.log(`Lobby ready state: Closed.`)
+                        wait.push(() => lobbySocket.send(u8));
+                    }
+                    break;
             }
         }
-    }
-}`);
-
-apply("quicklySetSlots", "javascript", `// Traditional .then() promise method
-floof.setSlotAmount(1, 10).then(res => {
-    if (!res.ok) {
-        console.log(res.message);
-        return;
-    }
-
-    for (let i = 0; i < 10; i ++) {
-        floof.setSlot(1, i, i, i);
-    }
-});
-
-// Modern async/await method
-const res = await floof.setSlotAmount(1, 10);
-if (!res.ok) {
-    console.log(res.message);
-    return;
+    } break;
+    default:
+        throw new Error("Invalid environment");
 }
 
-for (let i = 0; i < 10; i ++) {
-    floof.setSlot(1, i, i, i);
-}`);
+let hasDoneItBefore = false;
+function sendMockups(state) {
+    state.router.postMessage(new Uint8Array([0x02, ...stringToU8(JSON.stringify(encodeEverything(tiers, petalConfigs, mobConfigs)))]));
 
-document.addEventListener("DOMContentLoaded", () => {
-    waits.forEach(element => {
-        hljs.highlightElement(element);
-    });
-});
+    if (hasDoneItBefore) {
+        setTimeout(() => state.clients.forEach(c => c.talk(CLIENT_BOUND.UPDATE_ASSETS)), 250);
+    }
+
+    hasDoneItBefore = true;
+}
+
+sendMockups(getMainRoom().state);
+
+class ModdingAPI {
+    static TRANSFERRABLE_TYPES = {
+        PetalConfig: 0,
+        MobConfig: 1
+    };
+
+    static assignTransferrableType(obj, type) {
+        let output;
+
+        switch (type) {
+            case ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig:
+                output = Object.assign(new PetalConfig("", 0, 0, 0), structuredClone(obj));
+
+                for (const key in obj) {
+                    const value = structuredClone(obj[key]);
+
+                    switch (key) {
+                        case "drawing":
+                            output.drawing = Object.assign(new Drawing(), value);
+                            break;
+                        case "tiers":
+                            for (let i = 0; i < value.length; i++) {
+                                output.tiers[i] = Object.assign(new PetalTier(0, 0, 0), value[i]);
+                            }
+                    }
+                }
+                break;
+        }
+
+        return output;
+    }
+
+    /** @type {BroadcastChannel|null} */
+    #channel = null;
+
+    constructor(state) {
+        this.state = state;
+        this.#channel = new BroadcastChannel("floofModdingAPI");
+        this.#channel.onmessage = e => this.parseModdingAPICommand(e.data);
+    }
+
+    floofModdingResponse(jobID, ok, message, data = null, transferrableType = null) {
+        this.#channel.postMessage([jobID, {
+            ok: ok,
+            message: message,
+            data: data
+        }, transferrableType]);
+    }
+
+    validateArg(jobID, name, arg, type, minMax) {
+        if (typeof arg !== type) {
+            this.floofModdingResponse(jobID, false, `Argument ${name} must be of type ${type}`);
+            return false;
+        }
+
+        if (minMax) {
+            if (arg < minMax[0] || arg > minMax[1]) {
+                this.floofModdingResponse(jobID, false, `Argument ${name} must be between ${minMax[0]} and ${minMax[1]}`);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    parseModdingAPICommand(data) {
+        const [jobID, functionName, ...args] = data;
+
+        switch (functionName) {
+            case "spawnMob": {
+                if (args.length !== 2) {
+                    this.floofModdingResponse(jobID, false, "spawnMob(index, rarity) requires 2 arguments!");
+                    return;
+                }
+
+                if (!this.validateArg(jobID, "index", args[0], "number", [0, mobConfigs.length - 1]) || !this.validateArg(jobID, "rarity", args[1], "number", [0, tiers.length - 1])) {
+                    return;
+                }
+
+                const mob = new Mob(this.state, this.state.random());
+                mob.define(mobConfigs[args[0]], args[1]);
+                this.floofModdingResponse(jobID, true, "Mob spawned successfully", {
+                    id: mob.id,
+                    index: mob.index,
+                    rarity: mob.rarity,
+                    indexName: mobConfigs[mob.index].name,
+                    rarityName: tiers[mob.rarity].name,
+                    position: {
+                        x: mob.x,
+                        y: mob.y
+                    }
+                });
+                if (this.state.isWaves) {
+                    this.state.aliveMobs.push(mob)
+                    this.state.maxMobs++
+                }
+            } break;
+            case "setRoomInfo":
+                if (args.length < 1 || args.length > 5) {
+                    this.floofModdingResponse(jobID, false, "setRoomInfo(dynamic, width*, height*, mobCount*, currentWave*) requires 1 argument, has 4 extra optional arguments!");
+                    return;
+                }
+
+                if (!this.validateArg(jobID, "dynamic", args[0], "boolean")) {
+                    return;
+                }
+
+                if (args[0] === true) {
+                    if (args.length !== 1) {
+                        this.floofModdingResponse(jobID, false, "setRoomInfo(true) requires no extra arguments!");
+                        return;
+                    }
+                } else {
+                    if (
+                        !this.validateArg(jobID, "width", args[1], "number", [32 * 8, 32 * 4096]) ||
+                        !this.validateArg(jobID, "height", args[2], "number", [32 * 8, 32 * 4096]) ||
+                        !this.validateArg(jobID, "mobCount", args[3], "number", [0, 4096]) ||
+                        !this.validateArg(jobID, "currentWave", args[4], "number", [0, 4096])
+                    ) {
+                        return;
+                    }
+                }
+
+                this.state.dynamicRoom = args[0];
+
+                if (!this.state.dynamicRoom) {
+                    this.state.width = args[1];
+                    this.state.height = args[2];
+                    this.state.maxMobs = args[3];
+                    this.state.currentWave = args[4] - 1
+                    this.state.livingMobCount = 0
+                }
+
+                this.state.clients.forEach(client => client.sendRoom());
+
+                this.floofModdingResponse(jobID, true, "Room info set successfully", {
+                    dynamic: this.state.dynamicRoom,
+                    width: this.state.width,
+                    height: this.state.height,
+                    mobCount: this.state.maxMobs,
+                    wave: this.state.currentWave
+                });
+                break;
+            case "getRoomInfo":
+                if (args.length !== 0) {
+                    this.floofModdingResponse(jobID, false, "getRoomInfo() requires 0 arguments!");
+                    return;
+                }
+
+                this.floofModdingResponse(jobID, true, "Room info fetched successfully", {
+                    dynamic: this.state.dynamicRoom,
+                    width: this.state.width,
+                    height: this.state.height,
+                    mobCount: this.state.maxMobs,
+                    wave: this.state.wave
+                });
+                break;
+            case "getPlayers":
+                if (args.length !== 0) {
+                    this.floofModdingResponse(jobID, false, "getPlayers() requires 0 arguments!");
+                    return;
+                }
+
+                const players = [];
+
+                this.state.clients.forEach(client => {
+                    players.push({
+                        clientID: client.id,
+                        username: client.username,
+                        slots: {
+                            primary: client.slots.map(slot => ({
+                                index: slot.id,
+                                rarity: slot.rarity,
+                                indexName: petalConfigs[slot.id].name,
+                                rarityName: tiers[slot.rarity].name
+                            })),
+                            secondary: client.secondarySlots.map(slot => slot ? ({
+                                index: slot.id,
+                                rarity: slot.rarity,
+                                indexName: petalConfigs[slot.id].name,
+                                rarityName: tiers[slot.rarity].name
+                            }) : null),
+                            highestRarity: client.highestRarity
+                        },
+                        level: {
+                            xp: Math.round(client.xp),
+                            level: client.level,
+                            progress: +client.levelProgress.toFixed(4)
+                        },
+                        body: client.body ? {
+                            id: client.body.id,
+                            position: {
+                                x: client.body.x,
+                                y: client.body.y
+                            }
+                        } : null
+                    });
+                });
+
+                this.floofModdingResponse(jobID, true, "Players fetched successfully", players);
+                break;
+            case "getMobs":
+                if (args.length !== 0) {
+                    this.floofModdingResponse(jobID, false, "getMobs() requires 0 arguments!");
+                    return;
+                }
+
+                const mobs = [];
+
+                this.state.entities.forEach(entity => {
+                    if (entity.type === ENTITY_TYPES.MOB) {
+                        mobs.push({
+                            id: entity.id,
+                            index: entity.index,
+                            rarity: entity.rarity,
+                            indexName: mobConfigs[entity.index].name,
+                            rarityName: tiers[entity.rarity].name,
+                            position: {
+                                x: entity.x,
+                                y: entity.y
+                            }
+                        });
+                    }
+                });
+
+                this.floofModdingResponse(jobID, true, "Mobs fetched successfully", mobs);
+                break;
+            case "getPetalInfo": {
+                if (args.length !== 1) {
+                    this.floofModdingResponse(jobID, false, "getPetalInfo(index) requires 1 argument!");
+                    return;
+                }
+
+                if (!this.validateArg(jobID, "index", args[0], "number", [0, petalConfigs.length - 1])) {
+                    return;
+                }
+
+                this.floofModdingResponse(jobID, true, "Petal info fetched successfully", petalConfigs[args[0]], ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
+            } break;
+            case "createCustomPetal": {
+                if (args.length !== 1) {
+                    this.floofModdingResponse(jobID, false, "createCustomPetal(options) requires 1 argument!");
+                    return;
+                }
+
+                const options = args[0];
+                if (options.drawing) {
+                    options.drawing = Drawing.fromString(options.drawing);
+                }
+
+                options.id = petalConfigs.length;
+
+                petalConfigs.push(ModdingAPI.assignTransferrableType(options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig));
+
+                sendMockups(this.state);
+
+                this.floofModdingResponse(jobID, true, "Custom petal created successfully", options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
+            } break;
+            case "editPetal": {
+                if (args.length !== 1) {
+                    this.floofModdingResponse(jobID, false, "editPetal(options) requires 1 argument!");
+                    return;
+                }
+
+                if (petalConfigs[args[0].id] == null) {
+                    this.floofModdingResponse(jobID, false, "Petal does not exist");
+                    return;
+                }
+
+                const options = args[0];
+                if (options.drawing) {
+                    options.drawing = Drawing.fromString(options.drawing);
+                }
+
+                petalConfigs[options.id] = ModdingAPI.assignTransferrableType(options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
+
+                sendMockups(this.state);
+
+                this.state.entities.forEach(e => {
+                    if (e.type !== ENTITY_TYPES.PLAYER) {
+                        return;
+                    }
+
+                    /** @type {Player} */
+                    const player = e;
+
+                    player.petalSlots.forEach(slot => {
+                        if (slot.config.id === options.id) {
+                            slot.destroy();
+                            slot.define(petalConfigs[options.id], slot.rarity);
+                        }
+                    });
+                });
+
+                this.floofModdingResponse(jobID, true, "Petal edited successfully", options, ModdingAPI.TRANSFERRABLE_TYPES.PetalConfig);
+            } break;
+            case "setSlot": {
+                if (args.length !== 4) {
+                    this.floofModdingResponse(jobID, false, "setSlot(clientID, slotID, index, rarity) requires 4 arguments!");
+                    return;
+                }
+
+                if (
+                    !this.validateArg(jobID, "clientID", args[0], "number") ||
+                    !this.validateArg(jobID, "slotID", args[1], "number") ||
+                    !this.validateArg(jobID, "index", args[2], "number", [0, petalConfigs.length - 1]) ||
+                    !this.validateArg(jobID, "rarity", args[3], "number", [0, tiers.length - 1])
+                ) {
+                    return;
+                }
+
+                const client = this.state.clients.get(args[0]);
+
+                if (!client) {
+                    this.floofModdingResponse(jobID, false, "Client not found. Try to fetch the players and find the client ID you need");
+                    return;
+                }
+
+                if (!client.body) {
+                    this.floofModdingResponse(jobID, false, "Client does not have a body");
+                    return;
+                }
+
+                if (args[1] < 0 || args[1] >= client.body.petalSlots.length) {
+                    this.floofModdingResponse(jobID, false, `Slot ${args[1]} does not exist`);
+                    return;
+                }
+
+                client.slots[args[1]].id = args[2];
+                client.slots[args[1]].rarity = args[3];
+                client.body.setSlot(args[1], args[2], args[3]);
+
+                this.floofModdingResponse(jobID, true, "Slot set successfully", {
+                    clientID: client.id,
+                    slotIndex: args[1],
+                    petalIndex: args[2],
+                    rarity: args[3],
+                    indexName: petalConfigs[args[2]].name,
+                    rarityName: tiers[args[3]].name
+                });
+            } break;
+            case "deletePetal": {
+                if (args.length !== 1) {
+                    this.floofModdingResponse(jobID, false, "deletePetal(index) requires 1 argument!");
+                    return;
+                }
+
+                if (!this.validateArg(jobID, "index", args[0], "number", [0, petalConfigs.length - 1])) {
+                    return;
+                }
+
+                if (args[0] < DEFAULT_PETAL_COUNT) {
+                    petalConfigs[args[0]] = new PetalConfig("Deleted Petal", 0, 0, 0);
+                } else {
+                    petalConfigs.splice(args[0], 1);
+                }
+
+                for (let i = 0; i < petalConfigs.length; i++) {
+                    petalConfigs[i].id = i;
+                }
+
+                PetalConfig.idAccumulator = petalConfigs.length;
+
+                this.state.entities.forEach(e => {
+                    if (e.type !== ENTITY_TYPES.PLAYER) {
+                        return;
+                    }
+
+                    /** @type {Player} */
+                    const player = e;
+
+                    player.petalSlots.forEach(slot => {
+                        if (slot.config.id === args[0]) {
+                            slot.destroy();
+                            slot.define(petalConfigs[0], slot.rarity);
+                        }
+                    });
+                });
+
+                sendMockups(this.state);
+
+                this.floofModdingResponse(jobID, true, "Petal deleted successfully", {
+                    index: args[0]
+                });
+            } break;
+            case "setSlotAmount": {
+                if (args.length !== 2) {
+                    this.floofModdingResponse(jobID, false, "setSlotAmount(clientID, amount) requires 2 arguments!");
+                    return;
+                }
+
+                if (
+                    !this.validateArg(jobID, "clientID", args[0], "number") ||
+                    !this.validateArg(jobID, "amount", args[1], "number", [1, 10])
+                ) {
+                    return;
+                }
+
+                const client = this.state.clients.get(args[0]);
+
+                if (!client) {
+                    this.floofModdingResponse(jobID, false, "Client not found. Try to fetch the players and find the client ID you need");
+                    return;
+                }
+
+                if (!client.body) {
+                    this.floofModdingResponse(jobID, false, "Client does not have a body");
+                    return;
+                }
+
+                client.body.initSlots(args[1]);
+
+                this.floofModdingResponse(jobID, true, "Slot amount set successfully", {
+                    clientID: client.id,
+                    body: {
+                        id: client.body.id,
+                        slots: client.body.petalSlots.map(slot => ({
+                            index: slot.index,
+                            rarity: slot.rarity,
+                            indexName: petalConfigs[slot.index].name,
+                            rarityName: tiers[slot.rarity].name
+                        })),
+                        position: {
+                            x: client.body.x,
+                            y: client.body.y
+                        }
+                    }
+                });
+            } break;
+            case "spawnAIPlayer": {
+                if (args.length !== 2) {
+                    this.floofModdingResponse(jobID, false, "spawnAIPlayer(rarity, level) requires 2 arguments!");
+                    return;
+                }
+
+                if (
+                    !this.validateArg(jobID, "rarity", args[0], "number", [0, tiers.length - 1]) ||
+                    !this.validateArg(jobID, "amount", args[1] - 1, "number", [1, 999])
+                ) {
+                    return;
+                }
+
+                const mob = new AIPlayer(this.state, this.state.random(), args[0], args[1] - 1);
+                this.floofModdingResponse(jobID, true, "AI Flower spawned successfully", {
+                    id: mob.id,
+                    level: mob.client.level,
+                    highestRarity: mob.client.highestRarity,
+                    position: {
+                        x: mob.x,
+                        y: mob.y
+                    }
+                });
+            }
+            default:
+                this.floofModdingResponse(jobID, false, `Function ${functionName} does not exist!`);
+        }
+    }
+}

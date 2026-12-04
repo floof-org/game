@@ -3,6 +3,8 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
+import { createMazeRoom, createRoom, joinRoom } from "./rooms.js";
+import initTerrain from "./initTerrain.js";
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -1511,6 +1513,35 @@ export default class Client {
                         }
                     }
                 }
+                if (message === "/new_room" || message.startsWith("/new_room ")) {
+                    const kind = message.split(" ")[1];
+                    const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
+                    this.systemMessage(`Room ${room.id} (${room.name}) created.`, "#de00cb");
+                    if (kind === "maze") {
+                        initTerrain(room.state, room.state.biome).then(() => {
+                            this.systemMessage(`Maze room ${room.id} ready.`, "#de00cb");
+                        });
+                    }
+                    joinRoom(this, room.id);
+                    return;
+                }
+
+                if (message === "/join_room" || message.startsWith("/join_room ")) {
+                    const arg = message.split(" ")[1];
+                    const id = arg === "main" ? 0 : parseInt(arg, 10);
+
+                    if (arg == null || isNaN(id)) {
+                        return this.systemMessage("Usage: /join_room [id] or /join_room main", "#ffaa00");
+                    }
+
+                    if (joinRoom(this, id)) {
+                        this.systemMessage(`Joined room ${id}.`, "#de00cb");
+                    } else {
+                        this.systemMessage("You are already in that room.", "#de00cb");
+                    }
+                    return;
+                }
+
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.username === "Exists2402") {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
