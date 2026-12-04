@@ -1363,7 +1363,9 @@ export default class Client {
 
                             return result;
                         }
-                        state.squads.set(randomString(), {leader: this.username, members: [this], public: false, kicks: []})
+                        const string = randomString();
+                        state.squads.set(string, {leader: this.username, members: [this], public: false, kicks: []})
+                        this.systemMessage(`Squad ${string} created.`, "#de00cb");
                     }
                     if (message.startsWith("/set_squad_public")) {
                         let found = false;
@@ -1422,6 +1424,7 @@ export default class Client {
                         let found = false;
                         state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
+                                    found = true;
                                     if (data.leader === this.username) {
                                         data.public = false;
                                         this.systemMessage("Squad is now private.", "#de00cb")  
@@ -1439,7 +1442,7 @@ export default class Client {
                             state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     data.members.forEach( c => {
-                                        c.chatMessage(`[Squad] ${this.username}`, msg, "#de00cb")
+                                        c.chatMessage(`[Squad] ${this.username}`, ssplit.slice(1).join(" "), "#de00cb")
                                     })
                                 }
                             });
@@ -1542,7 +1545,7 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
+                !message.startsWith("/") && state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!state.useCraftingProtocol) {
