@@ -18,7 +18,7 @@ export class Zone {
 const state = {
     /** @type {import("./Router.js").default} */
     router: null,
-
+    squads: new Map(),
     width: 32 * 32,
     height: 32 * 32,
     isRadial: false,

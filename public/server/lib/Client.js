@@ -1339,13 +1339,154 @@ export default class Client {
                 }
 
                 const message = reader.getStringUTF8();
+                if (message.includes("squad") && message.startsWith("/")) {
+                    const ssplit = message.split(" ");
+                    const _split = message.split("_");
+                    let msg = null;
+                    function findSquad(t) {
+                        let found = null
+                        state.squads.forEach((key, data) => {
+                            if (data.members.includes(t)) {
+                                found = {key: key, data: data}
+                            }
+                        })
+                        return found
+                    }
+                    if (message.startsWith("/new_squad")) {
+                        function randomString() {
+                            const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+                            let result = "";
 
+                            for (let i = 0; i < 6; i++) {
+                                result += chars[Math.floor(Math.random() * chars.length)];
+                            }
+
+                            return result;
+                        }
+                        state.squads.set(randomString(), {leader: this.username, members: [this], public: false, kicks: []})
+                    }
+                    if (message.startsWith("/set_squad_public")) {
+                        let found = false;
+                        state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    found = true;
+                                    if (data.leader === this.username) {
+                                        data.public = true;
+                                        this.systemMessage("Squad is now public.", "#de00cb")
+                                    }
+                                    else {
+                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
+                                    }
+                                }
+                            })
+                        found === false && this.systemMessage("You are not in a squad.", "#de00cb")
+                    }
+                    if (message.startsWith("/squad_code")) {
+                        let found = false;
+                        state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    this.systemMessage(`Squad code: ${key}`, "#de00cb")
+                                    found = true;
+                                }
+                            })
+                        found === false && this.systemMessage("You are not in a squad.", "#de00cb")
+                    }
+                    if (message.startsWith("/find_public_squad")) {
+                        let found = false;
+                        state.squads.forEach((key, data) => {
+                            if (data.members.includes(this)) {
+                                found = true;
+                            }
+                        })
+                        if (found) {
+                            return this.systemMessage("You are already in a squad.", "#de00cb");
+                        }
+                        state.squads.forEach((key, data) => {
+                                if (data.public === true && !data.kicks.includes(this.username) && !data.members.includes(this)) {
+                                    data.members.push(this);
+                                    data.members.forEach( c => {
+                                        c.systemMessage(`${this.username} has joined the squad.`, "#de00cb")
+                                    })
+                                    found = true;
+                                }
+                                else if (data.kicks.includes(this.username)) {
+                                    this.systemMessage(`You have been kicked from squad ${key} already.`, "#de00cb")
+                                }
+                                else if (data.members.includes(this)) {
+                                    this.systemMessage(`You are in the squad ${key} already.`, "#de00cb")
+                                }
+                            })
+                        found === false && this.systemMessage("No public squads found.", "#de00cb")
+                    }
+                    if (message.startsWith("/set_squad_private")) {
+                        let found = false;
+                        state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    if (data.leader === this.username) {
+                                        data.public = false;
+                                        this.systemMessage("Squad is now private.", "#de00cb")  
+                                    }
+                                    else {
+                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
+                                    }
+                                }
+                            })
+                            found === false && this.systemMessage("You are not in a squad.", "#de00cb")
+                    }
+                    if (ssplit.length > 1) {
+                        msg = ssplit[1];
+                        if (message.startsWith("/squad ")) {
+                            state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    data.members.forEach( c => {
+                                        c.chatMessage(`[Squad] ${this.username}`, msg, "#de00cb")
+                                    })
+                                }
+                            });
+                        }
+                        if (message.startsWith("/join_squad ")) {
+                            let found = false;
+                            state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    found = true;
+                                }
+                            })
+                            if (found) {
+                                return this.systemMessage("You are already in a squad.", "#de00cb");
+                            }
+                            state.squads.forEach((key, data) => {
+                                if (key === msg && !data.members.includes(this) && !data.kicks.includes(this.username)) {
+                                    data.members.push(this);
+                                    data.members.forEach( c => {
+                                        c.systemMessage(`${this.username} has joined the squad.`, "#de00cb")
+                                    })
+                                    found = true;
+                                }
+                            })
+                            if (found === false) {
+                                this.systemMessage(`Squad ${msg} not found.`, "#de00cb")
+                            }
+                        }
+                        if (message.startsWith("/kick_squad ")) { 
+                            state.squads.forEach((key, data) => {
+                                if (data.members.includes(this)) {
+                                    if (data.leader === this.username) {
+                                        data.members.filter(c => c.username === msg && (c.systemMessage(`You have been kicked from the squad.`, "#de00cb"), data.kicks.push(c.username), this.systemMessage(`Kicked ${c.username}.`, "#de00cb")));
+                                    }
+                                    else {
+                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
+                                    }
+                                }
+                            })
+                        }
+                    }
+                }
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.masterPermissions < 2) {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
-                    const text = message.slice(6).trim();
+                    const {cmd, text, color, time} = message.split(" ");
 
                     if (!text) {
                         return this.systemMessage("Usage: /title [text]", "#ffaa00");
@@ -1355,7 +1496,7 @@ export default class Client {
                         return this.systemMessage("Title is too long.", "#CACA22");
                     }
 
-                    Client.broadcastTitle(text);
+                    Client.broadcastTitle(text, color ? color : "#FFFFFF", time ? time : 5);
                     return;
                 }
 
