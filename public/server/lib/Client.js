@@ -1445,6 +1445,17 @@ export default class Client {
                             })
                             found === false && this.systemMessage("You are not in a squad.", "#de00cb")
                     }
+                    if (message.startsWith("/leave_squad")) {
+                            state.squads.forEach((data, key) => {
+                                if (data.members.includes(this)) {
+                                    this.systemMessage(`You have left the squad ${key}.`, "#de00cb");
+                                    data.members = data.members.filter(c => c !== this);
+                                    data.members.forEach(c => {
+                                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
+                                    })
+                                }
+                            });
+                        }
                     if (ssplit.length > 1) {
                         msg = ssplit[1];
                         if (message.startsWith("/squad ")) {
@@ -1499,16 +1510,6 @@ export default class Client {
                                     else {
                                         this.systemMessage("You are not the leader of this squad.", "#de00cb");
                                     }
-                                }
-                            });
-                        }
-                        if (message.startsWith("/leave_squad")) {
-                            state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    data.members = data.members.filter(c => c !== this);
-                                    data.members.forEach(c => {
-                                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
-                                    })
                                 }
                             });
                         }
