@@ -2,7 +2,6 @@ import { BIOME_BACKGROUNDS, BIOME_TYPES, GAMEMODES, loadTerrains, Reader } from 
 import Client from "./Client.js";
 import { mobConfigs, mobIDOf } from "./config.js";
 import initTerrain from "./initTerrain.js";
-import state from "./state.js";
 
 globalThis.environmentName ??= "browser";
 
@@ -41,12 +40,12 @@ function mobTableIntoChances(table) {
     return chances.map(e => mobConfigs[e.id].name + ": " + (e.chance * 100).toFixed(2) + "%").join(", ");
 }
 
-function applyBiome(int) {
+function applyBiome(s, int) {
     if (BIOME_BACKGROUNDS[int] == null) {
         throw new Error("Invalid biome");
     }
 
-    state.biome = int;
+    s.biome = int;
 
     const mobTable = {
         [BIOME_TYPES.GARDEN]: createTable({
@@ -160,11 +159,15 @@ function applyBiome(int) {
             throw new Error("Invalid mob table for " + BIOME_BACKGROUNDS[int].name);
         }
 
-        state.mobTable = mobTable;
+        s.mobTable = mobTable;
     }
 }
 
-export default class Router {
+export default class Router {    
+    constructor(state) {
+        this.state = state;
+    }
+    
     static encoder = new TextEncoder();
     static decoder = new TextDecoder();
 
@@ -178,7 +181,7 @@ export default class Router {
     addClient(numericID, userId, isAdmin) {
         let kick = false;
         if (!isAdmin) {
-            for (const client of state.clients.values()) {
+            for (const client of this.state.clients.values()) {
                 if (client.userId === userId) {
                     kick = "DAR-7";
                     break;
@@ -188,7 +191,7 @@ export default class Router {
 
         const client = new Client(numericID, userId, isAdmin);
 
-        if (state.clients.size > 35) {
+        if (this.state.clients.size > 35) {
             client.kick("Lobby is full, create another one");
             return null;
         } else if (kick !== false) {
@@ -200,13 +203,13 @@ export default class Router {
     }
 
     pipeMessage(numericID, dataView) {
-        const client = state.clients.get(numericID);
+        const client = this.state.clients.get(numericID);
         if (!client) return;
         client.onMessage(new Reader(dataView, 0, true));
     }
 
     removeClient(numericID) {
-        const client = state.clients.get(numericID);
+        const client = this.state.clients.get(numericID);
 
         if (client) {
             client.onClose();
@@ -216,7 +219,7 @@ export default class Router {
     async begin(message) {
         await loadTerrains();
 
-        applyBiome(message[4]);
+        applyBiome(this.state, message[4]);
 
         if (Router.isSandbox && message[1] === "maze") {
             message[1] = "ffa";
@@ -225,65 +228,65 @@ export default class Router {
 
         switch (message[1]) {
             case "maze":
-                state.isTDM = true;
-                state.width = state.height = 32 * (256 + 64 + 64);
-                state.gamemode = GAMEMODES.MAZE;
-                state.mobsExpire = true;
-                state.teamCount = 0;
-                state.announceRarity = 30;
+                this.state.isTDM = true;
+                this.state.width = this.state.height = 32 * (256 + 64 + 64);
+                this.state.gamemode = GAMEMODES.MAZE;
+                this.state.mobsExpire = true;
+                this.state.teamCount = 0;
+                this.state.announceRarity = 30;
 
                 // setTimeout(() => {
-                //     state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
+                //     this.state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
 
                 //     setTimeout(() => {
-                //         state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
+                //         this.state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
 
                 //         setTimeout(() => {
-                //             state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
-                //             state.clients.forEach(c => c.kick("Lobby Closed"));
+                //             this.state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
+                //             this.state.clients.forEach(c => c.kick("Lobby Closed"));
 
                 //             setTimeout(() => process.exit(), 1E3);
                 //         }, 60000);
                 //     }, 240000);
                 // }, 1000 * 60 * 60 * 8);
 
-                await initTerrain(state.biome);
+                await initTerrain(this.state.biome);
                 break;
             case "ffa":
-                state.isTDM = false;
-                state.gamemode = GAMEMODES.FFA;
+                this.state.isTDM = false;
+                this.state.gamemode = GAMEMODES.FFA;
                 break;
             case "mmo":
-                state.isTDM = false;
-                state.gamemode = GAMEMODES.MMO;
-                state.biome = BIOME_TYPES.CRYPT;
-                state.mobsExpire = true;
-                await initTerrain(state.biome);
+                this.state.isTDM = false;
+                this.state.gamemode = GAMEMODES.MMO;
+                this.state.biome = BIOME_TYPES.CRYPT;
+                this.state.mobsExpire = true;
+                await initTerrain(this.state.biome);
                 break;
             case "tdm":
-                state.isTDM = true;
-                state.gamemode = GAMEMODES.TDM;
+                this.state.isTDM = true;
+                this.state.gamemode = GAMEMODES.TDM;
                 break;
             case "waves":
-                state.isTDM = true;
-                state.teamCount = 0;
-                state.isWaves = true;
-                state.isRadial = true;
-                state.gamemode = GAMEMODES.WAVES;
+                this.state.isTDM = true;
+                this.state.teamCount = 0;
+                this.state.isWaves = true;
+                this.state.isRadial = true;
+                this.state.gamemode = GAMEMODES.WAVES;
                 break;
             case "line":
-                state.isTDM = true;
-                state.teamCount = 0;
-                state.isLineMap = true;
-                state.gamemode = GAMEMODES.LINE;
-                state.mobsExpire = true;
+                this.state.isTDM = true;
+                this.state.teamCount = 0;
+                this.state.isLineMap = true;
+                this.state.gamemode = GAMEMODES.LINE;
+                this.state.mobsExpire = true;
                 break;
             default:
                 throw new Error("Invalid gamemode");
         }
 
-        state.secretKey = message[3];
-        state.useCraftingProtocol = message[5];
+        this.state.secretKey = message[3];
+        this.state.useCraftingProtocol = message[5];
 
         console.log([
             "Lobby Created:",
@@ -291,8 +294,8 @@ export default class Router {
             "  - Biome: " + BIOME_BACKGROUNDS[message[4]].name,
             "  - Modded: " + (message[2] ? "Yes" : "No"),
             "  - Crafting: " + (message[5] ? "Yes" : "No"),
-            // "  - Admin UUID: " + state.secretKey,
-            "  - Spawn Table: " + (state.mobTable ? mobTableIntoChances(state.mobTable) : "None")
+            // "  - Admin UUID: " + this.state.secretKey,
+            "  - Spawn Table: " + (this.state.mobTable ? mobTableIntoChances(this.state.mobTable) : "None")
         ].join("\n"));
     }
 

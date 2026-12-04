@@ -1,6 +1,5 @@
 import { BIOME_TYPES, ENTITY_TYPES, SIDE_FLAGS } from "../../lib/protocol.js";
 import { Terrain } from "./Entity.js";
-import state from "./state.js";
 import { isHalloween } from "../../lib/util.js";
 import MazeGenerator from "./MazeGenerator.js";
 import Pathfinder from "./Pathfinder.js";
@@ -20,10 +19,11 @@ const MAP_TYPES = {
     crypt: "/server/maps/crypt_map.json"
 };
 
-let mapSrc = MAP_TYPES.standard,
-    map = [];
 
-export default async function initTerrain(type) {
+
+export default async function initTerrain(state, type) {
+    let mapSrc = MAP_TYPES.standard,
+    map = [];
     if ((isHalloween && type === BIOME_TYPES.HALLOWEEN) || Math.random() > 1) { // temp disable for now
         map = generateRandomMap(56, 56, false);
     } else {
@@ -66,8 +66,6 @@ export default async function initTerrain(type) {
             map = mapSrc;
         }
     }
-
-    globalThis._MAP_CELLS = map.cells;
 
     // O(1) lookup index over cells, built once at load. The JSON map format on disk
     // is unchanged; this only adds an in-memory structure derived from it.
@@ -125,9 +123,9 @@ export default async function initTerrain(type) {
                     flags |= SIDE_FLAGS.LEFT;
                 }
 
-                const object = new Terrain({
+                const object = new Terrain(state, {
                     x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
-                    y: (j - state.terrainGridWidth / 2 + .5) * size * 2
+                    y: (j - state.terrainGridHeight / 2 + .5) * size * 2
                 }, size, flags);
 
                 object.gridX = i;

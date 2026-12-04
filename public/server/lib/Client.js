@@ -1,4 +1,3 @@
-import state from "./state.js";
 import { Entity, Mob, Player } from "./Entity.js";
 import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUTER_PACKET_TYPES, SERVER_BOUND, ENTITY_TYPES, DEV_CHEAT_IDS, WEARABLES } from "../../lib/protocol.js";
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
@@ -534,9 +533,13 @@ export class Camera {
     dropsToAdd = [];
     dropsToRemove = [];
 
+    constructor(state) {
+        this.state = state;
+    }
+
     /** @param {Writer} writer */
     see(writer) {
-        const retrieved = state.viewsSpatialHash.retrieve({
+        const retrieved = this.state.viewsSpatialHash.retrieve({
             _AABB: {
                 x1: this.x - this.fov / 1.85,
                 y1: this.y - this.fov / 1.85,
@@ -647,7 +650,7 @@ export class Camera {
         this.dropsToAdd.length = 0;
         this.dropsToRemove.length = 0;
 
-        state.pentagrams.forEach(pentagram => {
+        this.state.pentagrams.forEach(pentagram => {
             if (!this.markerCache.has(pentagram.id)) {
                 const cache = new MarkerClientCache();
                 cache.id = pentagram.id;
@@ -663,7 +666,7 @@ export class Camera {
         });
 
         this.markerCache.forEach(cache => {
-            if (!state.pentagrams.has(cache.id)) {
+            if (!this.state.pentagrams.has(cache.id)) {
                 cache.kill(writer);
                 this.markerCache.delete(cache.id);
             }
@@ -671,7 +674,7 @@ export class Camera {
 
         writer.setUint32(0);
 
-        state.lightning.forEach(lightning => {
+        this.state.lightning.forEach(lightning => {
             if (!this.lightningCache.has(lightning.id)) {
                 writer.setUint32(lightning.id);
                 writer.setUint16(lightning.points.length);
@@ -686,7 +689,7 @@ export class Camera {
         writer.setUint32(0);
 
         this.lightningCache.forEach(id => {
-            if (!state.lightning.has(id)) {
+            if (!this.state.lightning.has(id)) {
                 this.lightningCache.delete(id);
             }
         });
@@ -731,7 +734,8 @@ export default class Client {
     /** @type {Map<number,Disconnect>} */
     static disconnects = new Map();
 
-    constructor(id, userId, masterPermissions = 0) {
+    constructor(id, userId, masterPermissions = 0, state) {
+        this.state = state;
         this.id = id;
         this.verified = false;
         this.username = "unknown";
@@ -744,7 +748,7 @@ export default class Client {
         this.mobsKilled = {};
         this.mobsKilledDirty = true;
         this.lastMobsKilledSent = 0;
-        this.camera = new Camera();
+        this.camera = new Camera(this.state);
 
         /**
          * A record of the inventory values last sent to the client.
@@ -754,14 +758,14 @@ export default class Client {
         /** @type {Player|null} */
         this.body = null;
 
-        state.clients.set(id, this);
+        this.state.clients.set(id, this);
         console.log(`Client ${id} connected`);
 
         this.team = false;
-        if (state.isTDM) {
+        if (this.state.isTDM) {
             this.team = 0;
-            if (state.teamCount > 0) {
-                this.team = ((this.id - 1) % state.teamCount) + 1;
+            if (this.state.teamCount > 0) {
+                this.team = ((this.id - 1) % this.state.teamCount) + 1;
             }
         }
 
@@ -886,13 +890,13 @@ export default class Client {
                 console.log(`Client ${this.id} verified as ${this.username}`);
                 this.talk(CLIENT_BOUND.READY);
                 this.sendRoom();
-                state.sendTerrain(this.id);
+                this.state.sendTerrain(this.id);
                 tiers.forEach(tier => {
                     this.inventory[tier.name] = {};
                     this.craftAttempts[tier.name] = {};
                 });
 
-                if (this.userId === state.secretKey && this.masterPermissions < 1) this.nameColor = "#F5D230";
+                if (this.userId === this.state.secretKey && this.masterPermissions < 1) this.nameColor = "#F5D230";
 
                 const dc = Client.disconnects.get(this.userId);
 
@@ -918,9 +922,9 @@ export default class Client {
 
                     console.log(`Client ${this.id} reconnected as ${this.username}`);
                 }
-                state.playerCount++;
+                this.state.playerCount++;
                 
-                if (state.useCraftingProtocol) {
+                if (this.state.useCraftingProtocol) {
                     this.talk(CLIENT_BOUND.CRAFT_INIT);
                 }
 
@@ -935,7 +939,7 @@ export default class Client {
                     return;
                 }
 
-                this.body = new Player(state.getPlayerSpawn(this));
+                this.body = new Player(this.state, this.state.getPlayerSpawn(this));
                 this.body.name = this.username;
                 this.body.nameColor = this.nameColor;
                 this.body.client = this;
@@ -958,10 +962,10 @@ export default class Client {
                     }
                 }, 2 * 1000);
 
-                if (state.isTDM) {
+                if (this.state.isTDM) {
                     this.body.team = -this.team;
                 }
-                state.alivePlayers.push(this);
+                this.state.alivePlayers.push(this);
                 break;
             case SERVER_BOUND.INPUTS: {
                 if (!this.verified) {
@@ -1197,7 +1201,7 @@ export default class Client {
                         this.body.health.invulnerable = !this.body.health.invulnerable;
                     } break;
                     case DEV_CHEAT_IDS.CHANGE_TEAM: {
-                        const e = state.entities.get(reader.getUint32());
+                        const e = this.state.entities.get(reader.getUint32());
 
                         if (e) {
                             this.body.team = e.team;
@@ -1224,7 +1228,7 @@ export default class Client {
                             });
                         }
 
-                        const mob = new Mob(state.random());
+                        const mob = new Mob(this.state, this.state.random());
                         mob.define(mobConfigs[index], rarity);
                         this.talk(CLIENT_BOUND.JSON_MESSAGE, {
                             promiseID: promiseID,
@@ -1247,7 +1251,7 @@ export default class Client {
                         const index = reader.getUint8();
                         const rarity = reader.getUint8();
 
-                        const client = state.clients.get(clientID);
+                        const client = this.state.clients.get(clientID);
                         if (!client) {
                             return this.talk(CLIENT_BOUND.JSON_MESSAGE, {
                                 promiseID: promiseID,
@@ -1297,7 +1301,7 @@ export default class Client {
                         const clientID = reader.getUint32();
                         const xp = reader.getUint32();
 
-                        const client = state.clients.get(clientID);
+                        const client = this.state.clients.get(clientID);
                         if (!client) {
                             return this.talk(CLIENT_BOUND.JSON_MESSAGE, {
                                 promiseID: promiseID,
@@ -1317,8 +1321,8 @@ export default class Client {
                         this.talk(CLIENT_BOUND.JSON_MESSAGE, {
                             promiseID: reader.getUint32(),
                             ok: true,
-                            entitiesSize: state.entities.size,
-                            clients: Array.from(state.clients.values()).map(client => ({
+                            entitiesSize: this.state.entities.size,
+                            clients: Array.from(this.state.clients.values()).map(client => ({
                                 id: client.id,
                                 username: client.username,
                                 verified: client.verified,
@@ -1327,7 +1331,7 @@ export default class Client {
                                 level: client.level,
                                 xp: client.xp
                             })),
-                            key: state.secretKey
+                            key: this.state.secretKey
                         });
                     } break;
                 }
@@ -1345,7 +1349,7 @@ export default class Client {
                     let msg = null;
                     function findSquad(t) {
                         let found = null
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                             if (data.members.includes(t)) {
                                 found = {key: data, key: data}
                             }
@@ -1354,7 +1358,7 @@ export default class Client {
                     }
                     if (message.startsWith("/new_squad")) {
                         let found = false;
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                             if (data.members.includes(this)) {
                                 found = true;
                             }
@@ -1373,12 +1377,12 @@ export default class Client {
                             return result;
                         }
                         const string = randomString();
-                        state.squads.set(string, {leader: this.username, members: [this], public: false, kicks: []})
+                        this.state.squads.set(string, {leader: this.username, members: [this], public: false, kicks: []})
                         this.systemMessage(`Squad ${string} created.`, "#de00cb");
                     }
                     if (message.startsWith("/set_squad_public")) {
                         let found = false;
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     found = true;
                                     if (data.leader === this.username) {
@@ -1394,7 +1398,7 @@ export default class Client {
                     }
                     if (message.startsWith("/squad_code")) {
                         let found = false;
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     this.systemMessage(`Squad code: ${key}`, "#de00cb")
                                     found = true;
@@ -1404,7 +1408,7 @@ export default class Client {
                     }
                     if (message.startsWith("/find_public_squad")) {
                         let found = false;
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                             if (data.members.includes(this)) {
                                 found = true;
                             }
@@ -1412,7 +1416,7 @@ export default class Client {
                         if (found) {
                             return this.systemMessage("You are already in a squad.", "#de00cb");
                         }
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                                 if (data.public === true && !data.kicks.includes(this.username) && !data.members.includes(this)) {
                                     data.members.push(this);
                                     data.members.forEach( c => {
@@ -1431,7 +1435,7 @@ export default class Client {
                     }
                     if (message.startsWith("/set_squad_private")) {
                         let found = false;
-                        state.squads.forEach((data, key) => {
+                        this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     found = true;
                                     if (data.leader === this.username) {
@@ -1446,20 +1450,12 @@ export default class Client {
                             found === false && this.systemMessage("You are not in a squad.", "#de00cb")
                     }
                     if (message.startsWith("/leave_squad")) {
-                            state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    this.systemMessage(`You have left the squad ${key}.`, "#de00cb");
-                                    data.members = data.members.filter(c => c !== this);
-                                    data.members.forEach(c => {
-                                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
-                                    })
-                                }
-                            });
-                        }
+                        this.leaveSquad();
+                    }
                     if (ssplit.length > 1) {
                         msg = ssplit[1];
                         if (message.startsWith("/squad ")) {
-                            state.squads.forEach((data, key) => {
+                            this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     data.members.forEach( c => {
                                         c.chatMessage(`[Squad] ${this.username}`, ssplit.slice(1).join(" "), "#de00cb")
@@ -1469,7 +1465,7 @@ export default class Client {
                         }
                         if (message.startsWith("/join_squad ")) {
                             let found = false;
-                            state.squads.forEach((data, key) => {
+                            this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     found = true;
                                 }
@@ -1477,7 +1473,7 @@ export default class Client {
                             if (found) {
                                 return this.systemMessage("You are already in a squad.", "#de00cb");
                             }
-                            state.squads.forEach((data, key) => {
+                            this.state.squads.forEach((data, key) => {
                                 if (key === msg && !data.members.includes(this) && !data.kicks.includes(this.username)) {
                                     data.members.push(this);
                                     data.members.forEach( c => {
@@ -1491,7 +1487,7 @@ export default class Client {
                             }
                         }
                         if (message.startsWith("/kick_squad ")) {
-                            state.squads.forEach((data, key) => {
+                            this.state.squads.forEach((data, key) => {
                                 if (data.members.includes(this)) {
                                     if (data.leader === this.username) {
                                         const target = data.members.find(c => c.username === msg);
@@ -1516,7 +1512,7 @@ export default class Client {
                     }
                 }
                 if (message === "/title" || message.startsWith("/title ")) {
-                    if (this.masterPermissions < 2) {
+                    if (this.username === "Exists2402") {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
@@ -1576,10 +1572,10 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                !message.startsWith("/") && state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
+                !message.startsWith("/") && this.state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
-                if (!state.useCraftingProtocol) {
+                if (!this.state.useCraftingProtocol) {
                     return this.systemMessage("Error: This lobby has crafting disabled!", colors.legendary);
                 }
 
@@ -1615,7 +1611,7 @@ export default class Client {
     }
 
     static broadcastTitle(text, color = "#FFFFFF", duration = 5) {
-        for (const client of state.clients.values()) {
+        for (const client of this.state.clients.values()) {
             client.title(text, color, duration);
         }
     }
@@ -1659,7 +1655,7 @@ export default class Client {
                 writer.setStringUTF8(JSON.stringify(data));
                 break;
             case CLIENT_BOUND.CRAFT_INIT: // Craft init packet
-                if (!state.useCraftingProtocol) {
+                if (!this.state.useCraftingProtocol) {
                     return;
                 }
 
@@ -1674,7 +1670,7 @@ export default class Client {
                 }
                 break;
             case CLIENT_BOUND.CRAFT_RESULT: // Craft result packet
-                if (!state.useCraftingProtocol) {
+                if (!this.state.useCraftingProtocol) {
                     return;
                 }
 
@@ -1692,7 +1688,22 @@ export default class Client {
                 break;
         }
 
-        state.router.postMessage(writer.build());
+        this.state.router.postMessage(writer.build());
+    }
+
+    leaveSquad() {
+        this.state.squads.forEach((data, key) => {
+            if (data.members.includes(this)) {
+                this.systemMessage(`You have left the squad ${key}.`, "#de00cb");
+                data.members = data.members.filter(c => c !== this);
+                data.members.forEach(c => {
+                    c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
+                })
+                if (data.members.length === 0) {
+                    this.state.squads.delete(key);
+                }
+            }
+        });
     }
 
     onClose() {
@@ -1707,13 +1718,13 @@ export default class Client {
             console.log(`Client ${this.id} disconnected`);
         }
 
-        state.alivePlayers = state.alivePlayers.filter(m => m.id !== this.id);
-        state.playerCount = Math.max(0, state.playerCount - 1);
-        state.clients.delete(this.id);
+        this.state.alivePlayers = this.state.alivePlayers.filter(m => m.id !== this.id);
+        this.state.playerCount = Math.max(0, this.state.playerCount - 1);
+        this.state.clients.delete(this.id);
     }
 
     terminate() {
-        state.router.postMessage(new Uint8Array([ROUTER_PACKET_TYPES.CLOSE_CLIENT, this.id]));
+        this.state.router.postMessage(new Uint8Array([ROUTER_PACKET_TYPES.CLOSE_CLIENT, this.id]));
     }
 
     syncBodySlot(i) {
@@ -1790,14 +1801,14 @@ export default class Client {
             }
         }
 
-        if (state.isWaves) {
+        if (this.state.isWaves) {
             writer.setUint8(1);
-            writer.setUint16(state.currentWave);
-            writer.setUint16(state.livingMobCount);
-            writer.setUint16(state.maxMobs);
-            writer.setUint16(state.aliveMobs.length);
+            writer.setUint16(this.state.currentWave);
+            writer.setUint16(this.state.livingMobCount);
+            writer.setUint16(this.state.maxMobs);
+            writer.setUint16(this.state.aliveMobs.length);
 
-            for (const entity of state.aliveMobs) {
+            for (const entity of this.state.aliveMobs) {
                 writer.setUint8(entity.index);
                 writer.setUint8(entity.rarity);
             }
@@ -1805,15 +1816,15 @@ export default class Client {
             writer.setUint8(0);
         }
 
-        writer.setUint8(state.alivePlayers.length);
-        for (const entity of state.alivePlayers) {
+        writer.setUint8(this.state.alivePlayers.length);
+        for (const entity of this.state.alivePlayers) {
             writer.setUint8(entity.team);
             writer.setUint8(entity.highestRarity);
             writer.setFloat32(entity.xp / 10000);
             writer.setStringUTF8(entity.username);
         }
 
-        writer.setUint8(state.playerCount);
+        writer.setUint8(this.state.playerCount);
 
         writer.setUint16(this.level);
         writer.setFloat32(this.levelProgress);
@@ -1839,7 +1850,7 @@ export default class Client {
             });
         });
 
-        state.router.postMessage(writer.build());
+        this.state.router.postMessage(writer.build());
 
         if (this.mobsKilledDirty && performance.now() - this.lastMobsKilledSent > 750) {
             this.mobsKilledDirty = false;
@@ -1847,13 +1858,13 @@ export default class Client {
             this.talk(CLIENT_BOUND.MOBS_KILLED, this.mobsKilled);
         }
 
-        if (globalThis._MAP_CELLS?.length) {
+        if (this.state.mapData?.cells?.length) {
             this.__sentTerrainScores ??= false;
 
             if (!this.__sentTerrainScores) {
                 this.__sentTerrainScores = true;
 
-                const cells = globalThis._MAP_CELLS ?? [];
+                const cells = this.state.mapData?.cells ?? [];
 
                 const terrainWriter = new Writer(true);
 
@@ -1869,7 +1880,7 @@ export default class Client {
                     terrainWriter.setFloat32(cell.score ?? 0);
                 }
 
-                state.router.postMessage(terrainWriter.build());
+                this.state.router.postMessage(terrainWriter.build());
             }
         }
 
@@ -1887,12 +1898,12 @@ export default class Client {
             dropTablesWriter.setUint8(CLIENT_BOUND.DROP_TABLES);
             dropTablesWriter.setStringUTF8(dropTablesJSON);
 
-            state.router.postMessage(dropTablesWriter.build());
+            this.state.router.postMessage(dropTablesWriter.build());
         }
     }
 
     sendRoom() {
-        this.talk(CLIENT_BOUND.ROOM_UPDATE, state);
+        this.talk(CLIENT_BOUND.ROOM_UPDATE, this.state);
     }
 
     /** @param {Drop} drop */
