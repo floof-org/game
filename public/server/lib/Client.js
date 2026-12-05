@@ -1521,23 +1521,6 @@ export default class Client {
                         }
                     }
                 }
-                if (message === "/new_room" || message.startsWith("/new_room ")) {
-                    const kind = message.split(" ")[1];
-                    const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
-                    this.systemMessage(`Room ${room.id} (${room.name}) created.`, "#de00cb");
-                    if (kind === "maze") {
-                        initTerrain(room.state, room.state.biome).then(() => {
-                            this.systemMessage(`Maze room ${room.id} ready.`, "#de00cb");
-                            joinRoom(this, room.id);
-                        }).catch(() => {
-                            this.systemMessage(`Maze room ${room.id} terrain failed to load.`, "#ffaa00");
-                            joinRoom(this, room.id);
-                        });
-                        return;
-                    }
-                    joinRoom(this, room.id);
-                    return;
-                }
 
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.split(" ").slice(1).join(" ").toLowerCase().trim();
@@ -1557,7 +1540,8 @@ export default class Client {
                         return this.systemMessage("Invalid room.", "#ffaa00");
                     }
                     if (joinRoom(this, id)) {
-                        this.systemMessage(`Joined room ${id}.`, "#de00cb");
+                        this.systemMessage(`Joined room ${arg}.`, "#de00cb");
+                        this.body.destroy();
                     } else {
                         this.systemMessage("You are already in that room.", "#de00cb");
                     }

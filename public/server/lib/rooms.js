@@ -52,8 +52,8 @@ const START_ROOMS = [
     { name: "garden", biome: 1, id: 0 },
     { name: "desert", biome: 2, id: 1 },
     { name: "ocean", biome: 3, id: 2 },
-    { name: "jungle", biome: 7, id: 3 },
-    { name: "antHell", biome: 4, id: 4 },
+    { name: "jungle", biome: 7, id: 4 },
+    { name: "antHell", biome: 4, id: 3 },
     { name: "eventMap", biome: 0, id: 5 },
 ];
 const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
@@ -121,6 +121,7 @@ export function movePlayer(client, targetRoom) {
     const s = targetRoom.state;
     client.state = s;
     client.camera.state = s;
+    client.__sentTerrainScores = false;
     s.clients.set(client.id, client);
     s.playerCount++;
     client.body = new Player(s, s.getPlayerSpawn(client));
