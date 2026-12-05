@@ -113,3 +113,18 @@ export function joinRoom(client, roomId, createOptions = {}) {
     return movePlayer(client, room);
 }
 getMainRoom();
+const START_ROOMS = [
+    { name: "desert", biome: "2"},
+    { name: "ocean", biome: "3" },
+    { name: "jungle", biome: "7" },
+    { name: "antHell", biome: "4" },
+    { name: "eventMap", biome: "0"},
+];
+loadTerrains().then(() => {
+    for (const entry of START_ROOMS) {
+        const room = createMazeRoom({ name: entry.name, biome: entry.biome});
+        if (entry.maze) {
+            initTerrain(room.state, room.state.biome).catch(e => console.log(`Room ${room.id} terrain failed to load:`, e.message));
+        }
+    }
+}).catch(e => console.log("Startup rooms failed to load terrains:", e.message));

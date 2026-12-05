@@ -1541,7 +1541,8 @@ export default class Client {
 
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.split(" ")[1];
-                    let id = arg === "main" ? 0 : parseInt(arg, 10);
+                    const biomes = ["Garden", "Desert", "Ocean", "Ant Hell", "Jungle"];
+                    let id = biomes.indexOf(arg);
 
                     if (arg != null && isNaN(id)) {
                         const byName = listRooms().find(r => r.name === arg);
@@ -1551,7 +1552,9 @@ export default class Client {
                     if (arg == null || isNaN(id)) {
                         return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
-
+                    if (id === -1) {
+                        return this.systemMessage("Invalid room.", "#ffaa00");
+                    }
                     if (joinRoom(this, id)) {
                         this.systemMessage(`Joined room ${id}.`, "#de00cb");
                     } else {
