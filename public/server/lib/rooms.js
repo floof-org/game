@@ -42,8 +42,33 @@ export function createRoom(options = {}) {
 export function getRoom(id) {
     return rooms.get(id) ?? null;
 }
+// Rooms to create at startup. Add or remove entries to change the list.
+// Main (room 0) is the first entry, so it is made the same way as every other room:
+// a blank room, then router.begin() with the same start message. The biome is a number:
+// 0 default, 1 garden, 2 desert, 3 ocean, 4 ant hell, 5 hell, 6 sewers, 7 dark forest.
+// Changing main's biome here changes main; the lobby .env GAMEMODE/BIOME no longer
+// control it (they still control how the lobby is listed on the routing server).
+const START_ROOMS = [
+    { name: "garden", biome: 1, id: 0 },
+    { name: "desert", biome: 2, id: 1 },
+    { name: "ocean", biome: 3, id: 2 },
+    { name: "jungle", biome: 7, id: 3 },
+    { name: "antHell", biome: 4, id: 4 },
+    { name: "eventMap", biome: 0, id: 5 },
+];
+const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
+const useCrafting = typeof Bun !== "undefined" && Bun.env.CRAFTING === "true";
+function startRoom(entry) {
+    const room = createRoom({ id: entry.id, name: entry.name });
+    room.router.begin(["start", "maze", isModded, crypto.randomUUID(), entry.biome, useCrafting])
+        .catch(e => console.log(`Room ${room.id} failed to start:`, e.message));
+    return room;
+}
 export function getMainRoom(options = {}) {
-    if (!mainRoom) mainRoom = createRoom({ id: 0, name: "main", ...options });
+    if (!mainRoom) {
+        const entry = START_ROOMS.find(e => e.name === "main") ?? { name: "main", biome: 0, id: 0 };
+        mainRoom = startRoom({ ...entry, ...options });
+    }
     return mainRoom;
 }
 export function listRooms() {
@@ -113,19 +138,8 @@ export function joinRoom(client, roomId, createOptions = {}) {
     if (!room) room = createRoom({ id: roomId, ...createOptions });
     return movePlayer(client, room);
 }
+for (const entry of START_ROOMS) {
+    if (entry.name === "main") continue;
+    startRoom(entry);
+}
 getMainRoom();
-const START_ROOMS = [
-    { name: "desert", biome: "2"},
-    { name: "ocean", biome: "3" },
-    { name: "jungle", biome: "7" },
-    { name: "antHell", biome: "4" },
-    { name: "eventMap", biome: "0"},
-];
-loadTerrains().then(() => {
-    for (const entry of START_ROOMS) {
-        const room = createMazeRoom({ name: entry.name, biome: entry.biome});
-        if (entry.maze) {
-            initTerrain(room.state, room.state.biome).catch(e => console.log(`Room ${room.id} terrain failed to load:`, e.message));
-        }
-    }
-}).catch(e => console.log("Startup rooms failed to load terrains:", e.message));

@@ -100,7 +100,7 @@ const state = {
         },
 
         isValidMapSpawn: (x, y) => {
-            if (state.mapData.cells.length === 0) {
+            if (!state.mapData.cells || state.mapData.cells.length === 0) {
                 return true;
             }
 

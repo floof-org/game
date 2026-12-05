@@ -217,6 +217,9 @@ export default class Router {
     }
 
     async begin(message) {
+        if (this.state._begun) return;
+        this.state._begun = true;
+
         await loadTerrains();
 
         applyBiome(this.state, message[4]);
