@@ -1,7 +1,8 @@
 import { createState } from "./state.js";
 import Router from "./Router.js";
 import { Player } from "./Entity.js";
-import { GAMEMODES } from "../../lib/protocol.js";
+import { GAMEMODES, loadTerrains } from "../../lib/protocol.js";
+import initTerrain from "./initTerrain.js";
 const rooms = new Map();
 let nextRoomId = 1;
 let mainRoom = null;
