@@ -16,6 +16,8 @@ export default class SpatialHashGrid {
 
     // Call once per frame, before entities update, with the current world size.
     static configure(worldW, worldH) {
+        worldW = Math.max(worldW, this._w);
+        worldH = Math.max(worldH, this._h);
         if (worldW === this._w && worldH === this._h) return; // unchanged -> nothing to do
         this._w = worldW;
         this._h = worldH;

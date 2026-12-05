@@ -3,7 +3,7 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
-import { createMazeRoom, createRoom, joinRoom } from "./rooms.js";
+import { createMazeRoom, createRoom, joinRoom, listRooms } from "./rooms.js";
 import initTerrain from "./initTerrain.js";
 
 const blockList = [];
@@ -1495,6 +1495,14 @@ export default class Client {
                                         const target = data.members.find(c => c.username === msg);
                                         if (target) {
                                             data.members = data.members.filter(c => c !== target);
+                                            if (data.members.length === 0) {
+                                                this.state.squads.delete(key);
+                                            } else if (data.leader === target.username) {
+                                                data.leader = data.members[0].username;
+                                                data.members.forEach(c => {
+                                                    c.systemMessage(`${data.leader} is now the squad leader.`, "#de00cb");
+                                                });
+                                            }
                                             data.kicks.push(target.username);
                                             target.systemMessage(`You have been kicked from the squad.`, "#de00cb");
                                             this.systemMessage(`Kicked ${target.username}.`, "#de00cb");
@@ -1520,7 +1528,12 @@ export default class Client {
                     if (kind === "maze") {
                         initTerrain(room.state, room.state.biome).then(() => {
                             this.systemMessage(`Maze room ${room.id} ready.`, "#de00cb");
+                            joinRoom(this, room.id);
+                        }).catch(() => {
+                            this.systemMessage(`Maze room ${room.id} terrain failed to load.`, "#ffaa00");
+                            joinRoom(this, room.id);
                         });
+                        return;
                     }
                     joinRoom(this, room.id);
                     return;
@@ -1528,10 +1541,15 @@ export default class Client {
 
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.split(" ")[1];
-                    const id = arg === "main" ? 0 : parseInt(arg, 10);
+                    let id = arg === "main" ? 0 : parseInt(arg, 10);
+
+                    if (arg != null && isNaN(id)) {
+                        const byName = listRooms().find(r => r.name === arg);
+                        if (byName) id = byName.id;
+                    }
 
                     if (arg == null || isNaN(id)) {
-                        return this.systemMessage("Usage: /join_room [id] or /join_room main", "#ffaa00");
+                        return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
 
                     if (joinRoom(this, id)) {
@@ -1727,11 +1745,19 @@ export default class Client {
             if (data.members.includes(this)) {
                 this.systemMessage(`You have left the squad ${key}.`, "#de00cb");
                 data.members = data.members.filter(c => c !== this);
-                data.members.forEach(c => {
-                    c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
-                })
                 if (data.members.length === 0) {
                     this.state.squads.delete(key);
+                    this.systemMessage("Squad disbanded.", "#de00cb");
+                } else {
+                    if (data.leader === this.username) {
+                        data.leader = data.members[0].username;
+                        data.members.forEach(c => {
+                            c.systemMessage(`${data.leader} is now the squad leader.`, "#de00cb");
+                        });
+                    }
+                    data.members.forEach(c => {
+                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
+                    })
                 }
             }
         });
