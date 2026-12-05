@@ -9,6 +9,13 @@ let tickRoom = null;
 export function setTickHandler(fn) {
     tickRoom = fn;
 }
+let postMessageHandler = null;
+export function setPostMessageHandler(fn) {
+    postMessageHandler = fn;
+    for (const room of rooms.values()) {
+        room.router.postMessage = fn;
+    }
+}
 export function createRoom(options = {}) {
     const id = options.id ?? nextRoomId++;
     if (id >= nextRoomId) nextRoomId = id + 1;
@@ -25,6 +32,7 @@ export function createRoom(options = {}) {
         tick: null,
     };
     state.router = room.router;
+    if (postMessageHandler) room.router.postMessage = postMessageHandler;
     room.tick = setInterval(() => { if (tickRoom) tickRoom(room); }, 1000 / 22.5);
     rooms.set(room.id, room);
     console.log(`Room ${room.id} (${room.name}) created`);
@@ -73,7 +81,10 @@ export function movePlayer(client, targetRoom) {
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
         client.leaveSquad?.();
-        client.body?.destroy();
+        if (client.body) {
+            client.body.client = null;
+            client.body.destroy();
+        }
         client.body = null;
         const old = oldRoom.state;
         old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
@@ -87,6 +98,9 @@ export function movePlayer(client, targetRoom) {
     s.clients.set(client.id, client);
     s.playerCount++;
     client.body = new Player(s, s.getPlayerSpawn(client));
+    client.body.name = client.username;
+    client.body.nameColor = client.nameColor;
+    client.body.client = client;
     s.alivePlayers.push(client);
     clientRoom.set(client.id, targetRoom);
     client.sendRoom();

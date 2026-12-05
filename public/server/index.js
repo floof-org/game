@@ -1,4 +1,4 @@
-import { getMainRoom, listRooms, roomOfClient, setTickHandler } from "./lib/rooms.js";
+import { getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
 import { AIPlayer, Mob, Player } from "./lib/Entity.js";
@@ -266,7 +266,7 @@ switch (globalThis.environmentName) {
             }
         }
 
-        getMainRoom().router.postMessage = data => self.postMessage(data);
+        setPostMessageHandler(data => self.postMessage(data));
         break;
     case "node":
         throw new Error("Node environment not supported");
@@ -428,7 +428,7 @@ switch (globalThis.environmentName) {
             setTimeout(() => process.exit(), 1000);
         }
 
-        getMainRoom().router.postMessage = u8 => {
+        setPostMessageHandler(u8 => {
             switch (u8[0]) {
                 case ROUTER_PACKET_TYPES.PIPE_PACKET:
                     const sock = bunSendMap.get(u8ToU16(u8, 1));
@@ -450,7 +450,7 @@ switch (globalThis.environmentName) {
                     }
                     break;
             }
-        }
+        });
     } break;
     default:
         throw new Error("Invalid environment");
