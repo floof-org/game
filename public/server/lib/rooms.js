@@ -83,6 +83,7 @@ export function movePlayer(client, targetRoom) {
     }
     const s = targetRoom.state;
     client.state = s;
+    client.camera.state = s;
     s.clients.set(client.id, client);
     s.playerCount++;
     client.body = new Player(s, s.getPlayerSpawn(client));

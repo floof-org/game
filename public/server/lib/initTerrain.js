@@ -58,20 +58,8 @@ export default async function initTerrain(state, type) {
         }
 
         if (typeof mapSrc === "string") {
-            try {
-                const response = await fetch(mapSrc);
-                map = await response.json();
-            } catch (e) {
-                if (typeof Bun === "undefined") throw e;
-                const name = mapSrc.split("/").pop();
-                const dir = typeof Bun.main === "string" ? Bun.main.slice(0, Bun.main.lastIndexOf("/")) : ".";
-                let text = null;
-                for (const p of [`${dir}/maps/${name}`, `${dir}/../maps/${name}`]) {
-                    try { text = await Bun.file(p).text(); if (text) break; } catch {}
-                }
-                if (text == null) throw new Error("Map file not found: " + name);
-                map = JSON.parse(text);
-            }
+            const response = await fetch(mapSrc);
+            map = await response.json();
         } else {
             map = mapSrc;
         }

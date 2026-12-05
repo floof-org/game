@@ -1,7 +1,6 @@
 import { CLIENT_BOUND, ENTITY_TYPES, getTerrain, PetalTier, tiers, WEARABLES } from "../../lib/protocol.js";
 import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, quickDiff, xpForLevel } from "../../lib/util.js";
 import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPossiblePetal } from "./config.js";
-import state from "./state.js";
 import Vector2D from "./Vector2D.js";
 
 const EMPTY_PETAL_CONFIG = new PetalConfig("Empty", 0, 0, 0);
@@ -80,6 +79,7 @@ export class PetalSlot {
     /** @param {Player} player */
     constructor(player, index) {
         this.player = player;
+        this.state = player.state;
         this.index = index;
 
         this.rarity = 0;
@@ -228,7 +228,7 @@ export class PetalSlot {
                     if (petal.range <= 0) {
                         petal.range = this.config.healSpit.cooldown;
 
-                        state.spatialHash.retrieve({
+                        this.state.spatialHash.retrieve({
                             _AABB: {
                                 x1: this.player.x - this.config.healSpit.range,
                                 y1: this.player.y - this.config.healSpit.range,
@@ -254,7 +254,7 @@ export class PetalSlot {
 
                         const target = petal.findTarget(ability.range, true);
                         if (target) {
-                            new Pentagram(this.player, target, 25 * Math.pow(this.rarity + 1, 1.15), 1000, this.rarity).define(ability.damage, ability.poison.damage, ability.poison.duration, ability.speedDebuff.multiplier, ability.speedDebuff.duration);
+                            new Pentagram(this.state, this.player, target, 25 * Math.pow(this.rarity + 1, 1.15), 1000, this.rarity).define(ability.damage, ability.poison.damage, ability.poison.duration, ability.speedDebuff.multiplier, ability.speedDebuff.duration);
                         }
                     }
                 }
@@ -304,7 +304,7 @@ export class PetalSlot {
                 if (this.config.tiers[this.rarity].healing) {
                     let targets = [];
                     
-                    state.spatialHash.retrieve({
+                    this.state.spatialHash.retrieve({
                         _AABB: {
                             x1: this.player.x - 150,
                             y1: this.player.y - 150,
@@ -349,7 +349,7 @@ export class PetalSlot {
                 if (this.config.tiers[this.rarity].shield > 0) {
                     let targets = [];
                     
-                    state.spatialHash.retrieve({
+                    this.state.spatialHash.retrieve({
                         _AABB: {
                             x1: this.player.x - 150,
                             y1: this.player.y - 150,
@@ -476,11 +476,11 @@ export class PetalSlot {
                     petal.range--;
 
                     if (petal.range <= 0) {
-                        const mob = new Mob(petal);
+                        const mob = new Mob(this.state, petal);
                         mob.parent = this.player;
                         mob.team = this.player.team;
                         mob.friendly = true;
-                        state.livingMobCount--;
+                        this.state.livingMobCount--;
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
                         mob.health.maxHealth *= 6;
                         mob.health.health *= 6;
@@ -652,7 +652,8 @@ export class Gun {
 export class Entity {
     static idAccumulator = 1; // 0 is reserved for the protocol as a flag
 
-    constructor(position = { x: 0, y: 0 }) {
+    constructor(state, position = { x: 0, y: 0 }) {
+        this.state = state;
         this.id = Entity.idAccumulator++;
         this.parent = this;
 
@@ -718,14 +719,21 @@ export class Entity {
         /** @type {Gun[]} */
         this.guns = [];
 
-        state.entities.set(this.id, this);
+        this.state.entities.set(this.id, this);
     }
 
     bindToRoom() {
-        if (state.isRadial) {
+        if (!Number.isFinite(this.x) || !Number.isFinite(this.y)) {
+            this.x = Number.isFinite(this.lastGoodPosition.x) ? this.lastGoodPosition.x : 0;
+            this.y = Number.isFinite(this.lastGoodPosition.y) ? this.lastGoodPosition.y : 0;
+            this.velocity.x = 0;
+            this.velocity.y = 0;
+        }
+
+        if (this.state.isRadial) {
             const angle = Math.atan2(this.y, this.x);
             const dstSqr = this.x * this.x + this.y * this.y;
-            const max = state.width / 2;
+            const max = this.state.width / 2;
 
             if (dstSqr > max * max) {
                 const newDst = Math.sqrt(max * max - 1);
@@ -736,12 +744,12 @@ export class Entity {
             return;
         }
 
-        this.x = Math.max(-state.width / 2, Math.min(state.width / 2, this.x));
-        this.y = Math.max(-state.height / 2, Math.min(state.height / 2, this.y));
+        this.x = Math.max(-this.state.width / 2, Math.min(this.state.width / 2, this.x));
+        this.y = Math.max(-this.state.height / 2, Math.min(this.state.height / 2, this.y));
     }
 
     findTarget(range, random = false) {
-        const retrieved = state.spatialHash.retrieve({
+        const retrieved = this.state.spatialHash.retrieve({
             _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range }
         });
 
@@ -795,11 +803,11 @@ export class Entity {
 
         this.velocity.multiply(this.friction);
 
-        this._AABB = state.spatialHash.getAABB(this);
+        this._AABB = this.state.spatialHash.getAABB(this);
         if (this.canBeViewed) {
-            state.viewsSpatialHash.insert(this);
+            this.state.viewsSpatialHash.insert(this);
         }
-        state.spatialHash.insert(this);
+        this.state.spatialHash.insert(this);
         this.collisionIDs.clear();
         this.hit = Math.max(0, this.hit - 1);
 
@@ -809,7 +817,7 @@ export class Entity {
     }
 
     collide() {
-        const collisions = state.spatialHash.retrieve(this);
+        const collisions = this.state.spatialHash.retrieve(this);
 
         collisions.forEach(/** @param {Entity} other */ other => {
             if (this.collisionIDs.has(other.id) || other.collisionIDs.has(this.id) || this.id === other.id || (this.parent.id === other.parent.id && this.type !== other.type)) {
@@ -985,7 +993,7 @@ export class Entity {
                         this.petalSlots.forEach((slot => {
                             slot.petals.forEach((petal => {
                                 if (petal?.lightning?.lightningOnParentHit) {
-                                    new Lightning(this).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
+                                    new Lightning(this.state, this).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
                                     petal.lightning.chargesLeft--;
                                     petal.health.health = petal.health.maxHealth / petal.lightning.charges * petal.lightning.chargesLeft
                                 }
@@ -994,7 +1002,7 @@ export class Entity {
                     }
 
                     if (this.type === ENTITY_TYPES.PETAL && this.lightning !== null && this.lightning.chargesLeft > 0 && !this.lightning.lightningOnParentHit) {
-                        new Lightning(this.parent).define(this.lightning.damage, this.lightning.range, this.lightning.bounces).bounce();
+                        new Lightning(this.state, this.parent).define(this.lightning.damage, this.lightning.range, this.lightning.bounces).bounce();
 
                         if (this.lightning.charges > 1) {
                             this.lightning.chargesLeft--;
@@ -1006,7 +1014,7 @@ export class Entity {
                         other.petalSlots.forEach((slot => {
                             slot.petals.forEach((petal => {
                                 if (petal?.lightning?.lightningOnParentHit) {
-                                    new Lightning(other).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
+                                    new Lightning(this.state, other).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
                                     petal.lightning.chargesLeft--;
                                     petal.health.health = petal.health.maxHealth / petal.lightning.charges * petal.lightning.chargesLeft
                                 }
@@ -1015,7 +1023,7 @@ export class Entity {
                     }
 
                     if (other.type === ENTITY_TYPES.PETAL && other.lightning !== null && other.lightning.chargesLeft > 0 && !other.lightning.lightningOnParentHit) {
-                        new Lightning(other.parent).define(other.lightning.damage, other.lightning.range, other.lightning.bounces).bounce();
+                        new Lightning(this.state, other.parent).define(other.lightning.damage, other.lightning.range, other.lightning.bounces).bounce();
 
                         if (other.lightning.charges > 1) {
                             other.lightning.chargesLeft--;
@@ -1062,7 +1070,7 @@ export class Entity {
     }
 
     collideTerrain() {
-        const retrieved = state.terrainSpatialHash.retrieve(this);
+        const retrieved = this.state.terrainSpatialHash.retrieve(this);
 
         /** @type {Terrain[]} */
         const collisionResponses = [];
@@ -1127,11 +1135,11 @@ export class Entity {
             this.y = avg.y + Math.sin(angle) * (avg.size + this.size + 3);
         }
 
-        let good = this.x > -state.width / 2 && this.x < state.width / 2 && this.y > -state.height / 2 && this.y < state.height / 2;
+        let good = this.x > -this.state.width / 2 && this.x < this.state.width / 2 && this.y > -this.state.height / 2 && this.y < this.state.height / 2;
 
         if (good) {
-            this._AABB = state.spatialHash.getAABB(this);
-            state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
+            this._AABB = this.state.spatialHash.getAABB(this);
+            this.state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
                 if (good && terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
                     good = false;
                 }
@@ -1182,16 +1190,16 @@ export class Entity {
 
     destroy() {
         this.health.health = 0;
-        state.entities.delete(this.id);
-        if (state.isWaves) {
-            state.aliveMobs = state.aliveMobs.filter(m => m.id !== this.id);
+        this.state.entities.delete(this.id);
+        if (this.state.isWaves) {
+            this.state.aliveMobs = this.state.aliveMobs.filter(m => m.id !== this.id);
         }
     }
 }
 
 export class Petal extends Entity {
     constructor(player, slotIndex, petalIndex) {
-        super(player);
+        super(player.state, player);
 
         this.parent = player;
         this.slotIndex = slotIndex;
@@ -1312,7 +1320,7 @@ export class Petal extends Entity {
             nearestDist = Infinity,
             targ = null;
 
-        state.entities.forEach(entity => {
+        this.state.entities.forEach(entity => {
             if (entity.parent.id === this.parent.id || entity.parent.team === this.parent.team || entity.type === ENTITY_TYPES.PETAL) {
                 return;
             }
@@ -1388,7 +1396,7 @@ export class Petal extends Entity {
 
     collide() {
         if (this.launched && this.ignoreWalls === false) {
-            const terrains = state.terrainSpatialHash.retrieve(this);
+            const terrains = this.state.terrainSpatialHash.retrieve(this);
 
             terrains.forEach(terrain => {
                 if (terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
@@ -1410,8 +1418,8 @@ export class Petal extends Entity {
 }
 
 export class Player extends Entity {
-    constructor(position = { x: 0, y: 0 }) {
-        super(position);
+    constructor(state, position = { x: 0, y: 0 }) {
+        super(state, position);
 
         this.name = "guest";
         this.nameColor = "#FFFFFF";
@@ -1591,7 +1599,7 @@ export class Player extends Entity {
                     playerKillers.push(damager.name);
 
                     if (damager.clientID !== null) {
-                        const client = state.clients.get(damager.clientID);
+                        const client = this.state.clients.get(damager.clientID);
 
                         if (client) {
                             client.addXP(xpToGift);
@@ -1616,7 +1624,7 @@ export class Player extends Entity {
 
             this.client.talk(CLIENT_BOUND.DEATH, string);
             this.client.body = null;
-            state.alivePlayers = state.alivePlayers.filter(m => m.id !== this.client.id);
+            this.state.alivePlayers = this.state.alivePlayers.filter(m => m.id !== this.client.id);
         }
     }
 }
@@ -1736,8 +1744,8 @@ export class AIPlayer extends Player {
         "Zane", "Thot Clapper", "Grim Reaper", "real dev", "fake dev", "the void", "&#*!@$^*&$", "error 404", "ej", "Amara", "Lucifer", "Castiel",
     ];
 
-    constructor(position = { x: 0, y: 0 }, rarity = 0, level = 5) {
-        super(position);
+    constructor(state, position = { x: 0, y: 0 }, rarity = 0, level = 5) {
+        super(state, position);
 
         this.team = -69;
 
@@ -1762,9 +1770,9 @@ export class AIPlayer extends Player {
             this.petalSlots[i].define(petalConfigs[petalID], pRarity);
         }
 
-        state.livingMobCount++;
-        if (state.isWaves) {
-            state.aliveMobs.push(this);
+        this.state.livingMobCount++;
+        if (this.state.isWaves) {
+            this.state.aliveMobs.push(this);
         }
     }
 
@@ -1804,14 +1812,14 @@ export class AIPlayer extends Player {
 
     destroy() {
         super.destroy();
-        if (state.isWaves) {
-            state.aliveMobs = state.aliveMobs.filter(m => m.id !== this.id);
+        if (this.state.isWaves) {
+            this.state.aliveMobs = this.state.aliveMobs.filter(m => m.id !== this.id);
         }
-        state.livingMobCount--;
+        this.state.livingMobCount--;
 
         const topDamagers = this.getTopDamagers(10).filter(damager => damager.type === ENTITY_TYPES.PLAYER);
         topDamagers.forEach(damager => {
-            const client = state.clients.get(damager.clientID);
+            const client = this.state.clients.get(damager.clientID);
 
             if (client) {
                 for (let i = 0; i < this.petalSlots.length; i++) {
@@ -1819,7 +1827,7 @@ export class AIPlayer extends Player {
                         continue;
                     }
 
-                    new Drop({
+                    new Drop(this.state, {
                         x: this.x + Math.random() * 75 - 37.5,
                         y: this.y + Math.random() * 75 - 37.5
                     }, client, this.petalSlots[i].config.id, Math.min(client.highestRarity + 1, this.petalSlots[i].rarity));
@@ -1858,8 +1866,8 @@ export class Mob extends Entity {
         return 0;
     }
 
-    constructor(position = { x: 0, y: 0 }) {
-        super(position);
+    constructor(state, position = { x: 0, y: 0 }) {
+        super(state, position);
         this.type = ENTITY_TYPES.MOB;
 
         this.index = 0;
@@ -1884,7 +1892,7 @@ export class Mob extends Entity {
 
         this.givesXP = true;
 
-        state.livingMobCount++;
+        this.state.livingMobCount++;
 
         this.config = mobConfigs[0];
         this.lastSeen = performance.now() + 10000;
@@ -1925,11 +1933,11 @@ export class Mob extends Entity {
         this._countsTowardsMobCount = value;
 
         if (old && !value) {
-            state.livingMobCount--;
+            this.state.livingMobCount--;
         }
 
         if (!old && value) {
-            state.livingMobCount++;
+            this.state.livingMobCount++;
         }
     }
 
@@ -2007,16 +2015,16 @@ export class Mob extends Entity {
                     for (let i = 0, n = Math.random() * 4 | 0; i < n; i++) {
                         setTimeout(() => {
                             const rarity = Math.max(0, this.rarity - (Math.random() * 2 | 0));
-                            const mob = new Mob(sp(mobConfigs[spawn.index].tiers[rarity].size));
+                            const mob = new Mob(this.state, sp(mobConfigs[spawn.index].tiers[rarity].size));
                             mob.define(mobConfigs[spawn.index], rarity);
                             mob.team = this.team;
                             mob.friendly = this.friendly;
                             spawn.count--;
                             spawn.maxCount--;
 
-                            if (state.isWaves) {
-                                state.maxMobs++;
-                                state.aliveMobs.push(mob);
+                            if (this.state.isWaves) {
+                                this.state.maxMobs++;
+                                this.state.aliveMobs.push(mob);
                             }
                         }, 64);
                     }
@@ -2032,16 +2040,16 @@ export class Mob extends Entity {
                     if (!!!spawn.minHealthRatio || this.health.ratio <= spawn.minHealthRatio) {
                         while (spawn.count > 0 && (spawn.minHealthRatio < 1 || this.health.ratio <= (spawn.count + 1) / spawn.maxCount)) {
                             const rarity = spawn.maxCount === 1 ? this.rarity : Math.max(0, this.rarity - (Math.random() * 2 | 0));
-                            const mob = new Mob(sp(mobConfigs[spawn.index].tiers[rarity].size));
+                            const mob = new Mob(this.state, sp(mobConfigs[spawn.index].tiers[rarity].size));
                             mob.define(mobConfigs[spawn.index], rarity);
                             mob.aggressive = true;
                             mob.team = this.team;
                             mob.friendly = this.friendly;
                             spawn.count--;
 
-                            if (state.isWaves) {
-                                state.maxMobs++;
-                                state.aliveMobs.push(mob);
+                            if (this.state.isWaves) {
+                                this.state.maxMobs++;
+                                this.state.aliveMobs.push(mob);
                             }
                         }
                     }
@@ -2079,7 +2087,7 @@ export class Mob extends Entity {
             this.segmentBodies = [];
 
             for (let i = 0; i < count; i++) {
-                const segment = new Mob(this);
+                const segment = new Mob(this.state, this);
                 segment.head = last;
                 segment.define(mobConfigs[config.segment], this.rarity);
                 segment.countsTowardsMobCount = false;
@@ -2092,8 +2100,8 @@ export class Mob extends Entity {
                 segment.facing = this.facing;
 
                 this.segmentBodies.push(segment)
-                if (state.isWaves && !segment.friendly) {
-                    state.aliveMobs.push(segment)
+                if (this.state.isWaves && !segment.friendly) {
+                    this.state.aliveMobs.push(segment)
                 }
                 last = segment;
             }
@@ -2108,7 +2116,7 @@ export class Mob extends Entity {
                 this.segmentID = segmentID;
 
                 for (let i = 0; i < count; i++) {
-                    const segment = new Mob(this);
+                    const segment = new Mob(this.state, this);
                     segment.head = last;
                     segment.define(mobConfigs[config.branch.index], this.rarity);
                     segment.countsTowardsMobCount = false;
@@ -2123,8 +2131,8 @@ export class Mob extends Entity {
                     this.facing = ang / 3;
                     segment.facing = ang;
 
-                    if (state.isWaves && !segment.friendly) {
-                        state.aliveMobs.push(segment)
+                    if (this.state.isWaves && !segment.friendly) {
+                        this.state.aliveMobs.push(segment)
                     }
 
                     last = segment;
@@ -2143,7 +2151,7 @@ export class Mob extends Entity {
             this.ropeBodies = [];
 
             for (let i = 0; i < count; i++) {
-                const segment = new Mob(this);
+                const segment = new Mob(this.state, this);
                 segment.head = last;
                 segment.define(mobConfigs[this.index], this.rarity);
                 segment.size = this.size;
@@ -2212,7 +2220,7 @@ export class Mob extends Entity {
             }
 
             this.id = Entity.idAccumulator++;
-            state.entities.set(this.id, this);
+            this.state.entities.set(this.id, this);
         }
 
         if (this.config.name === "Spirit") {
@@ -2220,7 +2228,7 @@ export class Mob extends Entity {
                 const choices = mobConfigs.filter(config => {
                     if (!config.isSystem) return true
                 });
-                const mob = new Mob(this);
+                const mob = new Mob(this.state, this);
                 mob.friendly = this.friendly;
                 mob.team = this.team;
                 mob.define(choices[Math.random() * choices.length | 0], this.rarity);
@@ -2243,7 +2251,7 @@ export class Mob extends Entity {
             return;
         }
 
-        if (state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.health.ratio <= .8 ? 120_000 : 30_000)) < performance.now()) {
+        if (this.state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.health.ratio <= .8 ? 120_000 : 30_000)) < performance.now()) {
             this.damagedBy = []
             this.destroy();
             return;
@@ -2259,13 +2267,13 @@ export class Mob extends Entity {
             if (this.hatchable.time <= 0) {
                 this.destroy();
 
-                const mob = new Mob(this);
+                const mob = new Mob(this.state, this);
                 mob.define(mobConfigs[this.hatchable.index], this.rarity);
                 mob.target = this.parent.target;
                 mob.team = this.team;
                 mob.friendly = this.friendly;
-                if (state.isWaves && !mob.friendly) {
-                    state.aliveMobs.push(mob)
+                if (this.state.isWaves && !mob.friendly) {
+                    this.state.aliveMobs.push(mob)
                 }
                 this.hatchable = null;
                 return;
@@ -2298,7 +2306,7 @@ export class Mob extends Entity {
                     if (this.poopable.ticker >= this.poopable.interval) {
                         this.poopable.ticker = 0;
 
-                        const poop = new Mob(this);
+                        const poop = new Mob(this.state, this);
                         poop.x -= Math.cos(this.facing) * this.size * 2;
                         poop.y -= Math.sin(this.facing) * this.size * 2;
                         poop.define(mobConfigs[this.poopable.index], Math.max(0, this.rarity - 1));
@@ -2306,9 +2314,9 @@ export class Mob extends Entity {
                         poop.parent = this;
                         poop.friendly = this.friendly;
 
-                        if (state.isWaves) {
-                            state.maxMobs++;
-                            state.aliveMobs.push(poop);
+                        if (this.state.isWaves) {
+                            this.state.maxMobs++;
+                            this.state.aliveMobs.push(poop);
                         }
                     }
                 }
@@ -2320,7 +2328,7 @@ export class Mob extends Entity {
                         const a = Math.random() * Math.PI * 2;
                         const d = Math.random() * (this.target.size * 8);
 
-                        new Pentagram(this, {
+                        new Pentagram(this.state, this, {
                             x: this.target.x + Math.cos(a) * d,
                             y: this.target.y + Math.sin(a) * d
                         }, this.size * 1.25 * (1 + Math.random() * .2 - .1), 1500 + Math.random() * 1500);
@@ -2576,7 +2584,7 @@ export class Mob extends Entity {
                     this.extraTicker--;
 
                     if (this.extraTicker <= 0) {
-                        new Lightning(this).define(lightning.damage, lightning.range, lightning.bounces).bounce();
+                        new Lightning(this.state, this).define(lightning.damage, lightning.range, lightning.bounces).bounce();
                         this.extraTicker = lightning.cooldown * (.95 + Math.random() * .1);
                     }
                 }
@@ -2592,7 +2600,7 @@ export class Mob extends Entity {
         super.destroy();
 
         if (!this.friendly && this.countsTowardsMobCount) {
-            state.livingMobCount--;
+            this.state.livingMobCount--;
         }
 
         if (!this.givesXP) {
@@ -2603,7 +2611,7 @@ export class Mob extends Entity {
         let killText = '';
         topDamagers.forEach(damager => {
             if (damager.clientID > 0) {
-                const client = state.clients.get(damager.clientID);
+                const client = this.state.clients.get(damager.clientID);
 
                 if (client) {
                     client.addXP((Math.random() * 0.3 + 0.7) * Math.pow(3, this.rarity + 1));
@@ -2623,7 +2631,7 @@ export class Mob extends Entity {
                             continue;
                         }
 
-                        output.push(new Drop(this, client, drop.index, rarity));
+                        output.push(new Drop(this.state, this, client, drop.index, rarity));
                     }
 
                     for (let i = 0; i < output.length; i++) {
@@ -2639,16 +2647,16 @@ export class Mob extends Entity {
             this.config.isSystem === false &&
             !this.friendly &&
             !["Queen Ant Egg", "Termite Overmind Egg", "Queen Fire Ant Egg"].includes(this.config.name) &&
-            this.rarity >= state.announceRarity
+            this.rarity >= this.state.announceRarity
         ) {
             if (topDamagers.length > 0) {
                 killText = applyArticle(tiers[this.rarity].name, true) + " " + this.config.name + " was killed by ";
                 for (let index = 0, max = topDamagers.length; index < max; index++) {
-                    if (!state.clients.has(topDamagers[index].clientID)) {
+                    if (!this.state.clients.has(topDamagers[index].clientID)) {
                         continue;
                     }
 
-                    const name = state.clients.get(topDamagers[index].clientID).username;
+                    const name = this.state.clients.get(topDamagers[index].clientID).username;
                     if (index === max - 1) {
                         if (max === 1) {
                             killText += name;
@@ -2666,7 +2674,7 @@ export class Mob extends Entity {
             } else {
                 killText = applyArticle(tiers[this.rarity].name, true) + " " + this.config.name + " despawned";
             }
-            state.clients.forEach(c => c.systemMessage(killText, tiers[this.rarity].color));
+            this.state.clients.forEach(c => c.systemMessage(killText, tiers[this.rarity].color));
         }
     }
 }
@@ -2674,7 +2682,8 @@ export class Mob extends Entity {
 export class Drop {
     static idAccumulator = 1;
 
-    constructor(position = { x: 0, y: 0 }, client, i, r) {
+    constructor(state, position = { x: 0, y: 0 }, client, i, r) {
+        this.state = state;
         this.id = Drop.idAccumulator++;
         this.x = position.x;
         this.y = position.y;
@@ -2691,7 +2700,7 @@ export class Drop {
         this.creation = performance.now();
 
         this.client.addDrop(this);
-        state.drops.set(this.id, this);
+        this.state.drops.set(this.id, this);
     }
 
     update() {
@@ -2716,14 +2725,15 @@ export class Drop {
 
     destroy() {
         this.client.removeDrop(this);
-        state.drops.delete(this.id);
+        this.state.drops.delete(this.id);
     }
 }
 
 export class Pentagram {
     static idAccum = 1;
 
-    constructor(parent, position, size, timer, rarity = parent.rarity ?? 0) {
+    constructor(state, parent, position, size, timer, rarity = parent.rarity ?? 0) {
+        this.state = state;
         this.id = Pentagram.idAccum++;
 
         /** @type {Mob} */
@@ -2738,7 +2748,7 @@ export class Pentagram {
 
         this.rarity = rarity;
 
-        state.pentagrams.set(this.id, this);
+        this.state.pentagrams.set(this.id, this);
 
         setTimeout(this.destroy.bind(this), timer);
 
@@ -2759,13 +2769,13 @@ export class Pentagram {
     }
 
     destroy() {
-        state.pentagrams.delete(this.id);
+        this.state.pentagrams.delete(this.id);
 
         if (this.parent.health.isDead) {
             return;
         }
 
-        state.entities.forEach(entity => {
+        this.state.entities.forEach(entity => {
             if (entity.parent.id === this.parent.id || entity.parent.team === this.parent.team) {
                 return;
             }
@@ -2798,7 +2808,8 @@ export class Pentagram {
 export class Lightning {
     static idAccum = 1;
 
-    constructor(parent) {
+    constructor(state, parent) {
+        this.state = state;
         this.id = Lightning.idAccum++;
 
         this.parent = parent;
@@ -2816,7 +2827,7 @@ export class Lightning {
 
         this.remainTick = 3;
 
-        state.lightning.set(this.id, this);
+        this.state.lightning.set(this.id, this);
     }
 
     define(damage, range, bounces) {
@@ -2829,7 +2840,7 @@ export class Lightning {
     bounce() {
         for (let i = 0; i < this.bounces; i++) {
             const last = this.points[this.points.length - 1];
-            const retrieved = state.spatialHash.retrieve({
+            const retrieved = this.state.spatialHash.retrieve({
                 _AABB: {
                     x1: last.x - this.range,
                     y1: last.y - this.range,
@@ -2878,7 +2889,7 @@ export class Lightning {
         }
 
         for (let i = 1; i < this.points.length; i++) {
-            const ent = state.entities.get(this.points[i].id);
+            const ent = this.state.entities.get(this.points[i].id);
 
             if (ent) {
                 if (ent.type === ENTITY_TYPES.PLAYER) {
@@ -2916,7 +2927,7 @@ export class Lightning {
     }
 
     destroy() {
-        state.lightning.delete(this.id);
+        this.state.lightning.delete(this.id);
     }
 }
 
@@ -3106,7 +3117,8 @@ class Polygon {
 export class Terrain {
     static idAccum = 1;
 
-    constructor(position, size, flags) {
+    constructor(state, position, size, flags) {
+        this.state = state;
         this.id = Terrain.idAccum++;
 
         this.x = position.x;
@@ -3120,11 +3132,11 @@ export class Terrain {
         this.gridX = 0;
         this.gridY = 0;
 
-        state.terrain.set(this.id, this);
+        this.state.terrain.set(this.id, this);
     }
 
     destroy() {
-        state.terrain.delete(this.id);
-        state.updateTerrain();
+        this.state.terrain.delete(this.id);
+        this.state.updateTerrain();
     }
 }
