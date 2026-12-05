@@ -66,7 +66,7 @@ function startRoom(entry) {
 }
 export function getMainRoom(options = {}) {
     if (!mainRoom) {
-        const entry = START_ROOMS.find(e => e.name === "main") ?? { name: "main", biome: 0, id: 0 };
+        const entry = START_ROOMS.find(e => e.id === 0) ?? { name: "main", biome: 0, id: 0 };
         mainRoom = startRoom({ ...entry, ...options });
     }
     return mainRoom;
@@ -139,7 +139,7 @@ export function joinRoom(client, roomId, createOptions = {}) {
     return movePlayer(client, room);
 }
 for (const entry of START_ROOMS) {
-    if (entry.name === "main") continue;
+    if (entry.id === 0) continue;
     startRoom(entry);
 }
 getMainRoom();

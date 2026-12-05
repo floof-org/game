@@ -1540,9 +1540,10 @@ export default class Client {
                 }
 
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    const arg = message.split(" ").splice(0, 1).join(" ");
-                    const biomes = ["garden", "desert", "ocean", "ant Hell", "jungle"];
-                    let id = biomes.indexOf(arg.toLowerCase());
+                    const arg = message.split(" ").slice(1).join(" ").toLowerCase().trim();
+
+                    const biomes = ["garden", "desert", "ocean", "ant hell", "jungle"];
+                    let id = biomes.indexOf(arg);
 
                     if (arg != null && isNaN(id)) {
                         const byName = listRooms().find(r => r.name === arg);
