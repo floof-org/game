@@ -1541,7 +1541,6 @@ export default class Client {
                     }
                     if (joinRoom(this, id)) {
                         this.systemMessage(`Joined room ${arg}.`, "#de00cb");
-                        this.body.destroy();
                     } else {
                         this.systemMessage("You are already in that room.", "#de00cb");
                     }
