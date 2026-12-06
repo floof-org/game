@@ -2,7 +2,7 @@ import { canvas, ctx, drawBackground, drawBackgroundOverlay, renderTerrainForMap
 import { RAINBOW_COLOR_ID } from "./lib/rainbow.js";
 import * as net from "./lib/net.js";
 import { mouse, keyMap, releaseFloatingText } from "./lib/net.js";
-import { colors, chatGradient, isHalloween, lerp, options, SERVER_URL, shakeElement, formatLargeNumber } from "./lib/util.js";
+import { colors, isHalloween, lerp, options, SERVER_URL, shakeElement, formatLargeNumber } from "./lib/util.js";
 import { BIOME_BACKGROUNDS, BIOME_TYPES, DEV_CHEAT_IDS, SERVER_BOUND, terrains, WEARABLES } from "./lib/protocol.js";
 import { drawMob, drawUIMob, drawPetal, getPetalIcon, drawUIPetal, petalTooltip, mobTooltip, drawThirdEye, drawAntennae, pentagram, drawAmulet, drawPetalIconWithRatio, drawArmor } from "./lib/renders.js";
 import { activeSnapTarget, beginDragDrop, DRAG_TYPE_DESTROY, DRAG_TYPE_MAINDOCKER, DRAG_TYPE_SECONDARYDOCKER, dragConfig, handleSlotDrop, inventoryDragConfig, updateAndDrawDragDrop, updateAndDrawInventoryDragDrop } from "./lib/dragAndDrop.js";
@@ -11,6 +11,7 @@ import { updateAccountMenu } from './lib/auth.js';
 import SpatialHashGrid from "./server/lib/SpatialHashGrid.js";
 import "./lib/inventory.js";
 import "./lib/craftMenu.js";
+import { drawSquadProfiles, drawSquadMinimapDots } from "./lib/squad.js";
 
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
@@ -370,13 +371,9 @@ function processInputs() {
 }
 window.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !net.ChatMessage.showInput && !net.state.isDead) {
-        net.ChatMessage.showInput = !net.ChatMessage.showInput;
-
-        setTimeout(() => {
-            if (net.ChatMessage.showInput) {
-                net.ChatMessage.element.focus();
-            }
-        }, 250);
+        e.preventDefault();
+        net.ChatMessage.open();
+        return;
     }
 
     if (net.ChatMessage.showInput && net.ChatMessage.element === document.activeElement) {
@@ -615,7 +612,6 @@ setInterval(() => {
 
 let cuteLittleAnimations = {
     nameText: 200,
-    chatBGSize: 0,
 };
 
 function petalTooltipBox(img, anchorX, anchorY, boundW, boundH) {
@@ -1476,7 +1472,7 @@ function wavesBorderStyle(rarity) {
 let isJDown = false;
 
 window.addEventListener("keydown", e => {
-    if (document.activeElement?.id === "chatInput")
+    if (document.activeElement?.id === "chatField")
         return;
 
     if (e.code !== "KeyJ" || isJDown)
@@ -1494,7 +1490,7 @@ window.addEventListener("keydown", e => {
 });
 
 window.addEventListener("keyup", e => {
-    if (document.activeElement?.id === "chatInput")
+    if (document.activeElement?.id === "chatField")
         return;
 
     if (e.code !== "KeyJ")
@@ -1510,36 +1506,6 @@ window.addEventListener("keyup", e => {
         false
     );
 });
-
-function convert(g) {
-    const start = g.indexOf("(");
-    const end = g.lastIndexOf(")");
-
-    if (start === -1 || end === -1) return null;
-
-    const args = g
-        .slice(start + 1, end)
-        .split(",")
-        .map(v => v.trim());
-
-    return {
-        speed: parseFloat(args[0]),
-        type: parseInt(args[1]),
-        c1: args[2] || "#000000",
-        c2: args[3] || "#ffffff"
-    };
-}
-
-function chatColor(color) {
-    if (typeof color === "string" && color.startsWith("gradient")) {
-        const c = convert(color);
-        if (!c) return "#ffffff";
-
-        return chatGradient(c.speed, c.type, c.c1, c.c2);
-    }
-
-    return color;
-}
 
 function draw() {
     net.state.petalHover = null;
@@ -2668,6 +2634,8 @@ function draw() {
                 ctx.arc(px, py, radius * 0.85, 0, Math.PI * 2);
                 ctx.fill();
             }
+
+            drawSquadMinimapDots(x, y, mapWidth, mapHeight, radius, net.state.room.width, net.state.room.height);
         }
 
         {
@@ -2702,11 +2670,12 @@ function draw() {
 
             ctx.restore();
 
-            text(net.state.user.username, cuteLittleAnimations.nameText, 175, 20);
+            text(net.state.user?.username ?? "Guest", cuteLittleAnimations.nameText, 175, 20);
 
             drawBar(175, 275, 210, 22.5, colors["???"]);
             drawBar(175, 175 + 100 * net.state.levelProgress, 210, 15, colors.playerYellow);
             text("Level " + net.state.level, 225, 210, 12);
+            drawSquadProfiles();
         }
     }
 
@@ -2894,132 +2863,6 @@ function draw() {
 
     clientDebug.frames++;
     clientDebug.totalTime += performance.now() - start;
-
-    {
-        // Chat
-        if (net.state.socket?.readyState !== WebSocket.OPEN) return;
-        ctx.save();
-        const maxWidth = width * 0.2;
-        const heights = [];
-        const messages = net.ChatMessage.messages;
-        const msgSize = 18;
-
-        for (let i = 0; i < messages.length; i++) {
-            heights.push(drawWrappedText(messages[i].completeMessage, -2048, -2048, msgSize, 270));
-        }
-
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        let y = canvas.height - 55;
-
-        ctx.fillStyle = "rgba(0, 0, 0, .4)";
-        ctx.beginPath();
-        ctx.roundRect(-12, -cuteLittleAnimations.chatBGSize - 10, maxWidth + 22, cuteLittleAnimations.chatBGSize + 22, 5);
-
-        if (net.ChatMessage.showInput) {
-            const element = net.ChatMessage.element;
-            element.style.display = "block";
-            element.style.left = `60px`;
-            element.style.bottom = `12px`;
-            element.style.width = `202px`;
-            element.style.height = `7px`;
-            element.style.fontSize = `14px`;
-            element.style.padding = `10px`;
-            element.style.backgroundColor = `white`;
-            element.style.border = "4px solid black";
-
-            const overlayX = 66;
-            const overlayY = canvas.height - 455;
-            const overlayWidth = 250;
-            const overlayHeight = 400;
-
-            ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-            ctx.beginPath();
-            ctx.roundRect(overlayX, overlayY, overlayWidth, overlayHeight, 4);
-            ctx.fill();
-
-            ctx.textAlign = "left";
-            ctx.textBaseline = "top";
-
-            let y = overlayY + overlayHeight - 3;
-
-            for (let i = net.ChatMessage.allMessages.length - 1; i >= 0; i--) {
-                const msg = net.ChatMessage.allMessages[i];
-                const color = chatColor(msg.color);
-                let msgHeight;
-
-                switch (msg.type) {
-                    case 0: // Chat
-                        const nameWidth = text(msg.username, overlayX + 7, 50000, 14, color);
-                        msgHeight = drawWrappedText(": " + msg.message, overlayX + 7 + nameWidth, 50000, 14, overlayWidth - 20 - nameWidth, "#FFFFFF", ctx, 73);
-                        msgHeight = Math.max(msgHeight, 14);
-                        break;
-                    case 1: // System
-                        msgHeight = drawWrappedText(msg.message, overlayX + 7, 50000, 14, overlayWidth - 20, color, ctx, 73);
-                        break;
-                }
-
-                y -= msgHeight + 3;
-
-                if (y < overlayY + 7) {
-                    net.ChatMessage.allMessages.splice(i, 1);
-                    continue;
-                }
-
-                switch (msg.type) {
-                    case 0:
-                        const nameWidth2 = text(msg.username, overlayX + 7, y, 14, color);
-                        drawWrappedText(": " + msg.message, overlayX + 7 + nameWidth2, y, 14, overlayWidth - 20 - nameWidth2, "#FFFFFF", ctx, 73);
-                        break;
-                    case 1:
-                        drawWrappedText(msg.message, overlayX + 7, y, 14, overlayWidth - 20, color, ctx, 73);
-                        break;
-                }
-            }
-        } else {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-            ctx.beginPath();
-            ctx.roundRect(66, canvas.height - 51, 252, 38, 5);
-            ctx.fill();
-            net.ChatMessage.element.style.display = "none";
-            text("Press Enter to open chat", 81, canvas.height - 31, 14);
-        }
-
-        ctx.textBaseline = "top";
-        y -= heights[heights.length - 1];
-
-        if (!net.ChatMessage.showInput) {
-            for (let i = messages.length - 1; i >= 0; i--) {
-                const message = messages[i];
-                const color = chatColor(message.color);
-
-                message.y = lerp(message.y, y, 0.2);
-                message.ticker++;
-
-                if (message.ticker > clientDebug.fps * 15 - messages.length * 2) {
-                    net.ChatMessage.messages.splice(i, 1);
-                    continue;
-                }
-
-                switch (message.type) {
-                    case 0: // Chat
-                        const nameWidth = text(message.username, 66, message.y, 15, color);
-                        drawWrappedText(": " + message.message, nameWidth + 66, message.y, 15, 235, "#FFFFFF", ctx, 66);
-                        break;
-                    case 1: // System
-                        drawWrappedText(message.message, 66, message.y, 15, 235, color, ctx, 66);
-                        break;
-                }
-
-                if (i > 0) {
-                    y -= heights[i - 1];
-                    y -= 2.5;
-                }
-            }
-        }
-
-        ctx.restore();
-    }
 }
 
 draw();

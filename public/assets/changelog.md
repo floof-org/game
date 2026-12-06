@@ -1,3 +1,7 @@
+# Update (12/02/2026)
+- Added squads.
+- Revamped the chat UI.
+
 # Update (10/12/2026)
 - Improved the inventory and added features to it.
 

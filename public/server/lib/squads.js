@@ -46,6 +46,8 @@ export function squadBroadcast(squad, msg, color = "#55ccff") {
 }
 
 export function validateSquadMembers(squad) {
+    if (squad.isPublic) return;
+
     const owner = clientByUserId(squad.ownerId);
     if (!owner) return;
 

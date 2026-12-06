@@ -79,7 +79,7 @@ const VALID_COMMANDS = new Set([
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
     "/transfersquad", "/unbansquad", "/memberlist", "/squadcommands",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
-    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block"
+    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads"
 ]);
 
 function normalizeName(str) {
@@ -1034,6 +1034,9 @@ export default class Client {
         this.rubySummonCount = 0;
 
         this.lastChat = 0;
+
+        this.squad = null;
+        this.lastSquadCommand = 0;
         this.frownyMessages = 0;
     }
 
@@ -1753,7 +1756,24 @@ export default class Client {
                     return;
                 }
 
-                const message = reader.getStringUTF8();
+                let message = reader.getStringUTF8();
+                let squadOnly = false;
+
+                if (message.startsWith("/squad")) {
+                    const squad = inSquad(this);
+
+                    if (!squad) {
+                        return this.systemMessage("You are not in any squad.", "#ff5555");
+                    }
+
+                    if (message.length === 6 || !message.slice(6).trim()) {
+                        return this.systemMessage("Usage: /squad [msg]", "#ffaa00");
+                    }
+
+                    message = message.slice(6).trim();
+                    squadOnly = true;
+                }
+
                 const mutedLeft = accounts.muteRemaining(this.userId);
 
                 if (mutedLeft > 0) {
@@ -1832,13 +1852,31 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                const discordId = String(this.userId ?? "");
 
-                state.clients.forEach(c => {
-                    if (c.blockedUsers?.has(discordId)) return;
+                const squad = inSquad(this);
 
-                    c.chatMessage(this.username, message, this.nameColor);
-                });
+                if (squadOnly) {
+                    if (!squad) {
+                        this.systemMessage("You are not in any squad.", "#ff5555");
+                        return;
+                    }
+
+                    for (const memberId of squad.members) {
+                        const client = clientByUserId(memberId);
+
+                        if (client) {
+                            client.chatMessage("[Squad] " + this.username, message, "#fda9ef");
+                        }
+                    }
+                } else {
+                    state.clients.forEach(c => {
+                        c.chatMessage(
+                            this.username,
+                            message,
+                            this.nameColor
+                        );
+                    });
+                }
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!state.useCraftingProtocol) {
@@ -1983,7 +2021,11 @@ export default class Client {
                 "/bansquad [memberID] - Bans a member. Owner only.",
                 "/transfersquad [memberID] - Transfers ownership. Owner only.",
                 "/unbansquad [userID] - Unbans a user. Owner only.",
-                "/memberlist - Lists squad members."
+                "/memberlist - Lists squad members.",
+                "/findpublicsquad - Join randomly to any available squad, either matching level requirements or public ones.",
+                "/setsquadpublic - Lets everyone join your squad regardless the level requirements.",
+                "/setsquadprivate - Hides your squad, only people who match the level requirements can join.",
+                "/publicsquads - Lists all available public squads."
             ].forEach(cmd => this.systemMessage(cmd, "#55ccff"));
             return;
         }
@@ -2046,10 +2088,123 @@ export default class Client {
                 ownerName: this.username,
                 levelRequirement: lvl,
                 members: new Set([uid]),
-                startVotes: new Set()
+                startVotes: new Set(),
+                isPublic: false
             });
 
             this.systemMessage(`Squad "${name}" created.`, "#55ff55");
+            return;
+        }
+
+        // /setsquadpublic
+        if (commandCheck("/setsquadpublic")) {
+            const squad = inSquad(this);
+
+            if (!squad) {
+                this.systemMessage("You are not in a squad.", "#ff5555");
+                return;
+            }
+
+            if (getUserId(this) !== squad.ownerId) {
+                this.systemMessage("Only the squad owner can use this command.", "#ff5555");
+                return;
+            }
+
+            if (squad.isPublic) {
+                this.systemMessage("Your squad is already public.", "#ffaa00");
+                return;
+            }
+
+            squad.isPublic = true;
+            squadBroadcast(squad, "Squad is now public.", "#55ff55");
+            return;
+        }
+
+        // /setsquadprivate
+        if (commandCheck("/setsquadprivate")) {
+            const squad = inSquad(this);
+
+            if (!squad) {
+                this.systemMessage("You are not in a squad.", "#ff5555");
+                return;
+            }
+
+            if (getUserId(this) !== squad.ownerId) {
+                this.systemMessage("Only the squad owner can use this command.", "#ff5555");
+                return;
+            }
+
+            if (!squad.isPublic) {
+                this.systemMessage("Your squad is already private.", "#ffaa00");
+                return;
+            }
+
+            squad.isPublic = false;
+            squadBroadcast(squad, "Squad is now private.", "#ffaa00");
+            return;
+        }
+
+        // /findpublicsquad
+        if (commandCheck("/findpublicsquad")) {
+            if (!this.userId) {
+                this.systemMessage("Guests cannot use this command.", "#ff5555");
+                return;
+            }
+
+            if (inSquad(this)) {
+                this.systemMessage("You are already in a squad.", "#ff5555");
+                return;
+            }
+
+            const availableSquads = [...SQUADS.values()]
+                .filter(squad => {
+                    if (!squad.isPublic) return false;
+
+                    validateSquadMembers(squad);
+
+                    if (squad.members.size >= SQUAD_MAX_MEMBERS && this.masterPermissions < 2) return false;
+                    if (squad.blacklistedMembers?.has(getUserId(this))) return false;
+
+                    return true;
+                })
+                .sort((a, b) => b.members.size - a.members.size);
+
+            const squad = availableSquads[0];
+
+            if (!squad) {
+                this.systemMessage("No available public squads found.", "#ff5555");
+                return;
+            }
+
+            squad.startVotes?.clear();
+            squad.members.add(getUserId(this));
+
+            squadBroadcast(squad, `${this.username} joined the squad.`, "#55ff55");
+            return;
+        }
+
+        // /publicsquads
+        if (commandCheck("/publicsquads")) {
+            const availableSquads = [...SQUADS.values()]
+                .filter(squad => {
+                    if (!squad.isPublic) return false;
+
+                    validateSquadMembers(squad);
+
+                    return squad.members.size < SQUAD_MAX_MEMBERS;
+                });
+
+            if (!availableSquads.length) {
+                this.systemMessage("No available public squads.", "#ffaa00");
+                return;
+            }
+
+            this.systemMessage("Available public squads:", "#55ccff");
+
+            for (const squad of availableSquads) {
+                this.systemMessage(`- ${squad.name} (${squad.members.size}/${SQUAD_MAX_MEMBERS})`, "#55ff55");
+            }
+
             return;
         }
 
@@ -2097,16 +2252,18 @@ export default class Client {
                 return;
             }
 
-            const ownerLevel = squad.levelRequirement;
-            const min = ownerLevel - SQUAD_LEVEL_RANGE;
-            const max = ownerLevel + SQUAD_LEVEL_RANGE;
+            if (!squad.isPublic) {
+                const ownerLevel = squad.levelRequirement;
+                const min = ownerLevel - SQUAD_LEVEL_RANGE;
+                const max = ownerLevel + SQUAD_LEVEL_RANGE;
 
-            const myLevel = getPlayerLevel(this);
+                const myLevel = getPlayerLevel(this);
 
-            // Owners bypass the squad level restriction.
-            if (this.masterPermissions < 2 && (myLevel < min || myLevel > max)) {
-                this.systemMessage(`Not enough Level. Required ${ownerLevel} ${min}-${max}.`, "#ff5555");
-                return;
+                // Owners bypass the squad level restriction.
+                if (this.masterPermissions < 2 && (myLevel < min || myLevel > max)) {
+                    this.systemMessage(`Not enough Level. Required ${ownerLevel} ${min}-${max}.`, "#ff5555");
+                    return;
+                }
             }
 
             squad.startVotes?.clear();
@@ -5892,6 +6049,7 @@ export default class Client {
                 writer.setStringUTF8(data.color);
                 writer.setFloat32(data.duration);
                 break;
+            case CLIENT_BOUND.SQUAD:
             case CLIENT_BOUND.MOBS_KILLED:
                 writer.setStringUTF8(JSON.stringify(data));
                 break;
@@ -5933,6 +6091,8 @@ export default class Client {
     }
 
     onClose() {
+        Squad.leave(this, true);
+
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
 
