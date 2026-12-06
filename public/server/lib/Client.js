@@ -1543,17 +1543,22 @@ export default class Client {
                     listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
                 }
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    const arg = message.split(" ")[1];
-                    const biome = message.split(" ").splice(0, 1).join(" ")
+                    const arg = message.slice("/join_room".length).trim();
                     let id = Math.min(4, parseInt(arg, 10));
 
-                    if (arg != null && isNaN(id)) {
-                        const byName = listRooms().find(r => r.name === biome);
+                    if (arg !== "" && isNaN(id)) {
+                        const byName = listRooms().find(
+                            r => r.name.toLowerCase() === arg.toLowerCase()
+                        );
+
                         if (byName) id = byName.id;
                     }
 
-                    if (arg == null || isNaN(id)) {
-                        return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
+                    if (arg === "" || isNaN(id)) {
+                        return this.systemMessage(
+                            "Usage: /join_room [id|name] or /join_room main",
+                            "#ffaa00"
+                        );
                     }
 
                     if (joinRoom(this, id)) {
@@ -1561,6 +1566,7 @@ export default class Client {
                     } else {
                         this.systemMessage("You are already in that room.", "#de00cb");
                     }
+
                     return;
                 }
 
