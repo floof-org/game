@@ -116,7 +116,7 @@ function announceCraft(client, result) {
 }
 
 const MIN_SLOTS = 5;
-const MAX_SLOTS = 10;
+const MAX_SLOTS = 11;
 
 function sanitizeSlotLength(length) {
     const value = Math.floor(+length);
