@@ -1521,7 +1521,21 @@ export default class Client {
                         }
                     }
                 }
-
+                if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
+                    const name = message.slice("/spawnmob".length).trim();
+                    if (!name) {
+                        return this.systemMessage("Usage: /spawnmob [mob name]", "#ffaa00");
+                    }
+                    const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
+                    if (index === -1) {
+                        return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
+                    }
+                    const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
+                    const mob = new Mob(this.state, pos);
+                    mob.define(mobConfigs[index], 0);
+                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    return;
+                }
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.split(" ").slice(1).join(" ").toLowerCase().trim();
 
