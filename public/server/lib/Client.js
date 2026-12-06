@@ -2016,7 +2016,7 @@ export default class Client {
                 "Squads will give shared loot and xp rewards to the members inside the squad.",
                 "Note: [text] indicates required, <text> indicates optional.",
                 "/createsquad [name] - Creates a squad. Squad loot is shared by damage.",
-                "/joinsquad [name] - Joins a squad. Your level must be within 20 of the owner's.",
+                "/joinsquad [name] - Joins a squad. Your level must be within 20 of the owner's if it's not a public squad.",
                 "/leavesquad - Leaves your squad. The owner disbands it instead.",
                 "/kicksquad [memberID] - Kicks a member. Owner only.",
                 "/bansquad [memberID] - Bans a member. Owner only.",

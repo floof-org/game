@@ -375,8 +375,11 @@ function makeDamagedByEntry(ent) {
     const id = source?.id ?? ent.id;
     const name = type === ENTITY_TYPES.PLAYER ? source.name : (source?.index ?? id);
     const clientID = type === ENTITY_TYPES.PLAYER && source?.client ? source.client.id : null;
+    const discordId = type === ENTITY_TYPES.PLAYER && source?.client?.userId
+        ? String(source.client.userId)
+        : null;
 
-    return { id, type, name, clientID };
+    return { id, type, name, clientID, discordId };
 }
 
 // Spawns a friendly copy of the dead mob for the killer. At most 20 live Ruby
@@ -478,8 +481,15 @@ export class HealthComponent {
     }
 
     set(x, preserve = true) {
-        this.health = x * (preserve ? this.ratio : 1);
-        this.maxHealth = x;
+        const oldMaxHealth = this.maxHealth;
+        const ratio = oldMaxHealth > 0 && Number.isFinite(oldMaxHealth)
+            ? Math.max(0, this.health) / oldMaxHealth
+            : 0;
+
+        this.maxHealth = Math.max(0, Number.isFinite(x) ? x : 0);
+        this.health = preserve
+            ? this.maxHealth * ratio
+            : this.maxHealth;
 
         this.shield = Math.min(this.shield, this.maxHealth);
     }
@@ -524,11 +534,15 @@ export class HealthComponent {
     }
 
     get ratio() {
-        return Math.max(0, this.health) / this.maxHealth;
+        return this.maxHealth > 0
+            ? Math.max(0, this.health) / this.maxHealth
+            : 0;
     }
 
     get shieldRatio() {
-        return Math.max(0, this.shield) / this.maxHealth;
+        return this.maxHealth > 0
+            ? Math.max(0, this.shield) / this.maxHealth
+            : 0;
     }
 
     get isDead() {
@@ -1362,7 +1376,11 @@ export class Entity {
             // Poison damage counts as loot damage when it clears armor. Damage
             // fully blocked by armor deals nothing and contributes nothing.
             if (dealt > 0 && source && (this.type === ENTITY_TYPES.MOB || this.type === ENTITY_TYPES.PLAYER)) {
-                let existing = this.damagedBy[source.id] || [0, source.type, source.name, source.clientID];
+                let existing = this.damagedBy[source.id];
+
+                if (!existing) {
+                    existing = [0, source.type, source.name, source.clientID, source.discordId ?? null];
+                }
                 existing[0] += dealt;
                 this.damagedBy[source.id] = existing;
             }
@@ -1981,28 +1999,48 @@ export class Entity {
                     // thisDealt is the damage this took, otherDealt is the damage other took
                     if (thisDealt > 0 && (this.type === ENTITY_TYPES.PLAYER || this.type === ENTITY_TYPES.MOB)) {
                         if (this.parent && this.config?.name === "Leech") {
-                            let existing = this.parent.damagedBy[other.parent.id] || [0, other.parent.type, other.parent.type === ENTITY_TYPES.PLAYER ? other.parent.name : other.parent.index, other.parent.type === ENTITY_TYPES.PLAYER && other.parent.client ? other.parent.client.id : null];
-                            existing[0] += thisDealt;
+                            let existing = this.parent.damagedBy[other.parent.id];
 
+                            if (!existing) {
+                                const source = makeDamagedByEntry(other);
+                                existing = [0, source.type, source.name, source.clientID, source.discordId];
+                            }
+
+                            existing[0] += thisDealt;
                             this.parent.damagedBy[other.parent.id] = existing;
                         } else {
-                            let existing = this.damagedBy[other.parent.id] || [0, other.parent.type, other.parent.type === ENTITY_TYPES.PLAYER ? other.parent.name : other.parent.index, other.parent.type === ENTITY_TYPES.PLAYER && other.parent.client ? other.parent.client.id : null];
-                            existing[0] += thisDealt;
+                            let existing = this.damagedBy[other.parent.id];
 
+                            if (!existing) {
+                                const source = makeDamagedByEntry(other);
+                                existing = [0, source.type, source.name, source.clientID, source.discordId];
+                            }
+
+                            existing[0] += thisDealt;
                             this.damagedBy[other.parent.id] = existing;
                         }
                     }
 
                     if (otherDealt > 0 && (other.type === ENTITY_TYPES.PLAYER || other.type === ENTITY_TYPES.MOB)) {
                         if (other.parent && other.config?.name === "Leech") {
-                            let existing = other.parent.damagedBy[this.parent.id] || [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
-                            existing[0] += otherDealt;
+                            let existing = other.parent.damagedBy[this.parent.id];
 
+                            if (!existing) {
+                                const source = makeDamagedByEntry(this);
+                                existing = [0, source.type, source.name, source.clientID, source.discordId];
+                            }
+
+                            existing[0] += otherDealt;
                             other.parent.damagedBy[this.parent.id] = existing;
                         } else {
-                            let existing = other.damagedBy[this.parent.id] || [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
-                            existing[0] += otherDealt;
+                            let existing = other.damagedBy[this.parent.id];
 
+                            if (!existing) {
+                                const source = makeDamagedByEntry(this);
+                                existing = [0, source.type, source.name, source.clientID, source.discordId];
+                            }
+
+                            existing[0] += otherDealt;
                             other.damagedBy[this.parent.id] = existing;
                         }
                     }
@@ -2332,7 +2370,7 @@ export class Entity {
         const topHurters = [];
 
         for (const id in this.damagedBy) {
-            const [damage, type, name, clientID] = this.damagedBy[id];
+            const [damage, type, name, clientID, discordId] = this.damagedBy[id];
 
             if (damage <= 0) {
                 continue;
@@ -2343,9 +2381,13 @@ export class Entity {
             }
 
             if (type === ENTITY_TYPES.PLAYER) {
-                // Sum across bodies: dying mid-fight starts a new body id,
-                // but the player's credit must accumulate, as in WhiteHole.js.
-                const existing = topHurters.find(hurter => hurter.clientID === clientID);
+                // Aggregate damage across bodies using Discord ID when available.
+                const existing = topHurters.find(hurter =>
+                    discordId
+                        ? hurter.discordId === discordId
+                        : !hurter.discordId && hurter.clientID === clientID
+                );
+
                 if (existing) {
                     existing.damage += damage;
                 } else {
@@ -2354,7 +2396,8 @@ export class Entity {
                         type: type,
                         damage: damage,
                         name: name,
-                        clientID: clientID
+                        clientID: clientID,
+                        discordId: discordId
                     });
                 }
             }
@@ -3160,7 +3203,11 @@ export class Player extends Entity {
 
             topDamagers.forEach(damager => {
                 if (damager.type === ENTITY_TYPES.PLAYER) {
-                    const client = state.clients.get(damager.clientID);
+                    const client = damager.discordId
+                        ? [...state.clients.values()].find(c =>
+                            String(c.userId) === damager.discordId
+                        )
+                        : null;
 
                     playerKillers.push(client ? client.lootName() : damager.name);
 
@@ -3392,7 +3439,11 @@ export class AIPlayer extends Player {
         const topDamagers = this.getTopDamagers(Infinity)
             .filter(damager => damager.type === ENTITY_TYPES.PLAYER && damager.damage >= damageThreshold);
         topDamagers.forEach(damager => {
-            const client = state.clients.get(damager.clientID);
+            const client = damager.discordId
+                ? [...state.clients.values()].find(c =>
+                    String(c.userId) === damager.discordId
+                )
+                : state.clients.get(damager.clientID);
 
             if (client) {
                 for (let i = 0; i < this.petalSlots.length; i++) {
@@ -3978,7 +4029,7 @@ export class Mob extends Entity {
             if (this.hatchable.time <= 0) {
                 // Register self-damage so a hatching egg is not mistaken for one
                 // a player is still fighting, as in WhiteHole.js.
-                this.damagedBy["_self"] = [this.health.health, ENTITY_TYPES.MOB, this.config.name, null];
+                this.damagedBy["_self"] = [this.health.health, ENTITY_TYPES.MOB, this.config.name, null, null];
                 // Hatching pays out like a kill when damage qualifies.
                 this._hatching = true;
                 this.destroy();
@@ -4403,7 +4454,12 @@ export class Mob extends Entity {
         const damageByClient = new Map();
         for (const damager of topDamagers) {
             if (damager.damage <= 0) continue;
-            const client = state.clients.get(damager.clientID);
+            const client = damager.discordId
+                ? [...state.clients.values()].find(c =>
+                    String(c.userId) === damager.discordId
+                )
+                : state.clients.get(damager.clientID);
+
             if (!client) continue;
             const entry = damageByClient.get(client.id) ?? { client, damage: 0 };
             entry.damage += damager.damage;
@@ -4783,10 +4839,16 @@ export class Pentagram {
 
                 if (dealt > 0) {
                     if (entity.parent && entity.config?.name === "Leech") {
-                        entity.parent.damagedBy[this.parent.id] ??= [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
+                        entity.parent.damagedBy[this.parent.id] ??= (() => {
+                            const source = makeDamagedByEntry(this);
+                            return [0, source.type, source.name, source.clientID, source.discordId];
+                        })();
                         entity.parent.damagedBy[this.parent.id][0] += dealt;
                     } else {
-                        entity.damagedBy[this.parent.id] ??= [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
+                        entity.damagedBy[this.parent.id] ??= (() => {
+                            const source = makeDamagedByEntry(this);
+                            return [0, source.type, source.name, source.clientID, source.discordId];
+                        })();
                         entity.damagedBy[this.parent.id][0] += dealt;
                     }
                 }
@@ -4918,10 +4980,16 @@ export class Lightning {
 
                 if (dealt > 0) {
                     if (ent.parent && ent.config?.name === "Leech") {
-                        ent.parent.damagedBy[this.parent.id] ??= [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
+                        ent.parent.damagedBy[this.parent.id] ??= (() => {
+                            const source = makeDamagedByEntry(this);
+                            return [0, source.type, source.name, source.clientID, source.discordId];
+                        })();
                         ent.parent.damagedBy[this.parent.id][0] += dealt;
                     } else {
-                        ent.damagedBy[this.parent.id] ??= [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
+                        ent.damagedBy[this.parent.id] ??= (() => {
+                            const source = makeDamagedByEntry(this);
+                            return [0, source.type, source.name, source.clientID, source.discordId];
+                        })();
                         ent.damagedBy[this.parent.id][0] += dealt;
                     }
                 }
