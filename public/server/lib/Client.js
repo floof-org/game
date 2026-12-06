@@ -1605,8 +1605,10 @@ export default class Client {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
-                    const {cmd, text, color, time} = message.split(" ");
-
+                    const s = message.split(" ")
+                    const text = s[1]
+                    const color = s[2]
+                    const all = !!Number(s[3] !== null ? s[3] : 0)
                     if (!text) {
                         return this.systemMessage("Usage: /title [text]", "#ffaa00");
                     }
@@ -1615,7 +1617,7 @@ export default class Client {
                         return this.systemMessage("Title is too long.", "#CACA22");
                     }
 
-                    this.broadcastTitle(text, color ? color : "#FFFFFF", time ? time : 5);
+                    this.broadcastTitle(text, color ? color : "#FF0000", 5, all);
                     return;
                 }
 
@@ -1699,11 +1701,18 @@ export default class Client {
         });
     }
 
-    broadcastTitle(text, color = "#FFFFFF", duration = 5) {
-        for (const client of this.state.clients.values()) {
+    broadcastTitle(text, color = "#FFFFFF", duration = 5, all = false) {
+        if (!all) {for (const client of this.state.clients.values()) {
             client.title(text, color, duration);
+        }}
+        else {
+            for (const room of listRooms()) {
+                for (const client of room.state.clients.values())
+                    client.title(text, color, duration);
+            }
         }
     }
+
 
     talk(type, data) {
         const writer = new Writer(true);
