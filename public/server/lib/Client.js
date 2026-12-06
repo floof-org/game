@@ -1435,27 +1435,6 @@ export default class Client {
                             })
                         found === false && this.systemMessage("No public squads found.", "#de00cb")
                     }
-                    if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
-                        const args = message.split(" ");
-                        let rarity = 0;
-                        let name = message.slice("/spawnmob".length).trim();
-                        if (args[1] !== undefined && !isNaN(Number(args[1]))) {
-                            rarity = Number(args[1]);
-                            name = message.slice(`/spawnmob ${args[1]}`.length).trim();
-                        }
-                        if (!name) {
-                            return this.systemMessage("Usage: /spawnmob [mob name] or /spawnmob [rarity] [mob name]", "#ffaa00");
-                        }
-                        const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
-                        if (index === -1) {
-                            return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
-                        }
-                        const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
-                        const mob = new Mob(this.state, pos);
-                        mob.define(mobConfigs[index], rarity);
-                        this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
-                        return;
-                    }
                     if (message.startsWith("/set_squad_private")) {
                         let found = false;
                         this.state.squads.forEach((data, key) => {
@@ -1581,15 +1560,35 @@ export default class Client {
                     return;
                 }
 
+                if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
+                    const args = message.split(" ");
+                    let rarity = 0;
+                    let name = message.slice("/spawnmob".length).trim();
+                    if (args[1] !== undefined && !isNaN(Number(args[1]))) {
+                        rarity = Number(args[1]);
+                        name = message.slice(`/spawnmob ${args[1]}`.length).trim();
+                    }
+                    if (!name) {
+                        return this.systemMessage("Usage: /spawnmob [mob name] or /spawnmob [rarity] [mob name]", "#ffaa00");
+                    }
+                    const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
+                    if (index === -1) {
+                        return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
+                    }
+                    const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
+                    const mob = new Mob(this.state, pos);
+                    mob.define(mobConfigs[index], rarity);
+                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    return;
+                }
+
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.username === "Exists2402") {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
-                    const checks = message.split(" ");
-                    const text = checks[1]
-                    const color = checks[2]
-                    const time = Number(checks[3])
+                    const {cmd, text, color, time} = message.split(" ");
+
                     if (!text) {
                         return this.systemMessage("Usage: /title [text]", "#ffaa00");
                     }
@@ -1598,7 +1597,7 @@ export default class Client {
                         return this.systemMessage("Title is too long.", "#CACA22");
                     }
 
-                    Client.broadcastTitle(text, color ? color : "#FFFFFF", time ? time : 5);
+                    this.broadcastTitle(text, color ? color : "#FFFFFF", time ? time : 5);
                     return;
                 }
 
@@ -1682,7 +1681,7 @@ export default class Client {
         });
     }
 
-    static broadcastTitle(text, color = "#FFFFFF", duration = 5) {
+    broadcastTitle(text, color = "#FFFFFF", duration = 5) {
         for (const client of this.state.clients.values()) {
             client.title(text, color, duration);
         }
