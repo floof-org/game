@@ -1538,42 +1538,18 @@ export default class Client {
                     joinRoom(this, room.id);
                     return;
                 }
-                if (message === "/list_rooms") {
-                    if (this.username !== "exists2402") return;
-                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
-                }
-                if (message === "/tpall" && this.username === "exists2402") {
-                    const myRoom = listRooms().find(r => r.state === this.state);
-                    if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
-                    const all = [];
-                    for (const room of listRooms()) {
-                        if (room === myRoom) continue;
-                        for (const c of room.state.clients.values()) all.push(c);
-                    }
-                    for (const c of all) joinRoom(c, myRoom.id);
-                    this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
-                }
-                if (message === "/delete_room") {
-                    if (this.username !== "exists2402") return;
-                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")) : 10000000)
-                }
+
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    const arg = message.slice("/join_room".length).trim();
-                    let id = Math.min(4, parseInt(arg, 10));
+                    const arg = message.split(" ")[1];
+                    let id = arg === "main" ? 0 : parseInt(arg, 10);
 
-                    if (arg !== "" && isNaN(id)) {
-                        const byName = listRooms().find(
-                            r => r.name.toLowerCase() === arg.toLowerCase()
-                        );
-
+                    if (arg != null && isNaN(id)) {
+                        const byName = listRooms().find(r => r.name === arg);
                         if (byName) id = byName.id;
                     }
 
-                    if (arg === "" || isNaN(id)) {
-                        return this.systemMessage(
-                            "Usage: /join_room [id|name] or /join_room main",
-                            "#ffaa00"
-                        );
+                    if (arg == null || isNaN(id)) {
+                        return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
 
                     if (joinRoom(this, id)) {
@@ -1581,7 +1557,6 @@ export default class Client {
                     } else {
                         this.systemMessage("You are already in that room.", "#de00cb");
                     }
-
                     return;
                 }
 
@@ -1612,10 +1587,8 @@ export default class Client {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
-                    const s = message.split(" ")
-                    const text = s[1]
-                    const color = s[2]
-                    const all = !!Number(s[3] !== null ? s[3] : 0)
+                    const {cmd, text, color, time} = message.split(" ");
+
                     if (!text) {
                         return this.systemMessage("Usage: /title [text]", "#ffaa00");
                     }
@@ -1624,7 +1597,7 @@ export default class Client {
                         return this.systemMessage("Title is too long.", "#CACA22");
                     }
 
-                    this.broadcastTitle(text, color ? color : "#FF0000", 5, all);
+                    this.broadcastTitle(text, color ? color : "#FFFFFF", time ? time : 5);
                     return;
                 }
 
@@ -1708,15 +1681,9 @@ export default class Client {
         });
     }
 
-    broadcastTitle(text, color = "#FFFFFF", duration = 5, all = false) {
-        if (!all) {for (const client of this.state.clients.values()) {
+    broadcastTitle(text, color = "#FFFFFF", duration = 5) {
+        for (const client of this.state.clients.values()) {
             client.title(text, color, duration);
-        }}
-        else {
-            for (const room of listRooms()) {
-                for (const client of room.state.clients.values())
-                    client.title(text, color, duration);
-            }
         }
     }
 
@@ -1984,6 +1951,7 @@ export default class Client {
                 this.__sentTerrainScores = true;
 
                 const cells = this.state.mapData?.cells ?? [];
+                const mapMaxRarity = this.state.mapData?.maxRarity ?? 7;
 
                 const terrainWriter = new Writer(true);
 
@@ -1996,7 +1964,7 @@ export default class Client {
                 for (const cell of cells) {
                     terrainWriter.setUint32(cell.x);
                     terrainWriter.setUint32(cell.y);
-                    terrainWriter.setFloat32(cell.score ?? 0);
+                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 7);
                 }
 
                 this.state.router.postMessage(terrainWriter.build());

@@ -161,16 +161,6 @@ export function switchRoom(client, targetRoom) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
-        if (oldRoom.isHoleRoom) {
-            for (const [code, squad] of [...oldRoom.state.squads]) {
-                if (!squad.members.includes(client)) continue;
-                const remaining = squad.members.filter(m => m !== client && m.state === oldRoom.state);
-                if (remaining.length === 0) {
-                    targetRoom.state.squads.set(code, squad);
-                    oldRoom.state.squads.delete(code);
-                }
-            }
-        }
         const old = oldRoom.state;
         old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
         old.playerCount = Math.max(0, old.playerCount - 1);
@@ -297,35 +287,12 @@ export async function enterHole(client, holeMob) {
         y: client.body ? client.body.y : 0
     };
     populateHoleRoom(room);
-    const fromRoom = client.holeEntry.room;
-    if (fromRoom) {
-        for (const [code, squad] of [...fromRoom.state.squads]) {
-            if (!squad.members.includes(client)) continue;
-            room.state.squads.set(code, squad);
-            fromRoom.state.squads.delete(code);
-            for (const member of [...squad.members]) {
-                if (member === client || member.state !== fromRoom.state) continue;
-                member.holeEntry = {
-                    room: fromRoom,
-                    x: member.body ? member.body.x : 0,
-                    y: member.body ? member.body.y : 0
-                };
-                movePlayer(member, room);
-            }
-        }
-    }
     return movePlayer(client, room);
 }
 export function clearHoleRoom(room) {
     const hole = room.holeMob;
     if (hole) hole.holeCleared = true;
     const outer = hole ? [...rooms.values()].find(r => r.state === hole.state) : null;
-    if (outer) {
-        for (const [code, squad] of [...room.state.squads]) {
-            outer.state.squads.set(code, squad);
-            room.state.squads.delete(code);
-        }
-    }
     const clearers = [...room.state.clients.values()];
     const credits = [];
     for (const client of clearers) {
