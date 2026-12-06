@@ -77,7 +77,7 @@ const VALID_COMMANDS = new Set([
     "/give", "/addall", "/remove", "/refund", "/craft", "/pity", "/online", "/saveall", "/account",
     "/mobcount", "/spawnmob", "/godmode", "/killmob", "/resetmobs",
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
-    "/transfersquad", "/unbansquad", "/memberlist", "/squadcommands",
+    "/transfersquad", "/unbansquad", "/memberlist", "/sinfo",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
     "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads"
 ]);
@@ -1928,7 +1928,7 @@ export default class Client {
                 "/xp - Shows your current xp and required xp for next level.",
                 "/disableannouncements - Disables all in-game announcements for you only. (alias /da )",
                 "/infocommands - Shows all related commands that give info of something.",
-                "/squadcommands - Shows all squad commands.",
+                "/sinfo - Shows all squad commands.",
                 "/admincommands - Shows all admin commands."
             ].forEach(cmd => this.systemMessage(cmd, "#ffe65d"));
             return;
@@ -2011,8 +2011,9 @@ export default class Client {
         }
 
         // squad help
-        if (commandCheck("/squadcommands")) {
+        if (commandCheck("/sinfo")) {
             [
+                "Squads will give shared loot and xp rewards to the members inside the squad.",
                 "Note: [text] indicates required, <text> indicates optional.",
                 "/createsquad [name] - Creates a squad. Squad loot is shared by damage.",
                 "/joinsquad [name] - Joins a squad. Your level must be within 20 of the owner's.",
