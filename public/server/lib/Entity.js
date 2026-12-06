@@ -481,15 +481,8 @@ export class HealthComponent {
     }
 
     set(x, preserve = true) {
-        const oldMaxHealth = this.maxHealth;
-        const ratio = oldMaxHealth > 0 && Number.isFinite(oldMaxHealth)
-            ? Math.max(0, this.health) / oldMaxHealth
-            : 0;
-
-        this.maxHealth = Math.max(0, Number.isFinite(x) ? x : 0);
-        this.health = preserve
-            ? this.maxHealth * ratio
-            : this.maxHealth;
+        this.health = x * (preserve ? this.ratio : 1);
+        this.maxHealth = x;
 
         this.shield = Math.min(this.shield, this.maxHealth);
     }
@@ -534,15 +527,11 @@ export class HealthComponent {
     }
 
     get ratio() {
-        return this.maxHealth > 0
-            ? Math.max(0, this.health) / this.maxHealth
-            : 0;
+        return Math.max(0, this.health) / this.maxHealth;
     }
 
     get shieldRatio() {
-        return this.maxHealth > 0
-            ? Math.max(0, this.shield) / this.maxHealth
-            : 0;
+        return Math.max(0, this.shield) / this.maxHealth;
     }
 
     get isDead() {
