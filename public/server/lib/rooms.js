@@ -191,7 +191,7 @@ export const HOLE_ROOM_WORLD_SIZE = 2048;
 const HOLE_ANT_COUNT = 40;
 const HOLE_SQUARE_CHANCE = 0.02;
 const HOLE_SQUARE_LIFETIME_MS = 60_000;
-const HOLE_ANT_RARITY = { same: 0.25, lower: 0.75 };
+const HOLE_ANT_RARITY = [{0: 0.72, 1: 0.28}, {0: 0.12, 1: 0.88}, {0: 0.03, 1: 0.78, 2: 0.19}, {1: 0.05, 2: 0.82, 3: 0.13}, {2: 0.08, 3:0.83, 4:0.09}, {3: 0.09, 4: 0.83, 5: 0.08}, {4: 0.04, 5: 0.92, 6: 0.04}, {5: 0.02, 6: 0.975, 7: 0.005}, {6: 0.95, 7: 0.05}];
 const HOLE_DEATH_DELAY_MS = 500;
 const HOLE_MAP = "/server/maps/ant_hole.json";
 const HOLE_FAMILIES = {
@@ -207,7 +207,8 @@ export async function createHoleRoom(holeMob) {
     if (!family) return null;
     const room = createRoom({ name: `hole-${holeMob.id}` });
     const s = room.state;
-    s.width = s.height = HOLE_ROOM_WORLD_SIZE;
+    const baseSize = mobConfigs[mobIDOf(holeMob.config.name)]?.size ?? holeMob.size;
+    s.width = s.height = HOLE_ROOM_WORLD_SIZE * (holeMob.size / baseSize);
     s.gamemode = GAMEMODES.MAZE;
     s.teamCount = 0;
     s.isHoleRoom = true;
@@ -236,6 +237,8 @@ export async function createHoleRoom(holeMob) {
 }
 export function getHoleRoom(holeMob) {
     if (holeMob.holeCleared) return null;
+    const x = holeMob;
+    x.id = Math.floor(Math.random() * Math.pow(2, 16));
     if (!holeMob.holeRoomPromise) holeMob.holeRoomPromise = createHoleRoom(holeMob);
     return holeMob.holeRoomPromise;
 }
@@ -252,12 +255,19 @@ export function populateHoleRoom(room) {
     if (room.populated) return;
     room.populated = true;
     const rarity = room.holeMob.rarity;
+    const maxR = Math.min(rarity, 7);
     const queen = spawnHoleMob(room, room.holeFamily.queen, rarity);
     if (queen) room.holeAnts.add(queen.id);
     for (let i = 0; i < HOLE_ANT_COUNT; i++) {
         const roll = Math.random();
         const name = roll < 0.6 ? room.holeFamily.soldier : roll < 0.85 ? room.holeFamily.worker : room.holeFamily.baby;
-        const antRarity = rarity === 0 ? 0 : (Math.random() < HOLE_ANT_RARITY.same ? rarity : rarity - 1);
+        let antRarity = maxR;
+        let r = Math.random();
+        const dist = HOLE_ANT_RARITY[maxR];
+        for (const key of Object.keys(dist).map(Number).sort((a, b) => a - b)) {
+            r -= dist[key] ?? 0;
+            if (r <= 0) { antRarity = key; break; }
+        }
         const ant = spawnHoleMob(room, name, antRarity);
         if (ant) room.holeAnts.add(ant.id);
     }

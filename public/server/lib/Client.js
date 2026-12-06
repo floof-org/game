@@ -1538,13 +1538,17 @@ export default class Client {
                     joinRoom(this, room.id);
                     return;
                 }
-
+                if (message === "/list_rooms") {
+                    if (this.username !== "exists2402") return;
+                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
+                }
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.split(" ")[1];
-                    let id = arg === "main" ? 0 : parseInt(arg, 10);
+                    const biome = message.split(" ").splice(0, 1).join(" ")
+                    let id = Math.min(4, parseInt(arg, 10));
 
                     if (arg != null && isNaN(id)) {
-                        const byName = listRooms().find(r => r.name === arg);
+                        const byName = listRooms().find(r => r.name === biome);
                         if (byName) id = byName.id;
                     }
 
