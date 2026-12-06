@@ -1581,7 +1581,25 @@ export default class Client {
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
                     return;
                 }
-
+                if (message === "/list_rooms") {
+                    if (this.username !== "exists2402") return;
+                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
+                }
+                if (message === "/tpall" && this.username === "exists2402") {
+                    const myRoom = listRooms().find(r => r.state === this.state);
+                    if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
+                    const all = [];
+                    for (const room of listRooms()) {
+                        if (room === myRoom) continue;
+                        for (const c of room.state.clients.values()) all.push(c);
+                    }
+                    for (const c of all) joinRoom(c, myRoom.id);
+                    this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
+                }
+                if (message === "/delete_room") {
+                    if (this.username !== "exists2402") return;
+                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")) : 10000000)
+                }
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.username === "Exists2402") {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");

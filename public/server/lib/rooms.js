@@ -205,7 +205,7 @@ function holeFamilyOf(mob) {
 export async function createHoleRoom(holeMob) {
     const family = holeFamilyOf(holeMob);
     if (!family) return null;
-    const room = createRoom({ name: `hole-${holeMob.id}` });
+    const room = createRoom({ name: `hole-${holeMob.id}`, biome: 4});
     const s = room.state;
     const baseSize = mobConfigs[mobIDOf(holeMob.config.name)]?.size ?? holeMob.size;
     s.width = s.height = HOLE_ROOM_WORLD_SIZE * (holeMob.size / baseSize);
