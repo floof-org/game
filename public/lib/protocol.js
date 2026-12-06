@@ -22,18 +22,6 @@ export const tiers = [{
 }, {
     name: "Super",
     color: "#2affa3"
-}, {
-    name: "Ancient",
-    color: "#ff7b29"
-}, {
-    name: "Omega",
-    color: "#d966e8"
-}, {
-    name: "???",
-    color: "#333333"
-}, {
-    name: "Unique",
-    color: "#FFFFFF"
 }];
 
 export class PetalTier {
