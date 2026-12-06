@@ -527,11 +527,15 @@ export class HealthComponent {
     }
 
     get ratio() {
-        return Math.max(0, this.health) / this.maxHealth;
+        return this.maxHealth > 0
+            ? Math.max(0, this.health) / this.maxHealth
+            : 0;
     }
 
     get shieldRatio() {
-        return Math.max(0, this.shield) / this.maxHealth;
+        return this.maxHealth > 0
+            ? Math.max(0, this.shield) / this.maxHealth
+            : 0;
     }
 
     get isDead() {
