@@ -1581,8 +1581,10 @@ export default class Client {
                         return this.systemMessage("You are not allowed to run this command.", "#ff5555");
                     }
 
-                    const {cmd, text, color, time} = message.split(" ");
-
+                    const checks = message.split(" ");
+                    const text = checks[1]
+                    const color = checks[2]
+                    const time = Number(checks[3])
                     if (!text) {
                         return this.systemMessage("Usage: /title [text]", "#ffaa00");
                     }
