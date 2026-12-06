@@ -27,10 +27,10 @@ export default async function initTerrain(state, type, mapFile) {
     } else {
         if (!mapFile) switch (type) {
             case BIOME_TYPES.DEFAULT:
-                mapSrc = MAP_TYPES.sleepyMazeOmega;
+                mapSrc = MAP_TYPES.pvp;
                 break;
             case BIOME_TYPES.GARDEN:
-                mapSrc = MAP_TYPES.sleepyMaze;
+                mapSrc = MAP_TYPES.standard;
                 break;
             case BIOME_TYPES.DESERT:
                 mapSrc = MAP_TYPES.desert;
