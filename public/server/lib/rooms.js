@@ -1,7 +1,8 @@
 import { createState } from "./state.js";
 import Router from "./Router.js";
-import { Player } from "./Entity.js";
-import { GAMEMODES, loadTerrains } from "../../lib/protocol.js";
+import { Mob, Player } from "./Entity.js";
+import { ENTITY_TYPES, GAMEMODES, loadTerrains } from "../../lib/protocol.js";
+import { mobConfigs, mobIDOf } from "./config.js";
 import initTerrain from "./initTerrain.js";
 const rooms = new Map();
 let nextRoomId = 1;
@@ -52,8 +53,8 @@ const START_ROOMS = [
     { name: "garden", biome: 1, id: 0 },
     { name: "desert", biome: 2, id: 1 },
     { name: "ocean", biome: 3, id: 2 },
-    { name: "jungle", biome: 7, id: 4 },
-    { name: "antHell", biome: 4, id: 3 },
+    { name: "jungle", biome: 7, id: 3 },
+    { name: "antHell", biome: 4, id: 4 },
     { name: "eventMap", biome: 0, id: 5 },
 ];
 const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
@@ -102,7 +103,7 @@ const clientRoom = new Map();
 export function roomOfClient(numericID) {
     return clientRoom.get(numericID) ?? null;
 }
-export function movePlayer(client, targetRoom) {
+export function movePlayer(client, targetRoom, pos) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
@@ -124,10 +125,32 @@ export function movePlayer(client, targetRoom) {
     client.__sentTerrainScores = false;
     s.clients.set(client.id, client);
     s.playerCount++;
-    client.body = new Player(s, s.getPlayerSpawn(client));
+    client.body = new Player(s, pos || s.getPlayerSpawn(client));
     client.body.name = client.username;
     client.body.nameColor = client.nameColor;
     client.body.client = client;
+    client.body.health.set(client.healthAdjustement);
+    client.body.damage = client.bodyDamageAdjustment;
+    client.addXP(0);
+    client.body.initSlots(client.slots.length);
+    for (let i = 0; i < client.slots.length; i++) {
+        if (client.slots[i]) {
+            client.body.setSlot(i, client.slots[i].id, client.slots[i].rarity);
+        }
+    }
+    const newBody = client.body;
+    newBody.spawnInvincibility = true;
+    setTimeout(() => {
+        newBody.spawnInvincibility = false;
+    }, 2 * 1000);
+    client.team = false;
+    if (s.isTDM) {
+        client.team = 0;
+        if (s.teamCount > 0) {
+            client.team = ((client.id - 1) % s.teamCount) + 1;
+        }
+        client.body.team = -client.team;
+    }
     s.alivePlayers.push(client);
     clientRoom.set(client.id, targetRoom);
     client.sendRoom();
@@ -138,6 +161,170 @@ export function joinRoom(client, roomId, createOptions = {}) {
     let room = roomId == null ? getMainRoom() : getRoom(roomId);
     if (!room) room = createRoom({ id: roomId, ...createOptions });
     return movePlayer(client, room);
+}
+// Ant holes / termite holes / fire ant holes. Touching one moves the player
+// into a small room (ant_hole.json) with a queen and ~40 ants. Clearing the
+// room kills the hole (with its drops). The hole is invulnerable while its
+// room is uncleared. The room is only created once a player touches the hole.
+export const HOLE_ROOM_WORLD_SIZE = 2048;
+const HOLE_ANT_COUNT = 40;
+const HOLE_SQUARE_CHANCE = 0.02;
+const HOLE_SQUARE_LIFETIME_MS = 60_000;
+const HOLE_ANT_RARITY = { same: 0.25, lower: 0.75 };
+const HOLE_DEATH_DELAY_MS = 500;
+const HOLE_MAP = "/server/maps/ant_hole.json";
+const HOLE_FAMILIES = {
+    "Ant Hole": { queen: "Queen Ant", soldier: "Soldier Ant", worker: "Worker Ant", baby: "Baby Ant" },
+    "Fire Ant Hole": { queen: "Queen Fire Ant", soldier: "Soldier Fire Ant", worker: "Worker Fire Ant", baby: "Baby Fire Ant" },
+    "Termite Mound": { queen: "Termite Overmind", soldier: "Soldier Termite", worker: "Worker Termite", baby: "Baby Termite" },
+};
+function holeFamilyOf(mob) {
+    return mob?.config?.name ? HOLE_FAMILIES[mob.config.name] ?? null : null;
+}
+export async function createHoleRoom(holeMob) {
+    const family = holeFamilyOf(holeMob);
+    if (!family) return null;
+    const room = createRoom({ name: `hole-${holeMob.id}` });
+    const s = room.state;
+    s.width = s.height = HOLE_ROOM_WORLD_SIZE;
+    s.gamemode = GAMEMODES.MAZE;
+    s.isTDM = true;
+    s.isHoleRoom = true;
+    room.isHoleRoom = true;
+    room.holeMob = holeMob;
+    room.holeFamily = family;
+    room.populated = false;
+    room.holeAnts = new Set();
+    room.square = null;
+    holeMob.holeRoom = room;
+    await loadTerrains();
+    await initTerrain(s, 0, HOLE_MAP);
+    const allSpawns = [];
+    for (const cell of s.mapData.cells) {
+        if (cell.type === 0) continue;
+        allSpawns.push({
+            x: (cell.x / s.mapData.width) - 0.5,
+            y: (cell.y / s.mapData.height) - 0.5,
+            rarity: Math.round((cell.score ?? 0) * (s.mapData.maxRarity ?? 0))
+        });
+    }
+    s.mapSpawns[ENTITY_TYPES.PLAYER] = allSpawns;
+    s.mapSpawns[ENTITY_TYPES.MOB] = allSpawns;
+    holeMob.health.invulnerable = true;
+    return room;
+}
+export function getHoleRoom(holeMob) {
+    if (holeMob.holeCleared) return null;
+    if (!holeMob.holeRoomPromise) holeMob.holeRoomPromise = createHoleRoom(holeMob);
+    return holeMob.holeRoomPromise;
+}
+function spawnHoleMob(room, name, rarity) {
+    const cfg = mobConfigs[mobIDOf(name)];
+    if (!cfg) return null;
+    const s = room.state;
+    const pos = s.mapBasedSpawn(ENTITY_TYPES.MOB);
+    const mob = new Mob(s, { x: pos.x, y: pos.y });
+    mob.define(cfg, rarity);
+    return mob;
+}
+export function populateHoleRoom(room) {
+    if (room.populated) return;
+    room.populated = true;
+    const rarity = room.holeMob.rarity;
+    const queen = spawnHoleMob(room, room.holeFamily.queen, rarity);
+    if (queen) room.holeAnts.add(queen.id);
+    for (let i = 0; i < HOLE_ANT_COUNT; i++) {
+        const roll = Math.random();
+        const name = roll < 0.6 ? room.holeFamily.soldier : roll < 0.85 ? room.holeFamily.worker : room.holeFamily.baby;
+        const antRarity = rarity === 0 ? 0 : (Math.random() < HOLE_ANT_RARITY.same ? rarity : rarity - 1);
+        const ant = spawnHoleMob(room, name, antRarity);
+        if (ant) room.holeAnts.add(ant.id);
+    }
+    if (Math.random() < HOLE_SQUARE_CHANCE) {
+        const sq = spawnHoleMob(room, "Square", rarity);
+        if (sq) {
+            sq.holeSquare = true;
+            sq.squareBorn = Date.now();
+            room.square = sq;
+        }
+    }
+}
+export async function enterHole(client, holeMob) {
+    const room = await getHoleRoom(holeMob);
+    if (!room) return false;
+    client.holeEntry = {
+        room: [...rooms.values()].find(r => r.state === client.state) || roomOfClient(client.id),
+        x: client.body ? client.body.x : 0,
+        y: client.body ? client.body.y : 0
+    };
+    populateHoleRoom(room);
+    return movePlayer(client, room);
+}
+export function clearHoleRoom(room) {
+    const hole = room.holeMob;
+    if (hole) hole.holeCleared = true;
+    const outer = hole ? [...rooms.values()].find(r => r.state === hole.state) : null;
+    const clearers = [...room.state.clients.values()];
+    const credits = [];
+    for (const client of clearers) {
+        const entry = client.holeEntry;
+        const dest = (entry && entry.room) || outer;
+        if (dest) movePlayer(client, dest, entry ? { x: entry.x, y: entry.y } : undefined);
+        else client.kick("Hole cleared");
+        if (client.body) credits.push([client.body.id, client.body.name, client.id]);
+        client.holeEntry = null;
+    }
+    deleteRoom(room.id);
+    if (hole && hole.health && !hole.health.isDead) {
+        setTimeout(() => {
+            if (hole.health.isDead) return;
+            for (const [bodyId, name, clientId] of credits) {
+                hole.damagedBy[bodyId] = [1, ENTITY_TYPES.PLAYER, name, clientId];
+            }
+            hole.health.invulnerable = false;
+            hole.health.health = 0;
+            hole.destroy();
+        }, HOLE_DEATH_DELAY_MS);
+    }
+}
+export function checkHoles(room) {
+    const s = room.state;
+    if (room.isHoleRoom) {
+        if (room.populated && room.holeAnts.size > 0) {
+            let alive = false;
+            for (const id of room.holeAnts) {
+                const e = s.entities.get(id);
+                if (e && !e.health.isDead) { alive = true; break; }
+            }
+            if (!alive) {
+                clearHoleRoom(room);
+                return;
+            }
+        }
+        if (room.square && Date.now() - room.square.squareBorn > HOLE_SQUARE_LIFETIME_MS) {
+            room.square.destroy();
+            room.square = null;
+        }
+        return;
+    }
+    const holes = [];
+    const players = [];
+    for (const e of s.entities.values()) {
+        if (holeFamilyOf(e)) holes.push(e);
+        else if (e.type === ENTITY_TYPES.PLAYER && e.client) players.push(e);
+    }
+    for (const hole of holes) {
+        if (hole.holeCleared) continue;
+        if (hole.holeRoom && hole.holeRoom.state.clients.size > 0) hole.lastSeen = performance.now();
+        for (const p of players) {
+            const dx = p.x - hole.x, dy = p.y - hole.y;
+            const r = hole.size + p.size + 2;
+            if (dx * dx + dy * dy < r * r) {
+                enterHole(p.client, hole);
+                break;
+            }
+        }
+    }
 }
 for (const entry of START_ROOMS) {
     if (entry.id === 0) continue;

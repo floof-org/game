@@ -1,4 +1,4 @@
-import { getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
+import { checkHoles, getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
 import { AIPlayer, Mob, Player } from "./lib/Entity.js";
@@ -73,6 +73,41 @@ function createWave(state, n) {
     return output;
 }
 
+function pickZoneMob(state, tile) {
+    const spawners = state.mapData?.mobSpawners;
+    if (!spawners?.length || tile?.spawn === undefined) return null;
+    const spawner = spawners.find(s => s.id == tile.spawn);
+    if (!spawner?.availableMobs?.length) return null;
+    const entries = [];
+    let totalWeight = 0;
+    for (const e of spawner.availableMobs) {
+        let mobId, rarityId, weight;
+        if (Array.isArray(e)) {
+            mobId = e[0];
+            rarityId = e[1] === true ? -1 : e[1];
+            weight = 1;
+        } else {
+            mobId = e.mobId;
+            rarityId = e.rarityId;
+            weight = e.weight;
+        }
+        const cfg = mobConfigs[mobId];
+        if (!cfg) continue;
+        weight = typeof weight === "number" && weight > 0 ? weight : 1;
+        if (Array.isArray(rarityId)) {
+            rarityId = rarityId.length ? rarityId[Math.random() * rarityId.length | 0] : -1;
+        }
+        entries.push({ cfg, rarityId, weight });
+        totalWeight += weight;
+    }
+    if (!entries.length || totalWeight <= 0) return null;
+    let roll = Math.random() * totalWeight;
+    for (const entry of entries) {
+        roll -= entry.weight;
+        if (roll <= 0) return entry;
+    }
+    return entries[entries.length - 1];
+}
 function getMobIndex(state) {
     if (state.mobTable?.length > 0) {
         return state.mobTable[Math.random() * state.mobTable.length | 0];
@@ -172,20 +207,17 @@ function tickRoom(room) {
             break;
     }
 
-    if (!state.isWaves && state.livingMobCount < state.maxMobs && Math.random() > .9) {
+    if (!state.isWaves && !state.isHoleRoom && state.livingMobCount < state.maxMobs && Math.random() > .9) {
         if (state.gamemode === GAMEMODES.MMO) {
             // No mob spawning in MMO mode until we have proper PvE zones
         } else if (state.gamemode === GAMEMODES.MAZE) {
             let cfg = mobConfigs[getMobIndex(state)];
             const info = state.spawnNearPlayer(cfg);
-            if (info.tile?.spawn !== undefined) {
-                const spawner = state.mapData.mobSpawners.find(spawner => { spawner.id == info.tile?.spawn });
-                if (spawner && spawner.availableMobs.length) {
-                    const spawn = spawner.availableMobs[spawner.availableMobs.length * Math.random() | 0]
-                    cfg = mobConfigs[spawn[0]]
-                    if (spawn[1] !== true) {
-                        info.rarity = Math.min(spawn[1], spawner.maxRarity);
-                    }
+            const zone = pickZoneMob(state, info.tile);
+            if (zone) {
+                cfg = zone.cfg;
+                if (zone.rarityId !== -1 && zone.rarityId !== undefined) {
+                    info.rarity = Math.min(zone.rarityId, state.mapData.maxRarity ?? tiers.length - 1);
                 }
             }
             const mob = new Mob(state, info.position);
@@ -206,6 +238,7 @@ function tickRoom(room) {
         }
     }
 
+    checkHoles(room);
     state.lag.totalTime += performance.now() - startTime;
     state.lag.ticks++;
 }

@@ -20,12 +20,12 @@ const MAP_TYPES = {
 };
 
 
-export default async function initTerrain(state, type) {
-    let mapSrc = MAP_TYPES.standard, map = [];
+export default async function initTerrain(state, type, mapFile) {
+    let mapSrc = mapFile ?? MAP_TYPES.standard, map = [];
     if ((isHalloween && type === BIOME_TYPES.HALLOWEEN) || Math.random() > 1) { // temp disable for now
         map = generateRandomMap(56, 56, false);
     } else {
-        switch (type) {
+        if (!mapFile) switch (type) {
             case BIOME_TYPES.DEFAULT:
                 mapSrc = MAP_TYPES.sleepyMazeOmega;
                 break;
