@@ -237,8 +237,6 @@ export async function createHoleRoom(holeMob) {
 }
 export function getHoleRoom(holeMob) {
     if (holeMob.holeCleared) return null;
-    const x = holeMob;
-    x.id = Math.floor(Math.random() * Math.pow(2, 16));
     if (!holeMob.holeRoomPromise) holeMob.holeRoomPromise = createHoleRoom(holeMob);
     return holeMob.holeRoomPromise;
 }
