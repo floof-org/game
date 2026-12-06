@@ -2018,15 +2018,15 @@ export default class Client {
                 "/createsquad [name] - Creates a squad. Squad loot is shared by damage.",
                 "/joinsquad [name] - Joins a squad. Your level must be within 20 of the owner's if it's not a public squad.",
                 "/leavesquad - Leaves your squad. The owner disbands it instead.",
+                "/memberlist - Lists squad members.",
+                "/publicsquads - Lists all available public squads.",
+                "/findpublicsquad - Join randomly to any available squad, either matching level requirements or public ones.",
                 "/kicksquad [memberID] - Kicks a member. Owner only.",
                 "/bansquad [memberID] - Bans a member. Owner only.",
                 "/transfersquad [memberID] - Transfers ownership. Owner only.",
                 "/unbansquad [userID] - Unbans a user. Owner only.",
-                "/memberlist - Lists squad members.",
-                "/findpublicsquad - Join randomly to any available squad, either matching level requirements or public ones.",
-                "/setsquadpublic - Lets everyone join your squad regardless the level requirements.",
-                "/setsquadprivate - Hides your squad, only people who match the level requirements can join.",
-                "/publicsquads - Lists all available public squads."
+                "/setsquadpublic - Lets everyone join your squad regardless the level requirements. Owner only.",
+                "/setsquadprivate - Hides your squad, only people who match the level requirements can join. Owner only."
             ].forEach(cmd => this.systemMessage(cmd, "#55ccff"));
             return;
         }
