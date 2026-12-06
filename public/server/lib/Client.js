@@ -6091,8 +6091,6 @@ export default class Client {
     }
 
     onClose() {
-        Squad.leave(this, true);
-
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
 
