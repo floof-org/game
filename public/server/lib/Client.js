@@ -1436,21 +1436,26 @@ export default class Client {
                         found === false && this.systemMessage("No public squads found.", "#de00cb")
                     }
                     if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
-                    const args = message.split(" ");
-                    const name = message.slice(`/spawnmob ${args[1]}`.length).trim();
-                    if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [mob name]", "#ffaa00");
+                        const args = message.split(" ");
+                        let rarity = 0;
+                        let name = message.slice("/spawnmob".length).trim();
+                        if (args[1] !== undefined && !isNaN(Number(args[1]))) {
+                            rarity = Number(args[1]);
+                            name = message.slice(`/spawnmob ${args[1]}`.length).trim();
+                        }
+                        if (!name) {
+                            return this.systemMessage("Usage: /spawnmob [mob name] or /spawnmob [rarity] [mob name]", "#ffaa00");
+                        }
+                        const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
+                        if (index === -1) {
+                            return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
+                        }
+                        const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
+                        const mob = new Mob(this.state, pos);
+                        mob.define(mobConfigs[index], rarity);
+                        this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                        return;
                     }
-                    const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
-                    if (index === -1) {
-                        return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
-                    }
-                    const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
-                    const mob = new Mob(this.state, pos);
-                    mob.define(mobConfigs[index], isNaN(Number(args[1])) ? 0 : Number(args[1]));
-                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
-                    return;
-                }
                     if (message.startsWith("/set_squad_private")) {
                         let found = false;
                         this.state.squads.forEach((data, key) => {
