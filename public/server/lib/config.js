@@ -853,60 +853,6 @@ mobConfigs[mobIDOf("Angelic Ladybug")].setPoopable({
     interval: 22.5 * 6
 });
 
-mobConfigs[mobIDOf("Ant Hole")].setAntHoleSpawns([{
-    index: mobIDOf("Baby Ant"),
-    count: [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7]
-}, {
-    index: mobIDOf("Worker Ant"),
-    count: [5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8]
-}, {
-    index: mobIDOf("Soldier Ant"),
-    count: [6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9]
-}, {
-    index: mobIDOf("Ant Egg"),
-    count: 5
-}, {
-    index: mobIDOf("Queen Ant"),
-    count: 1,
-    minHealthRatio: .01
-}]);
-
-mobConfigs[mobIDOf("Fire Ant Hole")].setAntHoleSpawns([{
-    index: mobIDOf("Baby Fire Ant"),
-    count: [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7]
-}, {
-    index: mobIDOf("Worker Fire Ant"),
-    count: [5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8]
-}, {
-    index: mobIDOf("Soldier Fire Ant"),
-    count: [6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9]
-}, {
-    index: mobIDOf("Fire Ant Egg"),
-    count: 5
-}, {
-    index: mobIDOf("Queen Fire Ant"),
-    count: 1,
-    minHealthRatio: .01
-}]);
-
-mobConfigs[mobIDOf("Termite Mound")].setAntHoleSpawns([{
-    index: mobIDOf("Baby Termite"),
-    count: 6
-}, {
-    index: mobIDOf("Worker Termite"),
-    count: 8
-}, {
-    index: mobIDOf("Soldier Termite"),
-    count: 8
-}, {
-    index: mobIDOf("Termite Egg"),
-    count: 5
-}, {
-    index: mobIDOf("Termite Overmind"),
-    count: 1,
-    minHealthRatio: .01
-}]);
-
 mobConfigs[mobIDOf("Ant Egg")].setHatchables([{
     index: mobIDOf("Baby Ant"),
     time: 22.5 * 15

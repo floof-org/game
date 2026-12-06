@@ -1583,6 +1583,9 @@ export class Player extends Entity {
     }
 
     destroy() {
+        if (this.client && this.state.isHoleRoom && this.client.holeEntry) {
+            this.client.exitHoleRoom?.();
+        }
         this.petalSlots.forEach(slot => slot.destroy());
         super.destroy();
 
@@ -1949,6 +1952,7 @@ export class Mob extends Entity {
 
         this.health.set(tier.health);
         this.damage = tier.damage;
+           (config.name === "Ant Hole" || config.name === "Fire Ant Hole" || config.name === "Termite Mound") && (this.health.invulnerable = true);
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
         this.speed = config.speed;
         this.index = config.id;

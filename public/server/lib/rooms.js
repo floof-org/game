@@ -144,14 +144,35 @@ export function movePlayer(client, targetRoom, pos) {
         newBody.spawnInvincibility = false;
     }, 2 * 1000);
     client.team = false;
-    if (s.isTDM) {
+    if (s.isTDM || s.isHoleRoom) {
         client.team = 0;
-        if (s.teamCount > 0) {
+        if (s.isTDM && s.teamCount > 0) {
             client.team = ((client.id - 1) % s.teamCount) + 1;
         }
         client.body.team = -client.team;
     }
     s.alivePlayers.push(client);
+    clientRoom.set(client.id, targetRoom);
+    client.sendRoom();
+    s.sendTerrain(client.id);
+    return true;
+}
+export function switchRoom(client, targetRoom) {
+    const oldRoom = [...rooms.values()].find(r => r.state === client.state);
+    if (!targetRoom || oldRoom === targetRoom) return false;
+    if (oldRoom) {
+        const old = oldRoom.state;
+        old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
+        old.playerCount = Math.max(0, old.playerCount - 1);
+        old.clients.delete(client.id);
+        clientRoom.delete(client.id);
+    }
+    const s = targetRoom.state;
+    client.state = s;
+    client.camera.state = s;
+    client.__sentTerrainScores = false;
+    s.clients.set(client.id, client);
+    s.playerCount++;
     clientRoom.set(client.id, targetRoom);
     client.sendRoom();
     s.sendTerrain(client.id);
@@ -188,7 +209,7 @@ export async function createHoleRoom(holeMob) {
     const s = room.state;
     s.width = s.height = HOLE_ROOM_WORLD_SIZE;
     s.gamemode = GAMEMODES.MAZE;
-    s.isTDM = true;
+    s.teamCount = 0;
     s.isHoleRoom = true;
     room.isHoleRoom = true;
     room.holeMob = holeMob;

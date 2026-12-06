@@ -3,7 +3,7 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
-import { createMazeRoom, createRoom, joinRoom, listRooms } from "./rooms.js";
+import { createMazeRoom, createRoom, joinRoom, listRooms, switchRoom } from "./rooms.js";
 import initTerrain from "./initTerrain.js";
 
 const blockList = [];
@@ -964,7 +964,7 @@ export default class Client {
                     }
                 }, 2 * 1000);
 
-                if (this.state.isTDM) {
+                if (this.state.isTDM || this.state.isHoleRoom) {
                     this.body.team = -this.team;
                 }
                 this.state.alivePlayers.push(this);
@@ -1435,6 +1435,22 @@ export default class Client {
                             })
                         found === false && this.systemMessage("No public squads found.", "#de00cb")
                     }
+                    if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
+                    const args = message.split(" ");
+                    const name = message.slice(`/spawnmob ${args[1]}`.length).trim();
+                    if (!name) {
+                        return this.systemMessage("Usage: /spawnmob [mob name]", "#ffaa00");
+                    }
+                    const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
+                    if (index === -1) {
+                        return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
+                    }
+                    const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
+                    const mob = new Mob(this.state, pos);
+                    mob.define(mobConfigs[index], args[1]);
+                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    return;
+                }
                     if (message.startsWith("/set_squad_private")) {
                         let found = false;
                         this.state.squads.forEach((data, key) => {
@@ -1521,26 +1537,27 @@ export default class Client {
                         }
                     }
                 }
-                if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
-                    const name = message.slice("/spawnmob".length).trim();
-                    if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [mob name]", "#ffaa00");
+                if (message === "/new_room" || message.startsWith("/new_room ")) {
+                    const kind = message.split(" ")[1];
+                    const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
+                    this.systemMessage(`Room ${room.id} (${room.name}) created.`, "#de00cb");
+                    if (kind === "maze") {
+                        initTerrain(room.state, room.state.biome).then(() => {
+                            this.systemMessage(`Maze room ${room.id} ready.`, "#de00cb");
+                            joinRoom(this, room.id);
+                        }).catch(() => {
+                            this.systemMessage(`Maze room ${room.id} terrain failed to load.`, "#ffaa00");
+                            joinRoom(this, room.id);
+                        });
+                        return;
                     }
-                    const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
-                    if (index === -1) {
-                        return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
-                    }
-                    const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
-                    const mob = new Mob(this.state, pos);
-                    mob.define(mobConfigs[index], 0);
-                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    joinRoom(this, room.id);
                     return;
                 }
-                if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    const arg = message.split(" ").slice(1).join(" ").toLowerCase().trim();
 
-                    const biomes = ["garden", "desert", "ocean", "ant hell", "jungle"];
-                    let id = biomes.indexOf(arg);
+                if (message === "/join_room" || message.startsWith("/join_room ")) {
+                    const arg = message.split(" ")[1];
+                    let id = arg === "main" ? 0 : parseInt(arg, 10);
 
                     if (arg != null && isNaN(id)) {
                         const byName = listRooms().find(r => r.name === arg);
@@ -1550,11 +1567,9 @@ export default class Client {
                     if (arg == null || isNaN(id)) {
                         return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
-                    if (id === -1) {
-                        return this.systemMessage("Invalid room.", "#ffaa00");
-                    }
+
                     if (joinRoom(this, id)) {
-                        this.systemMessage(`Joined room ${arg}.`, "#de00cb");
+                        this.systemMessage(`Joined room ${id}.`, "#de00cb");
                     } else {
                         this.systemMessage("You are already in that room.", "#de00cb");
                     }
@@ -1762,6 +1777,13 @@ export default class Client {
                 }
             }
         });
+    }
+
+    exitHoleRoom() {
+        if (!this.state.isHoleRoom || !this.holeEntry) return false;
+        const entry = this.holeEntry;
+        this.holeEntry = null;
+        return switchRoom(this, entry.room);
     }
 
     onClose() {
