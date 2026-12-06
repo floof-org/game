@@ -16,16 +16,11 @@ export default class SpatialHashGrid {
 
     // Call once per frame, before entities update, with the current world size.
     static configure(worldW, worldH) {
-        worldW = Math.max(worldW, this._w);
-        worldH = Math.max(worldH, this._h);
-        if (worldW === this._w && worldH === this._h) return; // unchanged -> nothing to do
+        if (this._w !== -1) return;
         this._w = worldW;
         this._h = worldH;
-        const cell = 1 << shiftA;
-        // Max |cell index| across either axis (world is centered at 0), +1 margin.
-        this.OFFSET = Math.max(Math.ceil(worldW / 2 / cell), Math.ceil(worldH / 2 / cell)) + 1;
-        // Bits needed to hold (coord + OFFSET) -> makes the pack a pure shift + or.
-        this.SHIFT = Math.ceil(Math.log2(2 * this.OFFSET + 1));
+        this.OFFSET = 2049;
+        this.SHIFT = 13;
     }
 
     constructor() {

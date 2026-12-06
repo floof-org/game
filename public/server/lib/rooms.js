@@ -188,7 +188,7 @@ export function joinRoom(client, roomId, createOptions = {}) {
 // room kills the hole (with its drops). The hole is invulnerable while its
 // room is uncleared. The room is only created once a player touches the hole.
 export const HOLE_ROOM_WORLD_SIZE = 2048;
-const HOLE_ANT_COUNT = 40;
+const HOLE_ANT_COUNT = 32;
 const HOLE_SQUARE_CHANCE = 0.02;
 const HOLE_SQUARE_LIFETIME_MS = 60_000;
 const HOLE_ANT_RARITY = [{0: 0.72, 1: 0.28}, {0: 0.12, 1: 0.88}, {0: 0.03, 1: 0.78, 2: 0.19}, {1: 0.05, 2: 0.82, 3: 0.13}, {2: 0.08, 3:0.83, 4:0.09}, {3: 0.09, 4: 0.83, 5: 0.08}, {4: 0.04, 5: 0.92, 6: 0.04}, {5: 0.02, 6: 0.975, 7: 0.005}, {6: 0.95, 7: 0.05}];
@@ -256,7 +256,7 @@ export function populateHoleRoom(room) {
     const maxR = Math.min(rarity, 7);
     const queen = spawnHoleMob(room, room.holeFamily.queen, rarity);
     if (queen) room.holeAnts.add(queen.id);
-    for (let i = 0; i < HOLE_ANT_COUNT; i++) {
+    for (let i = 0; i < (HOLE_ANT_COUNT + (rarity * 16)); i++) {
         const roll = Math.random();
         const name = roll < 0.6 ? room.holeFamily.soldier : roll < 0.85 ? room.holeFamily.worker : room.holeFamily.baby;
         let antRarity = maxR;

@@ -1542,6 +1542,10 @@ export default class Client {
                     if (this.username !== "exists2402") return;
                     listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
                 }
+                if (message === "/delete_room") {
+                    if (this.username !== "exists2402") return;
+                    deleteRoom(message.split(" ")[1])
+                }
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
                     const arg = message.slice("/join_room".length).trim();
                     let id = Math.min(4, parseInt(arg, 10));
