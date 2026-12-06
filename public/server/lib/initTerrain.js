@@ -5,14 +5,14 @@ import MazeGenerator from "./MazeGenerator.js";
 import Pathfinder from "./Pathfinder.js";
 
 const MAP_TYPES = {
-    standard: "/server/maps/standard.json",
-    antHell: "/server/maps/antHell.json",
-    desert: "/server/maps/desert.json",
+    standard: "/server/maps/igor/gar.json",
+    antHell: "/server/maps/igor/ant_hel.json",
+    desert: "/server/maps/igor/des.json",
     pvp: "/server/maps/pvp.json",
-    ocean: "/server/maps/ocean.json",
+    ocean: "/server/maps/igor/oce.json",
     hell: "/server/maps/hell.json",
     sewers: "/server/maps/sewers.json",
-    darkForest: "/server/maps/darkForest.json",
+    darkForest: "/server/maps/igor/jung.json",
     allMobs: "/server/maps/allMobs.json",
     sleepyMaze: "/server/maps/sleepyMaze.json",
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",

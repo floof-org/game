@@ -107,7 +107,7 @@ export function movePlayer(client, targetRoom, pos) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
-        client.leaveSquad?.();
+        if (!oldRoom.isHoleRoom && !targetRoom.isHoleRoom) client.leaveSquad?.();
         if (client.body) {
             client.body.client = null;
             client.body.destroy();
@@ -161,6 +161,16 @@ export function switchRoom(client, targetRoom) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
+        if (oldRoom.isHoleRoom) {
+            for (const [code, squad] of [...oldRoom.state.squads]) {
+                if (!squad.members.includes(client)) continue;
+                const remaining = squad.members.filter(m => m !== client && m.state === oldRoom.state);
+                if (remaining.length === 0) {
+                    targetRoom.state.squads.set(code, squad);
+                    oldRoom.state.squads.delete(code);
+                }
+            }
+        }
         const old = oldRoom.state;
         old.alivePlayers = old.alivePlayers.filter(m => m.id !== client.id);
         old.playerCount = Math.max(0, old.playerCount - 1);
@@ -188,7 +198,7 @@ export function joinRoom(client, roomId, createOptions = {}) {
 // room kills the hole (with its drops). The hole is invulnerable while its
 // room is uncleared. The room is only created once a player touches the hole.
 export const HOLE_ROOM_WORLD_SIZE = 2048;
-const HOLE_ANT_COUNT = 32;
+const HOLE_ANT_COUNT = 40;
 const HOLE_SQUARE_CHANCE = 0.02;
 const HOLE_SQUARE_LIFETIME_MS = 60_000;
 const HOLE_ANT_RARITY = [{0: 0.72, 1: 0.28}, {0: 0.12, 1: 0.88}, {0: 0.03, 1: 0.78, 2: 0.19}, {1: 0.05, 2: 0.82, 3: 0.13}, {2: 0.08, 3:0.83, 4:0.09}, {3: 0.09, 4: 0.83, 5: 0.08}, {4: 0.04, 5: 0.92, 6: 0.04}, {5: 0.02, 6: 0.975, 7: 0.005}, {6: 0.95, 7: 0.05}];
@@ -256,7 +266,7 @@ export function populateHoleRoom(room) {
     const maxR = Math.min(rarity, 7);
     const queen = spawnHoleMob(room, room.holeFamily.queen, rarity);
     if (queen) room.holeAnts.add(queen.id);
-    for (let i = 0; i < (HOLE_ANT_COUNT + (rarity * 16)); i++) {
+    for (let i = 0; i < HOLE_ANT_COUNT; i++) {
         const roll = Math.random();
         const name = roll < 0.6 ? room.holeFamily.soldier : roll < 0.85 ? room.holeFamily.worker : room.holeFamily.baby;
         let antRarity = maxR;
@@ -287,12 +297,35 @@ export async function enterHole(client, holeMob) {
         y: client.body ? client.body.y : 0
     };
     populateHoleRoom(room);
+    const fromRoom = client.holeEntry.room;
+    if (fromRoom) {
+        for (const [code, squad] of [...fromRoom.state.squads]) {
+            if (!squad.members.includes(client)) continue;
+            room.state.squads.set(code, squad);
+            fromRoom.state.squads.delete(code);
+            for (const member of [...squad.members]) {
+                if (member === client || member.state !== fromRoom.state) continue;
+                member.holeEntry = {
+                    room: fromRoom,
+                    x: member.body ? member.body.x : 0,
+                    y: member.body ? member.body.y : 0
+                };
+                movePlayer(member, room);
+            }
+        }
+    }
     return movePlayer(client, room);
 }
 export function clearHoleRoom(room) {
     const hole = room.holeMob;
     if (hole) hole.holeCleared = true;
     const outer = hole ? [...rooms.values()].find(r => r.state === hole.state) : null;
+    if (outer) {
+        for (const [code, squad] of [...room.state.squads]) {
+            outer.state.squads.set(code, squad);
+            room.state.squads.delete(code);
+        }
+    }
     const clearers = [...room.state.clients.values()];
     const credits = [];
     for (const client of clearers) {
@@ -302,6 +335,12 @@ export function clearHoleRoom(room) {
         else client.kick("Hole cleared");
         if (client.body) credits.push([client.body.id, client.body.name, client.id]);
         client.holeEntry = null;
+    }
+    for (const drop of [...room.state.drops.values()]) {
+        if (drop.client) {
+            drop.client.pickupDrop(drop);
+            drop.destroy();
+        }
     }
     deleteRoom(room.id);
     if (hole && hole.health && !hole.health.isDead) {
