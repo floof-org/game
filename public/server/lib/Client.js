@@ -1447,7 +1447,7 @@ export default class Client {
                     }
                     const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
                     const mob = new Mob(this.state, pos);
-                    mob.define(mobConfigs[index], args[1]);
+                    mob.define(mobConfigs[index], isNaN(Number(args[1])) ? 0 : Number(args[1]));
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
                     return;
                 }
