@@ -111,7 +111,7 @@ const state = {
                 return false;
             }
 
-            return state.mapDataAt(x, y).type !== 0;
+            return state.mapDataAt(x, y)?.type !== 0;
         },
 
         mapDataAt: (x, y) => {
@@ -208,11 +208,9 @@ const state = {
                 const dy = body.y - position.y;
 
                 if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    const gridX = Math.floor((position.x + state.width / 2) / state.width * state.terrainGridWidth);
-                    const gridY = Math.floor((position.y + state.height / 2) / state.height * state.terrainGridHeight);
-                    const cell = state.mapDataAt(gridX, gridY) ?? null;
+                    const cell = state.mapDataAt(position.x, position.y);
+                    console.log(cell.score)
                     const score = (cell?.score ?? 0) * 70;
-                    let rarity = 0;
                     const mean = score / 70 * 6;
                     const sd = 0.6 - 0.3 * (score / 70);
                     let u = 0, v = 0;
@@ -220,7 +218,7 @@ const state = {
                     while (v === 0) v = Math.random();
                     const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
                     rarity = Math.round(mean + gauss * sd);
-                    rarity = Math.max(6, rarity)
+                    rarity = Math.max(6, rarity);
                     if (rarity === 6 && Math.random() > 0.999) {
                         rarity++;
                     }
@@ -272,12 +270,12 @@ const state = {
                 pos.x = Math.max(-state.width / 2 + 25, Math.min(-25, pos.x));
                 return {
                     position: pos,
-                    rarity: Math.min(10, Math.max(0, Math.floor((pos.x + state.width / 2) / state.width * 10 + (Math.random() - .5) * 2)))
+                    rarity: Math.min(8, Math.max(0, Math.floor((pos.x + state.width / 2) / state.width * 10 + (Math.random() - .5) * 2)))
                 };
             }
 
             const body = bodies[Math.floor(Math.random() * bodies.length)];
-            let rarity = Math.min(10, body.highestRarity + (Math.random() > .8), Math.max(0, Math.floor((body.x + state.width / 2) / state.width * 10 + (Math.random() - .5) * 2)));
+            let rarity = Math.min(8, body.highestRarity + (Math.random() > .8), Math.max(0, Math.floor((body.x + state.width / 2) / state.width * 10 + (Math.random() - .5) * 2)));
 
             let x = 0,
                 y = 0,
