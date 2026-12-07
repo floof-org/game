@@ -629,7 +629,7 @@ export const RARITY_TABLE = {
     // r16 Zinc armor debuff can.
     27: { health: 140704000000000000, damage: 71000000000, size: 7.6, armor: 28000000000000, XP: 1944527358671 },
     28: { health: 906800000000000000, damage: 222000000000, size: 8, armor: 156000000000000, XP: 5833582076015 },
-    29: { health: 6700000000000000000, damage: 3700000000000, size: 10, armor: 361000000000000, XP: 17500746228045 }
+    29: { health: 10050000000000000000, damage: 3700000000000, size: 10, armor: 469300000000000, XP: 17500746228045 }
 };
 
 export const SUMMON_STATS = {
