@@ -204,7 +204,7 @@ function tickRoom(room) {
             }
         } break;
         case GAMEMODES.MAZE:
-            state.maxMobs = 150;
+            state.maxMobs = 300;
             break;
     }
 
