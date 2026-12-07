@@ -276,6 +276,10 @@ ${serverCode}`.trim(), {
     resolve: {
         extensions: [".js", ".html"]
     },
+    externals: {
+        "node:fs": "commonjs node:fs",
+        "node:path": "commonjs node:path",
+    },
     mode
 };
 
