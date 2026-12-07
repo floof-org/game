@@ -208,7 +208,7 @@ const state = {
                 const dy = body.y - position.y;
 
                 if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    const cell = state.mapDataAt(position.x, position.y);
+                    const cell = state.mapSpawnClosestTo(position.x, position.y).rarity;
                     const score = (cell?.score ?? 0) * 70;
                     let rarity = 0;
                     const mean = score / 70 * 6;
