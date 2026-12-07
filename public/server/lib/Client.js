@@ -1527,9 +1527,6 @@ export default class Client {
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
-                    this.systemMessage("/new_room - make a new room", "#de00cb");
-                    this.systemMessage("/new_room maze - make a new maze room", "#de00cb");
-                    this.systemMessage("/spawnmob [rarity] [name] - spawn a mob next to you", "#de00cb");
                     this.systemMessage("/title [text] - show a title to the room", "#de00cb");
                     return;
                 }
