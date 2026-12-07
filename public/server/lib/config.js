@@ -2263,16 +2263,11 @@ globalThis.BLOOD_LEAF_TABLE = {
     17: { perKill: 0.0372, cap: 2.392 },
 };
 
-// desert-maze balance: Chaos Blood Leaf max stacks reach the armor of a
-// Multiversal mob after Transcestrial Zinc reduction.
+// desert-maze balance: Chaos Blood Leaf max stacks deal 301.48t damage.
 {
     const chaos = 17;
-    const multiversal = 29;
-    const zinc = 16;
+    const maxDamage = 301.48e12;
     const bloodLeaf = petalConfigs.find(p => p.name === "Blood Leaf");
-    const armor = RARITY_TABLE[multiversal]?.armor ?? 0;
-    const reduction = globalThis.ZINC_TABLE?.[zinc] ?? 0;
-    const maxDamage = armor * (1 - reduction / 100);
     const baseDamage = bloodLeaf?.tiers[chaos]?.damage ?? 0;
 
     if (maxDamage > 0 && baseDamage > 0) {
