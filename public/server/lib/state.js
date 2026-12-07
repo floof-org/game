@@ -218,7 +218,7 @@ const state = {
                     while (v === 0) v = Math.random();
                     const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
                     rarity = Math.round(mean + gauss * sd);
-                    rarity = Math.max(6, rarity);
+                    rarity = Math.max(0, Math.min(6, rarity));
                     if (rarity === 6 && Math.random() > 0.999) {
                         rarity++;
                     }
