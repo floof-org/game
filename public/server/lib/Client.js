@@ -1676,10 +1676,7 @@ export default class Client {
                     if (this.username !== "exists2402") return;
                     deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
                 }
-                if (message === "/title" || message.startsWith("/title ")) {
-                    if (this.username === "Exists2402") {
-                        return this.systemMessage("You are not allowed to run this command.", "#ff5555");
-                    }
+                if ((message === "/title" || message.startsWith("/title ")) && this.username === "exists2402") {
 
                     const s = message.split(" ")
                     const text = s[1]
