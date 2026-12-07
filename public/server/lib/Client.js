@@ -760,9 +760,10 @@ export default class Client {
 
         /** @type {Player|null} */
         this.body = null;
-        this.systemMessage("Use /help for more details!")
+
         this.state.clients.set(id, this);
         console.log(`Client ${id} connected`);
+
         this.team = false;
         if (this.state.isTDM) {
             this.team = 0;
@@ -1533,7 +1534,7 @@ export default class Client {
                 }
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
-                    this.systemMessage("/biome <name> - switch to a biome (anthell, garden, desert, ocean, jungle)", "#de00cb");
+                    this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
                     return;
                 }
 
@@ -1561,7 +1562,25 @@ export default class Client {
                     const n = saveAll();
                     this.systemMessage(`Saved ${n} player(s).`, "#00FF00");
                 }
-                
+                if (message === "/list_rooms") {
+                    if (this.username !== "exists2402") return;
+                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
+                }
+                if (message === "/tpall" && this.username === "exists2402") {
+                    const myRoom = listRooms().find(r => r.state === this.state);
+                    if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
+                    const all = [];
+                    for (const room of listRooms()) {
+                        if (room === myRoom) continue;
+                        for (const c of room.state.clients.values()) all.push(c);
+                    }
+                    for (const c of all) joinRoom(c, myRoom.id);
+                    this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
+                }
+                if (message === "/delete_room") {
+                    if (this.username !== "exists2402") return;
+                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
+                }
                 if (message === "/biome" || message.startsWith("/biome ")) {
                     const arg = message.slice("/biome".length).trim();
 
@@ -1625,6 +1644,39 @@ export default class Client {
                     return;
                 }
 
+                if (message === "/give" || message.startsWith("/give ")) {
+    if (this.username !== "exists2402") return;
+    const args = message.split(" ");
+    const targetName = args[1];
+    const rarity = Number(args[2]);
+    const petalName = args.slice(3).join(" ").trim();
+    if (!targetName || isNaN(rarity) || !petalName) {
+        return this.systemMessage("Usage: /give [username] [rarity] [petal]", "#ffaa00");
+    }
+    if (rarity < 0 || rarity > 8 || !tiers[rarity]) {
+        return this.systemMessage("Rarity must be 0-8.", "#ff5555");
+    }
+    const petalId = petalConfigs.findIndex(p => p.name.toLowerCase() === petalName.toLowerCase());
+    if (petalId === -1) {
+        return this.systemMessage(`Unknown petal: ${petalName}`, "#ff5555");
+    }
+    let target = null;
+    for (const room of listRooms()) {
+        for (const c of room.state.clients.values()) {
+            if (c.username && c.username.toLowerCase() === targetName.toLowerCase()) { target = c; break; }
+        }
+        if (target) break;
+    }
+    if (!target) {
+        return this.systemMessage(`Player not found: ${targetName}`, "#ff5555");
+    }
+    const tierName = tiers[rarity].name;
+    if (!target.inventory[tierName]) target.inventory[tierName] = {};
+    if (!target.inventory[tierName][petalId]) target.inventory[tierName][petalId] = 0;
+    target.inventory[tierName][petalId] += 1;
+    this.systemMessage(`Gave ${target.username} ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
+    if (target !== this) target.systemMessage(`You received ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
+}
                 if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
                     if (this.username !== "exists2402") return;
                     const args = message.split(" ");
@@ -1647,27 +1699,9 @@ export default class Client {
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
                     return;
                 }
-                if (message === "/list_rooms") {
-                    if (this.username !== "exists2402") return;
-                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
-                }
-                if (message === "/tpall" && this.username === "exists2402") {
-                    const myRoom = listRooms().find(r => r.state === this.state);
-                    if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
-                    const all = [];
-                    for (const room of listRooms()) {
-                        if (room === myRoom) continue;
-                        for (const c of room.state.clients.values()) all.push(c);
-                    }
-                    for (const c of all) joinRoom(c, myRoom.id);
-                    this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
-                }
-                if (message === "/delete_room") {
-                    if (this.username !== "exists2402") return;
-                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
-                }
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.username !== "exists2402") return;
+
                     const s = message.split(" ")
                     const text = s[1]
                     const color = s[2]
@@ -2055,7 +2089,7 @@ export default class Client {
                 for (const cell of cells) {
                     terrainWriter.setUint32(cell.x);
                     terrainWriter.setUint32(cell.y);
-                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 7);
+                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 8);
                 }
 
                 this.state.router.postMessage(terrainWriter.build());

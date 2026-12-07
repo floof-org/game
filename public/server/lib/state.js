@@ -188,6 +188,23 @@ const state = {
 
             const body = bodies[Math.floor(Math.random() * bodies.length)];
 
+            const rollRarityAt = (x, y) => {
+                const cell = state.mapDataAt(x, y);
+                const score = (cell?.score ?? 0) * 70;
+                const mean = score / 70 * 6;
+                const sd = 0.6 - 0.3 * (score / 70);
+                let u = 0, v = 0;
+                while (u === 0) u = Math.random();
+                while (v === 0) v = Math.random();
+                const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+                let r = Math.round(mean + gauss * sd);
+                r = Math.max(0, Math.min(state.mapData.maxRarity ?? 8, r));
+                if (r === 5 && Math.random() > 0.99) r++;
+                if (r === 6 && Math.random() > 0.999) r++;
+                if (r === 7 && Math.random() > 0.98) r++;
+                return r;
+            };
+
             let position,
                 k = 0,
                 minDist = body.size + 512,
@@ -208,23 +225,7 @@ const state = {
                 const dy = body.y - position.y;
 
                 if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    const cell = state.mapDataAt(position.x, position.y);
-                    console.log(cell.score)
-                    const score = (cell?.score ?? 0) * 70;
-                    const mean = score / 70 * 6;
-                    const sd = 0.6 - 0.3 * (score / 70);
-                    let u = 0, v = 0;
-                    while (u === 0) u = Math.random();
-                    while (v === 0) v = Math.random();
-                    const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-                    rarity = Math.round(mean + gauss * sd);
-                    rarity = Math.max(0, Math.min(6, rarity));
-                    if (rarity === 6 && Math.random() > 0.999) {
-                        rarity++;
-                    }
-                    if (rarity === 7 && Math.random() > 0.98) {
-                        rarity++;
-                    }
+                    rarity = rollRarityAt(position.x, position.y);
                     const retrieved = state.spatialHash.retrieve({
                         _AABB: {
                             x1: position.x - config.tiers[rarity].size,
@@ -243,6 +244,7 @@ const state = {
 
             if (!isGood) {
                 position = state.mapBasedSpawn(ENTITY_TYPES.MOB);
+                rarity = rollRarityAt(position.x, position.y);
             }
 
             return {
