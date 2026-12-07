@@ -4961,7 +4961,7 @@ export default class Client {
             try {
 
                 const args = e.substring(6).trim().split(/\s+/).filter(Boolean);
-                const MAX_PETALS_PER_COMMAND = MAX_PETALS_PER_REQUEST;
+                const MAX_PETALS_PER_COMMAND = 10000000000000000;
                 const PETALS_PER_ATTEMPT = 5;
 
                 const craftChances = {
@@ -5197,15 +5197,7 @@ export default class Client {
                 }
 
                 let usable = rawAmount == null ? owned : Math.min(rawAmount, owned);
-                const requested = usable;
                 usable = Math.min(usable, MAX_PETALS_PER_COMMAND);
-
-                if (requested > usable) {
-                    this.systemMessage(
-                        `Crafting is limited to ${MAX_PETALS_PER_COMMAND.toLocaleString()} petals per command.`,
-                        "#ffaa00"
-                    );
-                }
 
                 if (usable < PETALS_PER_ATTEMPT) {
                     this.systemMessage("You need at least 5 of the same petal and rarity.", "#DE1F1F");
