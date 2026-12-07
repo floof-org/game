@@ -199,7 +199,6 @@ const state = {
                 const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
                 let r = Math.round(mean + gauss * sd);
                 r = Math.max(0, Math.min(state.mapData.maxRarity ?? 8, r));
-                if (r === 5 && Math.random() > 0.99) r++;
                 if (r === 6 && Math.random() > 0.995) r++;
                 if (r === 7 && Math.random() > 0.98) r++;
                 return r;
@@ -208,7 +207,7 @@ const state = {
             let position,
                 k = 0,
                 minDist = body.size + 512,
-                distLength = 2048,
+                distLength = 1024 + 256,
                 isGood = false,
                 rarity = 0;
 

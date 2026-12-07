@@ -240,7 +240,7 @@ function tickRoom(room) {
         }
     }
 
-    if (!state.isHoleRoom && state.gamemode === GAMEMODES.MAZE && state.livingMobCount < state.maxMobs && Math.random() < 1 / 1000000) {
+    if (!state.isHoleRoom && state.gamemode === GAMEMODES.MAZE && state.livingMobCount < state.maxMobs && Math.random() < 1 / 100000) {
         let cfg = mobConfigs[getMobIndex(state)];
         let pos = null;
         let tile = null;
