@@ -1,4 +1,5 @@
-import { checkHoles, getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
+import { broadcastRareSpawn, checkHoles, getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
+import { saveAll } from "./lib/save.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
 import { AIPlayer, Mob, Player } from "./lib/Entity.js";
@@ -7,7 +8,6 @@ import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
 import "./lib/dropTables.js";
-
 function createWave(state, n) {
     const output = [];
 
@@ -204,7 +204,7 @@ function tickRoom(room) {
             }
         } break;
         case GAMEMODES.MAZE:
-            state.maxMobs = 100;
+            state.maxMobs = 10;
             break;
     }
 
@@ -228,6 +228,7 @@ function tickRoom(room) {
                 if (!tiers[info.rarity]) console.error(`Rarity returns undefined: ${info.rarity}`);
                 else state.clients.forEach(c => c.systemMessage(applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!", tiers[info.rarity].color));
             }
+            broadcastRareSpawn(room, cfg, info.rarity);
         } else if (state.isLineMap) {
             const cfg = mobConfigs[getMobIndex(state)];
             const info = state.lineMapMobSpawn(cfg);
@@ -438,6 +439,10 @@ switch (globalThis.environmentName) {
         lobbySocket.onopen = () => {
             console.log("Connected to server");
             getMainRoom().router.begin(["start", Bun.env.GAMEMODE, Bun.env.MODDED == "true", crypto.randomUUID(), +Bun.env.BIOME, Bun.env.CRAFTING == "true"]);
+            const saveAndExit = () => { try { saveAll(); } catch {} process.exit(0); };
+            process.once("SIGINT", saveAndExit);
+            process.once("SIGTERM", saveAndExit);
+            if (!globalThis.__saveAutosave) { globalThis.__saveAutosave = true; setInterval(() => { try { saveAll(); } catch {} }, 5 * 60 * 1000); }
 
             lobbySocket.onmessage = event => {
                 const data = new Uint8Array(event.data);

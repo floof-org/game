@@ -20,13 +20,13 @@ const state = {
         /** @type {import("./Router.js").default} */
         router: null,
         squads: new Map(),
-        width: 32 * 32,
-        height: 32 * 32,
+        width: 64 * 32,
+        height: 64 * 32,
         isRadial: false,
         isLineMap: false,
         biome: 0,
 
-        announceRarity: 25,
+        announceRarity: 7,
 
         gamemode: GAMEMODES.FFA,
         useCraftingProtocol: false,
@@ -200,7 +200,7 @@ const state = {
                 let r = Math.round(mean + gauss * sd);
                 r = Math.max(0, Math.min(state.mapData.maxRarity ?? 8, r));
                 if (r === 5 && Math.random() > 0.99) r++;
-                if (r === 6 && Math.random() > 0.999) r++;
+                if (r === 6 && Math.random() > 0.995) r++;
                 if (r === 7 && Math.random() > 0.98) r++;
                 return r;
             };

@@ -2,7 +2,8 @@ import { createState } from "./state.js";
 import Router from "./Router.js";
 import { Mob, Player } from "./Entity.js";
 import { ENTITY_TYPES, GAMEMODES, loadTerrains } from "../../lib/protocol.js";
-import { mobConfigs, mobIDOf } from "./config.js";
+import { mobConfigs, mobIDOf, tiers } from "./config.js";
+import { applyArticle } from "../../lib/util.js";
 import initTerrain from "./initTerrain.js";
 const rooms = new Map();
 let nextRoomId = 1;
@@ -75,6 +76,25 @@ export function getMainRoom(options = {}) {
 export function listRooms() {
     return [...rooms.values()];
 }
+function prettyRoomName(name) {
+    return name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+}
+export function broadcastRareSpawn(spawnRoom, cfg, rarity) {
+    if (rarity < 7) return;
+    let displayRoom = spawnRoom;
+    if (spawnRoom.isHoleRoom && spawnRoom.holeMob) {
+        displayRoom = [...rooms.values()].find(r => r.state === spawnRoom.holeMob.state) ?? getMainRoom();
+    }
+    const tier = tiers[rarity];
+    if (!tier) return;
+    const msg = applyArticle(tier.name, true) + " " + cfg.name + " has spawned in " + prettyRoomName(displayRoom.name) + "!";
+    for (const room of rooms.values()) {
+        if (room.state === spawnRoom.state) continue;
+        for (const client of room.state.clients.values()) {
+            client.systemMessage(msg, tier.color);
+        }
+    }
+}
 export function deleteRoom(id) {
     const room = rooms.get(id);
     if (!room) return false;
@@ -99,7 +119,7 @@ export function createMazeRoom(options = {}) {
         height: 32 * (256 + 64 + 64),
         mobsExpire: true,
         teamCount: 0,
-        announceRarity: 30,
+        announceRarity: 7,
         ...options,
     });
 }
@@ -258,6 +278,7 @@ function spawnHoleMob(room, name, rarity) {
     const pos = s.mapBasedSpawn(ENTITY_TYPES.MOB);
     const mob = new Mob(s, { x: pos.x, y: pos.y });
     mob.define(cfg, rarity);
+    broadcastRareSpawn(room, cfg, rarity);
     return mob;
 }
 export function populateHoleRoom(room) {
