@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { petalConfigs } from "../public/server/lib/config.js";
-import { RARITY_TABLE } from "../public/lib/protocol.js";
+import { RARITY_TABLE, petalTierMultiplier } from "../public/lib/protocol.js";
 
 const petal = name => petalConfigs.find(config => config.name === name);
 
@@ -16,6 +16,13 @@ describe("lightning absorption", () => {
 });
 
 describe("desert-maze balance", () => {
+    test("Chaos Fire Missile deals double its normal damage", () => {
+        const fireMissile = petal("Fire Missile");
+        const normalDamage = fireMissile.damage * petalTierMultiplier(17);
+
+        expect(fireMissile.tiers[17].damage / normalDamage).toBeCloseTo(2, 10);
+    });
+
     test("Chaos Blood Leaf max stacks match reduced Multiversal armor", () => {
         const bloodLeaf = petal("Blood Leaf");
         const data = globalThis.BLOOD_LEAF_TABLE[17];

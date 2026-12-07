@@ -1132,6 +1132,15 @@ export const petalConfigs = [
     }
 }*/
 
+// desert-maze balance: Chaos Fire Missile deals double damage.
+{
+    const fireMissile = petalConfigs.find(p => p.name === "Fire Missile");
+
+    if (fireMissile?.tiers[17]) {
+        fireMissile.tiers[17].damage *= 2;
+    }
+}
+
 export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
 
 // After references are set
