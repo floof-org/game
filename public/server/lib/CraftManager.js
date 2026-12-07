@@ -15,7 +15,7 @@ class CraftManager {
      */
     calculateChance(rarity, attempts) {
         if (rarity < tiers.length - 1) {
-            return 1 / Math.max(1, this.maxAttempts[rarity] - attempts);
+            return Math.pow(2, (7 - rarity))/100
         } else {
             return 0;
         }
