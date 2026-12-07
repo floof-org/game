@@ -517,21 +517,25 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Magnet"), 1, 2, 50),
     new MobConfig("Baby Termite", 25, 10, 15, 2)
         .setDamageReduction(.1)
+        
         .addDrop(petalIDOf("Bone"), .5, 0, 25)
         .addDrop(petalIDOf("Amulet"), .15, 0, 25),
     new MobConfig("Worker Termite", 60, 10, 15, 3.25)
         .setNeutral(1)
         .setDamageReduction(.1)
+        
         .addDrop(petalIDOf("Bone"), .5, 0, 25)
         .addDrop(petalIDOf("Amulet"), .15, 0, 25),
     new MobConfig("Soldier Termite", 100, 10, 15, 3.5)
         .setAggressive(1)
         .setDamageReduction(.1)
+        
         .addDrop(petalIDOf("Bone"), 1, 0, 25),
     new MobConfig("Termite Overmind", 500, 10, 30, .5)
         .setAggressive(1)
         .setPushability(0.5)
         .setDamageReduction(.1)
+        
         .addDrop(petalIDOf("Ant Egg"), .5, 0, 25)
         .addDrop(petalIDOf("Amulet"), .4, 0, 25),
     new MobConfig("Termite Mound", 150, 1, 30, 0)
@@ -559,9 +563,9 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Yggdrasil"), 1, 4, 50),
     new MobConfig("Angelic Ladybug", 85, 10, 25, 2.5)
         .setNeutral(1)
-        .setDamageReflection(.05, .5)
+        
         .addDrop(petalIDOf("Dahlia"), 1, 0, 25)
-        .addDrop(petalIDOf("Yin Yang"), .15, 0, 25)
+        .addDrop(petalIDOf("Yin Yang"), 1, 2, 10)
         .addDrop(petalIDOf("Third Eye"), .05, 5, 25),
     new MobConfig("Centipede", 25, 10, 22.5, 3.5)
         .setNeutral(1)
