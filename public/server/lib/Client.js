@@ -3,7 +3,8 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
-import { createMazeRoom, createRoom, joinRoom, listRooms, switchRoom } from "./rooms.js";
+import { createMazeRoom, createRoom, deleteRoom, joinRoom, listRooms, switchRoom } from "./rooms.js";
+import { loadClient, saveAll, saveClient } from "./save.js";
 import initTerrain from "./initTerrain.js";
 
 const blockList = [];
@@ -923,6 +924,8 @@ export default class Client {
                     Client.disconnects.delete(this.userId);
 
                     console.log(`Client ${this.id} reconnected as ${this.username}`);
+                } else {
+                    loadClient(this);
                 }
                 this.state.playerCount++;
                 
@@ -1521,6 +1524,16 @@ export default class Client {
                         }
                     }
                 }
+                if (message === "/help") {
+                    this.systemMessage("Commands:", "#de00cb");
+                    this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
+                    this.systemMessage("/new_room - make a new room", "#de00cb");
+                    this.systemMessage("/new_room maze - make a new maze room", "#de00cb");
+                    this.systemMessage("/spawnmob [rarity] [name] - spawn a mob next to you", "#de00cb");
+                    this.systemMessage("/title [text] - show a title to the room", "#de00cb");
+                    return;
+                }
+
                 if (message === "/new_room" || message.startsWith("/new_room ")) {
                     const kind = message.split(" ")[1];
                     const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
@@ -1539,16 +1552,82 @@ export default class Client {
                     return;
                 }
 
-                if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    const arg = message.split(" ")[1];
-                    let id = arg === "main" ? 0 : parseInt(arg, 10);
+                if (message === "/saveall") {
+                    if (this.username !== "exists2402") return;
+                    const n = saveAll();
+                    this.systemMessage(`Saved ${n} player(s).`, "#00FF00");
+                }
+                if (message === "/list_rooms") {
+                    if (this.username !== "exists2402") return;
+                    listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
+                }
+                if (message === "/tpall" && this.username === "exists2402") {
+                    const myRoom = listRooms().find(r => r.state === this.state);
+                    if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
+                    const all = [];
+                    for (const room of listRooms()) {
+                        if (room === myRoom) continue;
+                        for (const c of room.state.clients.values()) all.push(c);
+                    }
+                    for (const c of all) joinRoom(c, myRoom.id);
+                    this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
+                }
+                if (message === "/delete_room") {
+                    if (this.username !== "exists2402") return;
+                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
+                }
+                if (message === "/biome" || message.startsWith("/biome ")) {
+                    const arg = message.slice("/biome".length).trim();
 
-                    if (arg != null && isNaN(id)) {
-                        const byName = listRooms().find(r => r.name === arg);
+                    if (!arg) {
+                        return this.systemMessage("Usage: /biome [name] or /biome main", "#ffaa00");
+                    }
+
+                    if (/^\d+$/.test(arg)) {
+                        return this.systemMessage("Joining by room id is admin-only. Use /biome with a room name.", "#ff5555");
+                    }
+
+                    let id = arg.toLowerCase() === "main" ? 0 : NaN;
+
+                    if (isNaN(id)) {
+                        const byName = listRooms().find(r => r.name.toLowerCase() === arg.toLowerCase());
                         if (byName) id = byName.id;
                     }
 
-                    if (arg == null || isNaN(id)) {
+                    if (isNaN(id)) {
+                        return this.systemMessage("Usage: /biome [name] or /biome main", "#ffaa00");
+                    }
+
+                    if (joinRoom(this, id)) {
+                        this.systemMessage(`Joined room ${id}.`, "#de00cb");
+                    } else {
+                        this.systemMessage("You are already in that room.", "#de00cb");
+                    }
+                    return;
+                }
+
+                if (message === "/join_room" || message.startsWith("/join_room ")) {
+                    if (this.username !== "exists2402") {
+                        return this.systemMessage("Only exists2402 can use /join_room. Use /biome <name> to switch rooms.", "#ff5555");
+                    }
+                    const arg = message.slice("/join_room ".length).trim();
+
+                    if (!arg) {
+                        return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
+                    }
+
+                    if (/^\d+$/.test(arg) && this.username !== "exists2402") {
+                        return this.systemMessage("Only exists2402 can join by room id.", "#ff5555");
+                    }
+
+                    let id = arg === "main" ? 0 : parseInt(arg, 10);
+
+                    if (isNaN(id)) {
+                        const byName = listRooms().find(r => r.name.toLowerCase() === arg.toLowerCase());
+                        if (byName) id = byName.id;
+                    }
+
+                    if (isNaN(id)) {
                         return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
 
@@ -1598,7 +1677,7 @@ export default class Client {
                 }
                 if (message === "/delete_room") {
                     if (this.username !== "exists2402") return;
-                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")) : 10000000)
+                    deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
                 }
                 if (message === "/title" || message.startsWith("/title ")) {
                     if (this.username === "Exists2402") {
@@ -1822,6 +1901,7 @@ export default class Client {
     onClose() {
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
+            saveClient(this);
             // if (this.body /* && !this.body.health.isDead && this.level >= 20 */) {
             new Disconnect(this);
             // } else 

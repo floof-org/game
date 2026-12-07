@@ -22,15 +22,19 @@ export const tiers = [{
 }, {
     name: "Super",
     color: "#2affa3"
+}, {
+    name: "Unique",
+    color: "#000000"
 }];
 
 export class PetalTier {
-    static HEALTH_SCALE = 3;
-    static DAMAGE_SCALE = 3;
+    static HEALTH_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
+    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
+    static HEAL_SCALE = [1, 3, 9, 27, 81, 243, 420.89, 729, 1262.67];
 
     constructor(tier, health, damage) {
-        this.health = health * Math.pow(PetalTier.HEALTH_SCALE, tier);
-        this.damage = damage * Math.pow(PetalTier.DAMAGE_SCALE, tier);
+        this.health = health * PetalTier.HEALTH_SCALE[tier];
+        this.damage = damage * PetalTier.DAMAGE_SCALE[tier];
 
         this.extraHealth = 0;
         this.constantHeal = 0;
@@ -82,13 +86,13 @@ export class PetalTier {
 }
 
 export class MobTier {
-    static HEALTH_SCALE = 3.15;
-    static DAMAGE_SCALE = 3;
+    static HEALTH_SCALE = [1, 3.75, 13.5, 54, 324, 3159, 145800, 4374000, 65610000];
+    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
     static SIZE_SCALE = 1.235;
 
     constructor(tier, health, damage, size) {
-        this.health = health * Math.pow(MobTier.HEALTH_SCALE, tier);
-        this.damage = damage * Math.pow(MobTier.DAMAGE_SCALE, tier);
+        this.health = health * MobTier.HEALTH_SCALE[tier];
+        this.damage = damage * MobTier.DAMAGE_SCALE[tier];
         this.size = size * Math.pow(MobTier.SIZE_SCALE, tier);
 
         this.damageReduction = 0;
@@ -187,7 +191,7 @@ export class PetalConfig {
     setHealth(health) {
         this.health = health;
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].health = health * Math.pow(PetalTier.HEALTH_SCALE, i);
+            this.tiers[i].health = health * PetalTier.HEALTH_SCALE[i];
         }
 
         return this;
@@ -196,7 +200,7 @@ export class PetalConfig {
     setDamage(damage) {
         this.damage = damage;
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].damage = damage * Math.pow(PetalTier.DAMAGE_SCALE, i);
+            this.tiers[i].damage = damage * PetalTier.DAMAGE_SCALE[i];
         }
 
         return this;
@@ -240,7 +244,7 @@ export class PetalConfig {
 
     setExtraHealth(extraHealth) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].extraHealth = extraHealth * Math.pow(PetalTier.HEALTH_SCALE, i);
+            this.tiers[i].extraHealth = extraHealth * PetalTier.HEALTH_SCALE[i];
         }
 
         return this;
@@ -248,7 +252,7 @@ export class PetalConfig {
 
     setConstantHeal(constantHeal, healsInDefense = false, healWhenUnder = 1) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].constantHeal = (constantHeal / 22.5) * Math.pow(PetalTier.HEALTH_SCALE, i);
+            this.tiers[i].constantHeal = (constantHeal / 22.5) * PetalTier.HEAL_SCALE[i];
         }
 
         this.healsInDefense = healsInDefense;
@@ -303,7 +307,7 @@ export class PetalConfig {
 
     setHealing(healing) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].healing = healing * Math.pow(PetalTier.HEALTH_SCALE, i);
+            this.tiers[i].healing = healing * PetalTier.HEAL_SCALE[i];
         }
         return this;
     }
@@ -325,7 +329,7 @@ export class PetalConfig {
     setPoison(poisonDamage, duration) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].poison = {
-                damage: poisonDamage * Math.pow(PetalTier.DAMAGE_SCALE, i) / 22.5,
+                damage: poisonDamage * PetalTier.DAMAGE_SCALE[i] / 22.5,
                 duration: duration * 22.5
             };
         }
@@ -395,9 +399,9 @@ export class PetalConfig {
             this.tiers[i].pentagramAbility = {
                 cooldown: cooldown,
                 range: range * Math.pow(1.15, i),
-                damage: damage * Math.pow(PetalTier.DAMAGE_SCALE, i),
+                damage: damage * PetalTier.DAMAGE_SCALE[i],
                 poison: {
-                    damage: (poison.damage / 22.5) * Math.pow(PetalTier.DAMAGE_SCALE, i),
+                    damage: (poison.damage / 22.5) * PetalTier.DAMAGE_SCALE[i],
                     duration: poison.duration * 22.5 * Math.pow(1.1, i)
                 },
                 speedDebuff: {
@@ -415,7 +419,7 @@ export class PetalConfig {
             this.tiers[i].lightning = {
                 bounces: bounces instanceof Array ? (bounces[i] ?? bounces[bounces.length - 1]) : bounces,
                 range: range * Math.pow(1.15, i),
-                damage: damage * Math.pow(PetalTier.DAMAGE_SCALE, i),
+                damage: damage * PetalTier.DAMAGE_SCALE[i],
                 charges: charges instanceof Array ? (charges[i] ?? charges[charges.length - 1]) : charges,
                 lightningOnParentHit: lightningOnParentHit
             };
@@ -476,7 +480,7 @@ export class PetalConfig {
     setAbsorbsDamage(maxDamage, period) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].absorbsDamage = {
-                maxDamage: maxDamage instanceof Array ? (maxDamage[i] ?? maxDamage[maxDamage.length - 1]) : (maxDamage * Math.pow(PetalTier.DAMAGE_SCALE, i)),
+                maxDamage: maxDamage instanceof Array ? (maxDamage[i] ?? maxDamage[maxDamage.length - 1]) : (maxDamage * PetalTier.DAMAGE_SCALE[i]),
                 period: period instanceof Array ? (period[i] ?? period[period.length - 1]) : period
             };
         }
@@ -491,7 +495,7 @@ export class PetalConfig {
 
     setShield(shield) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].shield = shield instanceof Array ? (shield[i] ?? shield[shield.length - 1]) : (shield * Math.pow(PetalTier.HEALTH_SCALE, i));
+            this.tiers[i].shield = shield instanceof Array ? (shield[i] ?? shield[shield.length - 1]) : (shield * PetalTier.HEAL_SCALE[i]);
         }
 
         return this;
@@ -541,7 +545,7 @@ export class PetalConfig {
     }
     setArmor(armor) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].armor = armor * Math.pow(PetalTier.DAMAGE_SCALE, i);
+            this.tiers[i].armor = armor * PetalTier.DAMAGE_SCALE[i];
         }
 
         return this;
@@ -566,6 +570,7 @@ export class MobDrop {
     index = 0;
     minRarity = 0;
     chance = 1;
+    dropConstant = 0.25;
 }
 
 export class MobConfig {
@@ -686,7 +691,7 @@ export class MobConfig {
 
     setArmor(armor) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].armor = armor * Math.pow(PetalTier.DAMAGE_SCALE, i);
+            this.tiers[i].armor = armor * PetalTier.DAMAGE_SCALE[i];
         }
 
         return this;
@@ -699,8 +704,8 @@ export class MobConfig {
             this.tiers[i].projectile = {
                 petalIndex: projectile.petalIndex ?? 0,
                 cooldown: projectile.cooldown ?? 10,
-                health: (projectile.health ?? 1) * Math.pow(PetalTier.HEALTH_SCALE, i),
-                damage: (projectile.damage ?? 1) * Math.pow(PetalTier.DAMAGE_SCALE, i),
+                health: (projectile.health ?? 1) * PetalTier.HEALTH_SCALE[i],
+                damage: (projectile.damage ?? 1) * PetalTier.DAMAGE_SCALE[i],
                 speed: projectile.speed ?? 5,
                 range: (projectile.range ?? 50) * Math.pow(MobTier.SIZE_SCALE * .8, i),
                 size: projectile.size ?? .35,
@@ -714,7 +719,7 @@ export class MobConfig {
         return this;
     }
 
-    addDrop(index, chance = 1, minRarity = 0) {
+    addDrop(index, chance = 1, minRarity = 0, dropConstant = 0.25) {
         if (index < 0 || index > 255) {
             throw new Error("Invalid drop index");
         }
@@ -723,6 +728,7 @@ export class MobConfig {
         drop.index = index;
         drop.minRarity = minRarity;
         drop.chance = chance;
+        drop.dropConstant = dropConstant;
 
         this.drops.push(drop);
         return this;
@@ -731,7 +737,7 @@ export class MobConfig {
     setPoison(poisonDamage, duration) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].poison = {
-                damage: poisonDamage * Math.pow(PetalTier.DAMAGE_SCALE, i) / 22.5,
+                damage: poisonDamage * PetalTier.DAMAGE_SCALE[i] / 22.5,
                 duration: duration * 22.5
             };
         }
@@ -745,7 +751,7 @@ export class MobConfig {
                 cooldown: cooldown instanceof Array ? (cooldown[i] ?? cooldown[cooldown.length - 1]) : cooldown,
                 bounces: bounces instanceof Array ? (bounces[i] ?? bounces[bounces.length - 1]) : bounces,
                 range: range * Math.pow(1.15, i),
-                damage: damage * Math.pow(PetalTier.DAMAGE_SCALE, i)
+                damage: damage * PetalTier.DAMAGE_SCALE[i]
             };
         }
 
@@ -1447,7 +1453,7 @@ export function encodePetalConfig(config) {
         }
 
         if (output[flagsIndex] & 0x40000) {
-            tierOutput.push(config.healSpit.heal * Math.pow(PetalTier.HEALTH_SCALE, tierID));
+            tierOutput.push(config.healSpit.heal * PetalTier.HEAL_SCALE[tierID]);
         }
 
         if (output[flagsIndex] & 0x80000) {

@@ -2,7 +2,7 @@ import { CLIENT_BOUND } from "../../lib/protocol.js";
 import { petalConfigs, tiers } from "./config.js";
 
 class CraftManager {
-    maxAttempts = [2, 4, 7, 13, 25, 50, 100, 200, 500, 1000, 2000];
+    maxAttempts = [2, 4, 7, 13, 25, 50, 100, 200, 500];
 
     /**
      * Returns the chance of successfully crafting a petal on the next attempt,

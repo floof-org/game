@@ -175,26 +175,36 @@ export function formatLargeNumber(number, type = 0) {
     return returnedNumber;
 }
 
-const threshold = .6375;
+const DROP_ALPHA = [5, 20, 200, 3000, 60000, 3000000, 450000000, 120000000000, 120000000000];
+const DROP_BOUND_DIST = [1, 0.1410440183523076, 0.0036110612886768, 0.0001752373620861, 0.0000034461657565, 0.0000000103418301, 0.0000000000343583, 0, 0];
 
-export function getDropRarity(mobRarity, highestPlayerRarity) {
-    const maxRarity = Math.min(11, Math.min(mobRarity, highestPlayerRarity + 1));
-    const minRarity = Math.max(0, maxRarity - 2);
-
-    if (minRarity > maxRarity) {
-        return minRarity;
+export function getDropProbabilities(mobRarity, dropConstant = 25) {
+    const n = Math.min(1, Math.max(0, dropConstant / 100));
+    const alpha = DROP_ALPHA[Math.min(8, Math.max(0, mobRarity))];
+    const maxRarity = Math.max(1, Math.min(8, mobRarity));
+    const noDrop = Math.pow(1 - n, alpha);
+    const probs = new Array(maxRarity + 1).fill(0);
+    let sum = noDrop;
+    for (let d = 0; d < maxRarity; d++) {
+        const p = Math.exp(alpha * Math.log1p(-n * DROP_BOUND_DIST[d + 1])) - Math.exp(alpha * Math.log1p(-n * DROP_BOUND_DIST[d]));
+        probs[d] = Math.max(0, p);
+        sum += probs[d];
     }
+    probs[maxRarity] = Math.max(0, 1 - sum);
+    return { probs, noDrop };
+}
 
-    let rarity = minRarity;
-    const myThreshold = Math.pow(threshold, maxRarity);
-
-    for (let i = minRarity; i < maxRarity; i++) {
-        if (Math.random() < myThreshold) {
-            rarity++;
-        }
+export function getDropRarity(mobRarity, dropConstant = 25) {
+    const { probs, noDrop } = getDropProbabilities(mobRarity, dropConstant);
+    const maxRarity = probs.length - 1;
+    const u = Math.random();
+    if (u < noDrop) return -1;
+    let cum = noDrop;
+    for (let d = 0; d < maxRarity; d++) {
+        cum += probs[d];
+        if (u < cum) return d;
     }
-
-    return rarity;
+    return maxRarity;
 }
 
 export function getWaveMobRarity(wave, scaling, raritiesLength) {
@@ -226,12 +236,16 @@ export function getWaveMobRarity(wave, scaling, raritiesLength) {
     return Math.min(raritiesLength, Math.max(0, mobRarity));
 }
 
-export function testCaseDrops(mobRarity, highestPlayerRarity, count) {
+export function testCaseDrops(mobRarity, dropConstant = 0.25, count = 100000) {
     const results = [];
 
     for (let i = 0; i < count; i++) {
-        const rarity = getDropRarity(mobRarity, highestPlayerRarity);
-        results[rarity] = (results[rarity] || 0) + 1;
+        const rarity = getDropRarity(mobRarity, dropConstant);
+        if (rarity < 0) {
+            results[-1] = (results[-1] || 0) + 1;
+        } else {
+            results[rarity] = (results[rarity] || 0) + 1;
+        }
     }
 
     return results.map(c => (c / count * 100).toFixed(2));

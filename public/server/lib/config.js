@@ -3,45 +3,45 @@ export const tiers = structuredClone(_tiers);
 export { Drawing, WEARABLES, PetalTier, MobTier, PetalConfig, MobDrop, MobConfig };
 
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 1, 10, 10)
+    new PetalConfig("Basic", 22.5 * 2.5, 10, 10)
         .setDescription("A simple petal. Not too strong, not too weak."),
-    new PetalConfig("Light", 22.5 * .25, 6.5, 17)
-        .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 7, 7], 0, true)
+    new PetalConfig("Light", 22.5 * .8, 5, 13)
+        .setMulti([1, 2, 2, 3, 3, 5, 5, 5, 5], 0, true)
         .setSize(.75)
         .setDescription("It's very light and recharges quickly, at the cost of damage."),
-    new PetalConfig("Faster", 22.5 * .65, 12, 7)
+    new PetalConfig("Faster", 22.5 * 2.5, 5, 12)
         .setSize(.75)
         .setExtraRadians(.03)
         .setDescription("This one makes your petals spin faster."),
-    new PetalConfig("Heavy", 22.5 * 2, 100, 2.5)
+    new PetalConfig("Heavy", 22.5 * 10, 50, 9)
         .setSize(1.25)
         .setDensity(3)
         .setDescription("A more chunky petal that hits harder but takes longer to recharge."),
-    new PetalConfig("Stinger", 22.5 * 4.5, 1, 75)
+    new PetalConfig("Stinger", 22.5 * 10, 1, 100)
         .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5], 1, true)
         .setDescription("A fragile petal that deals lots of damage."),
-    new PetalConfig("Rice", 0, .5, 5)
+    new PetalConfig("Rice", 22.5 * .05, 1, 4)
         .setSize(1.25)
         .setDescription("A bit weak, but recharges instantly."),
-    new PetalConfig("Rock", 22.5 * 2, 50, 5.5)
+    new PetalConfig("Rock", 22.5 * 3, 30, 22)
         .setSize(1.3)
         .setDescription("It's a rock, not much to say about it."),
-    new PetalConfig("Cactus", 22.5 * 2, 18, 6)
+    new PetalConfig("Cactus", 22.5 * 1, 15, 7)
         .setSize(1.25)
-        .setExtraHealth(35)
+        .setExtraHealth(30)
         .setHuddles(1)
         .setDescription("A petal that gives you extra health. Pretty magical if you ask me."),
-    new PetalConfig("Leaf", 22.5 * 1, 8, 6)
+    new PetalConfig("Leaf", 22.5 * 1.8, 12, 16)
         .setSize(1.2)
-        .setConstantHeal(5.5)
+        .setConstantHeal(1)
         .setDescription("A petal that heals you over time by the power of photosynthesis."),
-    new PetalConfig("Wing", 22.5 * 1.25, 10, 10)
+    new PetalConfig("Wing", 22.5 * 3, 10, 20)
         .setSize(1.3)
         .setWingMovement(true)
         .setDescription("It comes and it goes."),
-    new PetalConfig("Bone", 22.5 * 1.5, 10, 6)
+    new PetalConfig("Bone", 22.5 * 2.5, 10, 14)
         .setSize(1.6)
-        .setArmor(6)
+        .setArmor(10)
         .setDescription("A petal that reduces incoming damage."),
     new PetalConfig("Dirt", 22.5 * 1.5, 8, 8)
         .setSize(1.3)
@@ -55,43 +55,43 @@ export const petalConfigs = [
         .setExtraHealth(20)
         .setSize(1.5)
         .setDescription("A purely magical petal that heals you over time while simultaneously making you tougher."),
-    new PetalConfig("Corn", 22.5 * 5, 425, 2)
+    new PetalConfig("Corn", 22.5 * 7, 200, 8)
         .setSize(1.6)
         .setDescription("It's a piece of corn. They say ants like to snack on it."),
-    new PetalConfig("Sand", 22.5 * .45, 5, 8)
+    new PetalConfig("Sand", 22.5 * 1.5, 1.25, 5)
         .setSize(.85)
         .setMulti(4, true)
         .setDescription("Some fine grains of sand. They recharge quickly and can pack a punch."),
-    new PetalConfig("Orange", 22.5 * .75, 12.5, 7.5)
+    new PetalConfig("Orange", 22.5 * 3.5, 6.6, 8)
         .setMulti(3, true)
         .setDescription("A bunch of oranges. They're pretty juicy."),
-    new PetalConfig("Missile", 22.5 * 1, 4, 18.5)
+    new PetalConfig("Missile", 22.5 * 1.5, 2, 35)
         .setLaunchable(.7, 45)
         .setSize(1.35)
         .setDescription("You can actually shoot this one!"),
     new PetalConfig("Pea.projectile", 22.5 * 100, 3, 3)
         .setDescription("[object null object]"),
-    new PetalConfig("Rose", 22.5 * 1.5, 5, 5)
-        .setHealing(12.5)
+    new PetalConfig("Rose", 22.5 * 3.5, 5, 5)
+        .setHealing(7.5)
         .setHuddles(1)
         .setDescription("Not great at combat, but it's healing properties are amazing."),
-    new PetalConfig("Yin Yang", 22.5 * 1, 9, 11)
+    new PetalConfig("Yin Yang", 22.5 * 2, 10, 10)
         .setYinYang(1)
         .setDescription("The mysterious petal of balance."),
-    new PetalConfig("Pollen", 22.5 * .75, 13, 13)
+    new PetalConfig("Pollen", 22.5 * 2, 5, 38)
         .setSize(.6)
         .setLaunchable(0, 75)
-        .setMulti([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5], false, true)
+        .setMulti([1, 1, 2, 3, 3, 3, 3, 3], false, true)
         .setDescription("It makes you sneeze. Don't drop it!"),
-    new PetalConfig("Honey", 22.5 * .5, 7.5, 7.5)
+    new PetalConfig("Honey", 22.5 * 2, 50, 0)
         .setSize(1.1)
         .setEnemySpeedMultiplier(.45, 5)
         .setDescription("It's sticky and will slow your enemies down."),
-    new PetalConfig("Iris", 22.5 * 1, 10, 5)
+    new PetalConfig("Iris", 22.5 * 4, 5, 5)
         .setSize(.8)
-        .setPoison(12.5, 5)
+        .setPoison(70 / 3, 3)
         .setDescription("Packs an unexpected punch in its secret weapon: poison."),
-    new PetalConfig("Web", 22.5 * 2, 7, 7)
+    new PetalConfig("Web", 22.5 * 3, 5, 5)
         .setDescription("Sticky!"),
     new PetalConfig("Web.projectile", 22.5 * 100, 1E5, 0)
         .setSize(30)
@@ -103,12 +103,12 @@ export const petalConfigs = [
         .setMulti(0, false)
         .setWearable(WEARABLES.THIRD_EYE)
         .setDescription("Through the eye of the beholder comes extra range."),
-    new PetalConfig("Pincer", 22.5 * 1, 7.5, 7.5)
+    new PetalConfig("Pincer", 22.5 * 2.5, 5, 5)
         .setSize(1.2)
-        .setPoison(2, 5)
+        .setPoison(3, 5)
         .setEnemySpeedMultiplier(.6, 5)
         .setDescription("Poisonous, and it slows down your enemies. A perfect double whammy."),
-    new PetalConfig("Beetle Egg", 22.5 * 2, 25, 1)
+    new PetalConfig("Beetle Egg", 22.5 * 30, 1, 0)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription("Something might pop out of this!"),
@@ -117,7 +117,7 @@ export const petalConfigs = [
         .setMulti(0, false)
         .setWearable(WEARABLES.ANTENNAE)
         .setDescription("These feelers give you some extra vision."),
-    new PetalConfig("Peas", 22.5 * 1.5, 20, 17.5)
+    new PetalConfig("Peas", 22.5 * 1.5, 5, 15)
         .setSize(1.15)
         .setDescription("A pod of peas. They'll explode if you're not careful."),
     new PetalConfig("Stick", 22.5 * 1, 25, 1)
@@ -128,8 +128,8 @@ export const petalConfigs = [
     new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
         .setPoison(2.5, 5)
         .setDescription("[object null object]"),
-    new PetalConfig("Dahlia", 22.5 * .75, 5, 5)
-        .setHealing(3)
+    new PetalConfig("Dahlia", 22.5 * 1.5, 1.7, 1.7)
+        .setHealing(1.25)
         .setSize(.5)
         .setHuddles(1)
         .setMulti(3, true)
@@ -164,54 +164,54 @@ export const petalConfigs = [
         .setPoison(5, 10)
         .setSpeedMultiplier(1.05)
         .setWingMovement(1)
-        .setLightning([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10], 32 * 16, 128)
+        .setLightning([5, 5, 6, 6, 7, 7, 8, 8, 10], 32 * 16, 128)
         .setDescription("A petal that channels the power of all that came before."),
-    new PetalConfig("Lightning", 22.5 * 1, 1e-15, 5)
-        .setLightning([3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9], 32 * 8, 7)
+    new PetalConfig("Lightning", 22.5 * 2.5, 20, 12)
+        .setLightning([2, 3, 4, 4, 5, 5, 6, 6, 9], 32 * 8, 12)
         .setDescription("Shockingly shocking!"),
-    new PetalConfig("Powder", 22.5 * .75, 3, 5)
+    new PetalConfig("Powder", 22.5 * 4, 10, 5)
         .setSize(1.65)
-        .setSpeedMultiplier(1.03)
+        .setSpeedMultiplier(1.25)
         .setHuddles(1)
         .setDescription("This special cocaine will make you go fast!"),
-    new PetalConfig("Ant Egg", 22.5 * 2.5, 25, 1)
+    new PetalConfig("Ant Egg", 22.5 * 60, 1, 0)
         .setSize(1.1)
         .setMulti(4, false)
         .setHuddles(1)
         .setDescription("A petal that spawns ants. They'll help you out!"),
-    new PetalConfig("Yucca", 22.5 * 1.5, 8, 6)
+    new PetalConfig("Yucca", 22.5 * 2.5, 10, 5)
         .setSize(1.2)
-        .setConstantHeal(7.5, true)
+        .setConstantHeal(2, true)
         .setDescription("A strange leaf that heals you but only when you're in defensive mode."),
-    new PetalConfig("Magnet", 22.5 * 2, 9, 6)
+    new PetalConfig("Magnet", 22.5 * 1.5, 30, 1)
         .setSize(1.55)
         .setExtraPickupRange(125)
         .setAttractsLightning(1)
         .setHuddles(1)
         .setDescription("This petal's magnetic field will attract nearby items. Does not stack."),
-    new PetalConfig("Amulet", 0, 0, 0)
+    new PetalConfig("Amulet", 22.5 * 2, 10, 0)
         .setMulti(0, false)
         .setWearable(WEARABLES.AMULET)
         .setDamageReflection(.175, .275)
         .setDescription("What an oddity! It's said to reflect a portion of incoming conventional damage. Does not stack."),
-    new PetalConfig("Jelly", 23, 9, 7)
+    new PetalConfig("Jelly", 22.5 * 10, 10, 10)
         .setDensity(20)
         .setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
-    new PetalConfig("Yggdrasil", 22.5 * 45, Infinity, 0)
+    new PetalConfig("Yggdrasil", 22.5 * 5, 10, 0)
         .setDeathDefying(.15, 2.5)
         .setHuddles(1)
         .setPhases(1)
         .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2, 1e-15, 2.5)
+    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 22)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
-    new PetalConfig("Dandelion", 22.5 * 1, 10, 8)
-        .setMulti(2, false)
+    new PetalConfig("Dandelion", 22.5 * 1, 8, 8)
+        .setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3], false)
         .setSize(1.4)
         .setLaunchable(.575, 35)
         .setEnemySpeedMultiplier(.65, 6)
         .setDescription("A paralyzing force."),
-    new PetalConfig("Sponge", 22.5 * 1.5, 24, 0)
+    new PetalConfig("Sponge", 22.5 * 2.5, Infinity, 0)
         .setSize(4 / 3)
         .setHuddles(1)
         .setAbsorbsDamage(35, [
@@ -221,34 +221,34 @@ export const petalConfigs = [
             6 * 22.5, 7 * 22.5, 8 * 22.5
         ])
         .setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
-    new PetalConfig("Pearl", 22.5 * 2, 23, 6.5)
+    new PetalConfig("Pearl", 22.5 * 4, 50, 20)
         .setSize(2)
         .setPlaceDown(1)
         .setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
-    new PetalConfig("Shell", 22.5 * 1.5, 13, 6)
+    new PetalConfig("Shell", 22.5 * 3.5, 25, 5)
         .setSize(1.5)
-        .setShield(12.5)
+        .setShield(7)
         .setHuddles(1)
         .setDescription("A shell that provides extra protection through a shield."),
-    new PetalConfig("Bubble", 22.5 * .5, 1e-15, 1e-15)
+    new PetalConfig("Bubble", 22.5 * 2, 1, 1e-15)
         .setSize(1.3)
         .setBoost(
-            [5, 7, 11, 15, 20, 25, 30, 35, 40, 45, 50, 55].map(e => e * 2 | 0),
-            [1, .9, .8, .7, .6, .5, .5, .4, .3, .2, .1, .1].map(e => e * 22.5 | 0)
+            [5, 7, 11, 15, 20, 25, 30, 35, 55].map(e => e * 2 | 0),
+            [0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1].map(e => e * 22.5 | 0)
         )
         .setDescription("It will boost you when you pop it."),
     new PetalConfig("Air", 0, 0, 0)
         .setMulti(0, false)
         .setWearable(WEARABLES.AIR)
-        .setExtraSize(3)
+        .setExtraSize(8)
         .setDescription("Literally nothing at all, but it puffs you up."),
     new PetalConfig("Starfish", 22.5 * 1.5, 9, 11)
         .setSize(1.4)
         .setConstantHeal(9, false, .7)
         .setDescription("A leg of a starfish. It will heal you quite effectively while you are under 70% health."),
-    new PetalConfig("Fang", 22.5 * 1.25, 8, 10)
+    new PetalConfig("Fang", 22.5 * 2.1, 1, 13)
         .setSize(1.15)
-        .setHealBack([.2, .25, .3, .35, .4, .45, -.5, .55, .6, .65, .7, .75])
+        .setHealBack([0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.202, 0.117, 0.067])
         .setDescription("The fang of a dangerous Leech. It will heal back the damage it causes."),
     new PetalConfig("Goo", 22.5 * 1.75, 10, 10)
         .setSize(1.3)
@@ -261,18 +261,18 @@ export const petalConfigs = [
         .setDamageReflection(.05)
         .setLaunchable(0, 75)
         .setDescription("A steaming pile of shi- I mean, poo."),
-    new PetalConfig("Lightbulb", 22.5 * 1, 10, 10)
+    new PetalConfig("Lightbulb", 22.5 * 1, 10, 5)
         .setSize(1.4)
         .setAttractsAggro(1)
         .setHuddles(1)
         .setLighting(1)
         .setDescription("Mobs will prioritize your shiny bulb when in use. The priority increases with each rarity, and stacks with itself."),
-    new PetalConfig("Battery", 22.5 * 2.25, 1e-15, 0)
+    new PetalConfig("Battery", 22.5 * 2.5, 1e-15, 0)
         .setPhases(1)
         .setSize(1.34)
-        .setLightning(4, 32 * 8, 5, [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7], true)
+        .setLightning(2, 32 * 8, 12, 3, true)
         .setDescription("A battery that can release electric charges when its parent is hit."),
-    new PetalConfig("Dust", 22.5 * .75, 6, 7.5)
+    new PetalConfig("Dust", 22.5 * .8, 1.7, 4.3)
         .setMulti(3, true)
         .setLaunchable(.7, 55)
         .setDensity(1.5)
@@ -294,9 +294,9 @@ export const petalConfigs = [
     new PetalConfig("projectile.grape", 22.5 * 100, 1, 4)
         .setPoison(.75, 6)
         .setDescription("[object null object]"),
-    new PetalConfig("Grapes", 22.5 * 1.5, 15, 10)
+    new PetalConfig("Grapes", 22.5 * 1.5, 5, 3)
         .setSize(1.15)
-        .setPoison(7.5, 5)
+        .setPoison(5, 5)
         .setDescription("With an added bonus: Poison!"),
     new PetalConfig("Lantern", 22.5 * 2, 5, 5)
         .setHuddles(1)
@@ -325,7 +325,7 @@ export const petalConfigs = [
         .setSize(.9)
         .setMulti(5, true)
         .setDescription("Ooh, tasty!"),
-    new PetalConfig("Claw", 22.5 * 2, .25, 8)
+    new PetalConfig("Claw", 22.5 * 3.5, 10, 5)
         .setExtraDamage(.75, 1, 7.5)
         .setDescription("Sharp against the strong, weak against the weak."),
     new PetalConfig("Bullet.projectile", 1000, 12, 2)
@@ -352,21 +352,21 @@ petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 
 export const mobConfigs = [
-    new MobConfig("Ladybug", 25, 10, 25, 2.5)
-        .addDrop(petalIDOf("Light"))
-        .addDrop(petalIDOf("Rose"), .6),
-    new MobConfig("Rock", 75, 5, 27.5, 0)
-        .addDrop(petalIDOf("Rock"))
-        .addDrop(petalIDOf("Heavy"), .5, 2),
-    new MobConfig("Bee", 15, 25, 25, 4)
+    new MobConfig("Ladybug", 60, 10, 25, 2.5)
+        .addDrop(petalIDOf("Light"), 1, 0, 25)
+        .addDrop(petalIDOf("Rose"), .6, 0, 25),
+    new MobConfig("Rock", 75, 10, 27.5, 0)
+        .addDrop(petalIDOf("Rock"), 1, 0, 25)
+        .addDrop(petalIDOf("Heavy"), .5, 2, 25),
+    new MobConfig("Bee", 35, 50, 25, 4)
         .setMoveInSines(1)
         .setNeutral(1)
-        .addDrop(petalIDOf("Stinger"), .7)
-        .addDrop(petalIDOf("Pollen"))
-        .addDrop(petalIDOf("Honey"), .4),
-    new MobConfig("Spider", 20, 10, 20, 4)
+        .addDrop(petalIDOf("Stinger"), .7, 0, 25)
+        .addDrop(petalIDOf("Pollen"), 1, 0, 25)
+        .addDrop(petalIDOf("Honey"), .4, 2, 25),
+    new MobConfig("Spider", 60, 15, 20, 4)
         .setAggressive(1)
-        .setPoison(5, 3)
+        .setPoison(15, 40 / 15)
         .setProjectile({
             petalIndex: petalIDOf("Web") + 1,
             cooldown: 22.5,
@@ -378,45 +378,45 @@ export const mobConfigs = [
             runs: true,
             nullCollision: true
         })
-        .addDrop(petalIDOf("Faster"))
-        .addDrop(petalIDOf("Web"), .5)
-        .addDrop(petalIDOf("Third Eye"), .025, 5),
-    new MobConfig("Beetle", 30, 10, 30, 3)
+        .addDrop(petalIDOf("Faster"), 1, 0, 25)
+        .addDrop(petalIDOf("Web"), .5, 0, 25)
+        .addDrop(petalIDOf("Third Eye"), .025, 5, 25),
+    new MobConfig("Beetle", 100, 30, 30, 3)
         .setAggressive(1)
-        .addDrop(petalIDOf("Iris"))
-        .addDrop(petalIDOf("Pincer"), .8)
-        .addDrop(petalIDOf("Beetle Egg"), .225),
-    new MobConfig("Leafbug", 35, 3.5, 30, 2.5)
+        .addDrop(petalIDOf("Iris"), 1, 0, 25)
+        .addDrop(petalIDOf("Pincer"), .8, 0, 25)
+        .addDrop(petalIDOf("Beetle Egg"), .225, 0, 25),
+    new MobConfig("Leafbug", 50, 30, 30, 2.5)
         .setNeutral(1)
         .setDamageReduction(.13)
-        .addDrop(petalIDOf("Leaf"))
-        .addDrop(petalIDOf("Bone"), .5)
-        .addDrop(petalIDOf("Cactus"), .25),
-    new MobConfig("Roach", 30, 5, 30, 5.5)
+        .addDrop(petalIDOf("Leaf"), 1, 0, 3.5)
+        .addDrop(petalIDOf("Bone"), .5, 0, 25)
+        .addDrop(petalIDOf("Cactus"), .25, 0, 25),
+    new MobConfig("Roach", 62.5, 20, 30, 5.5)
         .setNeutral(1)
-        .addDrop(petalIDOf("Antennae"), 1, 2)
-        .addDrop(petalIDOf("Magnolia"), .6)
-        .addDrop(petalIDOf("Bone"), .6),
-    new MobConfig("Hornet", 35, 15, 30, 3)
+        .addDrop(petalIDOf("Antennae"), 1, 2, 25)
+        .addDrop(petalIDOf("Magnolia"), .6, 0, 25)
+        .addDrop(petalIDOf("Bone"), .6, 0, 25),
+    new MobConfig("Hornet", 62.5, 50, 30, 3)
         .setAggressive(1)
         .setProjectile({
             petalIndex: petalIDOf("Missile"),
             cooldown: 22.5 * 2,
-            health: 4,
-            damage: 5,
+            health: 5,
+            damage: 10,
             speed: 3.75,
             range: 55
         })
-        .addDrop(petalIDOf("Missile"))
-        .addDrop(petalIDOf("Antennae"), 1, 2)
-        .addDrop(petalIDOf("Orange")),
-    new MobConfig("Mantis", 35, 10, 32.5, 2)
+        .addDrop(petalIDOf("Missile"), 1, 0, 3.5)
+        .addDrop(petalIDOf("Antennae"), 1, 2, 25)
+        .addDrop(petalIDOf("Orange"), 1, 0, 25),
+    new MobConfig("Mantis", 100, 20, 32.5, 2)
         .setAggressive(1)
         .setProjectile({
             petalIndex: petalIDOf("Pea.projectile"),
             cooldown: 22.5 * 6.25,
-            health: 1.25,
-            damage: 1.5,
+            health: 2.5,
+            damage: 2,
             speed: 4.5,
             range: 55,
             size: .2,
@@ -425,8 +425,8 @@ export const mobConfigs = [
                 delay: 256
             }
         })
-        .addDrop(petalIDOf("Peas"))
-        .addDrop(petalIDOf("Antennae"), .5, 2),
+        .addDrop(petalIDOf("Peas"), 1, 0, 25)
+        .addDrop(petalIDOf("Antennae"), .5, 2, 25),
     new MobConfig("Pupa", 40, 10, 30, 1)
         .setAggressive(1)
         .setProjectile({
@@ -443,15 +443,15 @@ export const mobConfigs = [
                 spread: .2
             }
         })
-        .addDrop(petalIDOf("Rock"))
-        .addDrop(petalIDOf("Wing"))
-        .addDrop(petalIDOf("Heavy"), .5, 2),
+        .addDrop(petalIDOf("Rock"), 1, 0, 25)
+        .addDrop(petalIDOf("Wing"), 1, 0, 25)
+        .addDrop(petalIDOf("Heavy"), .5, 2, 25),
     new MobConfig("Sandstorm", 45, 15, 35, 3)
         .setSandstormMovement(1)
         .setSize(35, MobTier.SIZE_SCALE, .9, .25)
-        .addDrop(petalIDOf("Sand"))
-        .addDrop(petalIDOf("Glass"), .7)
-        .addDrop(petalIDOf("Stick"), .2, 2),
+        .addDrop(petalIDOf("Sand"), 1, 0, 15)
+        .addDrop(petalIDOf("Glass"), .7, 0, 10)
+        .addDrop(petalIDOf("Stick"), .2, 3, 25),
     new MobConfig("Scorpion", 45, 7.5, 32.5, 3)
         .setAggressive(1)
         .setStrafes(30, 15, 1.25)
@@ -464,8 +464,8 @@ export const mobConfigs = [
             range: 65,
             size: .2
         })
-        .addDrop(petalIDOf("Pincer"))
-        .addDrop(petalIDOf("Iris")),
+        .addDrop(petalIDOf("Pincer"), 1, 0, 25)
+        .addDrop(petalIDOf("Iris"), 1, 0, 25),
     new MobConfig("Demon", 100, 7.5, 35, 1)
         .setAggressive(1)
         .setPushability(0.8)
@@ -483,173 +483,173 @@ export const mobConfigs = [
                 spread: .5
             }
         })
-        .addDrop(petalIDOf("Bone"))
-        .addDrop(petalIDOf("Lightning"), .2)
-        .addDrop(petalIDOf("Fire Spellbook"), .03),
+        .addDrop(petalIDOf("Bone"), 1, 0, 25)
+        .addDrop(petalIDOf("Lightning"), .2, 0, 25)
+        .addDrop(petalIDOf("Fire Spellbook"), .03, 0, 25),
     new MobConfig("Jellyfish", 40, 15, 30, 2.5)
         .setAggressive(1)
-        .setLightning([75, 75, 75, 65, 65, 65, 55, 55, 55, 45, 35, 25], [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], 125, 2)
-        .addDrop(petalIDOf("Lightning"))
-        .addDrop(petalIDOf("Jelly")),
-    new MobConfig("Cactus", 50, 20, 30, 0)
+        .setLightning([75, 75, 75, 65, 65, 65, 55, 55, 25], [2, 2, 3, 3, 4, 4, 5, 5, 8], 125, 2)
+        .addDrop(petalIDOf("Lightning"), 1, 0, 25)
+        .addDrop(petalIDOf("Jelly"), 1, 0, 25),
+    new MobConfig("Cactus", 45, 35, 30, 0)
         .setPushability(0.5)
-        .addDrop(petalIDOf("Cactus"))
-        .addDrop(petalIDOf("Stinger"), .8),
-    new MobConfig("Baby Ant", 10, 5, 15, 2)
-        .addDrop(petalIDOf("Light"), .5)
-        .addDrop(petalIDOf("Faster"), .5)
-        .addDrop(petalIDOf("Rice"), .5),
-    new MobConfig("Worker Ant", 15, 5, 15, 3.25)
+        .addDrop(petalIDOf("Cactus"), 1, 0, 25)
+        .addDrop(petalIDOf("Stinger"), .8, 0, 25),
+    new MobConfig("Baby Ant", 25, 10, 15, 2)
+        .addDrop(petalIDOf("Light"), .5, 0, 25)
+        .addDrop(petalIDOf("Faster"), .5, 0, 25)
+        .addDrop(petalIDOf("Rice"), .5, 0, 25),
+    new MobConfig("Worker Ant", 60, 10, 15, 3.25)
         .setNeutral(1)
-        .addDrop(petalIDOf("Light"), .5)
-        .addDrop(petalIDOf("Leaf"), .5)
-        .addDrop(petalIDOf("Corn"), .5),
-    new MobConfig("Soldier Ant", 25, 5, 15, 3.5)
+        .addDrop(petalIDOf("Light"), .5, 0, 25)
+        .addDrop(petalIDOf("Leaf"), .5, 0, 2.1)
+        .addDrop(petalIDOf("Corn"), .5, 0, 25),
+    new MobConfig("Soldier Ant", 100, 10, 15, 3.5)
         .setAggressive(1)
-        .addDrop(petalIDOf("Faster"), .5)
-        .addDrop(petalIDOf("Wing"), .5),
-    new MobConfig("Queen Ant", 100, 5, 25, 3.5)
+        .addDrop(petalIDOf("Faster"), .5, 0, 25)
+        .addDrop(petalIDOf("Wing"), .5, 0, 25),
+    new MobConfig("Queen Ant", 250, 10, 25, 3.5)
         .setAggressive(1)
         .setPushability(0.8)
-        .addDrop(petalIDOf("Dahlia"))
-        .addDrop(petalIDOf("Dirt"), .5)
-        .addDrop(petalIDOf("Ant Egg"), .8),
-    new MobConfig("Ant Hole", 100, 1, 25, 0)
+        .addDrop(petalIDOf("Dahlia"), 1, 0, 25)
+        .addDrop(petalIDOf("Dirt"), .5, 0, 25)
+        .addDrop(petalIDOf("Ant Egg"), .8, 0, 25),
+    new MobConfig("Ant Hole", 750, 15, 25, 0)
         .setPushability(0)
-        .addDrop(petalIDOf("Dirt"))
-        .addDrop(petalIDOf("Ant Egg"), .5),
-    new MobConfig("Baby Fire Ant", 10, 10, 15, 2)
-        .addDrop(petalIDOf("Light"), .5)
-        .addDrop(petalIDOf("Yucca"), .5),
-    new MobConfig("Worker Fire Ant", 15, 10, 15, 3.25)
+        .addDrop(petalIDOf("Dirt"), 1, 0, 25)
+        .addDrop(petalIDOf("Ant Egg"), .5, 0, 25),
+    new MobConfig("Baby Fire Ant", 25, 20, 15, 2)
+        .addDrop(petalIDOf("Light"), .5, 0, 25)
+        .addDrop(petalIDOf("Yucca"), .5, 0, 1.4),
+    new MobConfig("Worker Fire Ant", 60, 20, 15, 3.25)
         .setNeutral(1)
-        .addDrop(petalIDOf("Light"), .5)
-        .addDrop(petalIDOf("Yucca"), .5),
-    new MobConfig("Soldier Fire Ant", 25, 10, 15, 3.5)
+        .addDrop(petalIDOf("Light"), .5, 0, 25)
+        .addDrop(petalIDOf("Yucca"), .5, 0, 2.1),
+    new MobConfig("Soldier Fire Ant", 100, 20, 15, 3.5)
         .setAggressive(1)
-        .addDrop(petalIDOf("Faster"), .5)
-        .addDrop(petalIDOf("Glass"), .5),
-    new MobConfig("Queen Fire Ant", 100, 10, 25, 3.5)
+        .addDrop(petalIDOf("Faster"), .5, 0, 25)
+        .addDrop(petalIDOf("Glass"), .5, 0, 30),
+    new MobConfig("Queen Fire Ant", 250, 20, 25, 3.5)
         .setAggressive(1)
         .setPushability(0.8)
-        .addDrop(petalIDOf("Primrose"), .5)
-        .addDrop(petalIDOf("Dirt"), .5)
-        .addDrop(petalIDOf("Ant Egg"), .8),
+        .addDrop(petalIDOf("Primrose"), .5, 0, 25)
+        .addDrop(petalIDOf("Dirt"), .5, 0, 25)
+        .addDrop(petalIDOf("Ant Egg"), .8, 0, 25),
     new MobConfig("Fire Ant Hole", 100, 2, 25, 0)
         .setPushability(0)
-        .addDrop(petalIDOf("Dirt"))
-        .addDrop(petalIDOf("Ant Egg"), .5)
-        .addDrop(petalIDOf("Magnet"), .5, 2),
-    new MobConfig("Baby Termite", 15, 5, 15, 2)
+        .addDrop(petalIDOf("Dirt"), 1, 0, 25)
+        .addDrop(petalIDOf("Ant Egg"), .5, 0, 25)
+        .addDrop(petalIDOf("Magnet"), .5, 2, 0.18),
+    new MobConfig("Baby Termite", 25, 10, 15, 2)
         .setDamageReduction(.1)
         .setDamageReflection(.05, .5)
-        .addDrop(petalIDOf("Bone"), .5)
-        .addDrop(petalIDOf("Amulet"), .15),
-    new MobConfig("Worker Termite", 20, 5, 15, 3.25)
+        .addDrop(petalIDOf("Bone"), .5, 0, 25)
+        .addDrop(petalIDOf("Amulet"), .15, 0, 25),
+    new MobConfig("Worker Termite", 60, 10, 15, 3.25)
         .setNeutral(1)
         .setDamageReduction(.1)
         .setDamageReflection(.05, .5)
-        .addDrop(petalIDOf("Bone"), .5)
-        .addDrop(petalIDOf("Amulet"), .15),
-    new MobConfig("Soldier Termite", 30, 5, 15, 3.5)
+        .addDrop(petalIDOf("Bone"), .5, 0, 25)
+        .addDrop(petalIDOf("Amulet"), .15, 0, 25),
+    new MobConfig("Soldier Termite", 100, 10, 15, 3.5)
         .setAggressive(1)
         .setDamageReduction(.1)
         .setDamageReflection(.05, .5)
-        .addDrop(petalIDOf("Bone"), .5)
-        .addDrop(petalIDOf("Amulet"), .15),
-    new MobConfig("Termite Overmind", 150, 2, 30, .5)
+        .addDrop(petalIDOf("Bone"), .5, 0, 25)
+        .addDrop(petalIDOf("Amulet"), .15, 0, 25),
+    new MobConfig("Termite Overmind", 500, 10, 30, .5)
         .setAggressive(1)
         .setPushability(0.5)
         .setDamageReduction(.1)
         .setDamageReflection(.05, .5)
-        .addDrop(petalIDOf("Ant Egg"), .5)
-        .addDrop(petalIDOf("Amulet"), .4),
+        .addDrop(petalIDOf("Ant Egg"), .5, 0, 25)
+        .addDrop(petalIDOf("Amulet"), .4, 0, 25),
     new MobConfig("Termite Mound", 150, 1, 30, 0)
         .setDamageReduction(.1)
         .setPushability(0)
-        .addDrop(petalIDOf("Dirt"))
-        .addDrop(petalIDOf("Armor"), .75)
-        .addDrop(petalIDOf("Magnet"), .5),
+        .addDrop(petalIDOf("Dirt"), 1, 0, 25)
+        .addDrop(petalIDOf("Armor"), .75, 0, 25)
+        .addDrop(petalIDOf("Magnet"), .5, 2, 25),
     new MobConfig("Ant Egg", 20, 1, 15, 0)
-        .addDrop(petalIDOf("Ant Egg")),
+        .addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
     new MobConfig("Queen Ant Egg", 20, 1, 15, 0),
     new MobConfig("Fire Ant Egg", 20, 2, 15, 0)
-        .addDrop(petalIDOf("Ant Egg")),
+        .addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
     new MobConfig("Queen Fire Ant Egg", 20, 2, 15, 0),
     new MobConfig("Termite Egg", 30, 1, 15, 0)
-        .addDrop(petalIDOf("Ant Egg")),
-    new MobConfig("Evil Ladybug", 25, 15, 25, 2.5)
+        .addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
+    new MobConfig("Evil Ladybug", 85, 10, 25, 2.5)
         .setAggressive(1)
         .setDamageReduction(.125)
-        .addDrop(petalIDOf("Dahlia"))
-        .addDrop(petalIDOf("Yin Yang"), .15),
-    new MobConfig("Shiny Ladybug", 25, 10, 25, 2.5)
+        .addDrop(petalIDOf("Dahlia"), 1, 0, 25)
+        .addDrop(petalIDOf("Yin Yang"), .15, 0, 25),
+    new MobConfig("Shiny Ladybug", 85, 10, 25, 2.5)
         .setNeutral(1)
-        .addDrop(petalIDOf("Primrose"))
-        .addDrop(petalIDOf("Yggdrasil"), .15, 3),
-    new MobConfig("Angelic Ladybug", 55, 15, 25, 2.5)
+        .addDrop(petalIDOf("Primrose"), 1, 0, 25)
+        .addDrop(petalIDOf("Yggdrasil"), .15, 4, 25),
+    new MobConfig("Angelic Ladybug", 85, 10, 25, 2.5)
         .setNeutral(1)
         .setDamageReflection(.05, .5)
-        .addDrop(petalIDOf("Dahlia"))
-        .addDrop(petalIDOf("Yin Yang"), .15)
-        .addDrop(petalIDOf("Third Eye"), .05, 3),
+        .addDrop(petalIDOf("Dahlia"), 1, 0, 25)
+        .addDrop(petalIDOf("Yin Yang"), .15, 0, 25)
+        .addDrop(petalIDOf("Third Eye"), .05, 5, 25),
     new MobConfig("Centipede", 25, 10, 22.5, 3.5)
         .setNeutral(1)
         .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Peas"), .5)
-        .addDrop(petalIDOf("Leaf"), .5),
+        .addDrop(petalIDOf("Peas"), .5, 0, 25)
+        .addDrop(petalIDOf("Leaf"), .5, 0, 0.71),
     new MobConfig("Centipede", 25, 10, 22.5, 3.5)
         .setSystem(1)
         .setNeutral(1)
         .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Peas"), .5)
-        .addDrop(petalIDOf("Leaf"), .5),
-    new MobConfig("Desert Centipede", 20, 10, 22.5, 5)
+        .addDrop(petalIDOf("Peas"), .5, 0, 25)
+        .addDrop(petalIDOf("Leaf"), .5, 0, 0.71),
+    new MobConfig("Desert Centipede", 25, 10, 22.5, 5)
         .setDesertCentipedeMovement(1)
-        .addDrop(petalIDOf("Powder"), .5)
-        .addDrop(petalIDOf("Sand"), .5),
-    new MobConfig("Desert Centipede", 20, 10, 22.5, 5)
+        .addDrop(petalIDOf("Powder"), .5, 0, 25)
+        .addDrop(petalIDOf("Sand"), .5, 0, 25),
+    new MobConfig("Desert Centipede", 25, 10, 22.5, 5)
         .setSystem(1)
         .setDesertCentipedeMovement(1)
-        .addDrop(petalIDOf("Powder"), .5)
-        .addDrop(petalIDOf("Sand"), .5),
+        .addDrop(petalIDOf("Powder"), .5, 0, 25)
+        .addDrop(petalIDOf("Sand"), .5, 0, 25),
     new MobConfig("Evil Centipede", 25, 10, 22.5, 3.5)
         .setAggressive(1)
         .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Iris"), .5)
-        .addDrop(petalIDOf("Grapes"), .5),
+        .addDrop(petalIDOf("Iris"), .5, 0, 25)
+        .addDrop(petalIDOf("Grapes"), .5, 0, 25),
     new MobConfig("Evil Centipede", 25, 10, 22.5, 3.5)
         .setSystem(1)
         .setAggressive(1)
         .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Iris"), .5)
-        .addDrop(petalIDOf("Grapes"), .5),
-    new MobConfig("Dandelion", 25, 10, 22.5, 0)
+        .addDrop(petalIDOf("Iris"), .5, 0, 25)
+        .addDrop(petalIDOf("Grapes"), .5, 0, 25),
+    new MobConfig("Dandelion", 25, 15, 22.5, 0)
         .setPushability(0.5)
-        .addDrop(petalIDOf("Dandelion"))
-        .addDrop(petalIDOf("Pollen"), .5),
-    new MobConfig("Sponge", 35, 3, 30, 0)
-        .addDrop(petalIDOf("Sponge")),
-    new MobConfig("Bubble", 1, 1, 30, 0)
-        .addDrop(petalIDOf("Bubble"), .8)
-        .addDrop(petalIDOf("Air"), .8),
-    new MobConfig("Shell", 40, 10, 32.5, 25)
+        .addDrop(petalIDOf("Dandelion"), 1, 0, 25)
+        .addDrop(petalIDOf("Pollen"), .5, 0, 25),
+    new MobConfig("Sponge", 100, 10, 30, 0)
+        .addDrop(petalIDOf("Sponge"), 1, 0, 25),
+    new MobConfig("Bubble", 1, 5, 30, 0)
+        .addDrop(petalIDOf("Bubble"), .8, 0, 25)
+        .addDrop(petalIDOf("Air"), .8, 0, 25),
+    new MobConfig("Shell", 50, 10, 32.5, 25)
         .setMovesInBursts(1)
         .setNeutral(1)
-        .addDrop(petalIDOf("Shell"), .8)
-        .addDrop(petalIDOf("Pearl"), .5)
-        .addDrop(petalIDOf("Magnet"), .2),
-    new MobConfig("Starfish", 30, 10, 30, 4)
+        .addDrop(petalIDOf("Shell"), .8, 0, 25)
+        .addDrop(petalIDOf("Pearl"), .5, 0, 25)
+        .addDrop(petalIDOf("Magnet"), .2, 2, 0.0035),
+    new MobConfig("Starfish", 50, 20, 30, 4)
         .setAggressive(1)
         .setSpins(1)
         .setHealing(.007)
         .setFleeAtLowHealth(.35)
-        .addDrop(petalIDOf("Starfish"), .85)
-        .addDrop(petalIDOf("Sand"), .85),
-    new MobConfig("Leech", 25, 3.5, 16, 5.5)
+        .addDrop(petalIDOf("Starfish"), .85, 0, 25)
+        .addDrop(petalIDOf("Sand"), .85, 0, 5),
+    new MobConfig("Leech", 100, 10, 16, 5.5)
         .setAggressive(1)
-        .addDrop(petalIDOf("Fang"))
-        .addDrop(petalIDOf("Faster")),
+        .addDrop(petalIDOf("Fang"), 1, 0, 25)
+        .addDrop(petalIDOf("Faster"), 1, 0, 25),
     new MobConfig("Maggot", 30, 10, 35, 2)
         .setAggressive(1)
         .setProjectile({
@@ -661,15 +661,15 @@ export const mobConfigs = [
             range: 45,
             size: .35
         })
-        .addDrop(petalIDOf("Goo"))
-        .addDrop(petalIDOf("Maggot Poo"), .5)
-        .addDrop(petalIDOf("Dirt"), .65),
-    new MobConfig("Firefly", 30, 10, 25, 4)
+        .addDrop(petalIDOf("Goo"), 1, 0, 25)
+        .addDrop(petalIDOf("Maggot Poo"), .5, 0, 25)
+        .addDrop(petalIDOf("Dirt"), .65, 0, 25),
+    new MobConfig("Firefly", 40, 5, 25, 4)
         .setMoveInSines(1)
-        .addDrop(petalIDOf("Wing"))
-        .addDrop(petalIDOf("Lightbulb"), .6)
-        .addDrop(petalIDOf("Battery"), .4),
-    new MobConfig("Bumblebee", 25, 15, 30, 5)
+        .addDrop(petalIDOf("Wing"), 1, 0, 25)
+        .addDrop(petalIDOf("Lightbulb"), .6, 0, 25)
+        .addDrop(petalIDOf("Battery"), .4, 0, 5),
+    new MobConfig("Bumblebee", 25, 20, 30, 5)
         .setMoveInSines(1)
         .setBumblebeeMovement(1)
         .setProjectile({
@@ -680,40 +680,40 @@ export const mobConfigs = [
             speed: 0,
             range: 90
         })
-        .addDrop(petalIDOf("Pollen"))
-        .addDrop(petalIDOf("Honey")),
-    new MobConfig("Moth", 25, 10, 25, 3)
+        .addDrop(petalIDOf("Pollen"), 1, 0, 25)
+        .addDrop(petalIDOf("Honey"), 1, 2, 25),
+    new MobConfig("Moth", 15, 10, 25, 3)
         .setMoveInSines(1)
         .setNeutral(1)
         .setFleeAtLowHealth(1)
-        .addDrop(petalIDOf("Wing"))
-        .addDrop(petalIDOf("Lightbulb"), .6)
-        .addDrop(petalIDOf("Dust"), .4),
-    new MobConfig("Fly", 15, 2.5, 20, 6)
+        .addDrop(petalIDOf("Wing"), 1, 0, 25)
+        .addDrop(petalIDOf("Lightbulb"), .6, 0, 25)
+        .addDrop(petalIDOf("Dust"), .4, 0, 75),
+    new MobConfig("Fly", 5, 10, 20, 6)
         .setAggressive(1)
         .setMoveInSines(1)
-        .addDrop(petalIDOf("Wing"))
-        .addDrop(petalIDOf("Faster"), .8)
-        .addDrop(petalIDOf("Third Eye"), .02, 5),
-    new MobConfig("Square", 50, 3.5, 30, 0)
-        .addDrop(petalIDOf("Square Egg")),
+        .addDrop(petalIDOf("Wing"), 1, 0, 25)
+        .addDrop(petalIDOf("Faster"), .8, 0, 25)
+        .addDrop(petalIDOf("Third Eye"), .02, 5, 25),
+    new MobConfig("Square", 37.5, 10, 30, 0)
+        .addDrop(petalIDOf("Square Egg"), 1, 0, 25),
     new MobConfig("Triangle", 100, 5.5, 32.5, 0)
-        .addDrop(petalIDOf("Triangle Egg")),
+        .addDrop(petalIDOf("Triangle Egg"), 1, 0, 25),
     new MobConfig("Pentagon", 150, 7.5, 35, 0)
-        .addDrop(petalIDOf("Pentagon Egg")),
-    new MobConfig("Hell Beetle", 35, 15, 35, 4)
+        .addDrop(petalIDOf("Pentagon Egg"), 1, 0, 25),
+    new MobConfig("Hell Beetle", 150, 30, 35, 4)
         .setAggressive(1)
         .setPushability(0.8)
-        .addDrop(petalIDOf("Dust"), .8)
-        .addDrop(petalIDOf("Pincer"), .8)
-        .addDrop(petalIDOf("Beetle Egg"), .8),
+        .addDrop(petalIDOf("Dust"), .8, 0, 75)
+        .addDrop(petalIDOf("Pincer"), .8, 0, 25)
+        .addDrop(petalIDOf("Beetle Egg"), .8, 0, 25),
     new MobConfig("Hell Spider", 25, 15, 20, 4)
         .setAggressive(1)
         .setPoison(5, 3)
         .setPushability(0.8)
-        .addDrop(petalIDOf("Faster"))
-        .addDrop(petalIDOf("Web"), .5)
-        .addDrop(petalIDOf("Dahlia"), .5)
+        .addDrop(petalIDOf("Faster"), 1, 0, 25)
+        .addDrop(petalIDOf("Web"), .5, 0, 25)
+        .addDrop(petalIDOf("Dahlia"), .5, 0, 25)
         .setProjectile({
             petalIndex: petalIDOf("Web") + 1,
             cooldown: 22.5,
@@ -737,19 +737,19 @@ export const mobConfigs = [
             aimbot: true
         })
         .setPushability(0.8)
-        .addDrop(petalIDOf("Missile"))
-        .addDrop(petalIDOf("Antennae"), 1, 2),
+        .addDrop(petalIDOf("Missile"), 1, 0, 25)
+        .addDrop(petalIDOf("Antennae"), 1, 2, 25),
     new MobConfig("Termite Overmind Egg", 20, 1, 15, 0),
     new MobConfig("Spirit", 1e-15, 0, 35, 1)
         .setSpins(4, 1)
-        .addDrop(petalIDOf("Candy"), .1),
-    new MobConfig("Wasp", 40, 15, 35, 3)
+        .addDrop(petalIDOf("Candy"), .1, 0, 25),
+    new MobConfig("Wasp", 60, 50, 35, 3)
         .setAggressive(1)
         .setProjectile({
             petalIndex: petalIDOf("Wasp Missile.projectile"),
             cooldown: 22.5 * 5,
-            health: 13,
-            damage: 1.25,
+            health: 5,
+            damage: 10,
             speed: 2.5,
             range: 185,
             multiShot: {
@@ -758,46 +758,46 @@ export const mobConfigs = [
                 spread: .2
             }
         })
-        .addDrop(petalIDOf("Missile"))
+        .addDrop(petalIDOf("Missile"), 1, 0, 10.6)
         .setPushability(.8)
-        .addDrop(petalIDOf("Antennae"), 1, 2)
-        .addDrop(petalIDOf("Pollen"), .4),
+        .addDrop(petalIDOf("Antennae"), 1, 2, 25)
+        .addDrop(petalIDOf("Pollen"), .4, 0, 25),
     new MobConfig("Stickbug", 15, 4, 10, 6.5)
         .setAggressive(1)
         .setPoison(2, 4)
-        .addDrop(petalIDOf("Iris"), .75)
-        .addDrop(petalIDOf("Powder")),
+        .addDrop(petalIDOf("Iris"), .75, 0, 25)
+        .addDrop(petalIDOf("Powder"), 1, 0, 25),
     new MobConfig("Shrub", 25, 10, 30, 0)
         .setPoison(3, 5)
         .setPushability(0.5)
-        .addDrop(petalIDOf("Iris"), .75)
-        .addDrop(petalIDOf("Shrub"), .6)
-        .addDrop(petalIDOf("Leaf")),
+        .addDrop(petalIDOf("Iris"), .75, 0, 25)
+        .addDrop(petalIDOf("Shrub"), .6, 0, 25)
+        .addDrop(petalIDOf("Leaf"), 1, 0, 25),
     new MobConfig("Hell Centipede", 25, 10, 22.5, 4)
         .setAggressive(1)
         .setSize(22.5, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Powder"), .5)
-        .addDrop(petalIDOf("Dust"), .5),
+        .addDrop(petalIDOf("Powder"), .5, 0, 25)
+        .addDrop(petalIDOf("Dust"), .5, 0, 75),
     new MobConfig("Hell Centipede", 25, 10, 22.5, 4)
         .setSystem(1)
         .setAggressive(1)
         .setSize(22.5, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Powder"), .5)
-        .addDrop(petalIDOf("Dust"), .5),
+        .addDrop(petalIDOf("Powder"), .5, 0, 25)
+        .addDrop(petalIDOf("Dust"), .5, 0, 75),
     new MobConfig("Wilt", 25, 10, 30, 0)
         .setPushability(0)
-        .addDrop(petalIDOf("Branch"))
-        .addDrop(petalIDOf("Leaf"), .6),
+        .addDrop(petalIDOf("Branch"), 1, 0, 25)
+        .addDrop(petalIDOf("Leaf"), .6, 0, 25),
     new MobConfig("Wilt", 25, 10, 15, 2.75)
         .setSystem(1)
         .setAggressive(1)
-        .addDrop(petalIDOf("Branch"))
-        .addDrop(petalIDOf("Leaf"), .6),
+        .addDrop(petalIDOf("Branch"), 1, 0, 25)
+        .addDrop(petalIDOf("Leaf"), .6, 0, 25),
     new MobConfig("Pumpkin", 40, 10, 20, 0)
         .setSize(20, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Leaf"), .5)
-        .addDrop(petalIDOf("Candy"), .6)
-        .addDrop(petalIDOf("Lantern"), .1),
+        .addDrop(petalIDOf("Leaf"), .5, 0, 25)
+        .addDrop(petalIDOf("Candy"), .6, 0, 25)
+        .addDrop(petalIDOf("Lantern"), .1, 0, 25),
     new MobConfig("Jack O' Lantern", 40, 10, 20, 0)
         .setAggressive(1)
         .setProjectile({
@@ -809,14 +809,14 @@ export const mobConfigs = [
             range: 20,
             size: .4
         })
-        .addDrop(petalIDOf("Rock"), .8)
-        .addDrop(petalIDOf("Candy"), .6)
-        .addDrop(petalIDOf("Lantern"), .1),
-    new MobConfig("Crab", 30, 10, 30, 7)
+        .addDrop(petalIDOf("Rock"), .8, 0, 25)
+        .addDrop(petalIDOf("Candy"), .6, 0, 25)
+        .addDrop(petalIDOf("Lantern"), .1, 0, 25),
+    new MobConfig("Crab", 75, 25, 30, 7)
         .setAggressive(1)
         .setStrafes(125, 25, .5)
-        .addDrop(petalIDOf("Sand"), .4)
-        .addDrop(petalIDOf("Claw"), .8),
+        .addDrop(petalIDOf("Sand"), .4, 0, 5)
+        .addDrop(petalIDOf("Claw"), .8, 0, 25),
     new MobConfig("Tank", 50, 3, 20, 2)
         .setAggressive(1)
         .setProjectile({
@@ -829,24 +829,24 @@ export const mobConfigs = [
             size: .3,
             aimbot: true
         })
-        .addDrop(petalIDOf("Square Egg"), .1)
-        .addDrop(petalIDOf("Triangle Egg"), .05)
-        .addDrop(petalIDOf("Pentagon Egg"), .01)
+        .addDrop(petalIDOf("Square Egg"), .1, 0, 25)
+        .addDrop(petalIDOf("Triangle Egg"), .05, 0, 25)
+        .addDrop(petalIDOf("Pentagon Egg"), .01, 0, 25)
 ];
 
 // Flu: Wing, Faster, Third Eye
 
 export const mobIDOf = name => mobConfigs.findIndex(m => m.name === name);
 
-petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4);
-petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4);
-petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4);
-petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5);
-petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3);
-petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5);
-petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
-petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
-petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
+petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 4);
+petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 4);
+petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 4);
+petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 0, 1, 2, 3, 4, 5, 6, 7], 5);
+petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 3);
+petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 5);
+petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
+petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
+petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
 
 mobConfigs[mobIDOf("Angelic Ladybug")].setPoopable({
     index: mobIDOf("Evil Ladybug"),

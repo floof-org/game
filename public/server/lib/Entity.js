@@ -1952,7 +1952,6 @@ export class Mob extends Entity {
 
         this.health.set(tier.health);
         this.damage = tier.damage;
-           (config.name === "Ant Hole" || config.name === "Fire Ant Hole" || config.name === "Termite Mound") && (this.health.invulnerable = true);
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
         this.speed = config.speed;
         this.index = config.id;
@@ -2630,12 +2629,15 @@ export class Mob extends Entity {
                             continue;
                         }
 
-                        const rarity = getDropRarity(this.rarity, client.highestRarity + 5);
-                        if (rarity < drop.minRarity) {
+                        const rarity = getDropRarity(this.rarity, drop.dropConstant ?? 25);
+                        if (rarity < 0 || rarity < drop.minRarity) {
                             continue;
                         }
 
-                        output.push(new Drop(this.state, this, client, drop.index, rarity));
+                        const amount = this.rarity === 8 ? 10 : 1;
+                        for (let a = 0; a < amount; a++) {
+                            output.push(new Drop(this.state, this, client, drop.index, rarity));
+                        }
                     }
 
                     for (let i = 0; i < output.length; i++) {

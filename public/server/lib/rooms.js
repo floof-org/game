@@ -58,7 +58,7 @@ const START_ROOMS = [
     { name: "eventMap", biome: 0, id: 5 },
 ];
 const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
-const useCrafting = typeof Bun !== "undefined" && Bun.env.CRAFTING === "true";
+const useCrafting = true;
 function startRoom(entry) {
     const room = createRoom({ id: entry.id, name: entry.name });
     room.router.begin(["start", "maze", isModded, crypto.randomUUID(), entry.biome, useCrafting])
@@ -80,8 +80,12 @@ export function deleteRoom(id) {
     if (!room) return false;
     if (room === mainRoom) mainRoom = null;
     clearInterval(room.tick);
-    for (const client of room.state.clients.values()) {
-        client.kick("Room closed");
+    for (const client of [...room.state.clients.values()]) {
+        if (!movePlayer(client, getMainRoom())) client.kick("Room closed");
+    }
+    if (room.isHoleRoom && room.holeMob) {
+        room.holeMob.holeRoom = null;
+        room.holeMob.holeRoomPromise = null;
     }
     rooms.delete(id);
     console.log(`Room ${id} (${room.name}) deleted`);
@@ -105,6 +109,7 @@ export function roomOfClient(numericID) {
 }
 export function movePlayer(client, targetRoom, pos) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
+    if (!targetRoom || !rooms.has(targetRoom.id)) targetRoom = getMainRoom();
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
         if (!oldRoom.isHoleRoom && !targetRoom.isHoleRoom) client.leaveSquad?.();
@@ -159,6 +164,7 @@ export function movePlayer(client, targetRoom, pos) {
 }
 export function switchRoom(client, targetRoom) {
     const oldRoom = [...rooms.values()].find(r => r.state === client.state);
+    if (!targetRoom || !rooms.has(targetRoom.id)) targetRoom = getMainRoom();
     if (!targetRoom || oldRoom === targetRoom) return false;
     if (oldRoom) {
         const old = oldRoom.state;
@@ -205,8 +211,9 @@ function holeFamilyOf(mob) {
 export async function createHoleRoom(holeMob) {
     const family = holeFamilyOf(holeMob);
     if (!family) return null;
-    const room = createRoom({ name: `hole-${holeMob.id}`, biome: 4});
+    const room = createRoom({ name: `hole-${holeMob.id}` });
     const s = room.state;
+    s.mobsExpire = false;
     const baseSize = mobConfigs[mobIDOf(holeMob.config.name)]?.size ?? holeMob.size;
     s.width = s.height = HOLE_ROOM_WORLD_SIZE * (holeMob.size / baseSize);
     s.gamemode = GAMEMODES.MAZE;
@@ -237,6 +244,10 @@ export async function createHoleRoom(holeMob) {
 }
 export function getHoleRoom(holeMob) {
     if (holeMob.holeCleared) return null;
+    if (holeMob.holeRoom && !rooms.has(holeMob.holeRoom.id)) {
+        holeMob.holeRoom = null;
+        holeMob.holeRoomPromise = null;
+    }
     if (!holeMob.holeRoomPromise) holeMob.holeRoomPromise = createHoleRoom(holeMob);
     return holeMob.holeRoomPromise;
 }
@@ -309,6 +320,9 @@ export function clearHoleRoom(room) {
             drop.destroy();
         }
     }
+    for (const client of [...room.state.clients.values()]) {
+        movePlayer(client, getMainRoom());
+    }
     deleteRoom(room.id);
     if (hole && hole.health && !hole.health.isDead) {
         setTimeout(() => {
@@ -325,6 +339,14 @@ export function clearHoleRoom(room) {
 export function checkHoles(room) {
     const s = room.state;
     if (room.isHoleRoom) {
+        const hole = room.holeMob;
+        if (hole && (hole.health.isDead || !hole.state.entities.has(hole.id))) {
+            for (const client of [...s.clients.values()]) {
+                movePlayer(client, getMainRoom());
+            }
+            deleteRoom(room.id);
+            return;
+        }
         if (room.populated && room.holeAnts.size > 0) {
             let alive = false;
             for (const id of room.holeAnts) {

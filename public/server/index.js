@@ -6,6 +6,7 @@ import Router from "./lib/Router.js";
 import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
+import "./lib/dropTables.js";
 
 function createWave(state, n) {
     const output = [];
