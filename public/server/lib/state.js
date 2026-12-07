@@ -208,7 +208,9 @@ const state = {
                 const dy = body.y - position.y;
 
                 if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    const cell = state.mapSpawnClosestTo(position.x, position.y).rarity;
+                    const gridX = Math.floor((position.x + state.width / 2) / state.width * state.terrainGridWidth);
+                    const gridY = Math.floor((position.y + state.height / 2) / state.height * state.terrainGridHeight);
+                    const cell = state.mapCellLookup?.get(gridY * state.terrainGridWidth + gridX) ?? null;
                     const score = (cell?.score ?? 0) * 70;
                     let rarity = 0;
                     const mean = score / 70 * 6;
