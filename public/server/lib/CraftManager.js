@@ -102,7 +102,7 @@ const ATTEMPTS_FOR_BIG_PITY = {
 export const PETALS_PER_ATTEMPT = 5;
 const MIN_FAILURE_LOSS = 1;
 const MAX_FAILURE_LOSS = 4;
-const MAX_PETALS_PER_REQUEST = 1000000;
+export const MAX_PETALS_PER_REQUEST = 1000000;
 
 // Announced lobby wide once the craft produces this rarity or above.
 // Crafting rarity N produces rarity N + 1, so 14 announces Millom petals.
