@@ -8,12 +8,15 @@ import { MobTier, RARITY_TABLE } from "../public/lib/protocol.js";
 const ARMOR = RARITY_TABLE[27].armor;
 const ZINC_16 = globalThis.ZINC_TABLE[16] / 100;
 const ZINC_15 = globalThis.ZINC_TABLE[15] / 100;
+const ZINC_17 = globalThis.ZINC_TABLE[17] / 100;
 
 const petalDamage = (name, rarity) =>
     petalConfigs.find(petal => petal.name === name).tiers[rarity].damage;
 
 const FIRE_MISSILE = petalDamage("Fire Missile", 16);
 const CINDERBRICK = petalDamage("Cinderbrick", 16);
+const CHAOS_FIRE_MISSILE = petalDamage("Fire Missile", 17);
+const CHAOS_BLOOD_LEAF = petalDamage("Blood Leaf", 17) * (1 + globalThis.BLOOD_LEAF_TABLE[17].cap);
 
 describe("rarity 27 armor", () => {
     test("is used by r27 mob tiers", () => {
@@ -54,5 +57,19 @@ describe("rarity 27 armor", () => {
         debuffed.applyZincDebuff(getSquadKey(damager.client), globalThis.ZINC_TABLE[16]);
 
         expect(debuffed.damage(FIRE_MISSILE, damager)).toBe(FIRE_MISSILE);
+    });
+});
+
+describe("rarity 29 armor", () => {
+    test("r17 fire missile alone cannot break it", () => {
+        expect(CHAOS_FIRE_MISSILE).toBeLessThan(RARITY_TABLE[29].armor);
+    });
+
+    test("r17 fire missile with r17 zinc can break it", () => {
+        expect(CHAOS_FIRE_MISSILE).toBeGreaterThanOrEqual(RARITY_TABLE[29].armor * (1 - ZINC_17));
+    });
+
+    test("maxed chaos blood leaf with chaos zinc still cannot break it", () => {
+        expect(CHAOS_BLOOD_LEAF).toBeLessThan(RARITY_TABLE[29].armor * (1 - ZINC_17));
     });
 });

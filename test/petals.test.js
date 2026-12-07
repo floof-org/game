@@ -23,15 +23,13 @@ describe("desert-maze balance", () => {
         expect(fireMissile.tiers[17].damage / normalDamage).toBeCloseTo(2, 10);
     });
 
-    test("Chaos Blood Leaf max stacks need Chaos Zinc to break Multiversal armor", () => {
+    test("Chaos Blood Leaf max stacks cannot break Multiversal armor", () => {
         const bloodLeaf = petal("Blood Leaf");
         const data = globalThis.BLOOD_LEAF_TABLE[17];
         const armor = RARITY_TABLE[29].armor;
         const reduction = globalThis.ZINC_TABLE[17] / 100;
         const maxDamage = bloodLeaf.tiers[17].damage * (1 + data.cap);
 
-        expect(maxDamage).toBeLessThan(armor);
-        expect(maxDamage).toBeGreaterThanOrEqual(armor * (1 - reduction));
-        expect(maxDamage / (armor * (1 - reduction))).toBeCloseTo(1, 10);
+        expect(maxDamage).toBeLessThan(armor * (1 - reduction));
     });
 });

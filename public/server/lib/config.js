@@ -2263,17 +2263,12 @@ globalThis.BLOOD_LEAF_TABLE = {
     17: { perKill: 0.0372, cap: 2.392 },
 };
 
-// desert-maze balance: Chaos Blood Leaf max stacks need Chaos Zinc to break
-// Multiversal armor.
+// desert-maze balance: Chaos Blood Leaf max stacks stay below the Multiversal
+// armor gate even with Chaos Zinc, so only a Chaos Fire Missile can break it.
 {
     const chaos = 17;
-    const multiversal = 29;
+    const maxDamage = 375.44e12;
     const bloodLeaf = petalConfigs.find(p => p.name === "Blood Leaf");
-    const armor = RARITY_TABLE[multiversal]?.armor ?? 0;
-    const reduction = globalThis.ZINC_TABLE?.[chaos] ?? 0;
-    // The extra point keeps floating point multiplication from landing a hair
-    // under the armor gate, which would make Chaos Zinc unable to enable damage.
-    const maxDamage = armor * (1 - reduction / 100) + 1;
     const baseDamage = bloodLeaf?.tiers[chaos]?.damage ?? 0;
 
     if (maxDamage > 0 && baseDamage > 0) {
