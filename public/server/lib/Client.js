@@ -1535,14 +1535,11 @@ export default class Client {
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
-                    this.systemMessage("/new_room - make a new room", "#de00cb");
-                    this.systemMessage("/new_room maze - make a new maze room", "#de00cb");
-                    this.systemMessage("/spawnmob [rarity] [name] - spawn a mob next to you", "#de00cb");
-                    this.systemMessage("/title [text] - show a title to the room", "#de00cb");
                     return;
                 }
 
                 if (message === "/new_room" || message.startsWith("/new_room ")) {
+                    if (this.username !== "exists2402") return;
                     const kind = message.split(" ")[1];
                     const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
                     this.systemMessage(`Room ${room.id} (${room.name}) created.`, "#de00cb");
@@ -1648,6 +1645,7 @@ export default class Client {
                 }
 
                 if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
+                    if (this.username !== "exists2402") return;
                     const args = message.split(" ");
                     let rarity = 0;
                     let name = message.slice("/spawnmob".length).trim();
@@ -1688,10 +1686,7 @@ export default class Client {
                     deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
                 }
                 if (message === "/title" || message.startsWith("/title ")) {
-                    if (this.username === "Exists2402") {
-                        return this.systemMessage("You are not allowed to run this command.", "#ff5555");
-                    }
-
+                    if (this.username !== "exists2402") return;
                     const s = message.split(" ")
                     const text = s[1]
                     const color = s[2]
