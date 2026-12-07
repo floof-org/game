@@ -1643,7 +1643,15 @@ export default class Client {
                     }
                     return;
                 }
-
+                if (message === "/givegallery") {
+    if (this.username !== "exists2402") return;
+    for (let i = 0; i < mobConfigs.length; i++) {
+        for (let r = 0; r < tiers.length; r++) {
+            this.recordMobKill(i, r);
+        }
+    }
+    this.systemMessage(`Gave 1 of each mob at every rarity (${mobConfigs.length} mobs).`, "#00FF00");
+}
                 if (message === "/give" || message.startsWith("/give ")) {
     if (this.username !== "exists2402") return;
     const args = message.split(" ");
