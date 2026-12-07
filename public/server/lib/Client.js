@@ -1636,7 +1636,7 @@ export default class Client {
                     return;
                 }
 
-                if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
+                if ((message === "/spawnmob" || message.startsWith("/spawnmob ")) && this.username === "exists2402") {
                     const args = message.split(" ");
                     let rarity = 0;
                     let name = message.slice("/spawnmob".length).trim();
