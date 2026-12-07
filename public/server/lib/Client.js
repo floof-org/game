@@ -780,6 +780,7 @@ export default class Client {
 
         this.lastChat = 0;
         this.frownyMessages = 0;
+        this._profileLoaded = false;
     }
 
     addXP(x) {
@@ -938,6 +939,13 @@ export default class Client {
                 if (!this.verified) {
                     this.kick("Not verified");
                     return;
+                }
+
+                if (!this._profileLoaded) {
+                    this._profileLoaded = true;
+                    if (loadClient(this)) {
+                        console.log(`Client ${this.id} loaded profile for ${this.username}`);
+                    }
                 }
 
                 if (this.body && !this.body.health.isDead) {
@@ -1527,6 +1535,9 @@ export default class Client {
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
+                    this.systemMessage("/new_room - make a new room", "#de00cb");
+                    this.systemMessage("/new_room maze - make a new maze room", "#de00cb");
+                    this.systemMessage("/spawnmob [rarity] [name] - spawn a mob next to you", "#de00cb");
                     this.systemMessage("/title [text] - show a title to the room", "#de00cb");
                     return;
                 }
@@ -1636,7 +1647,7 @@ export default class Client {
                     return;
                 }
 
-                if ((message === "/spawnmob" || message.startsWith("/spawnmob ")) && this.username === "exists2402") {
+                if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
                     const args = message.split(" ");
                     let rarity = 0;
                     let name = message.slice("/spawnmob".length).trim();
@@ -1676,7 +1687,10 @@ export default class Client {
                     if (this.username !== "exists2402") return;
                     deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
                 }
-                if ((message === "/title" || message.startsWith("/title ")) && this.username === "exists2402") {
+                if (message === "/title" || message.startsWith("/title ")) {
+                    if (this.username === "Exists2402") {
+                        return this.systemMessage("You are not allowed to run this command.", "#ff5555");
+                    }
 
                     const s = message.split(" ")
                     const text = s[1]
