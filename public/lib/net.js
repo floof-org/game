@@ -951,7 +951,7 @@ export class ChatMessage {
 }
 
 new ChatMessage(1, "Welcome to the game!", "#FFFFFF");
-
+new ChatMessage(1, "Use /help for more details!", "#f6ff00")
 const _chatListeners = new Set();
 const _captureQueue = [];
 

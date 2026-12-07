@@ -760,10 +760,9 @@ export default class Client {
 
         /** @type {Player|null} */
         this.body = null;
-
+        this.systemMessage("Use /help for more details!")
         this.state.clients.set(id, this);
         console.log(`Client ${id} connected`);
-
         this.team = false;
         if (this.state.isTDM) {
             this.team = 0;
@@ -1534,7 +1533,7 @@ export default class Client {
                 }
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
-                    this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
+                    this.systemMessage("/biome <name> - switch to a biome (anthell, garden, desert, ocean, jungle)", "#de00cb");
                     return;
                 }
 
