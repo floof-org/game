@@ -1951,7 +1951,6 @@ export class Mob extends Entity {
         const tier = config.tiers[rarity];
 
         this.health.set(tier.health);
-        this.config.name === (("Termite Mound") || this.config.name === ("Ant Hole") || this.config.name === ("Fire Ant Hole")) && (this.health.invulnerable = true);
         this.damage = tier.damage;
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
         this.speed = config.speed;
@@ -2255,7 +2254,7 @@ export class Mob extends Entity {
             return;
         }
 
-        if (this.state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.health.ratio <= .8 ? 120_000 : 30_000)) < performance.now()) {
+        if (this.state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.rarity >= 7 ? 3600000 : 300000)) < performance.now()) {
             this.damagedBy = []
             this.destroy();
             return;

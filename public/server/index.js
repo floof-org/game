@@ -204,7 +204,7 @@ function tickRoom(room) {
             }
         } break;
         case GAMEMODES.MAZE:
-            state.maxMobs = 10;
+            state.maxMobs = 150;
             break;
     }
 
@@ -238,6 +238,41 @@ function tickRoom(room) {
             const mob = new Mob(state, state.random());
             mob.define(mobConfigs[getMobIndex(state)], Mob.TEMPORARY_RANDOM_RARITY());
         }
+    }
+
+    if (!state.isHoleRoom && state.gamemode === GAMEMODES.MAZE && state.livingMobCount < state.maxMobs && Math.random() < 1 / 1000000) {
+        let cfg = mobConfigs[getMobIndex(state)];
+        let pos = null;
+        let tile = null;
+        const cells = state.mapData?.cells ?? [];
+        let best = -1;
+        for (const c of cells) {
+            if (c.type === 3 && (c.score ?? 0) > best) best = c.score ?? 0;
+        }
+        const top = cells.filter(c => c.type === 3 && (c.score ?? 0) >= best);
+        if (top.length > 0) {
+            const c = top[Math.floor(Math.random() * top.length)];
+            pos = {
+                x: (c.x + 0.5) / state.terrainGridWidth * state.width - state.width / 2,
+                y: (c.y + 0.5) / state.terrainGridHeight * state.height - state.height / 2
+            };
+            tile = state.mapDataAt(pos.x, pos.y);
+        }
+        if (!pos) {
+            const info = state.spawnNearPlayer(cfg);
+            pos = info.position;
+            tile = info.tile;
+        }
+        const zone = pickZoneMob(state, tile);
+        if (zone) cfg = zone.cfg;
+        let rarity = 7;
+        if (Math.random() < 1 / 50) rarity = 8;
+        const mob = new Mob(state, pos);
+        mob.define(cfg, rarity);
+        if (rarity >= state.announceRarity && state.announceRarity > -1) {
+            state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + cfg.name + " has spawned!", tiers[rarity].color));
+        }
+        broadcastRareSpawn(room, cfg, rarity);
     }
 
     checkHoles(room);
