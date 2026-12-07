@@ -208,10 +208,23 @@ const state = {
                 const dy = body.y - position.y;
 
                 if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    const baseRarity = state.mapSpawnClosestTo(position.x, position.y).rarity;
-                    const goesUp = Math.random() > .5 * Math.pow(1.1015, baseRarity);
-                    rarity = Math.min(11, Math.max(0, goesUp ? baseRarity + 1 : baseRarity - (Math.random() * 2 | 0)));
-
+                    const cell = state.mapDataAt(position.x, position.y);
+                    const score = (cell?.score ?? 0) * 70;
+                    let rarity = 0;
+                    const mean = score / 70 * 6;
+                    const sd = 0.6 - 0.3 * (score / 70);
+                    let u = 0, v = 0;
+                    while (u === 0) u = Math.random();
+                    while (v === 0) v = Math.random();
+                    const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+                    rarity = Math.round(mean + gauss * sd);
+                    rarity = Math.max(6, rarity)
+                    if (rarity === 6 && Math.random() > 0.999) {
+                        rarity++;
+                    }
+                    if (rarity === 7 && Math.random() > 0.98) {
+                        rarity++;
+                    }
                     const retrieved = state.spatialHash.retrieve({
                         _AABB: {
                             x1: position.x - config.tiers[rarity].size,
