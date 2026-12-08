@@ -6,6 +6,7 @@ import { colors, xpForLevel, pickWeighted } from "../../lib/util.js";
 import accounts from "./Accounts.js";
 import craftManager, { PETALS_PER_ATTEMPT, MAX_PETALS_PER_REQUEST, CRAFT_ANNOUNCE_RARITY, CRAFT_FAIL_ANNOUNCE_RARITY } from "./CraftManager.js";
 import { announceBossSpawn } from "./bossAnnounce.js";
+import { broadcastPetalPickup, broadcastCraft } from "./webhooks.js";
 import { parseTitleCommand } from "./title.js";
 import { SQUADS, SQUAD_LEVEL_RANGE, SQUAD_MAX_MEMBERS, inSquad, getSquadKey, squadBroadcast, validateSquadMembers, handleSquadLeave, clientByUserId, getUserId, getPlayerLevel } from "./squads.js";
 
@@ -101,6 +102,7 @@ function announceCraft(client, result) {
                 : `${client.lootName()} Has Crafted ${result.crafted}x ${result.nextRarityName} ${result.petalName}!`;
 
             state.clients.forEach(other => other.systemMessage(text, tiers[result.nextRarityIndex].color));
+            broadcastCraft(client.lootName(), result.petalName, result.nextRarityName, tiers[result.nextRarityIndex].color, result.crafted);
         }
         return;
     }
@@ -112,6 +114,7 @@ function announceCraft(client, result) {
     if (failNextIndex >= CRAFT_FAIL_ANNOUNCE_RARITY && tiers[failNextIndex]) {
         const text = `${client.lootName()} Failed To Craft A ${result.nextRarityName} ${result.petalName}!`;
         state.clients.forEach(other => other.systemMessage(text, tiers[failNextIndex].color));
+        broadcastCraft(client.lootName(), result.petalName, result.nextRarityName, tiers[failNextIndex].color, 0);
     }
 }
 
@@ -1237,6 +1240,15 @@ export default class Client {
                 "#7CFC00"
             );
         }
+
+        broadcastPetalPickup(
+            this.username,
+            petalConfigs[drop.index]?.name ?? `Item ${drop.index}`,
+            drop.rarity,
+            tiers[drop.rarity]?.name ?? `Tier ${drop.rarity}`,
+            tiers[drop.rarity]?.color,
+            amount
+        );
 
         if (amount > 1) {
             const rarity = tiers[drop.rarity].name;
@@ -5449,6 +5461,7 @@ export default class Client {
                         state.clients.forEach(c => c.systemMessage(
                             `${this.username} has crafted ${successes} ${tiers[nextRarityIndex].name} ${petalArg}${successes !== 1 ? "s" : ""}`,
                             tiers[nextRarityIndex].color));
+                        broadcastCraft(this.username, petalConfigs[petalIndex]?.name ?? petalArg, tiers[nextRarityIndex].name, tiers[nextRarityIndex].color, successes);
                     }
 
                 } else {
@@ -5458,6 +5471,7 @@ export default class Client {
                         state.clients.forEach(c => c.systemMessage(
                             `${this.username} failed to craft ${tiers[nextRarityIndex].name} ${petalArg} after ${attempts} failed attempt${attempts !== 1 ? "s" : ""}.`,
                             "#ff5555"));
+                        broadcastCraft(this.username, petalConfigs[petalIndex]?.name ?? petalArg, tiers[nextRarityIndex].name, tiers[nextRarityIndex].color, 0);
                     }
 
                 }

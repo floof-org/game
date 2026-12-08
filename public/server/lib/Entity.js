@@ -4,6 +4,7 @@ import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, mobIDOf, r
 import { inSquad, getSquadKey, clientByUserId } from "./squads.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
+import { broadcastMobSpawn } from "./webhooks.js";
 
 // A petal or projectile can only damage something its owner can see. Without
 // this, a player can stand behind a one-cell wall and farm a boss that has no
@@ -310,14 +311,8 @@ function rollShiny(rule, index) {
     return rule.index;
 }
 
-// Drop rarity/amount thresholds that trigger a lobby-wide drop
-// announcement, migrated from WhiteHole.js.
-const DROP_ANNOUNCE_REQ = [
-    { rarity: 13, minAmount: 5000000 },
-    { rarity: 14, minAmount: 575000 },
-    { rarity: 15, minAmount: 24 },
-    { rarity: 16, minAmount: 1 }
-];
+// DROP_ANNOUNCE_REQ (drop rarity/amount announcement thresholds) now
+// lives in webhooks.js so pickup webhooks gate on it too.
 
 // Mobs that a Ruby summon must never copy, migrated from WhiteHole.js.
 const BLOCKED_RUBY_SUMMONS = new Set([
@@ -3903,6 +3898,20 @@ export class Mob extends Entity {
         }
 
         this.pushability = config.pushability / (this.isBoss ? BOSS_MASS_MULTIPLIER : 1);
+
+        // Discord webhook: any boss spawn, plus normal mobs at/above the
+        // existing announce rarity. Segments, summons and system mobs skip.
+        if (
+            !this._webhookSpawnAnnounced &&
+            (this.isBoss || this.rarity >= state.announceRarity) &&
+            !this.head &&
+            !this.friendly &&
+            !isSummon &&
+            !this.config.isSystem
+        ) {
+            this._webhookSpawnAnnounced = true;
+            broadcastMobSpawn(this.config.name, tiers[this.rarity]?.name ?? `Tier ${this.rarity}`, tiers[this.rarity]?.color, !!this.isBoss);
+        }
     }
 
     update() {
