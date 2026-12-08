@@ -357,7 +357,8 @@ petalConfigs[petalIDOf("Glass")].tiers.forEach(tier => tier.hitCooldown = 1000);
 export const mobConfigs = [
     new MobConfig("Ladybug", 60, 10, 25, 2.5)
         .addDrop(petalIDOf("Light"), 1, 0, 25)
-        .addDrop(petalIDOf("Rose"), 1, 0, 25),
+        .addDrop(petalIDOf("Rose"), 1, 0, 25)
+        .setNeutral(1),
     new MobConfig("Rock", 75, 10, 27.5, 0)
         .addDrop(petalIDOf("Rock"), 1, 0, 15)
         .addDrop(petalIDOf("Heavy"), 1, 2, 5),
