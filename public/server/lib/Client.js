@@ -894,11 +894,11 @@ export default class Client {
     }
 
     get healthAdjustement() {
-        return 200 * Math.pow(11634 / 200, (Math.min(this.level, 55) - 1) / 54) * this.maxHPMult;
+        return 200 * Math.pow(11634 / 200, (Math.min(this.level, 55) - 1) / 54) * this.maxHPMult * 4;
     }
 
     get bodyDamageAdjustment() {
-        return 10 * Math.pow(1454.2 / 10, (Math.min(this.level, 55) - 1) / 54);
+        return 10 * Math.pow(1454.2 / 10, (Math.min(this.level, 55) - 1) / 54) / 3;
     }
 
     get highestRarity() {
@@ -1823,7 +1823,7 @@ export default class Client {
                         this.body.health.set(this.healthAdjustement + this.body.petalSlots.reduce((acc, slot) => acc + slot.config.tiers[slot.rarity].extraHealth, 0));
                         this.body.damage = this.bodyDamageAdjustment;
                     }
-                    const tier = tiers[lv + 1];
+                    const tier = tiers[lv];
                     this.systemMessage(`${def.name} upgraded to ${tier.name} (${lv + 1}/${def.costs.length}) — ${def.effect(lv + 1)}. SP left: ${this.availableSP}`, tier.color);
                     return;
                 }

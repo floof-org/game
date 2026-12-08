@@ -310,7 +310,10 @@ function spawnHoleMob(room, name, rarity) {
     const cfg = mobConfigs[mobIDOf(name)];
     if (!cfg) return null;
     const s = room.state;
-    const pos = s.mapBasedSpawn(ENTITY_TYPES.MOB);
+    let pos = s.mapBasedSpawn(ENTITY_TYPES.MOB);
+    for (let i = 0; i < 20 && !s.clearOfPlayers(pos.x, pos.y, cfg.tiers[rarity].size); i++) {
+        pos = s.mapBasedSpawn(ENTITY_TYPES.MOB);
+    }
     const mob = new Mob(s, { x: pos.x, y: pos.y });
     mob.define(cfg, rarity);
     broadcastRareSpawn(room, cfg, rarity);

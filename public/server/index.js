@@ -185,8 +185,12 @@ function tickRoom(room) {
                         continue;
                     }
 
-                    const mob = new Mob(state, state.random());
-                    mob.define(mobConfigs[mobIndexes[i]], getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1));
+                    const waveCfg = mobConfigs[mobIndexes[i]];
+                    const waveRarity = getWaveMobRarity(state.currentWave, 4.83 * Math.pow(1.012, state.currentWave), tiers.length - 1);
+                    let wavePos = state.random();
+                    for (let j = 0; j < 50 && !state.clearOfPlayers(wavePos.x, wavePos.y, waveCfg.tiers[waveRarity].size); j++) wavePos = state.random();
+                    const mob = new Mob(state, wavePos);
+                    mob.define(waveCfg, waveRarity);
                     state.aliveMobs.push(mob);
                 }
             }
@@ -235,8 +239,12 @@ function tickRoom(room) {
             const mob = new Mob(state, info.position);
             mob.define(cfg, info.rarity);
         } else {
-            const mob = new Mob(state, state.random());
-            mob.define(mobConfigs[getMobIndex(state)], Mob.TEMPORARY_RANDOM_RARITY());
+            const cfg = mobConfigs[getMobIndex(state)];
+            const rarity = Mob.TEMPORARY_RANDOM_RARITY();
+            let pos = state.random();
+            for (let i = 0; i < 50 && !state.clearOfPlayers(pos.x, pos.y, cfg.tiers[rarity].size); i++) pos = state.random();
+            const mob = new Mob(state, pos);
+            mob.define(cfg, rarity);
         }
     }
 
@@ -258,7 +266,7 @@ function tickRoom(room) {
             };
             tile = state.mapDataAt(pos.x, pos.y);
         }
-        if (!pos) {
+        if (!pos || !state.clearOfPlayers(pos.x, pos.y, cfg.tiers[7].size)) {
             const info = state.spawnNearPlayer(cfg);
             pos = info.position;
             tile = info.tile;
@@ -622,7 +630,9 @@ class ModdingAPI {
                     return;
                 }
 
-                const mob = new Mob(this.state, this.state.random());
+                let spawnPos = this.state.random();
+                for (let i = 0; i < 50 && !this.state.clearOfPlayers(spawnPos.x, spawnPos.y, mobConfigs[args[0]].tiers[args[1]].size); i++) spawnPos = this.state.random();
+                const mob = new Mob(this.state, spawnPos);
                 mob.define(mobConfigs[args[0]], args[1]);
                 this.floofModdingResponse(jobID, true, "Mob spawned successfully", {
                     id: mob.id,

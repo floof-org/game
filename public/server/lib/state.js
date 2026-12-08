@@ -99,6 +99,18 @@ const state = {
             }
         },
 
+        clearOfPlayers: (x, y, extra = 0) => {
+            let clear = true;
+            state.clients.forEach(c => {
+                if (!c.body) return;
+                const dx = c.body.x - x;
+                const dy = c.body.y - y;
+                const need = c.body.size + extra + 256;
+                if (dx * dx + dy * dy < need * need) clear = false;
+            });
+            return clear;
+        },
+
         isValidMapSpawn: (x, y) => {
             if (!state.mapData.cells || state.mapData.cells.length === 0) {
                 return true;
@@ -209,7 +221,10 @@ const state = {
                 minDist = body.size + 512,
                 distLength = 1024 + 256,
                 isGood = false,
-                rarity = 0;
+                rarity = 0,
+                bestPosition = null,
+                bestRarity = 0,
+                bestGap = -Infinity;
 
             do {
                 const angle = Math.random() * Math.PI * 2;
@@ -220,30 +235,48 @@ const state = {
                     y: body.y + Math.sin(angle) * dist
                 };
 
-                const dx = body.x - position.x;
-                const dy = body.y - position.y;
+                if (!state.isValidMapSpawn(position.x, position.y)) {
+                    continue;
+                }
 
-                if (dx * dx + dy * dy > minDist * minDist && state.isValidMapSpawn(position.x, position.y)) {
-                    rarity = rollRarityAt(position.x, position.y);
-                    const retrieved = state.spatialHash.retrieve({
-                        _AABB: {
-                            x1: position.x - config.tiers[rarity].size,
-                            y1: position.y - config.tiers[rarity].size,
-                            x2: position.x + config.tiers[rarity].size,
-                            y2: position.y + config.tiers[rarity].size
-                        }
-                    }).size;
+                rarity = rollRarityAt(position.x, position.y);
+                const mobSize = config.tiers[rarity].size;
 
-                    if (retrieved === 0) {
-                        isGood = true;
-                        break;
+                let gap = Infinity;
+                for (const b of bodies) {
+                    const dx = b.x - position.x;
+                    const dy = b.y - position.y;
+                    gap = Math.min(gap, Math.sqrt(dx * dx + dy * dy) - b.size - mobSize);
+                }
+
+                if (gap > bestGap) {
+                    bestGap = gap;
+                    bestPosition = position;
+                    bestRarity = rarity;
+                }
+
+                if (gap <= 256) {
+                    continue;
+                }
+
+                const retrieved = state.spatialHash.retrieve({
+                    _AABB: {
+                        x1: position.x - mobSize,
+                        y1: position.y - mobSize,
+                        x2: position.x + mobSize,
+                        y2: position.y + mobSize
                     }
+                }).size;
+
+                if (retrieved === 0) {
+                    isGood = true;
+                    break;
                 }
             } while (++k < 100);
 
             if (!isGood) {
-                position = state.mapBasedSpawn(ENTITY_TYPES.MOB);
-                rarity = rollRarityAt(position.x, position.y);
+                position = bestPosition;
+                rarity = bestRarity;
             }
 
             return {
@@ -261,7 +294,8 @@ const state = {
                     bodies.push({
                         highestRarity: c.highestRarity,
                         x: c.body.x,
-                        y: c.body.y
+                        y: c.body.y,
+                        size: c.body.size
                     });
                 }
             });
@@ -280,25 +314,47 @@ const state = {
 
             let x = 0,
                 y = 0,
-                k = 0;
+                k = 0,
+                bestX = body.x,
+                bestY = body.y,
+                bestRarity = rarity,
+                bestGap = -Infinity;
 
             do {
                 const angle = Math.random() * Math.PI * 2;
-                const dist = 128 + config.tiers[rarity].size * 8 + Math.random() * config.tiers[rarity].size * 12;
+                const dist = 512 + config.tiers[rarity].size + Math.random() * 1024;
                 x = body.x + Math.cos(angle) * dist;
                 y = body.y + Math.sin(angle) * dist;
 
                 x = Math.max(-state.width / 2 + 25, Math.min(state.width / 2 - 25, x));
                 y = Math.max(-state.height / 2 + 25, Math.min(state.height / 2 - 25, y));
 
+                let gap = Infinity;
+                for (const b of bodies) {
+                    const dx = b.x - x;
+                    const dy = b.y - y;
+                    gap = Math.min(gap, Math.sqrt(dx * dx + dy * dy) - b.size - config.tiers[rarity].size);
+                }
+
+                if (gap > bestGap) {
+                    bestGap = gap;
+                    bestX = x;
+                    bestY = y;
+                    bestRarity = rarity;
+                }
+
+                if (gap > 256) {
+                    break;
+                }
+
                 if (k > 0 && k % 10 === 9) {
                     rarity = Math.max(0, rarity - 1);
                 }
-            } while (bodies.some(b => quickDiff(b, { x, y }) < 128) && k++ < 100);
+            } while (k++ < 100);
 
             return {
-                position: { x, y },
-                rarity: rarity
+                position: { x: bestX, y: bestY },
+                rarity: bestRarity
             };
         },
 
