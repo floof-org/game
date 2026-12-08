@@ -18,7 +18,7 @@ const MAP_TYPES = {
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",
     crypt: "/server/maps/crypt_map.json"
 };
-Bun.file("build/server/maps/igor/des.json").json().then(m => console.log("sandstorm zone:", m.mobSpawners.some(s => s.availableMobs.some(e => e.mobId === 10) && m.cells.some(c => c.spawn === s.id)))).catch(e => console.log("sandstorm zone: file not found at that path"));
+
 
 export default async function initTerrain(state, type, mapFile) {
     let mapSrc = mapFile ?? MAP_TYPES.standard, map = [];
@@ -66,8 +66,8 @@ export default async function initTerrain(state, type, mapFile) {
                 const name = mapSrc.split("/").pop();
                 const dir = typeof Bun.main === "string" ? Bun.main.slice(0, Bun.main.lastIndexOf("/")) : ".";
                 let text = null;
-                for (const p of [`${dir}/maps/${name}`, `${dir}/../maps/${name}`]) {
-                    try { text = await Bun.file(p).text(); if (text) break; } catch {}
+                for (const p of [`${dir}/maps/igor/${name}`, `${dir}/maps/${name}`, `${dir}/../maps/igor/${name}`, `${dir}/../maps/${name}`]) {
+                    try { text = await Bun.file(p).text(); if (text) { console.log("[map] loaded " + p); break; } } catch {}
                 }
                 if (text == null) throw new Error("Map file not found: " + name);
                 map = JSON.parse(text);
