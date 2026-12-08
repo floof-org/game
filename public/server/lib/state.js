@@ -298,6 +298,21 @@ const state = {
             if (!isGood) {
                 position = bestPosition;
                 rarity = bestRarity;
+                if (!position) {
+                    for (let i = 0; i < 100 && !position; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = body.size + 300 + Math.random() * 512;
+                        const candidate = {
+                            x: body.x + Math.cos(angle) * dist,
+                            y: body.y + Math.sin(angle) * dist
+                        };
+                        if (state.isValidMapSpawn(candidate.x, candidate.y) && !state.raycastBlocked(body.x, body.y, candidate.x, candidate.y)) {
+                            position = candidate;
+                            rarity = rollRarityAt(candidate.x, candidate.y);
+                        }
+                    }
+                    position ??= { x: body.x, y: body.y };
+                }
             }
 
             return {
