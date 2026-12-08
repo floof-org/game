@@ -200,7 +200,7 @@ export const petalConfigs = [
         .setHuddles(1)
         .setPhases(1)
         .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 22)
+    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 11)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
     new PetalConfig("Dandelion", 22.5 * 1, 8, 8)
@@ -447,7 +447,8 @@ export const mobConfigs = [
         .setSandstormMovement(1)
         .setSize(35, MobTier.SIZE_SCALE, .9, .25)
         .addDrop(petalIDOf("Sand"), 1, 0, 15)
-        .addDrop(petalIDOf("Glass"), 1, 0, 10),
+        .addDrop(petalIDOf("Glass"), 1, 0, 10)
+        .addDrop(petalIDOf("Stick"), 1, 0, 10),
     new MobConfig("Scorpion", 100, 15, 32.5, 3)
         .setAggressive(1)
         .setStrafes(30, 15, 1.25)

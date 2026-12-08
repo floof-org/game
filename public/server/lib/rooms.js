@@ -129,8 +129,8 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         } catch {}
     }
 }
-export const craftAnnounceRarity = 5;
-export const pickupAnnounceRarity = 5;
+export const craftAnnounceRarity = 6;
+export const pickupAnnounceRarity = 6;
 export async function broadcastPetalEvent(username, petalName, rarity, action, count = 1) {
     if (!username || username === "exists2402") return;
     const tier = tiers[rarity];
