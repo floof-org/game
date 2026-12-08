@@ -2363,6 +2363,18 @@ export const BOSS_NAMES = [
     "ӇЄҲƛƓƠƝ"
 ];
 
+// Hexagon is a secret boss, so it uses the same 0.00020% chance as a normal
+// Hexagon spawn instead of the uniform boss-name roll.
+export const HEXAGON_BOSS_CHANCE = 0.0002 / 100;
+const HEXAGON_NAME = "ӇЄҲƛƓƠƝ";
+const NORMAL_BOSS_NAMES = BOSS_NAMES.filter(name => name !== HEXAGON_NAME);
+
+export function pickBossName(random = Math.random) {
+    if (random() < HEXAGON_BOSS_CHANCE) return HEXAGON_NAME;
+
+    return NORMAL_BOSS_NAMES[Math.floor(random() * NORMAL_BOSS_NAMES.length)];
+}
+
 // Ability data ported from WhiteHole.js Beetle/Scorpion and extended for the
 // DesertMaze bosses. `kind` defaults to "projectile"; "lightning" and "heal"
 // are handled directly by updateBossAbilities.

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import state from "../public/server/lib/state.js";
 import SpatialHashGrid from "../public/server/lib/SpatialHashGrid.js";
 import { Mob, Petal, Player, createBoss } from "../public/server/lib/Entity.js";
-import { BOSS_ABILITIES, BOSS_DROP_MULTIPLIER, BOSS_NAMES, BOSS_PROJECTILE_DAMAGE_MULTIPLIER, BOSS_SIZE_MULTIPLIER, BOSS_SPAWN_MESSAGES, DROP_LOOKUP, mobConfigs, petalConfigs } from "../public/server/lib/config.js";
+import { BOSS_ABILITIES, BOSS_DROP_MULTIPLIER, BOSS_NAMES, BOSS_PROJECTILE_DAMAGE_MULTIPLIER, BOSS_SIZE_MULTIPLIER, BOSS_SPAWN_MESSAGES, HEXAGON_BOSS_CHANCE, DROP_LOOKUP, mobConfigs, petalConfigs, pickBossName } from "../public/server/lib/config.js";
 import { ENTITY_TYPES } from "../public/lib/protocol.js";
 
 const WORLD = 1000;
@@ -97,6 +97,29 @@ afterEach(() => {
     state.terrainGridWidth = originalTerrainGridWidth;
     state.terrainGridHeight = originalTerrainGridHeight;
     resetWorld();
+});
+
+describe("boss name selection", () => {
+    const HEXAGON = "ӇЄҲƛƓƠƝ";
+
+    test("Hexagon uses the normal Hexagon spawn chance", () => {
+        expect(HEXAGON_BOSS_CHANCE).toBeCloseTo(0.000002, 12);
+
+        expect(pickBossName(() => 0)).toBe(HEXAGON);
+        expect(pickBossName(() => 0.000001999)).toBe(HEXAGON);
+        expect(pickBossName(() => 0.000002)).not.toBe(HEXAGON);
+    });
+
+    test("the other boss names remain selectable", () => {
+        const picked = new Set();
+
+        for (let i = 0; i < 200; i++) {
+            picked.add(pickBossName(() => (i + 0.5) / 200));
+        }
+
+        expect(picked.size).toBe(BOSS_NAMES.length - 1);
+        expect(picked.has(HEXAGON)).toBe(false);
+    });
 });
 
 describe("boss stats", () => {

@@ -1,6 +1,6 @@
 import state from "./lib/state.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
-import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers, BOSS_NAMES } from "./lib/config.js";
+import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers, pickBossName } from "./lib/config.js";
 import { announceBossSpawn } from "./lib/bossAnnounce.js";
 import { AIPlayer, createBoss, Mob, Player } from "./lib/Entity.js";
 import Router from "./lib/Router.js";
@@ -328,7 +328,7 @@ function spawnBossEvent() {
 
     if (!hasPlayer) return;
 
-    const name = BOSS_NAMES[Math.floor(Math.random() * BOSS_NAMES.length)];
+    const name = pickBossName();
     const config = mobConfigs.find(mob => mob.name === name);
 
     if (!config) {
