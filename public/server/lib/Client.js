@@ -743,7 +743,7 @@ const SKILL_DEFS = [
     { key: "duplicator", name: "Duplicator", costs: [4, 9, 13, 17, 21], effect: x => `+${x} copy on 2+ progeny petals` + (x >= 3 ? `, +1 count in slots 0-${Math.min(2, x - 3)}` : "") },
     { key: "maxHP", name: "Max HP", costs: [2, 4, 7, 9, 12, 14, 17, 18, 20], effect: x => `max HP x${Math.pow(1.3, effLevel(x)).toFixed(2)}` },
     { key: "slots", name: "Loadout Slots", costs: [3, 5, 8, 10, 13, 15, 18, 20, 23], effect: x => `+${effLevel(x)} slots` },
-    { key: "magnetism", name: "Magnetism", costs: [9, 13], effect: x => `+${x * 20} pickup range` },
+    { key: "magnetism", name: "Magnetism", costs: [9, 13], effect: x => `+${x * 750} pickup range` },
 ];
 function skillKeyFromName(name) {
     const n = String(name || "").toLowerCase().replace(/[_-]/g, "");
@@ -1663,7 +1663,7 @@ export default class Client {
                     if (!arg) {
                         return this.systemMessage("Usage: /biome [name] or /biome main", "#ffaa00");
                     }
-                    if (arg.toLowerCase() === "eventMap") return;
+
                     if (/^\d+$/.test(arg)) {
                         return this.systemMessage("Joining by room id is admin-only. Use /biome with a room name.", "#ff5555");
                     }

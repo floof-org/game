@@ -1682,7 +1682,7 @@ export class Player extends Entity {
 
             this.extraPickupRange = Math.max(this.extraPickupRange, slot.config.tiers[slot.rarity].extraPickupRange);
         });
-        this.extraPickupRange += (this.client?.skills?.magnetism ?? 0) * 20;
+        this.extraPickupRange += (this.client?.skills?.magnetism ?? 0) * 750;
     }
 
     destroy() {
