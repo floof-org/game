@@ -18,7 +18,7 @@ const MAP_TYPES = {
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",
     crypt: "/server/maps/crypt_map.json"
 };
-
+Bun.file("build/server/maps/igor/des.json").json().then(m => console.log("sandstorm zone:", m.mobSpawners.some(s => s.availableMobs.some(e => e.mobId === 10) && m.cells.some(c => c.spawn === s.id)))).catch(e => console.log("sandstorm zone: file not found at that path"));
 
 export default async function initTerrain(state, type, mapFile) {
     let mapSrc = mapFile ?? MAP_TYPES.standard, map = [];
