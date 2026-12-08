@@ -107,7 +107,7 @@ export const petalConfigs = [
         .setPoison(20, 0.75)
         .setEnemySpeedMultiplier(.2, 0.75)
         .setDescription("Poisonous, and it slows down your enemies. A perfect double whammy."),
-    new PetalConfig("Beetle Egg", 22.5 * 30, 1, 0)
+    new PetalConfig("Beetle Egg", 22.5 * 3, 1, 0)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription("Something might pop out of this!"),
@@ -119,7 +119,7 @@ export const petalConfigs = [
     new PetalConfig("Peas", 22.5 * 1.5, 5, 15)
         .setSize(1.15)
         .setDescription("A pod of peas. They'll explode if you're not careful."),
-    new PetalConfig("Stick", 22.5 * 4, 100000, 0)
+    new PetalConfig("Stick", 22.5 * 4, 0, 0)
         .setSize(1.25)
         .setHuddles(1)
         .setMulti(4, false)
@@ -173,7 +173,7 @@ export const petalConfigs = [
         .setSpeedMultiplier(1.25)
         .setHuddles(1)
         .setDescription("This special cocaine will make you go fast!"),
-    new PetalConfig("Ant Egg", 22.5 * 60, 1, 0)
+    new PetalConfig("Ant Egg", 22.5 * 6, 1, 0)
         .setSize(1.1)
         .setMulti(4, false)
         .setHuddles(1)
@@ -200,7 +200,7 @@ export const petalConfigs = [
         .setHuddles(1)
         .setPhases(1)
         .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 5)
+    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 22)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
     new PetalConfig("Dandelion", 22.5 * 1, 8, 8)
@@ -306,11 +306,11 @@ export const petalConfigs = [
         .setHuddles(1)
         .setMulti(2, false)
         .setDescription("A fragile branch from the Wilt."),
-    new PetalConfig("Leech Egg", 22.5 * 2, 25, 1)
+    new PetalConfig("Leech Egg", 22.5 * .2, 25, 1)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription("Summons leeches to help protect you!"),
-    new PetalConfig("Hornet Egg", 22.5 * 2, 25, 1)
+    new PetalConfig("Hornet Egg", 22.5 * .2, 25, 1)
         .setSize(1.5)
         .setMulti(2, false)
         .setHuddles(1)
@@ -324,18 +324,25 @@ export const petalConfigs = [
         .setDescription("Sharp against the strong, weak against the weak."),
     new PetalConfig("Bullet.projectile", 1000, 12, 2)
         .setDescription("[object null object]"),
-    new PetalConfig("Square Egg", 22.5 * 2, 50, 1)
+    new PetalConfig("Square Egg", 22.5 * .2, 50, 1)
         .setSize(1.2)
         .setHuddles(1)
         .setDescription("This isn't from this world..."),
-    new PetalConfig("Triangle Egg", 22.5 * 3, 100, 2)
+    new PetalConfig("Triangle Egg", 22.5 * .3, 100, 2)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription("This isn't from this world..."),
-    new PetalConfig("Pentagon Egg", 22.5 * 4, 200, 4)
+    new PetalConfig("Pentagon Egg", 22.5 * .4, 200, 4)
         .setSize(1.8)
         .setHuddles(1)
-        .setDescription("This isn't from this world...")
+        .setDescription("This isn't from this world..."),
+    new PetalConfig("Lentil", 22.5 * 2, 12, 13)
+        .setSize(.9)
+        .setDrawing(new Drawing()
+            .addAction("beginPath")
+            .addAction("ellipse", 0, 0, 1, .72, -.6)
+            .addAction("paint", "#FFE763", .2, .2))
+        .setDescription("Increases petal attraction range, allowing petals to gravitate towards mobs from farther away.")
 ];
 
 export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
@@ -344,6 +351,7 @@ export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
 petalConfigs[petalIDOf("Web")].setShootOut(petalIDOf("web.player.launched"));
 petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
+petalConfigs[petalIDOf("Lentil")].tiers.forEach((tier, i) => tier.attraction = 8 * (i + 1));
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 60, 10, 25, 2.5)
@@ -377,7 +385,8 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Third Eye"), 1, 5, 2),
     new MobConfig("Beetle", 100, 30, 30, 3)
         .setAggressive(1)
-        .addDrop(petalIDOf("Beetle Egg"), 1, 0, 25),
+        .addDrop(petalIDOf("Beetle Egg"), 1, 0, 25)
+        .addDrop(petalIDOf("Lentil"), 1, 0, 15),
     new MobConfig("Leafbug", 50, 30, 30, 2.5)
         .setNeutral(1)
         .setDamageReduction(.13)

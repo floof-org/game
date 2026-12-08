@@ -1025,12 +1025,12 @@ export class Entity {
                     if (this.type === ENTITY_TYPES.PLAYER || this.type === ENTITY_TYPES.MOB) {
                         if (this.parent && this.config?.name === "Leech") {
                             let existing = this.parent.damagedBy[other.parent.id] || [0, other.parent.type, other.parent.type === ENTITY_TYPES.PLAYER ? other.parent.name : other.parent.index, other.parent.type === ENTITY_TYPES.PLAYER && other.parent.client ? other.parent.client.id : null];
-                            existing[0] += other.damage;
+                            existing[0] += otherDamageDone;
 
                             this.parent.damagedBy[other.parent.id] = existing;
                         } else {
                             let existing = this.damagedBy[other.parent.id] || [0, other.parent.type, other.parent.type === ENTITY_TYPES.PLAYER ? other.parent.name : other.parent.index, other.parent.type === ENTITY_TYPES.PLAYER && other.parent.client ? other.parent.client.id : null];
-                            existing[0] += other.damage;
+                            existing[0] += otherDamageDone;
 
                             this.damagedBy[other.parent.id] = existing;
                         }
@@ -1039,12 +1039,12 @@ export class Entity {
                     if (other.type === ENTITY_TYPES.PLAYER || other.type === ENTITY_TYPES.MOB) {
                         if (other.parent && other.config?.name === "Leech") {
                             let existing = other.parent.damagedBy[this.parent.id] || [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
-                            existing[0] += this.damage;
+                            existing[0] += thisDamageDone;
 
                             other.parent.damagedBy[this.parent.id] = existing;
                         } else {
                             let existing = other.damagedBy[this.parent.id] || [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];
-                            existing[0] += this.damage;
+                            existing[0] += thisDamageDone;
 
                             other.damagedBy[this.parent.id] = existing;
                         }

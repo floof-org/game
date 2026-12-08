@@ -1663,7 +1663,7 @@ export default class Client {
                     if (!arg) {
                         return this.systemMessage("Usage: /biome [name] or /biome main", "#ffaa00");
                     }
-
+                    if (arg.toLowerCase() === "eventMap") return;
                     if (/^\d+$/.test(arg)) {
                         return this.systemMessage("Joining by room id is admin-only. Use /biome with a room name.", "#ff5555");
                     }
