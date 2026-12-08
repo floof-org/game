@@ -10,6 +10,28 @@ EMPTY_PETAL_CONFIG.tiers.forEach(tier => {
     tier.count = 0;
 });
 export const devEggCheats = { hp: 1, damage: 1 };
+
+function positionInWall(state, x, y, size) {
+    let blocked = false;
+    state.terrainSpatialHash.retrieve({
+        _AABB: { x1: x - size, y1: y - size, x2: x + size, y2: y + size }
+    }).forEach(terrain => {
+        if (terrain.polygon.circleIntersects(x, y, size)) blocked = true;
+    });
+    return blocked;
+}
+
+function spawnPastWall(state, fromX, fromY, toX, toY, size) {
+    if (positionInWall(state, toX, toY, size)) return true;
+    const dist = Math.hypot(toX - fromX, toY - fromY);
+    const steps = Math.ceil(dist / 16);
+    for (let i = 1; i < steps; i++) {
+        const x = fromX + (toX - fromX) * i / steps;
+        const y = fromY + (toY - fromY) * i / steps;
+        if (positionInWall(state, x, y, 1)) return true;
+    }
+    return false;
+}
 const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
@@ -539,6 +561,11 @@ export class PetalSlot {
                         mob.size /= 1.5;
                         mob.isSandstormSummon = true;
                         mob.summonLifetime = 22.5 * 45;
+                        if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
+                            mob.x = this.player.x;
+                            mob.y = this.player.y;
+                            mob.lastGoodPosition = { x: mob.x, y: mob.y };
+                        }
                         this.boundMobs[j].push(mob);
                     }
                 } else if (this.config.tiers[this.rarity].spawnable) {
@@ -554,6 +581,11 @@ export class PetalSlot {
                         mob.health.maxHealth *= 6;
                         mob.health.health *= 6;
                         mob.size /= 1.5;
+                        if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
+                            mob.x = this.player.x;
+                            mob.y = this.player.y;
+                            mob.lastGoodPosition = { x: mob.x, y: mob.y };
+                        }
 
                         this.boundMobs[j].push(mob);
                         petal.health.health = 0;

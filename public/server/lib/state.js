@@ -111,6 +111,23 @@ const state = {
             return clear;
         },
 
+        raycastBlocked: (x1, y1, x2, y2) => {
+            const dist = Math.hypot(x2 - x1, y2 - y1);
+            const steps = Math.ceil(dist / 16);
+            for (let i = 1; i < steps; i++) {
+                const x = x1 + (x2 - x1) * i / steps;
+                const y = y1 + (y2 - y1) * i / steps;
+                let blocked = false;
+                state.terrainSpatialHash.retrieve({
+                    _AABB: { x1: x - 1, y1: y - 1, x2: x + 1, y2: y + 1 }
+                }).forEach(terrain => {
+                    if (terrain.polygon.circleIntersects(x, y, 1)) blocked = true;
+                });
+                if (blocked) return true;
+            }
+            return false;
+        },
+
         isValidMapSpawn: (x, y) => {
             if (!state.mapData.cells || state.mapData.cells.length === 0) {
                 return true;
@@ -239,6 +256,10 @@ const state = {
                     continue;
                 }
 
+                if (state.raycastBlocked(body.x, body.y, position.x, position.y)) {
+                    continue;
+                }
+
                 rarity = rollRarityAt(position.x, position.y);
                 const mobSize = config.tiers[rarity].size;
 
@@ -328,6 +349,10 @@ const state = {
 
                 x = Math.max(-state.width / 2 + 25, Math.min(state.width / 2 - 25, x));
                 y = Math.max(-state.height / 2 + 25, Math.min(state.height / 2 - 25, y));
+
+                if (state.raycastBlocked(body.x, body.y, x, y)) {
+                    continue;
+                }
 
                 let gap = Infinity;
                 for (const b of bodies) {
