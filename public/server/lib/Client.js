@@ -3,7 +3,7 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { applyArticle, colors, totalSPForLevel, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
-import { broadcastRareSpawn, createMazeRoom, createRoom, deleteRoom, getMainRoom, joinRoom, listRooms, roomOfClient, switchRoom } from "./rooms.js";
+import { broadcastPetalEvent, broadcastRareSpawn, createMazeRoom, createRoom, deleteRoom, getMainRoom, joinRoom, listRooms, pickupAnnounceRarity, roomOfClient, switchRoom } from "./rooms.js";
 import { loadClient, saveAll, saveClient } from "./save.js";
 import initTerrain from "./initTerrain.js";
 
@@ -940,6 +940,9 @@ export default class Client {
                 this.inventory[rarity][drop.index] = 0;
             }
             this.inventory[rarity][drop.index] += 1;
+        }
+        if (drop.rarity >= pickupAnnounceRarity) {
+            broadcastPetalEvent(this.username, petalConfigs[drop.index].name, drop.rarity, "picked up");
         }
         return true;
     }

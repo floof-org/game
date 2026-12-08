@@ -1,5 +1,6 @@
 import { CLIENT_BOUND } from "../../lib/protocol.js";
 import { petalConfigs, tiers } from "./config.js";
+import { broadcastPetalEvent, craftAnnounceRarity } from "./rooms.js";
 
 class CraftManager {
     maxAttempts = [2, 4, 7, 13, 25, 50, 100, 200, 500];
@@ -15,7 +16,7 @@ class CraftManager {
      */
     calculateChance(rarity, attempts) {
         if (rarity < tiers.length - 1) {
-            return Math.pow(2, (7 - rarity))/100
+            return Math.pow(2, (7 - rarity))/200
         } else {
             return 0;
         }
@@ -85,6 +86,10 @@ class CraftManager {
         }
 
         client.handlingCraft = false;
+
+        if (crafted > 0 && rarity + 1 >= craftAnnounceRarity) {
+            broadcastPetalEvent(client.username, petalName, rarity + 1, "crafted", crafted);
+        }
 
         return client.talk(CLIENT_BOUND.CRAFT_RESULT, {
             error: false,

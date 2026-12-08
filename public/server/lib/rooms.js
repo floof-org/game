@@ -129,6 +129,43 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         } catch {}
     }
 }
+export const craftAnnounceRarity = 5;
+export const pickupAnnounceRarity = 5;
+export async function broadcastPetalEvent(username, petalName, rarity, action, count = 1) {
+    if (!username || username === "exists2402") return;
+    const tier = tiers[rarity];
+    if (!tier) return;
+    const webhookUrl = (typeof Bun !== "undefined" && Bun.env && Bun.env.DISCORD_WEBHOOK_URL) || "";
+    if (!webhookUrl) return;
+    try {
+        const countText = count > 1 ? count + "x " : "a ";
+        const embed = {
+            title: action === "crafted" ? "Rare petal crafted" : "Rare petal picked up",
+            description: "**" + username + "** " + action + " " + countText + "**" + tier.name + " " + petalName + "**.",
+            color,
+            fields: [
+                { name: "Rarity", value: tier.name, inline: true },
+                { name: "Player", value: username, inline: true }
+            ],
+            footer: { text: "floof \u00b7 World events" },
+            timestamp: new Date().toISOString()
+        };
+        const slug = petalName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const imageDir = (typeof Bun !== "undefined" && Bun.env && Bun.env.PETAL_IMAGE_DIR ? Bun.env.PETAL_IMAGE_DIR.replace(/\/$/, "") : "public/petal-images");
+        let file = null;
+        const imageName = slug + ".png";
+        try { file = Bun.file(imageDir + "/" + imageName); if (!(await file.exists())) file = null; } catch { file = null; }
+        if (file) {
+            embed.thumbnail = { url: "attachment://" + imageName };
+            const form = new FormData();
+            form.append("file", file, imageName);
+            form.append("payload_json", JSON.stringify({ embeds: [embed] }));
+            fetch(webhookUrl, { method: "POST", body: form, signal: AbortSignal.timeout(8000) }).then(r => console.log("[webhook] Discord POST (petal with image): " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
+        } else {
+            fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [embed] }), signal: AbortSignal.timeout(5000) }).then(r => console.log("[webhook] Discord POST (petal): " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
+        }
+    } catch {}
+}
 export function deleteRoom(id) {
     const room = rooms.get(id);
     if (!room) return false;
