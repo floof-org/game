@@ -733,13 +733,14 @@ class Disconnect {
 }
 
 const SKILL_DEFS = [
-    { key: "reload", name: "Reload", effect: x => `reload x${Math.pow(0.9, x).toFixed(2)}` },
-    { key: "useTime", name: "Use Time", effect: x => `use time x${Math.pow(0.9, x).toFixed(2)}` },
-    { key: "petalHP", name: "Petal HP", effect: x => `petal HP x${Math.pow(1.15, x).toFixed(2)}` },
-    { key: "regen", name: "Regeneration", effect: x => `regen x${Math.pow(1.15, x).toFixed(2)}` },
-    { key: "duplicator", name: "Duplicator", effect: x => `+${x} copy on 2+ progeny petals` },
-    { key: "maxHP", name: "Max HP", effect: x => `max HP x${Math.pow(1.3, x).toFixed(2)}` },
-    { key: "slots", name: "Loadout Slots", effect: x => `+${x} slots` },
+    { key: "reload", name: "Reload", costs: [2, 5, 8, 12, 15, 18, 21, 24, 27], effect: x => `reload x${Math.pow(0.9, x).toFixed(2)}` },
+    { key: "useTime", name: "Use Time", costs: [2, 4, 7, 10, 13, 16, 19, 21, 24], effect: x => `use time x${Math.pow(0.9, x).toFixed(2)}` },
+    { key: "petalHP", name: "Petal HP", costs: [2, 4, 6, 8, 10, 12, 14, 16, 18], effect: x => `petal HP x${Math.pow(1.15, x).toFixed(2)}` },
+    { key: "regen", name: "Regeneration", costs: [2, 4, 6, 8, 10, 12, 14, 16, 18], effect: x => `regen x${Math.pow(1.15, x).toFixed(2)}` },
+    { key: "duplicator", name: "Duplicator", costs: [5, 10, 15, 20, 25], effect: x => `+${x} copy on 2+ progeny petals` },
+    { key: "maxHP", name: "Max HP", costs: [2, 5, 8, 11, 14, 17, 20, 21, 24], effect: x => `max HP x${Math.pow(1.3, x).toFixed(2)}` },
+    { key: "slots", name: "Loadout Slots", costs: [3, 6, 9, 12, 15, 18, 21, 24, 27], effect: x => `+${x} slots` },
+    { key: "magnetism", name: "Magnetism", costs: [10, 15], effect: x => `+${x * 20} pickup range` },
 ];
 function skillKeyFromName(name) {
     const n = String(name || "").toLowerCase().replace(/[_-]/g, "");
@@ -750,6 +751,7 @@ function skillKeyFromName(name) {
     if (n === "duplicator" || n === "dup") return "duplicator";
     if (n === "maxhp") return "maxHP";
     if (n === "slots" || n === "slot") return "slots";
+    if (n === "magnetism" || n === "magnet") return "magnetism";
     return null;
 }
 
@@ -800,7 +802,7 @@ export default class Client {
         this.secondarySlots = new Array(5).fill(null).map(() => null);
         this.level = 1;
         this.xp = 1;
-        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0 };
+        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
         this.spentSP = 0;
         this.devCheats = { petalHP: 1, petalDamage: 1, useTime: 1, reload: 1, moveSpeed: 1, damageTaken: 1, eggHP: 1, eggDamage: 1 };
 
@@ -1600,7 +1602,7 @@ export default class Client {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
                     this.systemMessage("/skills - show your skill tree and SP", "#de00cb");
-                    this.systemMessage("/skill <name> - buy the next level (reload, usetime, petalhp, regen, duplicator, maxhp, slots)", "#de00cb");
+                    this.systemMessage("/skill <name> - buy the next level (reload, usetime, petalhp, regen, duplicator, maxhp, slots, magnetism)", "#de00cb");
                     this.systemMessage("/skill reset - refund all SP", "#de00cb");
                     return;
                 }
@@ -1786,9 +1788,9 @@ export default class Client {
                     this.systemMessage(`Skill Points: ${this.availableSP} available (Level ${this.level})`, "#FFD700");
                     for (const def of SKILL_DEFS) {
                         const lv = this.skills[def.key];
-                        const tier = tiers[lv];
-                        const next = lv >= 8 ? "MAXED" : "next: 1 SP";
-                        this.systemMessage(`${def.name}: ${tier.name} (${lv}/8) — ${def.effect(lv)} — ${next}`, tier.color);
+                        const tier = lv === 0 ? null : tiers[lv - 1];
+                        const next = lv >= def.costs.length ? "MAXED" : `next: ${def.costs[lv]} SP`;
+                        this.systemMessage(`${def.name}: ${lv === 0 ? "Not learned" : tier.name} (${lv}/${def.costs.length}) — ${def.effect(lv)} — ${next}`, lv === 0 ? "#AAAAAA" : tier.color);
                     }
                     this.systemMessage("Use /skill <name> to buy, /skill reset to refund all.", "#AAAAAA");
                     return;
@@ -1797,7 +1799,7 @@ export default class Client {
                     const arg = message.slice("/skill".length).trim();
                     if (!arg) return this.systemMessage("Usage: /skill <name> or /skill reset", "#ffaa00");
                     if (arg.toLowerCase() === "reset") {
-                        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0 };
+                        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
                         this.spentSP = 0;
                         this.addXP(0);
                         if (this.body && !this.body.health.isDead) {
@@ -1811,17 +1813,18 @@ export default class Client {
                     if (!key) return this.systemMessage(`Unknown skill: ${arg}`, "#ff5555");
                     const def = SKILL_DEFS.find(d => d.key === key);
                     const lv = this.skills[key];
-                    if (lv >= 8) return this.systemMessage(`${def.name} is already maxed (${tiers[8].name}).`, "#ffaa00");
-                    if (this.availableSP < 1) return this.systemMessage("Not enough SP.", "#ff5555");
+                    if (lv >= def.costs.length) return this.systemMessage(`${def.name} is already maxed (${tiers[def.costs.length - 1].name}).`, "#ffaa00");
+                    const cost = def.costs[lv];
+                    if (this.availableSP < cost) return this.systemMessage(`Not enough SP. ${def.name} ${tiers[lv].name} costs ${cost} SP.`, "#ff5555");
                     this.skills[key] = lv + 1;
-                    this.spentSP += 1;
+                    this.spentSP += cost;
                     this.addXP(0);
                     if (this.body && !this.body.health.isDead) {
                         this.body.health.set(this.healthAdjustement + this.body.petalSlots.reduce((acc, slot) => acc + slot.config.tiers[slot.rarity].extraHealth, 0));
                         this.body.damage = this.bodyDamageAdjustment;
                     }
                     const tier = tiers[lv + 1];
-                    this.systemMessage(`${def.name} upgraded to ${tier.name} (${lv + 1}/8) — ${def.effect(lv + 1)}. SP left: ${this.availableSP}`, tier.color);
+                    this.systemMessage(`${def.name} upgraded to ${tier.name} (${lv + 1}/${def.costs.length}) — ${def.effect(lv + 1)}. SP left: ${this.availableSP}`, tier.color);
                     return;
                 }
                 if (message === "/dev" || message.startsWith("/dev ")) {
