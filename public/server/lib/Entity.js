@@ -10,7 +10,7 @@ EMPTY_PETAL_CONFIG.tiers.forEach(tier => {
     tier.count = 0;
 });
 export const devEggCheats = { hp: 1, damage: 1 };
-const FLORR_MOB_XP = [1, 1, 4, 28, 256, 3633, 136433, 8423191, 8423191];
+const FLORR_MOB_XP = [1, 2, 6, 44, 400, 5400, 276000, 14000000, 128000000];
 
 export class HealthComponent {
     constructor(x) {

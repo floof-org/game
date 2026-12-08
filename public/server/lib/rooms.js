@@ -101,18 +101,30 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
             const color = parseInt(tier.color.replace("#", ""), 16);
             const slug = cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
             const imageDir = (typeof Bun !== "undefined" && Bun.env && Bun.env.MOB_IMAGE_DIR ? Bun.env.MOB_IMAGE_DIR.replace(/\/$/, "") : "public/mob-images");
-            const body = { embeds: [{ title: msg, color }] };
+            const roomName = prettyRoomName(displayRoom.name);
+            const embed = {
+                title: "Rare mob spawned",
+                description: "An **" + tier.name + " " + cfg.name + "** has spawned in the **" + roomName + "**.",
+                color,
+                fields: [
+                    { name: "Rarity", value: tier.name, inline: true },
+                    { name: "Server", value: roomName, inline: true }
+                ],
+                footer: { text: "floof \u00b7 World events" },
+                timestamp: new Date().toISOString()
+            };
             let file = null;
             let imageName = slug + "-" + rarity + ".png";
             try { file = Bun.file(imageDir + "/" + imageName); if (!(await file.exists())) file = null; } catch { file = null; }
             if (!file) { imageName = slug + ".png"; try { file = Bun.file(imageDir + "/" + imageName); if (!(await file.exists())) file = null; } catch { file = null; } }
             if (file) {
+                embed.thumbnail = { url: "attachment://" + imageName };
                 const form = new FormData();
                 form.append("file", file, imageName);
-                form.append("payload_json", JSON.stringify({ embeds: [{ title: msg, color, thumbnail: { url: "attachment://" + imageName } }] }));
+                form.append("payload_json", JSON.stringify({ embeds: [embed] }));
                 fetch(webhookUrl, { method: "POST", body: form, signal: AbortSignal.timeout(8000) }).then(r => console.log("[webhook] Discord POST (with image): " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
             } else {
-                fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }).then(r => console.log("[webhook] Discord POST: " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
+                fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [embed] }), signal: AbortSignal.timeout(5000) }).then(r => console.log("[webhook] Discord POST: " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
             }
         } catch {}
     }
