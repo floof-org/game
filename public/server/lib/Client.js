@@ -732,15 +732,18 @@ class Disconnect {
     }
 }
 
+function effLevel(lv) {
+    return lv + (lv === 9 ? 1 : 0);
+}
 const SKILL_DEFS = [
-    { key: "reload", name: "Reload", costs: [2, 5, 8, 12, 15, 18, 21, 24, 27], effect: x => `reload x${Math.pow(0.9, x).toFixed(2)}` },
-    { key: "useTime", name: "Use Time", costs: [2, 4, 7, 10, 13, 16, 19, 21, 24], effect: x => `use time x${Math.pow(0.9, x).toFixed(2)}` },
-    { key: "petalHP", name: "Petal HP", costs: [2, 4, 6, 8, 10, 12, 14, 16, 18], effect: x => `petal HP x${Math.pow(1.15, x).toFixed(2)}` },
-    { key: "regen", name: "Regeneration", costs: [2, 4, 6, 8, 10, 12, 14, 16, 18], effect: x => `regen x${Math.pow(1.15, x).toFixed(2)}` },
-    { key: "duplicator", name: "Duplicator", costs: [5, 10, 15, 20, 25], effect: x => `+${x} copy on 2+ progeny petals` },
-    { key: "maxHP", name: "Max HP", costs: [2, 5, 8, 11, 14, 17, 20, 21, 24], effect: x => `max HP x${Math.pow(1.3, x).toFixed(2)}` },
-    { key: "slots", name: "Loadout Slots", costs: [3, 6, 9, 12, 15, 18, 21, 24, 27], effect: x => `+${x} slots` },
-    { key: "magnetism", name: "Magnetism", costs: [10, 15], effect: x => `+${x * 20} pickup range` },
+    { key: "reload", name: "Reload", costs: [2, 4, 7, 10, 13, 15, 18, 20, 23], effect: x => `reload x${Math.pow(0.8425, effLevel(x)).toFixed(2)}` },
+    { key: "useTime", name: "Use Time", costs: [2, 3, 6, 9, 11, 14, 16, 18, 20], effect: x => `use time x${Math.pow(0.9, effLevel(x)).toFixed(2)}` },
+    { key: "petalHP", name: "Petal HP", costs: [2, 3, 5, 7, 9, 10, 12, 14, 15], effect: x => `petal HP x${Math.pow(1.15, effLevel(x)).toFixed(2)}` },
+    { key: "regen", name: "Regeneration", costs: [2, 3, 5, 7, 9, 10, 12, 14, 15], effect: x => `regen x${Math.pow(1.15, effLevel(x)).toFixed(2)}` },
+    { key: "duplicator", name: "Duplicator", costs: [4, 9, 13, 17, 21], effect: x => `+${x} copy on 2+ progeny petals` + (x >= 3 ? `, +1 count in slots 0-${Math.min(2, x - 3)}` : "") },
+    { key: "maxHP", name: "Max HP", costs: [2, 4, 7, 9, 12, 14, 17, 18, 20], effect: x => `max HP x${Math.pow(1.3, effLevel(x)).toFixed(2)}` },
+    { key: "slots", name: "Loadout Slots", costs: [3, 5, 8, 10, 13, 15, 18, 20, 23], effect: x => `+${effLevel(x)} slots` },
+    { key: "magnetism", name: "Magnetism", costs: [9, 13], effect: x => `+${x * 20} pickup range` },
 ];
 function skillKeyFromName(name) {
     const n = String(name || "").toLowerCase().replace(/[_-]/g, "");
@@ -862,7 +865,7 @@ export default class Client {
     }
 
     get skillSlotCount() {
-        return 5 + this.skills.slots;
+        return 5 + effLevel(this.skills.slots);
     }
 
     get availableSP() {
@@ -870,7 +873,7 @@ export default class Client {
     }
 
     get petalHPMult() {
-        return Math.pow(1.15, this.skills.petalHP) * this.devCheats.petalHP;
+        return Math.pow(1.15, effLevel(this.skills.petalHP)) * this.devCheats.petalHP;
     }
 
     get petalDamageMult() {
@@ -878,19 +881,19 @@ export default class Client {
     }
 
     get reloadMult() {
-        return Math.pow(0.9, this.skills.reload) * this.devCheats.reload;
+        return Math.pow(0.8425, effLevel(this.skills.reload)) * this.devCheats.reload;
     }
 
     get useTimeMult() {
-        return Math.pow(0.9, this.skills.useTime) * this.devCheats.useTime;
+        return Math.pow(0.9, effLevel(this.skills.useTime)) * this.devCheats.useTime;
     }
 
     get regenMult() {
-        return Math.pow(1.15, this.skills.regen);
+        return Math.pow(1.15, effLevel(this.skills.regen));
     }
 
     get maxHPMult() {
-        return Math.pow(1.3, this.skills.maxHP);
+        return Math.pow(1.3, effLevel(this.skills.maxHP));
     }
 
     get healthAdjustement() {
@@ -989,6 +992,7 @@ export default class Client {
 
                     clearTimeout(dc.timeout);
                     Client.disconnects.delete(this.userId);
+                    this._profileLoaded = true;
 
                     console.log(`Client ${this.id} reconnected as ${this.username}`);
                 } else {

@@ -10,7 +10,10 @@ EMPTY_PETAL_CONFIG.tiers.forEach(tier => {
     tier.count = 0;
 });
 export const devEggCheats = { hp: 1, damage: 1 };
-const FLORR_MOB_XP = [1, 2, 6, 44, 400, 5400, 276000, 14000000, 128000000];
+const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000];
+const MOB_XP = {
+    "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
+};
 
 export class HealthComponent {
     constructor(x) {
@@ -124,7 +127,8 @@ export class PetalSlot {
     /** @param {PetalConfig} configType */
     define(configType, rarityID = 0) {
         this.config = configType;
-        this.amount = this.config.tiers[rarityID].count + (this.config.tiers[rarityID].count >= 2 ? (this.player?.client?.skills?.duplicator ?? 0) : 0);
+        const duplicatorLevel = this.player?.client?.skills?.duplicator ?? 0;
+        this.amount = this.config.tiers[rarityID].count + (this.config.tiers[rarityID].count >= 2 ? duplicatorLevel : 0) + (this.index < duplicatorLevel - 2 && this.index <= 2 ? 1 : 0);
         this.clumps = this.config.tiers[rarityID].clumps && this.amount > 1;
         this.petals = new Array(this.amount).fill(null);
         this.cooldowns = new Array(this.amount).fill(0);
@@ -904,8 +908,8 @@ export class Entity {
                         otherDealtTotal = 0;
 
                     for (let hit = 0; hit < petalHits; hit++) {
-                        const thisHit = this.type === ENTITY_TYPES.PETAL ? thisDamageDone * this.health.ratio : thisDamageDone;
-                        const otherHit = other.type === ENTITY_TYPES.PETAL ? otherDamageDone * other.health.ratio : otherDamageDone;
+                        const thisHit = this.type === ENTITY_TYPES.PETAL ? thisDamageDone * this.health.ratio : thisDamageDone / petalHits;
+                        const otherHit = other.type === ENTITY_TYPES.PETAL ? otherDamageDone * other.health.ratio : otherDamageDone / petalHits;
 
                         thisDealtTotal += thisHit;
                         otherDealtTotal += otherHit;
