@@ -2756,18 +2756,19 @@ export class Mob extends Entity {
 
                     {
                         const output = [];
+                        const rolls = this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1;
+                        const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
-                            if (Math.random() > drop.chance) {
-                                continue;
-                            }
+                            for (let r = 0; r < rolls; r++) {
+                                if (Math.random() > drop.chance) {
+                                    continue;
+                                }
 
-                            const rarity = getDropRarity(this.rarity, drop.dropConstant ?? 25);
-                            if (rarity < 0 || rarity < drop.minRarity) {
-                                continue;
-                            }
+                                const rarity = getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
+                                if (rarity < 0 || rarity < drop.minRarity) {
+                                    continue;
+                                }
 
-                            const amount = this.rarity === 8 ? 10 : 1;
-                            for (let a = 0; a < amount; a++) {
                                 output.push(new Drop(this.state, this, client, drop.index, rarity));
                             }
                         }

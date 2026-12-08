@@ -170,7 +170,7 @@ export const petalConfigs = [
         .setDescription("Shockingly shocking!"),
     new PetalConfig("Powder", 22.5 * 4, 10, 0)
         .setSize(1.65)
-        .setSpeedMultiplier(1.25)
+        .setSpeedMultiplier(1.1)
         .setHuddles(1)
         .setDescription("This special cocaine will make you go fast!"),
     new PetalConfig("Ant Egg", 22.5 * 6, 100000000000, 0)
@@ -819,6 +819,20 @@ petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 0, 1, 
 petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
 petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
 petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
+
+for (const mob of mobConfigs) {
+    mob.tiers[6].health *= .55;
+    mob.tiers[7].health *= .33;
+    mob.tiers[8].health *= .33;
+}
+
+for (const petal of petalConfigs) {
+    for (const tier of petal.tiers) {
+        tier.constantHeal *= 3;
+        tier.healing *= 3;
+        tier.healBack *= 3;
+    }
+}
 
 mobConfigs[mobIDOf("Angelic Ladybug")].setPoopable({
     index: mobIDOf("Evil Ladybug"),
