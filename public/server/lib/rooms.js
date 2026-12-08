@@ -138,6 +138,7 @@ export async function broadcastPetalEvent(username, petalName, rarity, action, c
     const webhookUrl = (typeof Bun !== "undefined" && Bun.env && Bun.env.DISCORD_WEBHOOK_URL) || "";
     if (!webhookUrl) return;
     try {
+        const color = parseInt(tier.color.replace("#", ""), 16);
         const countText = count > 1 ? count + "x " : "a ";
         const embed = {
             title: action === "crafted" ? "Rare petal crafted" : "Rare petal picked up",
