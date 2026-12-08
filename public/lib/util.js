@@ -262,8 +262,19 @@ export function quickDiff(a, b) {
     return dx * dx + dy * dy;
 }
 
+const FLORR_XP_STEP = [15, 170, 300, 470, 630, 850, 1100, 1400, 1700, 2100, 2600, 3100, 3700, 4400, 5200, 6100, 7200, 8300, 9700, 11000, 13000, 15000, 17000, 20000, 23000, 26000, 30000, 35000, 39000, 45000, 51000, 58000, 66000, 75000, 85000, 97000, 110000, 120000, 140000, 160000, 180000, 200000, 230000, 260000, 290000, 330000, 370000, 420000, 470000, 530000, 590000, 670000, 750000, 840000, 950000, 1100000, 1200000, 1300000, 1500000, 1700000];
+const _xpCum = [0];
+for (let i = 0; i < FLORR_XP_STEP.length; i++) _xpCum.push(_xpCum[i] + FLORR_XP_STEP[i]);
 export function xpForLevel(level) {
-    return Math.pow(level, 2.35) + Math.exp(level / 25);
+    if (level <= 0) return 0;
+    if (level < _xpCum.length) return _xpCum[level];
+    let total = _xpCum[_xpCum.length - 1];
+    let step = FLORR_XP_STEP[FLORR_XP_STEP.length - 1];
+    for (let l = _xpCum.length; l <= level; l++) { step *= 1.115; total += step; }
+    return Math.round(total);
+}
+export function totalSPForLevel(level) {
+    return level + 10 * Math.floor(level / 10);
 }
 
 export const options = {

@@ -1,7 +1,7 @@
-import { Entity, Mob, Player } from "./Entity.js";
+import { devEggCheats, Entity, Mob, Player } from "./Entity.js";
 import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUTER_PACKET_TYPES, SERVER_BOUND, ENTITY_TYPES, DEV_CHEAT_IDS, WEARABLES } from "../../lib/protocol.js";
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
-import { applyArticle, colors, xpForLevel } from "../../lib/util.js";
+import { applyArticle, colors, totalSPForLevel, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
 import { broadcastRareSpawn, createMazeRoom, createRoom, deleteRoom, getMainRoom, joinRoom, listRooms, roomOfClient, switchRoom } from "./rooms.js";
 import { loadClient, saveAll, saveClient } from "./save.js";
@@ -713,6 +713,8 @@ class Disconnect {
         this.inventory = client.inventory;
         this.craftAttempts = client.craftAttempts;
         this.mobsKilled = client.mobsKilled;
+        this.skills = { ...client.skills };
+        this.spentSP = client.spentSP;
 
         Client.disconnects.set(this.userId, this);
 
@@ -728,6 +730,27 @@ class Disconnect {
             }
         }, 1000 * 3600 * 24);
     }
+}
+
+const SKILL_DEFS = [
+    { key: "reload", name: "Reload", effect: x => `reload x${Math.pow(0.9, x).toFixed(2)}` },
+    { key: "useTime", name: "Use Time", effect: x => `use time x${Math.pow(0.9, x).toFixed(2)}` },
+    { key: "petalHP", name: "Petal HP", effect: x => `petal HP x${Math.pow(1.15, x).toFixed(2)}` },
+    { key: "regen", name: "Regeneration", effect: x => `regen x${Math.pow(1.15, x).toFixed(2)}` },
+    { key: "duplicator", name: "Duplicator", effect: x => `+${x} copy on 2+ progeny petals` },
+    { key: "maxHP", name: "Max HP", effect: x => `max HP x${Math.pow(1.3, x).toFixed(2)}` },
+    { key: "slots", name: "Loadout Slots", effect: x => `+${x} slots` },
+];
+function skillKeyFromName(name) {
+    const n = String(name || "").toLowerCase().replace(/[_-]/g, "");
+    if (n === "reload") return "reload";
+    if (n === "usetime") return "useTime";
+    if (n === "petalhp") return "petalHP";
+    if (n === "regen" || n === "regeneration") return "regen";
+    if (n === "duplicator" || n === "dup") return "duplicator";
+    if (n === "maxhp") return "maxHP";
+    if (n === "slots" || n === "slot") return "slots";
+    return null;
 }
 
 export default class Client {
@@ -777,6 +800,9 @@ export default class Client {
         this.secondarySlots = new Array(5).fill(null).map(() => null);
         this.level = 1;
         this.xp = 1;
+        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0 };
+        this.spentSP = 0;
+        this.devCheats = { petalHP: 1, petalDamage: 1, useTime: 1, reload: 1, moveSpeed: 1, damageTaken: 1, eggHP: 1, eggDamage: 1 };
 
         this.lastChat = 0;
         this.frownyMessages = 0;
@@ -808,7 +834,7 @@ export default class Client {
             }
         }
 
-        let slots = 5 + Math.min(5, Math.floor(this.level / 10));
+        let slots = this.skillSlotCount;
         if (slots !== this.slots.length) {
             if (slots > this.slots.length) {
                 for (let i = this.slots.length; i < slots; i++) {
@@ -833,12 +859,44 @@ export default class Client {
         this.mobsKilledDirty = true;
     }
 
+    get skillSlotCount() {
+        return 5 + this.skills.slots;
+    }
+
+    get availableSP() {
+        return totalSPForLevel(this.level) - this.spentSP;
+    }
+
+    get petalHPMult() {
+        return Math.pow(1.15, this.skills.petalHP) * this.devCheats.petalHP;
+    }
+
+    get petalDamageMult() {
+        return this.devCheats.petalDamage;
+    }
+
+    get reloadMult() {
+        return Math.pow(0.9, this.skills.reload) * this.devCheats.reload;
+    }
+
+    get useTimeMult() {
+        return Math.pow(0.9, this.skills.useTime) * this.devCheats.useTime;
+    }
+
+    get regenMult() {
+        return Math.pow(1.15, this.skills.regen);
+    }
+
+    get maxHPMult() {
+        return Math.pow(1.3, this.skills.maxHP);
+    }
+
     get healthAdjustement() {
-        return 40 + 5 * Math.pow(this.level, 1.5);
+        return 200 * Math.pow(11634 / 200, (Math.min(this.level, 55) - 1) / 54) * this.maxHPMult;
     }
 
     get bodyDamageAdjustment() {
-        return 5 + 1 * Math.pow(this.level, 1.5);
+        return 10 * Math.pow(1454.2 / 10, (Math.min(this.level, 55) - 1) / 54);
     }
 
     get highestRarity() {
@@ -860,20 +918,24 @@ export default class Client {
 
     /** @param {Drop} drop */
     pickupDrop(drop) {
+        let placed = false;
         for (let i = 0; i < this.secondarySlots.length; i++) {
             if (!this.secondarySlots[i]) {
                 this.secondarySlots[i] = {
                     id: drop.index,
                     rarity: drop.rarity
                 };
-                return true;
+                placed = true;
+                break;
             }
         }
-        const rarity = tiers[drop.rarity].name;
-        if (!this.inventory[rarity][drop.index]) {
-            this.inventory[rarity][drop.index] = 0;
+        if (!placed) {
+            const rarity = tiers[drop.rarity].name;
+            if (!this.inventory[rarity][drop.index]) {
+                this.inventory[rarity][drop.index] = 0;
+            }
+            this.inventory[rarity][drop.index] += 1;
         }
-        this.inventory[rarity][drop.index] += 1;
         return true;
     }
 
@@ -913,6 +975,8 @@ export default class Client {
                     this.inventory = dc.inventory;
                     this.craftAttempts = dc.craftAttempts;
                     this.mobsKilled = dc.mobsKilled ?? {};
+                    this.skills = { ...this.skills, ...(dc.skills ?? {}) };
+                    this.spentSP = dc.spentSP ?? 0;
                     this.mobsKilledDirty = true;
                     this.addXP(0);
 
@@ -994,7 +1058,7 @@ export default class Client {
 
                 if ((flags & 0x40) === 0x40 || (flags & 0x80) === 0x80) {
                     this.body.moveAngle = reader.getFloat32();
-                    this.body.moveStrength = Math.min(1, Math.max(0, reader.getFloat32())) * this.body.speed;
+                    this.body.moveStrength = Math.min(1, Math.max(0, reader.getFloat32())) * this.body.speed * this.devCheats.moveSpeed;
                 } else {
                     let up = (flags & 0x01) === 0x01,
                         left = (flags & 0x02) === 0x02,
@@ -1008,7 +1072,7 @@ export default class Client {
                         this.body.moveStrength = 0;
                     } else {
                         this.body.moveAngle = Math.atan2(y, x);
-                        this.body.moveStrength = this.body.speed;
+                        this.body.moveStrength = this.body.speed * this.devCheats.moveSpeed;
                     }
                 }
 
@@ -1535,6 +1599,9 @@ export default class Client {
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
+                    this.systemMessage("/skills - show your skill tree and SP", "#de00cb");
+                    this.systemMessage("/skill <name> - buy the next level (reload, usetime, petalhp, regen, duplicator, maxhp, slots)", "#de00cb");
+                    this.systemMessage("/skill reset - refund all SP", "#de00cb");
                     return;
                 }
 
@@ -1574,7 +1641,7 @@ export default class Client {
                         if (room === myRoom) continue;
                         for (const c of room.state.clients.values()) all.push(c);
                     }
-                    for (const c of all) joinRoom(c, myRoom.id);
+                    for (const c of all) joinRoom(c, myRoom.id, { force: true });
                     this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
                 }
                 if (message === "/delete_room") {
@@ -1601,6 +1668,11 @@ export default class Client {
 
                     if (isNaN(id)) {
                         return this.systemMessage("Usage: /biome [name] or /biome main", "#ffaa00");
+                    }
+
+                    const targetRoom = listRooms().find(r => r.id === id);
+                    if (targetRoom && targetRoom.name.toLowerCase() === "eventmap" && this.username !== "exists2402") {
+                        return this.systemMessage("eventMap is dev-only.", "#ff5555");
                     }
 
                     if (joinRoom(this, id)) {
@@ -1707,6 +1779,85 @@ export default class Client {
                     if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
                     broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    return;
+                }
+                if (message === "/skills") {
+                    this.systemMessage("— Skills —", "#FFD700");
+                    this.systemMessage(`Skill Points: ${this.availableSP} available (Level ${this.level})`, "#FFD700");
+                    for (const def of SKILL_DEFS) {
+                        const lv = this.skills[def.key];
+                        const tier = tiers[lv];
+                        const next = lv >= 8 ? "MAXED" : "next: 1 SP";
+                        this.systemMessage(`${def.name}: ${tier.name} (${lv}/8) — ${def.effect(lv)} — ${next}`, tier.color);
+                    }
+                    this.systemMessage("Use /skill <name> to buy, /skill reset to refund all.", "#AAAAAA");
+                    return;
+                }
+                if (message === "/skill" || message.startsWith("/skill ")) {
+                    const arg = message.slice("/skill".length).trim();
+                    if (!arg) return this.systemMessage("Usage: /skill <name> or /skill reset", "#ffaa00");
+                    if (arg.toLowerCase() === "reset") {
+                        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0 };
+                        this.spentSP = 0;
+                        this.addXP(0);
+                        if (this.body && !this.body.health.isDead) {
+                            this.body.health.set(this.healthAdjustement + this.body.petalSlots.reduce((acc, slot) => acc + slot.config.tiers[slot.rarity].extraHealth, 0));
+                            this.body.damage = this.bodyDamageAdjustment;
+                        }
+                        this.systemMessage("Skills reset. All SP refunded.", "#00FF00");
+                        return;
+                    }
+                    const key = skillKeyFromName(arg);
+                    if (!key) return this.systemMessage(`Unknown skill: ${arg}`, "#ff5555");
+                    const def = SKILL_DEFS.find(d => d.key === key);
+                    const lv = this.skills[key];
+                    if (lv >= 8) return this.systemMessage(`${def.name} is already maxed (${tiers[8].name}).`, "#ffaa00");
+                    if (this.availableSP < 1) return this.systemMessage("Not enough SP.", "#ff5555");
+                    this.skills[key] = lv + 1;
+                    this.spentSP += 1;
+                    this.addXP(0);
+                    if (this.body && !this.body.health.isDead) {
+                        this.body.health.set(this.healthAdjustement + this.body.petalSlots.reduce((acc, slot) => acc + slot.config.tiers[slot.rarity].extraHealth, 0));
+                        this.body.damage = this.bodyDamageAdjustment;
+                    }
+                    const tier = tiers[lv + 1];
+                    this.systemMessage(`${def.name} upgraded to ${tier.name} (${lv + 1}/8) — ${def.effect(lv + 1)}. SP left: ${this.availableSP}`, tier.color);
+                    return;
+                }
+                if (message === "/dev" || message.startsWith("/dev ")) {
+                    if (this.username !== "exists2402") return;
+                    const args = message.slice("/dev".length).trim().split(" ").filter(a => a.length > 0);
+                    if (args[0] === "list") {
+                        this.systemMessage("— Dev Cheats —", "#FF00FF");
+                        for (const k of Object.keys(this.devCheats)) {
+                            this.systemMessage(`${k}: x${this.devCheats[k]}`, "#FF00FF");
+                        }
+                        return;
+                    }
+                    if (args[0] === "reset") {
+                        for (const k of Object.keys(this.devCheats)) this.devCheats[k] = 1;
+                        devEggCheats.hp = 1;
+                        devEggCheats.damage = 1;
+                        this.systemMessage("Dev cheats reset.", "#FF00FF");
+                        return;
+                    }
+                    const statMap = { petalhp: "petalHP", petaldamage: "petalDamage", damage: "petalDamage", usetime: "useTime", reload: "reload", movespeed: "moveSpeed", speed: "moveSpeed", damagetaken: "damageTaken", egghp: "eggHP", eggdamage: "eggDamage" };
+                    const key = statMap[String(args[0] || "").toLowerCase()];
+                    const val = Number(args[1]);
+                    if (!key || !Number.isFinite(val) || val <= 0) {
+                        return this.systemMessage("Usage: /dev <petalhp|petaldamage|usetime|reload|movespeed|damagetaken|egghp|eggdamage> <multiplier> | /dev list | /dev reset", "#ffaa00");
+                    }
+                    this.devCheats[key] = val;
+                    if (key === "eggHP") devEggCheats.hp = val;
+                    if (key === "eggDamage") devEggCheats.damage = val;
+                    this.systemMessage(`Dev cheat ${key} set to x${val}.`, "#FF00FF");
+                    return;
+                }
+                if (message === "/killall") {
+                    if (this.username !== "exists2402") return;
+                    const mobs = [...this.state.entities.values()].filter(e => e.type === ENTITY_TYPES.MOB && !e.health.isDead);
+                    for (const m of mobs) m.destroy();
+                    this.systemMessage(`Killed ${mobs.length} mob(s).`, "#FF00FF");
                     return;
                 }
                 if (message === "/title" || message.startsWith("/title ")) {

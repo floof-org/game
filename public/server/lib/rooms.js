@@ -79,7 +79,7 @@ export function listRooms() {
 function prettyRoomName(name) {
     return name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
 }
-export function broadcastRareSpawn(spawnRoom, cfg, rarity) {
+export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
     if (rarity < 7) return;
     let displayRoom = spawnRoom;
     if (spawnRoom.isHoleRoom && spawnRoom.holeMob) {
@@ -93,6 +93,27 @@ export function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         for (const client of room.state.clients.values()) {
             client.systemMessage(msg, tier.color);
         }
+    }
+    const webhookUrl = (typeof Bun !== "undefined" && Bun.env && Bun.env.DISCORD_WEBHOOK_URL) || "";
+    if (webhookUrl) {
+        try {
+            const color = parseInt(tier.color.replace("#", ""), 16);
+            const slug = cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            const imageDir = (typeof Bun !== "undefined" && Bun.env && Bun.env.MOB_IMAGE_DIR ? Bun.env.MOB_IMAGE_DIR.replace(/\/$/, "") : "public/mob-images");
+            const body = { embeds: [{ title: msg, color }] };
+            let file = null;
+            let imageName = slug + "-" + rarity + ".png";
+            try { file = Bun.file(imageDir + "/" + imageName); if (!(await file.exists())) file = null; } catch { file = null; }
+            if (!file) { imageName = slug + ".png"; try { file = Bun.file(imageDir + "/" + imageName); if (!(await file.exists())) file = null; } catch { file = null; } }
+            if (file) {
+                const form = new FormData();
+                form.append("file", file, imageName);
+                form.append("payload_json", JSON.stringify({ embeds: [{ title: msg, color, image: { url: "attachment://" + imageName } }] }));
+                fetch(webhookUrl, { method: "POST", body: form, signal: AbortSignal.timeout(8000) }).catch(() => {});
+            } else {
+                fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }).catch(() => {});
+            }
+        } catch {}
     }
 }
 export function deleteRoom(id) {
@@ -207,6 +228,7 @@ export function switchRoom(client, targetRoom) {
 export function joinRoom(client, roomId, createOptions = {}) {
     let room = roomId == null ? getMainRoom() : getRoom(roomId);
     if (!room) room = createRoom({ id: roomId, ...createOptions });
+    if (room.name.toLowerCase() === "eventmap" && client.username !== "exists2402" && !createOptions.force) return false;
     return movePlayer(client, room);
 }
 // Ant holes / termite holes / fire ant holes. Touching one moves the player
@@ -393,7 +415,7 @@ export function checkHoles(room) {
     }
     for (const hole of holes) {
         if (hole.holeCleared) continue;
-        if (hole.holeRoom && hole.holeRoom.state.clients.size > 0) hole.lastSeen = performance.now();
+        if (hole.holeRoom && hole.holeRoom.state.clients.size > 0) { hole.lastSeen = performance.now(); hole.spawnTime = performance.now(); }
         for (const p of players) {
             const dx = p.x - hole.x, dy = p.y - hole.y;
             const r = hole.size + p.size + 2;

@@ -45,6 +45,8 @@ export function saveClient(client) {
             inventory: client.inventory,
             mobsKilled: client.mobsKilled,
             craftAttempts: client.craftAttempts,
+            skills: client.skills,
+            spentSP: client.spentSP,
             savedAt: Date.now()
         };
         writeSaves(data);
@@ -68,6 +70,8 @@ export function loadClient(client) {
         if (data.inventory && typeof data.inventory === "object") client.inventory = data.inventory;
         if (data.mobsKilled && typeof data.mobsKilled === "object") client.mobsKilled = data.mobsKilled;
         if (data.craftAttempts && typeof data.craftAttempts === "object") client.craftAttempts = data.craftAttempts;
+        if (data.skills && typeof data.skills === "object") client.skills = { ...client.skills, ...data.skills };
+        if (typeof data.spentSP === "number") client.spentSP = data.spentSP;
         client.mobsKilledDirty = true;
         client.addXP(0);
         return true;
@@ -94,6 +98,8 @@ export function saveAll() {
                     inventory: client.inventory,
                     mobsKilled: client.mobsKilled,
                     craftAttempts: client.craftAttempts,
+                    skills: client.skills,
+                    spentSP: client.spentSP,
                     savedAt: Date.now()
                 };
                 n++;
