@@ -581,6 +581,7 @@ export class PetalSlot {
                                 mob.x = clear.x;
                                 mob.y = clear.y;
                             }
+                            mob._AABB = mob.state.spatialHash.getAABB(mob);
                             mob.collideTerrain();
                             mob.lastGoodPosition = { x: mob.x, y: mob.y };
                         }
@@ -605,6 +606,7 @@ export class PetalSlot {
                                 mob.x = clear.x;
                                 mob.y = clear.y;
                             }
+                            mob._AABB = mob.state.spatialHash.getAABB(mob);
                             mob.collideTerrain();
                             mob.lastGoodPosition = { x: mob.x, y: mob.y };
                         }
@@ -2446,6 +2448,7 @@ export class Mob extends Entity {
                 this.x = clear.x;
                 this.y = clear.y;
             }
+            this._AABB = this.state.spatialHash.getAABB(this);
             this.collideTerrain();
             this.lastGoodPosition = { x: this.x, y: this.y };
         }
