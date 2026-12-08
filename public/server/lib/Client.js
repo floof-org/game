@@ -1,9 +1,9 @@
 import { Entity, Mob, Player } from "./Entity.js";
 import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUTER_PACKET_TYPES, SERVER_BOUND, ENTITY_TYPES, DEV_CHEAT_IDS, WEARABLES } from "../../lib/protocol.js";
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
-import { colors, xpForLevel } from "../../lib/util.js";
+import { applyArticle, colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
-import { createMazeRoom, createRoom, deleteRoom, joinRoom, listRooms, switchRoom } from "./rooms.js";
+import { broadcastRareSpawn, createMazeRoom, createRoom, deleteRoom, getMainRoom, joinRoom, listRooms, roomOfClient, switchRoom } from "./rooms.js";
 import { loadClient, saveAll, saveClient } from "./save.js";
 import initTerrain from "./initTerrain.js";
 
@@ -1704,6 +1704,8 @@ export default class Client {
                     const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
                     const mob = new Mob(this.state, pos);
                     mob.define(mobConfigs[index], rarity);
+                    if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
+                    broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
                     return;
                 }

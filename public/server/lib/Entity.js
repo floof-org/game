@@ -1899,6 +1899,7 @@ export class Mob extends Entity {
 
         this.config = mobConfigs[0];
         this.lastSeen = performance.now() + 10000;
+        this.spawnTime = performance.now();
 
         /** @type {{index:number,time:number}|null} */
         this.hatchable = null;
@@ -2254,10 +2255,25 @@ export class Mob extends Entity {
             return;
         }
 
-        if (this.state.mobsExpire && (this.head === null || this.head.health.isDead) && (this.lastSeen + (this.rarity >= 7 ? 3600000 : 300000)) < performance.now()) {
-            this.damagedBy = []
-            this.destroy();
-            return;
+        if (this.state.mobsExpire) {
+            const aliveMs = performance.now() - (this.spawnTime ?? this.lastSeen);
+            const noFight = this.head === null || this.head.health.isDead;
+            if (this.rarity >= 7) {
+                if (aliveMs > 7200000 && noFight) {
+                    this.damagedBy = []
+                    this.destroy();
+                    return;
+                }
+            } else if (this.health.ratio > 0.95) {
+                if (aliveMs > 45000 && noFight) {
+                    this.damagedBy = []
+                    this.destroy();
+                    return;
+                }
+            } else if (aliveMs > 120000) {
+                this.health.health = this.health.maxHealth;
+                this.spawnTime = performance.now();
+            }
         }
 
         if (this.healing > 0 && this.health.ratio > 0 && !this.dandelionCooldown) {
