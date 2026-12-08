@@ -1931,7 +1931,7 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                !message.startsWith("/") && this.state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor));
+                !message.startsWith("/") && listRooms().forEach(room => room.state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor)));
             } break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!this.state.useCraftingProtocol) {
@@ -2198,15 +2198,30 @@ export default class Client {
             writer.setUint8(0);
         }
 
-        writer.setUint8(this.state.alivePlayers.length);
-        for (const entity of this.state.alivePlayers) {
+        const leaderboard = [];
+        const leaderboardSeen = new Set();
+        for (const room of listRooms()) {
+            let displayRoom = room;
+            if (room.isHoleRoom && room.holeMob) {
+                displayRoom = listRooms().find(r => r.state === room.holeMob.state) ?? room;
+            }
+            const biomeName = displayRoom.name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+            for (const entity of room.state.alivePlayers) {
+                if (leaderboardSeen.has(entity.id)) continue;
+                leaderboardSeen.add(entity.id);
+                leaderboard.push({ entity, label: biomeName + " " + entity.username });
+            }
+        }
+
+        writer.setUint8(Math.min(255, leaderboard.length));
+        for (const { entity, label } of leaderboard.slice(0, 255)) {
             writer.setUint8(entity.team);
             writer.setUint8(entity.highestRarity);
             writer.setFloat32(entity.xp / 10000);
-            writer.setStringUTF8(entity.username);
+            writer.setStringUTF8(label);
         }
 
-        writer.setUint8(this.state.playerCount);
+        writer.setUint8(Math.min(255, leaderboard.length));
 
         writer.setUint16(this.level);
         writer.setFloat32(this.levelProgress);

@@ -32,6 +32,20 @@ function spawnPastWall(state, fromX, fromY, toX, toY, size) {
     }
     return false;
 }
+
+function findClearSpawn(state, fromX, fromY, size) {
+    for (let dist = size + 16; dist <= size + 512; dist += 32) {
+        for (let i = 0; i < 16; i++) {
+            const angle = i / 16 * Math.PI * 2;
+            const x = fromX + Math.cos(angle) * dist;
+            const y = fromY + Math.sin(angle) * dist;
+            if (!positionInWall(state, x, y, size) && !spawnPastWall(state, fromX, fromY, x, y, size)) {
+                return { x, y };
+            }
+        }
+    }
+    return null;
+}
 const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
@@ -562,8 +576,12 @@ export class PetalSlot {
                         mob.isSandstormSummon = true;
                         mob.summonLifetime = 22.5 * 45;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
-                            mob.x = this.player.x;
-                            mob.y = this.player.y;
+                            const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
+                            if (clear) {
+                                mob.x = clear.x;
+                                mob.y = clear.y;
+                            }
+                            mob.collideTerrain();
                             mob.lastGoodPosition = { x: mob.x, y: mob.y };
                         }
                         this.boundMobs[j].push(mob);
@@ -582,8 +600,12 @@ export class PetalSlot {
                         mob.health.health *= 6;
                         mob.size /= 1.5;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
-                            mob.x = this.player.x;
-                            mob.y = this.player.y;
+                            const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
+                            if (clear) {
+                                mob.x = clear.x;
+                                mob.y = clear.y;
+                            }
+                            mob.collideTerrain();
                             mob.lastGoodPosition = { x: mob.x, y: mob.y };
                         }
 
@@ -2416,6 +2438,17 @@ export class Mob extends Entity {
         }
 
         this.pushability = config.pushability
+
+        if (positionInWall(this.state, this.x, this.y, this.size)) {
+            const anchor = this.parent && this.parent !== this && typeof this.parent.x === "number" ? this.parent : this;
+            const clear = findClearSpawn(this.state, anchor.x, anchor.y, this.size);
+            if (clear) {
+                this.x = clear.x;
+                this.y = clear.y;
+            }
+            this.collideTerrain();
+            this.lastGoodPosition = { x: this.x, y: this.y };
+        }
     }
 
     update() {
