@@ -1610,7 +1610,6 @@ export class Player extends Entity {
             const mobKillers = {};
 
             const xpToGift = this.petalSlots.reduce((acc, slot) => slot.config === EMPTY_PETAL_CONFIG ? acc : acc + Math.pow(slot.rarity + 1, 3), 0);
-            this.client.addXP(-Math.random() * .1 * this.client.xp);
 
             topDamagers.forEach(damager => {
                 if (damager.type === ENTITY_TYPES.PLAYER) {
@@ -2656,26 +2655,28 @@ export class Mob extends Entity {
                         client.recordMobKill(this.index, this.rarity);
                     }
 
-                    const output = [];
-                    for (const drop of mobConfigs[this.index].drops) {
-                        if (Math.random() > drop.chance) {
-                            continue;
+                    if (damager.damage / this.health.maxHealth >= (this.rarity >= 7 ? 0.03 : 0.12)) {
+                        const output = [];
+                        for (const drop of mobConfigs[this.index].drops) {
+                            if (Math.random() > drop.chance) {
+                                continue;
+                            }
+
+                            const rarity = getDropRarity(this.rarity, drop.dropConstant ?? 25);
+                            if (rarity < 0 || rarity < drop.minRarity) {
+                                continue;
+                            }
+
+                            const amount = this.rarity === 8 ? 10 : 1;
+                            for (let a = 0; a < amount; a++) {
+                                output.push(new Drop(this.state, this, client, drop.index, rarity));
+                            }
                         }
 
-                        const rarity = getDropRarity(this.rarity, drop.dropConstant ?? 25);
-                        if (rarity < 0 || rarity < drop.minRarity) {
-                            continue;
+                        for (let i = 0; i < output.length; i++) {
+                            output[i].x += Math.cos(i / output.length * Math.PI * 2) * 30;
+                            output[i].y += Math.sin(i / output.length * Math.PI * 2) * 30;
                         }
-
-                        const amount = this.rarity === 8 ? 10 : 1;
-                        for (let a = 0; a < amount; a++) {
-                            output.push(new Drop(this.state, this, client, drop.index, rarity));
-                        }
-                    }
-
-                    for (let i = 0; i < output.length; i++) {
-                        output[i].x += Math.cos(i / output.length * Math.PI * 2) * 30;
-                        output[i].y += Math.sin(i / output.length * Math.PI * 2) * 30;
                     }
                 }
 
