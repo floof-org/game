@@ -258,7 +258,7 @@ export const options = {
     rigidInterpolation: false,
     mouseMovement: false,
     hideEntityUI: false,
-    useTileBackground: false,
+    disableTiledBackground: false,
     fancyGraphics: false,
     showHitboxes: false,
     showDamageNumbers: true,

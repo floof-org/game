@@ -377,6 +377,169 @@
                 outline: none;
             }
 
+            #menus .menu.settings {
+                width: 334px;
+                height: 292px;
+                padding: 0;
+                border: 6px solid #8a8a8a;
+                border-radius: 4px;
+                background-color: #8a8a8a;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                font-size: 14px;
+            }
+
+            #menus .menu.settings h2,
+            #menus .menu.settings .tab,
+            #menus .menu.settings label {
+                color: #ffffff;
+                text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000;
+            }
+
+            #menus .menu.settings .settings-header {
+                position: relative;
+                flex: none;
+                height: 38px;
+                background-color: #aaaaaa;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #menus .menu.settings h2 {
+                margin: 0;
+                font-size: 20px;
+            }
+
+            #menus .menu.settings .settings-close {
+                position: absolute;
+                top: 7px;
+                right: 6px;
+                width: 22px;
+                height: 22px;
+                box-sizing: border-box;
+                border: 3px solid #974545;
+                border-radius: 4px;
+                background-color: #bb5555;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #menus .menu.settings .settings-close svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            #menus .menu.settings .settings-close:hover {
+                filter: brightness(1.1);
+            }
+
+            #menus .menu.settings .settings-close:active {
+                filter: brightness(0.9);
+            }
+
+            #menus .menu.settings .settings-tabs {
+                flex: none;
+                display: flex;
+                gap: 5px;
+                padding: 7px 13px 5px;
+                background-color: #8a8a8a;
+            }
+
+            #menus .menu.settings .tab {
+                flex: 1;
+                text-align: center;
+                padding: 2px 0;
+                box-sizing: border-box;
+                border: 3px solid #707070;
+                border-radius: 8px;
+                background-color: #7c7c7c;
+                cursor: pointer;
+            }
+
+            #menus .menu.settings .tab:hover {
+                filter: brightness(1.12);
+            }
+
+            #menus .menu.settings .tab.active {
+                background-color: #6e6e6e;
+                border-color: #646464;
+            }
+
+            #menus .menu.settings .settings-body {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                padding: 14px 8px 0 27px;
+                background-color: #aaaaaa;
+            }
+
+            #menus .menu.settings .tab-page {
+                display: none;
+            }
+
+            #menus .menu.settings .tab-page.active {
+                display: block;
+            }
+
+            #menus .menu.settings .setting-row {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                margin: 0 0 12px;
+            }
+
+            #menus .menu.settings label {
+                display: block;
+                margin: 0;
+                cursor: pointer;
+            }
+
+            #menus .menu.settings input[type="checkbox"] {
+                -webkit-appearance: none;
+                appearance: none;
+                flex: none;
+                width: 20px;
+                height: 20px;
+                margin: 0;
+                box-sizing: border-box;
+                border: 3px solid #333333;
+                border-radius: 2px;
+                background-color: #666666;
+                cursor: pointer;
+            }
+
+            #menus .menu.settings input[type="checkbox"]:checked {
+                background-color: #dddddd;
+            }
+
+            #menus .menu.settings input[type="checkbox"]:hover {
+                filter: brightness(0.93);
+            }
+
+            #menus .menu.settings input[type="number"] {
+                width: 56px;
+                padding: 2px 4px;
+                box-sizing: border-box;
+                border: 3px solid #333333;
+                border-radius: 3px;
+                background-color: #dddddd;
+                color: #333333;
+                font-size: 13px;
+                outline: none;
+            }
+
+            #menus .menu.settings a {
+                color: #ffffff;
+            }
+
+            #menuContainer:has(.menu.settings.active) #closeButton {
+                top: -100px;
+            }
+
             #closeButton.inactive {
                 position: fixed;
                 top: -100px;
@@ -469,47 +632,89 @@
             </div>
 
             <div id="menus">
-                <div class="menu" id="optionsMenu" style="height: 460px">
-                    <h2>Options:</h2>
+                <div class="menu settings" id="optionsMenu">
+                    <div class="settings-header">
+                        <h2>Settings</h2>
+                        <div class="settings-close" id="settingsClose" role="button" aria-label="Close settings">
+                            <svg viewBox="0 0 14 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+                                <path d="M2 2 L12 12 M12 2 L2 12" />
+                            </svg>
+                        </div>
+                    </div>
 
-                    <label for="show-debug">Show Debug Info:</label>
-                    <input type="checkbox" id="show-debug" name="show-debug" value="show-debug" /><br />
+                    <div class="settings-tabs">
+                        <div class="tab active" data-tab="game" role="button">Game</div>
+                        <div class="tab" data-tab="graphics" role="button">Graphics</div>
+                        <div class="tab" data-tab="controls" role="button">Controls</div>
+                        <div class="tab" data-tab="credits" role="button">Credits</div>
+                    </div>
 
-                    <label for="hide-grid">Hide Grid:</label>
-                    <input type="checkbox" id="hide-grid" name="hide-grid" value="hide-grid" /><br />
+                    <div class="settings-body">
+                        <div class="tab-page active" data-page="game">
+                            <div class="setting-row">
+                                <input type="checkbox" id="show-damage-numbers" name="show-damage-numbers" value="show-damage-numbers" checked />
+                                <label for="show-damage-numbers">Show damage numbers</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="hide-entity-ui" name="hide-entity-ui" value="hide-entity-ui" />
+                                <label for="hide-entity-ui">Hide entity UI</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="show-debug" name="show-debug" value="show-debug" />
+                                <label for="show-debug">Show debug info</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="show-hitboxes" name="show-hitboxes" value="show-hitboxes" />
+                                <label for="show-hitboxes">Show hitboxes</label>
+                            </div>
+                        </div>
 
-                    <label for="rigid-interpolation">Rigid Interpolation:</label>
-                    <input type="checkbox" id="rigid-interpolation" name="rigid-interpolation" value="rigid-interpolation" /><br />
+                        <div class="tab-page" data-page="graphics">
+                            <div class="setting-row">
+                                <input type="checkbox" id="extra-graphics" name="extra-graphics" value="extra-graphics" />
+                                <label for="extra-graphics">Fancy graphics</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="disable-gradients" name="disable-gradients" value="disable-gradients" />
+                                <label for="disable-gradients">Disable gradients</label>
+                            </div>
+                            <div class="setting-row">
+                                <label for="minimum-gradient-rarity">Minimum gradient rarity</label>
+                                <input type="number" id="minimum-gradient-rarity" name="minimum-gradient-rarity" min="0" step="1" value="0" />
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="hide-grid" name="hide-grid" value="hide-grid" />
+                                <label for="hide-grid">Hide grid</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="disable-tiled-background" name="disable-tiled-background" value="disable-tiled-background" />
+                                <label for="disable-tiled-background">Disable tiled background</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="rigid-interpolation" name="rigid-interpolation" value="rigid-interpolation" />
+                                <label for="rigid-interpolation">Rigid interpolation</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="cache-mob-assets" name="cache-mob-assets" value="cache-mob-assets" />
+                                <label for="cache-mob-assets">Cache mob assets</label>
+                            </div>
+                            <div class="setting-row">
+                                <input type="checkbox" id="cache-petal-assets" name="cache-petal-assets" value="cache-petal-assets" />
+                                <label for="cache-petal-assets">Cache petal assets</label>
+                            </div>
+                        </div>
 
-                    <label for="mouse-movement">Mouse Movement:</label>
-                    <input type="checkbox" id="mouse-movement" name="mouse-movement" value="mouse-movement" /><br />
+                        <div class="tab-page" data-page="controls">
+                            <div class="setting-row">
+                                <input type="checkbox" id="mouse-movement" name="mouse-movement" value="mouse-movement" />
+                                <label for="mouse-movement">Mouse movement</label>
+                            </div>
+                        </div>
 
-                    <label for="hide-entity-ui">Hide Entity UI:</label>
-                    <input type="checkbox" id="hide-entity-ui" name="hide-entity-ui" value="hide-entity-ui" /><br />
-
-                    <label for="disable-tiled-background">Disable Tiled Background:</label>
-                    <input type="checkbox" id="disable-tiled-background" name="disable-tiled-background" value="disable-tiled-background" /><br />
-
-                    <label for="extra-graphics">Fancy Graphics:</label>
-                    <input type="checkbox" id="extra-graphics" name="extra-graphics" value="extra-graphics" /><br />
-
-                    <label for="disable-gradients">Disable Gradients:</label>
-                    <input type="checkbox" id="disable-gradients" name="disable-gradients" value="disable-gradients" /><br />
-
-                    <label for="minimum-gradient-rarity">Minimum Gradient Rarity:</label>
-                    <input type="number" id="minimum-gradient-rarity" name="minimum-gradient-rarity" min="0" step="1" value="0" /><br />
-
-                    <label for="show-hitboxes">Show Hitboxes:</label>
-                    <input type="checkbox" id="show-hitboxes" name="show-hitboxes" value="show-hitboxes" /><br />
-
-                    <label for="show-damage-numbers">Show Damage Numbers:</label>
-                    <input type="checkbox" id="show-damage-numbers" name="show-damage-numbers" value="show-damage-numbers" checked /><br />
-
-                    <label for="cache-mob-assets">Cache Mob Assets:</label>
-                    <input type="checkbox" id="cache-mob-assets" name="cache-mob-assets" value="cache-mob-assets" /><br />
-
-                    <label for="cache-petal-assets">Cache Petal Assets:</label>
-                    <input type="checkbox" id="cache-petal-assets" name="cache-petal-assets" value="cache-petal-assets" /><br />
+                        <div class="tab-page" data-page="credits">
+                            <a href="https://discord.gg/floof-1068705909607501914" target="_blank" rel="noopener">Discord</a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="menu" id="accountMenu" style="height: 38vmin">
