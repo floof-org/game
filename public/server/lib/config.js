@@ -119,7 +119,7 @@ export const petalConfigs = [
     new PetalConfig("Peas", 22.5 * 1.5, 5, 15)
         .setSize(1.15)
         .setDescription("A pod of peas. They'll explode if you're not careful."),
-    new PetalConfig("Stick", 22.5 * 4, 0, 0)
+    new PetalConfig("Stick", 22.5 * 4, 100000, 0)
         .setSize(1.25)
         .setHuddles(1)
         .setMulti(4, false)
@@ -200,7 +200,7 @@ export const petalConfigs = [
         .setHuddles(1)
         .setPhases(1)
         .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 22)
+    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 5)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
     new PetalConfig("Dandelion", 22.5 * 1, 8, 8)
