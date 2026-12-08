@@ -275,7 +275,7 @@ export function xpForLevel(level) {
     return Math.round(total);
 }
 export function totalSPForLevel(level) {
-    return level + 10 * Math.floor(level / 10);
+    return Math.round((level + 10 * Math.floor(level / 10)) * 1.5);
 }
 
 export const options = {
