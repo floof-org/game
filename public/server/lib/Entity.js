@@ -533,6 +533,7 @@ export class PetalSlot {
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
                         mob.health.maxHealth *= 6;
                         mob.health.health *= 6;
+                        mob.size /= 1.5;
 
                         this.boundMobs[j].push(mob);
                         petal.health.health = 0;
@@ -877,6 +878,10 @@ export class Entity {
             other.collisionIDs.add(this.id);
 
             if (this.parent.team === other.parent.team && (this.type === ENTITY_TYPES.PETAL || other.type === ENTITY_TYPES.PETAL || (this.type === ENTITY_TYPES.PLAYER && other.type === ENTITY_TYPES.MOB) || (other.type === ENTITY_TYPES.PLAYER && this.type === ENTITY_TYPES.MOB))) {
+                return;
+            }
+
+            if (this.type === ENTITY_TYPES.MOB && other.type === ENTITY_TYPES.MOB && this.friendly && other.friendly) {
                 return;
             }
 

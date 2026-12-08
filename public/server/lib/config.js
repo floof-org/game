@@ -41,7 +41,7 @@ export const petalConfigs = [
         .setDescription("It comes and it goes."),
     new PetalConfig("Bone", 22.5 * 2.5, 10, 14)
         .setSize(1.6)
-        .setArmor(10)
+        .setArmor(10/3)
         .setDescription("A petal that reduces incoming damage."),
     new PetalConfig("Dirt", 22.5 * 1.5, 8, 8)
         .setSize(1.3)
