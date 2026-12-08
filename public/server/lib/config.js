@@ -41,7 +41,7 @@ export const petalConfigs = [
         .setDescription("It comes and it goes."),
     new PetalConfig("Bone", 22.5 * 2.5, 10, 14)
         .setSize(1.6)
-        .setArmor(10/3)
+        .setArmor(10)
         .setDescription("A petal that reduces incoming damage."),
     new PetalConfig("Dirt", 22.5 * 1.5, 8, 8)
         .setSize(1.3)
@@ -85,7 +85,8 @@ export const petalConfigs = [
         .setDescription("It makes you sneeze. Don't drop it!"),
     new PetalConfig("Honey", 22.5 * 2, 50, 0)
         .setSize(1.1)
-        .setDescription("It's sticky and will slow your enemies down."),
+        .setLaunchable(1, 225)
+        .setDescription("Sweet! Mobs can't resist it and will wander over for a taste."),
     new PetalConfig("Iris", 22.5 * 4, 5, 5)
         .setSize(.8)
         .setPoison(70 / 3, 3)
@@ -122,7 +123,6 @@ export const petalConfigs = [
     new PetalConfig("Stick", 22.5 * 4, 100000000000, 0)
         .setSize(1.25)
         .setHuddles(1)
-        .setMulti(4, false)
         .setDescription("A bundle of sticks... I wonder what'll happen if you spin them around in the desert..."),
     new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
         .setPoison(15, 40 / 15)

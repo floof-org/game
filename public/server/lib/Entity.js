@@ -128,7 +128,7 @@ export class PetalSlot {
     define(configType, rarityID = 0) {
         this.config = configType;
         const duplicatorLevel = this.player?.client?.skills?.duplicator ?? 0;
-        this.amount = this.config.tiers[rarityID].count + (this.config.tiers[rarityID].count >= 2 ? duplicatorLevel : 0) + (this.index < duplicatorLevel - 2 && this.index <= 2 ? 1 : 0);
+        this.amount = this.config.tiers[rarityID].count + (this.config.tiers[rarityID].count >= 2 ? duplicatorLevel : 0) + (this.config.name === "Stick" ? (this.index <= 2 && duplicatorLevel >= 3 ? 1 : 0) : (this.index < duplicatorLevel - 2 && this.index <= 2 ? 1 : 0));
         this.clumps = this.config.tiers[rarityID].clumps && this.amount > 1;
         this.petals = new Array(this.amount).fill(null);
         this.cooldowns = new Array(this.amount).fill(0);
@@ -446,7 +446,7 @@ export class PetalSlot {
                             if ((entity.type !== ENTITY_TYPES.MOB && entity.type !== ENTITY_TYPES.PLAYER) || entity.team === this.player.team || entity.health.isDead || entity.health.invulnerable || entity === this.player) {
                                 return;
                             }
-                            const hitCooldown = this.config.tiers[this.rarity].hitCooldown;
+                            const hitCooldown = this.config.tiers[this.rarity].hitCooldown ? this.config.tiers[this.rarity].hitCooldown * (this.player?.client?.useTimeMult ?? 1) : undefined;
                             if (hitCooldown && petal.hitCooldowns) {
                                 const lastHit = petal.hitCooldowns.get(entity.id);
                                 if (lastHit !== undefined && Date.now() - lastHit < hitCooldown) {
@@ -521,7 +521,27 @@ export class PetalSlot {
                     petal.facing += .15;
                 }
 
-                if (this.config.tiers[this.rarity].spawnable) {
+                if (this.config.name === "Stick") {
+                    this.stickTimer = (this.stickTimer ?? 0) + 1;
+                    this.boundMobs[j] = this.boundMobs[j].filter(mob => mob && !mob.health.isDead);
+                    const sandstormCap = 4 + (this.player?.client?.skills?.duplicator ?? 0);
+
+                    if (this.stickTimer >= 22.5 * 1.5 && this.boundMobs[j].length < sandstormCap) {
+                        this.stickTimer = 0;
+                        const mob = new Mob(this.state, petal);
+                        mob.parent = this.player;
+                        mob.team = this.player.team;
+                        mob.friendly = true;
+                        this.state.livingMobCount--;
+                        mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
+                        mob.health.maxHealth *= 6;
+                        mob.health.health *= 6;
+                        mob.size /= 1.5;
+                        mob.isSandstormSummon = true;
+                        mob.summonLifetime = 22.5 * 45;
+                        this.boundMobs[j].push(mob);
+                    }
+                } else if (this.config.tiers[this.rarity].spawnable) {
                     petal.range--;
 
                     if (petal.range <= 0) {
@@ -942,7 +962,7 @@ export class Entity {
                         otherDamageDone += other.damage * other.extraDamage.multiplier;
                     }
 
-                    const thisHitCooldown = this.config?.tiers?.[this.rarity]?.hitCooldown;
+                    const thisHitCooldown = this.config?.tiers?.[this.rarity]?.hitCooldown ? this.config.tiers[this.rarity].hitCooldown * (this.parent?.client?.useTimeMult ?? 1) : undefined;
                     if (thisHitCooldown && thisDamageDone > 0) {
                         if (!this.hitCooldowns) this.hitCooldowns = new Map();
                         const lastHit = this.hitCooldowns.get(other.id);
@@ -956,7 +976,7 @@ export class Entity {
                         }
                     }
 
-                    const otherHitCooldown = other.config?.tiers?.[other.rarity]?.hitCooldown;
+                    const otherHitCooldown = other.config?.tiers?.[other.rarity]?.hitCooldown ? other.config.tiers[other.rarity].hitCooldown * (other.parent?.client?.useTimeMult ?? 1) : undefined;
                     if (otherHitCooldown && otherDamageDone > 0) {
                         if (!other.hitCooldowns) other.hitCooldowns = new Map();
                         const lastHit = other.hitCooldowns.get(this.id);
@@ -2433,7 +2453,21 @@ export class Mob extends Entity {
             this.tick--;
             if (this.tick2) this.tick2--;
 
-            if (this.target?.health.ratio > 0) {
+            if (this.isSandstormSummon) {
+                if (--this.summonLifetime <= 0) {
+                    this.destroy();
+                    return;
+                }
+
+                if (quickDiff(this, this.parent) > Math.pow(8 * 96, 2)) {
+                    this.movementAngle = Math.atan2(this.parent.y - this.y, this.parent.x - this.x);
+                } else if (this.tick <= 0) {
+                    this.tick = 22.5 * 2;
+                    this.movementAngle = Math.random() * Math.PI * 2;
+                }
+
+                this.moveStrength = this.speed;
+            } else if (this.target?.health.ratio > 0) {
                 if (this.poopable !== null) {
                     this.poopable.ticker++;
 
@@ -2709,11 +2743,38 @@ export class Mob extends Entity {
         this.collideTerrain();
 
         this.targetTick--;
-        if (this.aggressive) {
-            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead) {
-                this.targetTick = 25 + Math.random() * 100 | 0;
-                this.target = this.findTarget(this.size * 12 + 50);
+        if (!this.friendly && !this.head && (this.targetTick <= 0 || this.target === null || this.target.health.isDead)) {
+            this.targetTick = 25 + Math.random() * 100 | 0;
+            const aggroRadius = this.size * 12 + 50;
+            let lure = null;
+            let lureDist = Infinity;
+            this.state.spatialHash.retrieve({
+                _AABB: { x1: this.x - aggroRadius * 6, y1: this.y - aggroRadius * 6, x2: this.x + aggroRadius * 6, y2: this.y + aggroRadius * 6 }
+            }).forEach(entity => {
+                if (entity.type !== ENTITY_TYPES.PETAL || entity.health.isDead || entity.parent.team === this.team) {
+                    return;
+                }
+                const isHoney = entity.config?.name === "Honey";
+                const isBulb = entity.config?.name === "Lightbulb";
+                if (!isHoney && !(isBulb && (this.aggressive || this.neutral))) {
+                    return;
+                }
+                const attractRadius = (entity.rarity + 1) * (2 / 3) * aggroRadius;
+                const d = Math.hypot(entity.x - this.x, entity.y - this.y);
+                if (d <= attractRadius && d < lureDist) {
+                    lureDist = d;
+                    lure = isHoney ? entity : entity.parent;
+                }
+            });
+            if (lure) {
+                this.target = lure;
+            } else if (this.aggressive) {
+                this.target = this.findTarget(aggroRadius);
+            } else if (this.target?.type === ENTITY_TYPES.PETAL) {
+                this.target = null;
             }
+        }
+        if (this.aggressive) {
 
             if (this.target?.health.ratio > 0) {
                 if (this.config.tiers[this.rarity].lightning) {
