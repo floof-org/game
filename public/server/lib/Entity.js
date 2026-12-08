@@ -431,6 +431,33 @@ export class PetalSlot {
                         gy = this.player.y + Math.sin(ang) * orbit;
                     }
 
+                    const attraction = this.player.petalAttraction ?? 10;
+                    if (attraction > 0 && !this.config.launchable && this.config.shootsOut === -1 && !this.config.splits && !this.config.wearable && !this.config.huddles && this.config.tiers[this.rarity].damage > 0) {
+                        let nearest = null;
+                        let nearestDist = Infinity;
+                        this.state.spatialHash.retrieve({
+                            _AABB: {
+                                x1: gx - attraction,
+                                y1: gy - attraction,
+                                x2: gx + attraction,
+                                y2: gy + attraction
+                            }
+                        }).forEach(entity => {
+                            if ((entity.type !== ENTITY_TYPES.MOB && entity.type !== ENTITY_TYPES.PLAYER) || entity.team === this.player.team || entity.health.isDead || entity.health.invulnerable || entity === this.player) {
+                                return;
+                            }
+                            const d = Math.hypot(entity.x - gx, entity.y - gy) - entity.size;
+                            if (d <= attraction && d < nearestDist) {
+                                nearestDist = d;
+                                nearest = entity;
+                            }
+                        });
+                        if (nearest) {
+                            gx = nearest.x;
+                            gy = nearest.y;
+                        }
+                    }
+
                     const dx = gx - petal.x;
                     const dy = gy - petal.y;
                     petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
@@ -1610,6 +1637,7 @@ export class Player extends Entity {
         this.extraPickupRange = 0;
 
         const ratio = (1 + this.attack * .5 - this.defend * .4) * (1 + range * this.attack);
+        this.petalAttraction = 10 + this.petalSlots.reduce((acc, slot) => acc + (slot.config.tiers[slot.rarity].attraction ?? 0), 0);
         this.petalSlots.forEach(slot => {
             i = slot.update(nSpots, i, ratio);
 
@@ -2682,7 +2710,7 @@ export class Mob extends Entity {
             if (damager.clientID > 0) {
                 const client = this.state.clients.get(damager.clientID);
 
-                if (client) {
+                if (client && damager.damage / this.health.maxHealth >= (this.rarity >= 7 ? 0.03 : 0.12)) {
                     const xpOverride = MOB_XP[mobConfigs[this.index].name];
                     client.addXP(xpOverride ? xpOverride[this.rarity] : Math.max(1, Math.round(mobConfigs[this.index].tiers[0].health / 150)) * FLORR_MOB_XP[this.rarity]);
 
@@ -2690,7 +2718,7 @@ export class Mob extends Entity {
                         client.recordMobKill(this.index, this.rarity);
                     }
 
-                    if (damager.damage / this.health.maxHealth >= (this.rarity >= 7 ? 0.03 : 0.12)) {
+                    {
                         const output = [];
                         for (const drop of mobConfigs[this.index].drops) {
                             if (Math.random() > drop.chance) {
