@@ -123,6 +123,7 @@ export const petalConfigs = [
     new PetalConfig("Stick", 22.5 * 4, 100000000000, 0)
         .setSize(1.25)
         .setHuddles(1)
+        .setPhases(1)
         .setDescription("A bundle of sticks... I wonder what'll happen if you spin them around in the desert..."),
     new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
         .setPoison(15, 40 / 15)
