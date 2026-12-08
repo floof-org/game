@@ -899,37 +899,56 @@ export class Entity {
                         otherDamageDone += other.damage * other.extraDamage.multiplier;
                     }
 
-                    if (this.absorbStacks.size > 0) {
-                        let done = false;
+                    const petalHits = (this.type === ENTITY_TYPES.PETAL || other.type === ENTITY_TYPES.PETAL) ? 10 : 1;
+                    let thisDealtTotal = 0,
+                        otherDealtTotal = 0;
 
-                        this.absorbStacks.forEach(stack => {
-                            if (!done && stack.addStack(otherDamageDone)) {
-                                done = true;
+                    for (let hit = 0; hit < petalHits; hit++) {
+                        const thisHit = this.type === ENTITY_TYPES.PETAL ? thisDamageDone * this.health.ratio : thisDamageDone;
+                        const otherHit = other.type === ENTITY_TYPES.PETAL ? otherDamageDone * other.health.ratio : otherDamageDone;
+
+                        thisDealtTotal += thisHit;
+                        otherDealtTotal += otherHit;
+
+                        if (this.absorbStacks.size > 0) {
+                            let done = false;
+
+                            this.absorbStacks.forEach(stack => {
+                                if (!done && stack.addStack(otherHit)) {
+                                    done = true;
+                                }
+                            });
+
+                            if (!done) {
+                                this.health.damage(otherHit);
                             }
-                        });
-
-                        if (!done) {
-                            this.health.damage(otherDamageDone);
+                        } else {
+                            this.health.damage(otherHit);
                         }
-                    } else {
-                        this.health.damage(otherDamageDone);
+
+                        if (other.absorbStacks.size > 0) {
+                            let done = false;
+
+                            other.absorbStacks.forEach(stack => {
+                                if (!done && stack.addStack(thisHit)) {
+                                    done = true;
+                                }
+                            });
+
+                            if (!done) {
+                                other.health.damage(thisHit);
+                            }
+                        } else {
+                            other.health.damage(thisHit);
+                        }
+
+                        if (this.health.isDead || other.health.isDead) {
+                            break;
+                        }
                     }
 
-                    if (other.absorbStacks.size > 0) {
-                        let done = false;
-
-                        other.absorbStacks.forEach(stack => {
-                            if (!done && stack.addStack(thisDamageDone)) {
-                                done = true;
-                            }
-                        });
-
-                        if (!done) {
-                            other.health.damage(thisDamageDone);
-                        }
-                    } else {
-                        other.health.damage(thisDamageDone);
-                    }
+                    thisDamageDone = thisDealtTotal;
+                    otherDamageDone = otherDealtTotal;
 
                     if (this.config?.name === "Starfish" && this.type === ENTITY_TYPES.MOB && other.config?.name === "Dandelion") {
                         this.dandelionCooldown = 1 + (0.5 * other.rarity)
@@ -1070,12 +1089,14 @@ export class Entity {
                 const strength = combinedSize - Math.sqrt(distSqr);
                 const mySizeRatio = this.size / combinedSize;
                 const otherSizeRatio = other.size / combinedSize;
+                const thisKnockback = (this.type === ENTITY_TYPES.PLAYER && other.type === ENTITY_TYPES.MOB) ? 2 : (this.type === ENTITY_TYPES.MOB && (other.type === ENTITY_TYPES.PLAYER || other.type === ENTITY_TYPES.PETAL)) ? 0.5 : 1;
+                const otherKnockback = (other.type === ENTITY_TYPES.PLAYER && this.type === ENTITY_TYPES.MOB) ? 2 : (other.type === ENTITY_TYPES.MOB && (this.type === ENTITY_TYPES.PLAYER || this.type === ENTITY_TYPES.PETAL)) ? 0.5 : 1;
             
-                this.velocity.x += Math.cos(angle) * strength * this.pushability * other.density * otherSizeRatio;
-                this.velocity.y += Math.sin(angle) * strength * this.pushability * other.density * otherSizeRatio;
+                this.velocity.x += Math.cos(angle) * strength * this.pushability * other.density * otherSizeRatio * thisKnockback;
+                this.velocity.y += Math.sin(angle) * strength * this.pushability * other.density * otherSizeRatio * thisKnockback;
             
-                other.velocity.x -= Math.cos(angle) * strength * other.pushability * this.density * mySizeRatio;
-                other.velocity.y -= Math.sin(angle) * strength * other.pushability * this.density * mySizeRatio;
+                other.velocity.x -= Math.cos(angle) * strength * other.pushability * this.density * mySizeRatio * otherKnockback;
+                other.velocity.y -= Math.sin(angle) * strength * other.pushability * this.density * mySizeRatio * otherKnockback;
             }
         });
     }
@@ -2016,13 +2037,22 @@ export class Mob extends Entity {
             const spawns = structuredClone(tier.antHoleSpawns);
 
             const sp = s => {
-                const a = Math.random() * Math.PI * 2;
                 const d = this.size + s + 1;
+                let pos = null;
 
-                return {
-                    x: this.x + Math.cos(a) * d,
-                    y: this.y + Math.sin(a) * d
-                };
+                for (let i = 0; i < 12; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    pos = {
+                        x: this.x + Math.cos(a) * d,
+                        y: this.y + Math.sin(a) * d
+                    };
+
+                    if (this.state.clearOfPlayers(pos.x, pos.y, s)) {
+                        break;
+                    }
+                }
+
+                return pos;
             }
 
             for (let i = 0; i < spawns.length; i++) {
@@ -2649,7 +2679,8 @@ export class Mob extends Entity {
                 const client = this.state.clients.get(damager.clientID);
 
                 if (client) {
-                    client.addXP(Math.max(1, Math.round(mobConfigs[this.index].tiers[0].health / 150)) * FLORR_MOB_XP[this.rarity]);
+                    const xpOverride = MOB_XP[mobConfigs[this.index].name];
+                    client.addXP(xpOverride ? xpOverride[this.rarity] : Math.max(1, Math.round(mobConfigs[this.index].tiers[0].health / 150)) * FLORR_MOB_XP[this.rarity]);
 
                     if (!this.friendly) {
                         client.recordMobKill(this.index, this.rarity);
