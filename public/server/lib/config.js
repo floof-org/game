@@ -195,7 +195,7 @@ export const petalConfigs = [
     new PetalConfig("Jelly", 22.5 * 10, 10, 10)
         .setDensity(20)
         .setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
-    new PetalConfig("Yggdrasil", 22.5 * 5, 1000000000, 0)
+    new PetalConfig("Yggdrasil", 22.5 * 25, 1000000000, 0)
         .setDeathDefying(1, 2.5)
         .setHuddles(1)
         .setPhases(1)
@@ -353,6 +353,7 @@ petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Lentil")].tiers.forEach((tier, i) => tier.attraction = 8 * (i + 1));
 petalConfigs[petalIDOf("Glass")].tiers.forEach(tier => tier.hitCooldown = 1000);
+petalConfigs[petalIDOf("Yggdrasil")].tiers.forEach(tier => tier.deathDefying.duration = 1);
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 60, 10, 25, 2.5)
