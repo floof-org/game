@@ -95,6 +95,7 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         }
     }
     const webhookUrl = (typeof Bun !== "undefined" && Bun.env && Bun.env.DISCORD_WEBHOOK_URL) || "";
+    if (!webhookUrl) { console.log("[webhook] DISCORD_WEBHOOK_URL not set, skipping Discord ping for: " + msg); }
     if (webhookUrl) {
         try {
             const color = parseInt(tier.color.replace("#", ""), 16);
@@ -108,10 +109,10 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
             if (file) {
                 const form = new FormData();
                 form.append("file", file, imageName);
-                form.append("payload_json", JSON.stringify({ embeds: [{ title: msg, color, image: { url: "attachment://" + imageName } }] }));
-                fetch(webhookUrl, { method: "POST", body: form, signal: AbortSignal.timeout(8000) }).catch(() => {});
+                form.append("payload_json", JSON.stringify({ embeds: [{ title: msg, color, thumbnail: { url: "attachment://" + imageName } }] }));
+                fetch(webhookUrl, { method: "POST", body: form, signal: AbortSignal.timeout(8000) }).then(r => console.log("[webhook] Discord POST (with image): " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
             } else {
-                fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }).catch(() => {});
+                fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }).then(r => console.log("[webhook] Discord POST: " + r.status)).catch(e => console.log("[webhook] Discord POST failed: " + (e && e.message)));
             }
         } catch {}
     }
