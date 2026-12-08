@@ -352,6 +352,7 @@ petalConfigs[petalIDOf("Web")].setShootOut(petalIDOf("web.player.launched"));
 petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Lentil")].tiers.forEach((tier, i) => tier.attraction = 8 * (i + 1));
+petalConfigs[petalIDOf("Glass")].tiers.forEach(tier => tier.hitCooldown = 1000);
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 60, 10, 25, 2.5)
@@ -386,7 +387,7 @@ export const mobConfigs = [
     new MobConfig("Beetle", 100, 30, 30, 3)
         .setAggressive(1)
         .addDrop(petalIDOf("Beetle Egg"), 1, 0, 25)
-        .addDrop(petalIDOf("Lentil"), 1, 0, 15),
+        .addDrop(petalIDOf("Lentil"), 1, 0, 10),
     new MobConfig("Leafbug", 50, 30, 30, 2.5)
         .setNeutral(1)
         .setDamageReduction(.13)

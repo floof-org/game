@@ -446,6 +446,13 @@ export class PetalSlot {
                             if ((entity.type !== ENTITY_TYPES.MOB && entity.type !== ENTITY_TYPES.PLAYER) || entity.team === this.player.team || entity.health.isDead || entity.health.invulnerable || entity === this.player) {
                                 return;
                             }
+                            const hitCooldown = this.config.tiers[this.rarity].hitCooldown;
+                            if (hitCooldown && petal.hitCooldowns) {
+                                const lastHit = petal.hitCooldowns.get(entity.id);
+                                if (lastHit !== undefined && Date.now() - lastHit < hitCooldown) {
+                                    return;
+                                }
+                            }
                             const d = Math.hypot(entity.x - gx, entity.y - gy) - entity.size;
                             if (d <= attraction && d < nearestDist) {
                                 nearestDist = d;
@@ -928,6 +935,34 @@ export class Entity {
 
                     if (other.extraDamage) if (this.health.ratio > other.extraDamage.minHp && this.health.ratio < other.extraDamage.maxHp) {
                         otherDamageDone += other.damage * other.extraDamage.multiplier;
+                    }
+
+                    const thisHitCooldown = this.config?.tiers?.[this.rarity]?.hitCooldown;
+                    if (thisHitCooldown && thisDamageDone > 0) {
+                        if (!this.hitCooldowns) this.hitCooldowns = new Map();
+                        const lastHit = this.hitCooldowns.get(other.id);
+                        if (lastHit !== undefined && Date.now() - lastHit < thisHitCooldown) {
+                            thisDamageDone = 0;
+                        } else {
+                            this.hitCooldowns.set(other.id, Date.now());
+                            if (this.hitCooldowns.size > 128) {
+                                for (const [id, time] of this.hitCooldowns) if (Date.now() - time >= thisHitCooldown) this.hitCooldowns.delete(id);
+                            }
+                        }
+                    }
+
+                    const otherHitCooldown = other.config?.tiers?.[other.rarity]?.hitCooldown;
+                    if (otherHitCooldown && otherDamageDone > 0) {
+                        if (!other.hitCooldowns) other.hitCooldowns = new Map();
+                        const lastHit = other.hitCooldowns.get(this.id);
+                        if (lastHit !== undefined && Date.now() - lastHit < otherHitCooldown) {
+                            otherDamageDone = 0;
+                        } else {
+                            other.hitCooldowns.set(this.id, Date.now());
+                            if (other.hitCooldowns.size > 128) {
+                                for (const [id, time] of other.hitCooldowns) if (Date.now() - time >= otherHitCooldown) other.hitCooldowns.delete(id);
+                            }
+                        }
                     }
 
                     const petalHits = (this.type === ENTITY_TYPES.PETAL || other.type === ENTITY_TYPES.PETAL) ? 10 : 1;
