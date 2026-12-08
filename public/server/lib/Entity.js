@@ -2334,16 +2334,17 @@ export class Mob extends Entity {
 
         if (this.state.mobsExpire) {
             if (this.holeRoom && this.holeRoom.state && this.holeRoom.state.clients && this.holeRoom.state.clients.size > 0) this.spawnTime = performance.now();
+            const fighting = Date.now() - this.health.lastDamaged <= 10000 || (this.head && !this.head.health.isDead && Date.now() - this.head.health.lastDamaged <= 10000);
+            if (fighting) this.spawnTime = performance.now();
             const aliveMs = performance.now() - (this.spawnTime ?? this.lastSeen);
-            const noFight = this.head === null || this.head.health.isDead;
             if (this.rarity >= 7) {
-                if (aliveMs > 7200000 && noFight) {
+                if (aliveMs > 7200000) {
                     this.damagedBy = []
                     this.destroy();
                     return;
                 }
             } else if (this.health.ratio > 0.95) {
-                if (aliveMs > 45000 && noFight) {
+                if (aliveMs > 45000) {
                     this.damagedBy = []
                     this.destroy();
                     return;
