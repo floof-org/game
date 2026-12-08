@@ -90,7 +90,7 @@ export const petalConfigs = [
         .setSize(.8)
         .setPoison(70 / 3, 3)
         .setDescription("Packs an unexpected punch in its secret weapon: poison."),
-    new PetalConfig("Web", 22.5 * 3, 5, 5)
+    new PetalConfig("Web", 22.5 * 3, 5000000000000, 0)
         .setDescription("Sticky!"),
     new PetalConfig("Web.projectile", 22.5 * 100, 1E5, 0)
         .setSize(30)
