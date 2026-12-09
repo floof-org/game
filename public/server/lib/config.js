@@ -124,7 +124,7 @@ export const petalConfigs = [
         .setSize(1.25)
         .setHuddles(1)
         .setPhases(1)
-        .setDescription("A bundle of sticks... I wonder what'll happen if you spin them around in the desert..."),
+        .setDescription(["A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 500 HP and 15 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 1,500 HP and 45 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 4,500 HP and 135 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 13,500 HP and 405 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 40,500 HP and 1,215 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 121,500 HP and 3,645 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 364,500 HP and 10,935 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 1,093,500 HP and 32,805 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 3,280,500 HP and 98,415 damage."]),
     new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
         .setPoison(15, 40 / 15)
         .setDescription("[object null object]"),
@@ -813,15 +813,16 @@ export const mobConfigs = [
 
 export const mobIDOf = name => mobConfigs.findIndex(m => m.name === name);
 
-petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 0.1);
-petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 4);
-petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 0.1);
+petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 0.1);
+petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 4);
+petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 0.1);
 petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 0, 1, 2, 3, 4, 5, 6, 7], 5);
-petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 3);
-petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 5);
-petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
-petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
-petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
+petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 3);
+petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 5);
+petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 2);
+petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 2);
+petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 1, 2, 3, 4, 5, 6, 7, 8], 2);
+petalConfigs[petalIDOf("Stick")].tiers.forEach((tier, i) => { tier.summonHealth = 500 * Math.pow(3, i); tier.summonDamage = 15 * Math.pow(3, i); });
 petalConfigs[petalIDOf("Beetle Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 900 * Math.pow(3, i); tier.summonDamage = 5 * Math.pow(3, i); });
 petalConfigs[petalIDOf("Ant Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 250 * Math.pow(3, i); tier.summonDamage = 6 * Math.pow(3, i); });
 petalConfigs[petalIDOf("Leech Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 300 * Math.pow(3, i); tier.summonDamage = 8 * Math.pow(3, i); });

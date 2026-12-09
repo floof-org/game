@@ -575,8 +575,8 @@ export class PetalSlot {
                         mob.friendly = true;
                         this.state.livingMobCount--;
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
-                        mob.health.maxHealth *= 6;
-                        mob.health.health *= 6;
+                        mob.health.set(this.config.tiers[this.rarity].summonHealth, false);
+                        mob.damage = this.config.tiers[this.rarity].summonDamage;
                         mob.size /= 1.5;
                         mob.isSandstormSummon = true;
                         mob.summonLifetime = 22.5 * 45;
@@ -2826,6 +2826,24 @@ export class Mob extends Entity {
         this.collideTerrain();
 
         this.targetTick--;
+        if (this.friendly && !this.isSandstormSummon && !this.head && this.parent.type === ENTITY_TYPES.PLAYER && (this.targetTick <= 0 || this.target === null || this.target.health.isDead)) {
+            this.targetTick = 25 + Math.random() * 100 | 0;
+            let best = null;
+            let bestD = Infinity;
+            this.state.spatialHash.retrieve({
+                _AABB: { x1: this.x - 768, y1: this.y - 768, x2: this.x + 768, y2: this.y + 768 }
+            }).forEach(entity => {
+                if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.friendly || entity.team === this.team || entity.head) {
+                    return;
+                }
+                const d = quickDiff(this, entity);
+                if (d < bestD) {
+                    bestD = d;
+                    best = entity;
+                }
+            });
+            this.target = best;
+        }
         if (!this.friendly && !this.head && (this.targetTick <= 0 || this.target === null || this.target.health.isDead)) {
             this.targetTick = 25 + Math.random() * 100 | 0;
             const aggroRadius = this.size * 12 + 50;
