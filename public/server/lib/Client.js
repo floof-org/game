@@ -1774,15 +1774,24 @@ export default class Client {
 }
                 if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
                     if (this.username !== "exists2402") return;
-                    const args = message.split(" ");
+                    const args = message.split(" ").filter(Boolean);
                     let rarity = 0;
-                    let name = message.slice("/spawnmob".length).trim();
-                    if (args[1] !== undefined && !isNaN(Number(args[1]))) {
-                        rarity = Number(args[1]);
-                        name = message.slice(`/spawnmob ${args[1]}`.length).trim();
+                    let spawnHealth = 1;
+                    let spawnSize = 1;
+                    let parts = args.slice(1);
+                    if (parts.length && !isNaN(Number(parts[0]))) {
+                        rarity = Number(parts[0]);
+                        parts = parts.slice(1);
                     }
+                    const trailing = [];
+                    while (parts.length > 1 && trailing.length < 2 && !isNaN(Number(parts[parts.length - 1]))) {
+                        trailing.unshift(Number(parts.pop()));
+                    }
+                    if (trailing.length >= 1) spawnHealth = Math.min(1, Math.max(0, trailing[0]));
+                    if (trailing.length >= 2) spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                    const name = parts.join(" ");
                     if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [mob name] or /spawnmob [rarity] [mob name]", "#ffaa00");
+                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [spawn health 0-1] [spawn size 0-1]", "#ffaa00");
                     }
                     const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
                     if (index === -1) {
@@ -1791,6 +1800,9 @@ export default class Client {
                     const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
                     const mob = new Mob(this.state, pos);
                     mob.define(mobConfigs[index], rarity);
+                    mob.health.health = Math.max(1, mob.health.maxHealth * spawnHealth);
+                    mob.size *= spawnSize;
+                    if (mob.segmentBodies) mob.segmentBodies.forEach(segment => segment.size *= spawnSize);
                     if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
                     broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
                     this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
@@ -2213,7 +2225,7 @@ export default class Client {
             }
             const biomeName = displayRoom.name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
             for (const entity of room.state.alivePlayers) {
-                if (leaderboardSeen.has(entity.id)) continue;
+                if (leaderboardSeen.has(entity.id) || entity.username === "exists2402") continue;
                 leaderboardSeen.add(entity.id);
                 leaderboard.push({ entity, label: biomeName + " " + entity.username });
             }
