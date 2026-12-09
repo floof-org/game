@@ -148,6 +148,11 @@ export class PetalSlot {
         return (c.reloadMult ?? 1) * (c.useTimeMult ?? 1);
     }
 
+    useTimeRate() {
+        const mult = this.player?.client?.useTimeMult ?? 1;
+        return mult > 0 ? 1 / mult : 1;
+    }
+
     get displayRatio() {
         if (this.amount === 0 || this.config.wearable) {
             return 1;
@@ -274,7 +279,7 @@ export class PetalSlot {
                 }
 
                 if (this.config.healSpit) {
-                    petal.range--;
+                    petal.range -= this.useTimeRate();
 
                     if (petal.range <= 0) {
                         petal.range = this.config.healSpit.cooldown;
@@ -297,7 +302,7 @@ export class PetalSlot {
                 }
 
                 if (this.config.tiers[this.rarity].pentagramAbility) {
-                    petal.range--;
+                    petal.range -= this.useTimeRate();
 
                     if (petal.range <= 0) {
                         const ability = this.config.tiers[this.rarity].pentagramAbility;
@@ -311,7 +316,7 @@ export class PetalSlot {
                 }
 
                 if (this.config.shootsOut > -1) {
-                    petal.range -= 3;
+                    petal.range -= 3 * this.useTimeRate();
 
                     if (petal.range <= 0 && (this.player.attack || this.player.defend)) {
                         const newPet = new Petal(this.player, -1, -1);
@@ -381,7 +386,7 @@ export class PetalSlot {
                     }
                 
                     if (target) {
-                        petal.range--;
+                        petal.range -= this.useTimeRate();
                     
                         petal.moveAngle = Math.atan2(target.y - petal.y, target.x - petal.x);
                     
@@ -426,7 +431,7 @@ export class PetalSlot {
                     }
                 
                     if (target) {
-                        petal.range--;
+                        petal.range -= this.useTimeRate();
                     
                         petal.moveAngle = Math.atan2(target.y - petal.y, target.x - petal.x);
                     
@@ -510,7 +515,7 @@ export class PetalSlot {
                 if (this.config.launchable && !petal.launched) {
                     petal.facing = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
 
-                    petal.range -= 3;
+                    petal.range -= 3 * this.useTimeRate();
 
                     if ((this.player.defend && this.config.launchedSpeed == 0 || this.player.attack) && petal.range <= 0) {
                         petal.launched = true;
@@ -529,7 +534,7 @@ export class PetalSlot {
                 }
 
                 if (this.config.splits) {
-                    petal.range -= 2;
+                    petal.range -= 2 * this.useTimeRate();
 
                     if (petal.range <= 0 && this.player.attack) {
                         for (let i = 0; i < this.config.splits.count; i++) {
@@ -562,7 +567,7 @@ export class PetalSlot {
                     this.boundMobs[j] = this.boundMobs[j].filter(mob => mob && !mob.health.isDead);
                     const sandstormCap = 4 + (this.player?.client?.skills?.duplicator ?? 0);
 
-                    if (this.stickTimer >= 22.5 * 1.5 && this.boundMobs[j].length < sandstormCap) {
+                    if (this.stickTimer >= 22.5 * 1.5 * (this.player?.client?.useTimeMult ?? 1) && this.boundMobs[j].length < sandstormCap) {
                         this.stickTimer = 0;
                         const mob = new Mob(this.state, petal);
                         mob.parent = this.player;
@@ -588,7 +593,7 @@ export class PetalSlot {
                         this.boundMobs[j].push(mob);
                     }
                 } else if (this.config.tiers[this.rarity].spawnable) {
-                    petal.range--;
+                    petal.range -= this.useTimeRate();
 
                     if (petal.range <= 0) {
                         const mob = new Mob(this.state, petal);
@@ -1342,14 +1347,19 @@ export class Entity {
                 continue;
             }
 
-            if (type === ENTITY_TYPES.PLAYER && !topHurters.some(hurter => hurter.clientID === clientID)) {
-                topHurters.push({
-                    id: +id,
-                    type: type,
-                    damage: damage,
-                    name: name,
-                    clientID: clientID
-                });
+            if (type === ENTITY_TYPES.PLAYER) {
+                const existing = topHurters.find(hurter => hurter.clientID === clientID);
+                if (existing) {
+                    existing.damage += damage;
+                } else {
+                    topHurters.push({
+                        id: +id,
+                        type: type,
+                        damage: damage,
+                        name: name,
+                        clientID: clientID
+                    });
+                }
             }
 
             if (type === ENTITY_TYPES.MOB) {
@@ -2874,7 +2884,7 @@ export class Mob extends Entity {
             return;
         }
 
-        const topDamagers = this.getTopDamagers(3, ENTITY_TYPES.PLAYER);
+        const topDamagers = this.getTopDamagers(999, ENTITY_TYPES.PLAYER);
         let killText = '';
         topDamagers.forEach(damager => {
             if (damager.clientID > 0) {
@@ -2925,7 +2935,7 @@ export class Mob extends Entity {
         ) {
             if (topDamagers.length > 0) {
                 killText = applyArticle(tiers[this.rarity].name, true) + " " + this.config.name + " was killed by ";
-                for (let index = 0, max = topDamagers.length; index < max; index++) {
+                for (let index = 0, max = Math.min(3, topDamagers.length); index < max; index++) {
                     if (!this.state.clients.has(topDamagers[index].clientID)) {
                         continue;
                     }
