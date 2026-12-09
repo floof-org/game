@@ -1744,9 +1744,14 @@ export default class Client {
     const args = message.split(" ");
     const targetName = args[1];
     const rarity = Number(args[2]);
-    const petalName = args.slice(3).join(" ").trim();
+    const petalParts = args.slice(3).filter(Boolean);
+    let amount = 1;
+    if (petalParts.length > 1 && !isNaN(Number(petalParts[petalParts.length - 1]))) {
+        amount = Math.max(1, Math.floor(Number(petalParts.pop())));
+    }
+    const petalName = petalParts.join(" ").trim();
     if (!targetName || isNaN(rarity) || !petalName) {
-        return this.systemMessage("Usage: /give [username] [rarity] [petal]", "#ffaa00");
+        return this.systemMessage("Usage: /give [username] [rarity] [petal] [amount]", "#ffaa00");
     }
     if (rarity < 0 || rarity > 8 || !tiers[rarity]) {
         return this.systemMessage("Rarity must be 0-8.", "#ff5555");
@@ -1768,9 +1773,9 @@ export default class Client {
     const tierName = tiers[rarity].name;
     if (!target.inventory[tierName]) target.inventory[tierName] = {};
     if (!target.inventory[tierName][petalId]) target.inventory[tierName][petalId] = 0;
-    target.inventory[tierName][petalId] += 1;
-    this.systemMessage(`Gave ${target.username} ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
-    if (target !== this) target.systemMessage(`You received ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
+    target.inventory[tierName][petalId] += amount;
+    this.systemMessage(`Gave ${target.username} ${amount}x ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
+    if (target !== this) target.systemMessage(`You received ${amount}x ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
 }
                 if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
                     if (this.username !== "exists2402") return;
@@ -1784,28 +1789,43 @@ export default class Client {
                         parts = parts.slice(1);
                     }
                     const trailing = [];
-                    while (parts.length > 1 && trailing.length < 2 && !isNaN(Number(parts[parts.length - 1]))) {
+                    while (parts.length > 1 && trailing.length < 3 && !isNaN(Number(parts[parts.length - 1]))) {
                         trailing.unshift(Number(parts.pop()));
                     }
-                    if (trailing.length >= 1) spawnHealth = Math.min(1, Math.max(0, trailing[0]));
-                    if (trailing.length >= 2) spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                    let amount = 1;
+                    if (trailing.length === 3) {
+                        spawnHealth = Math.min(1, Math.max(0, trailing[0]));
+                        spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                        amount = Math.max(1, Math.floor(trailing[2]));
+                    } else if (trailing.length === 2) {
+                        spawnHealth = Math.min(1, Math.max(0, trailing[0]));
+                        if (trailing[1] > 1) amount = Math.max(1, Math.floor(trailing[1]));
+                        else spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                    } else if (trailing.length === 1) {
+                        if (trailing[0] > 1) amount = Math.max(1, Math.floor(trailing[0]));
+                        else spawnHealth = Math.min(1, Math.max(0, trailing[0]));
+                    }
                     const name = parts.join(" ");
                     if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [spawn health 0-1] [spawn size 0-1]", "#ffaa00");
+                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [spawn health 0-1] [spawn size 0-1] [amount]", "#ffaa00");
                     }
                     const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
                     if (index === -1) {
                         return this.systemMessage(`Unknown mob: ${name}`, "#ff5555");
                     }
                     const pos = this.body ? { x: this.body.x + 80, y: this.body.y } : this.state.random();
-                    const mob = new Mob(this.state, pos);
-                    mob.define(mobConfigs[index], rarity);
-                    mob.health.health = Math.max(1, mob.health.maxHealth * spawnHealth);
-                    mob.size *= spawnSize;
-                    if (mob.segmentBodies) mob.segmentBodies.forEach(segment => segment.size *= spawnSize);
+                    for (let i = 0; i < amount; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = i === 0 ? 0 : 40 + Math.random() * 120;
+                        const mob = new Mob(this.state, { x: pos.x + Math.cos(angle) * dist, y: pos.y + Math.sin(angle) * dist });
+                        mob.define(mobConfigs[index], rarity);
+                        mob.health.health = Math.max(1, mob.health.maxHealth * spawnHealth);
+                        mob.size *= spawnSize;
+                        if (mob.segmentBodies) mob.segmentBodies.forEach(segment => segment.size *= spawnSize);
+                    }
                     if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
                     broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
-                    this.systemMessage(`Spawned ${mobConfigs[index].name}.`, "#de00cb");
+                    this.systemMessage(`Spawned ${amount}x ${mobConfigs[index].name}.`, "#de00cb");
                     return;
                 }
                 if (message === "/skills") {
