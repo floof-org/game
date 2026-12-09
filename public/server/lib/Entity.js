@@ -603,7 +603,7 @@ export class PetalSlot {
                         this.state.livingMobCount--;
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
                         if (this.config.tiers[this.rarity].summonHealth) {
-                            mob.health.set(this.config.tiers[this.rarity].summonHealth, false);
+                            mob.health.set(this.config.tiers[this.rarity].summonHealth * (this.player?.client?.eggHPMult ?? 1), false);
                             mob.damage = this.config.tiers[this.rarity].summonDamage;
                         } else {
                             mob.health.maxHealth *= 6;

@@ -3,91 +3,91 @@ export const tiers = structuredClone(_tiers);
 export { Drawing, WEARABLES, PetalTier, MobTier, PetalConfig, MobDrop, MobConfig };
 
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 2.5, 10, 10)
+    new PetalConfig("Basic", 22.5 * 2.5, 15, 15)
         .setDescription("A simple petal. Not too strong, not too weak."),
-    new PetalConfig("Light", 22.5 * .8, 5, 13)
+    new PetalConfig("Light", 22.5 * .8, 7.5, 19.5)
         .setMulti([1, 2, 2, 3, 3, 5, 5, 5, 5], 0, true)
         .setSize(.75)
         .setDescription("It's very light and recharges quickly, at the cost of damage."),
-    new PetalConfig("Faster", 22.5 * 2.5, 5, 12)
+    new PetalConfig("Faster", 22.5 * 2.5, 7.5, 18)
         .setSize(.75)
         .setExtraRadians(.03)
         .setDescription("This one makes your petals spin faster."),
-    new PetalConfig("Heavy", 22.5 * 10, 50, 9)
+    new PetalConfig("Heavy", 22.5 * 10, 75, 13.5)
         .setSize(1.25)
         .setDensity(3)
         .setDescription("A more chunky petal that hits harder but takes longer to recharge."),
-    new PetalConfig("Stinger", 22.5 * 10, 1, 100)
+    new PetalConfig("Stinger", 22.5 * 10, 1.5, 150)
         .setMulti([1, 1, 1, 1, 1, 3, 5, 5, 5], 1, true)
         .setDescription("A fragile petal that deals lots of damage."),
-    new PetalConfig("Rice", 22.5 * .05, 1, 4)
+    new PetalConfig("Rice", 22.5 * .05, 1.5, 6)
         .setSize(1.25)
         .setDescription("A bit weak, but recharges instantly."),
-    new PetalConfig("Rock", 22.5 * 3, 30, 22)
+    new PetalConfig("Rock", 22.5 * 3, 45, 33)
         .setSize(1.3)
         .setDescription("It's a rock, not much to say about it."),
-    new PetalConfig("Cactus", 22.5 * 1, 15, 7)
+    new PetalConfig("Cactus", 22.5 * 1, 22.5, 10.5)
         .setSize(1.25)
         .setExtraHealth(30)
         .setHuddles(1)
         .setDescription("A petal that gives you extra health. Pretty magical if you ask me."),
-    new PetalConfig("Leaf", 22.5 * 1.8, 12, 16)
+    new PetalConfig("Leaf", 22.5 * 1.8, 18, 24)
         .setSize(1.2)
         .setConstantHeal(1)
         .setDescription("A petal that heals you over time by the power of photosynthesis."),
-    new PetalConfig("Wing", 22.5 * 3, 10, 20)
+    new PetalConfig("Wing", 22.5 * 3, 15, 30)
         .setSize(1.3)
         .setWingMovement(true)
         .setDescription("It comes and it goes."),
-    new PetalConfig("Bone", 22.5 * 2.5, 10, 14)
+    new PetalConfig("Bone", 22.5 * 2.5, 15, 21)
         .setSize(1.6)
         .setArmor(10)
         .setDescription("A petal that reduces incoming damage."),
-    new PetalConfig("Dirt", 22.5 * 1.5, 8, 8)
+    new PetalConfig("Dirt", 22.5 * 1.5, 12, 12)
         .setSize(1.3)
         .setExtraHealth(55)
         .setSpeedMultiplier(.925)
         .setExtraSize(2.5)
         .setHuddles(1)
         .setDescription("The extra soil gives your flower more mass, but it does slow you down a bit..."),
-    new PetalConfig("Magnolia", 22.5 * 1.5, 8, 8)
+    new PetalConfig("Magnolia", 22.5 * 1.5, 12, 12)
         .setConstantHeal(3)
         .setExtraHealth(20)
         .setSize(1.5)
         .setDescription("A purely magical petal that heals you over time while simultaneously making you tougher."),
-    new PetalConfig("Corn", 22.5 * 7, 100, 5)
+    new PetalConfig("Corn", 22.5 * 7, 150, 7.5)
         .setSize(1.6)
         .setDescription("It's a piece of corn. They say ants like to snack on it."),
-    new PetalConfig("Sand", 22.5 * 1.5, 1.25, 5)
+    new PetalConfig("Sand", 22.5 * 1.5, 1.88, 7.5)
         .setSize(.85)
         .setMulti(4, true)
         .setDescription("Some fine grains of sand. They recharge quickly and can pack a punch."),
-    new PetalConfig("Orange", 22.5 * 3.5, 6.6, 8)
+    new PetalConfig("Orange", 22.5 * 3.5, 9.9, 12)
         .setMulti(3, true)
         .setDescription("A bunch of oranges. They're pretty juicy."),
-    new PetalConfig("Missile", 22.5 * 1.5, 2, 35)
+    new PetalConfig("Missile", 22.5 * 1.5, 3, 52.5)
         .setLaunchable(.7, 45)
         .setSize(1.35)
         .setDescription("You can actually shoot this one!"),
     new PetalConfig("Pea.projectile", 22.5 * 100, 3, 15)
         .setDescription("[object null object]"),
-    new PetalConfig("Rose", 22.5 * 3.5, 5, 5)
+    new PetalConfig("Rose", 22.5 * 3.5, 7.5, 7.5)
         .setHealing(7.5)
         .setHuddles(1)
         .setDescription("Not great at combat, but it's healing properties are amazing."),
-    new PetalConfig("Yin Yang", 22.5 * 2, 10, 10)
+    new PetalConfig("Yin Yang", 22.5 * 2, 15, 15)
         .setYinYang(1)
         .setDescription("The mysterious petal of balance."),
-    new PetalConfig("Pollen", 22.5 * 2, 5, 38)
+    new PetalConfig("Pollen", 22.5 * 2, 7.5, 57)
         .setSize(.6)
         .setLaunchable(0, 75)
         .setMulti([1, 1, 2, 3, 3, 3, 3, 3, 3], false, true)
         .setDescription("It makes you sneeze. Don't drop it!"),
-    new PetalConfig("Honey", 22.5 * 2, 50, 0)
+    new PetalConfig("Honey", 22.5 * 2, 75, 0)
         .setSize(1.1)
         .setLaunchable(1, 225)
         .setDescription("Sweet! Mobs can't resist it and will wander over for a taste."),
-    new PetalConfig("Iris", 22.5 * 4, 5, 5)
+    new PetalConfig("Iris", 22.5 * 4, 7.5, 7.5)
         .setSize(.8)
         .setPoison(70 / 3, 3)
         .setDescription("Packs an unexpected punch in its secret weapon: poison."),
@@ -103,7 +103,7 @@ export const petalConfigs = [
         .setMulti(0, false)
         .setWearable(WEARABLES.THIRD_EYE)
         .setDescription("Through the eye of the beholder comes extra range."),
-    new PetalConfig("Pincer", 22.5 * 2.5, 5, 5)
+    new PetalConfig("Pincer", 22.5 * 2.5, 7.5, 7.5)
         .setSize(1.2)
         .setPoison(20, 0.75)
         .setEnemySpeedMultiplier(.2, 0.75)
@@ -117,7 +117,7 @@ export const petalConfigs = [
         .setMulti(0, false)
         .setWearable(WEARABLES.ANTENNAE)
         .setDescription("These feelers give you some extra vision."),
-    new PetalConfig("Peas", 22.5 * 1.5, 5, 15)
+    new PetalConfig("Peas", 22.5 * 1.5, 7.5, 22.5)
         .setSize(1.15)
         .setDescription("A pod of peas. They'll explode if you're not careful."),
     new PetalConfig("Stick", 22.5 * 2, 100000000000, 0)
@@ -128,18 +128,18 @@ export const petalConfigs = [
     new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
         .setPoison(15, 40 / 15)
         .setDescription("[object null object]"),
-    new PetalConfig("Dahlia", 22.5 * 1.5, 1.7, 1.7)
+    new PetalConfig("Dahlia", 22.5 * 1.5, 2.55, 2.55)
         .setHealing(1.25)
         .setSize(.5)
         .setHuddles(1)
         .setMulti(3, true)
         .setDescription("A very consistent trickle heal."),
-    new PetalConfig("Primrose", 22.5 * 1, 12.5, 7.5)
+    new PetalConfig("Primrose", 22.5 * 1, 18.75, 11.25)
         .setSize(1.3)
         .setHuddles(1)
         .setHealSpit(22.5 * 3, 125, 10)
         .setDescription("Said to be from a mystical covenant of witches who specialized in healing nature."),
-    new PetalConfig("Fire Spellbook", 22.5 * 1.25, 15, 5)
+    new PetalConfig("Fire Spellbook", 22.5 * 1.25, 22.5, 7.5)
         .setSize(1.2)
         .setPentagramAbility(22.5 * 4, 150, 10, {
             damage: 5,
@@ -150,7 +150,7 @@ export const petalConfigs = [
         })
         .setHuddles(1)
         .setDescription("A tome of ancient spells. It's said to be able to focus the power of a fallen Demon."),
-    new PetalConfig("Deity", 0, 50, 50)
+    new PetalConfig("Deity", 0, 75, 75)
         .setSize(1.15)
         .setMulti(3, true)
         .setHealSpit(10, 1000, 5)
@@ -166,10 +166,10 @@ export const petalConfigs = [
         .setWingMovement(1)
         .setLightning([5, 5, 6, 6, 7, 7, 8, 8, 10], 32 * 16, 128)
         .setDescription("A petal that channels the power of all that came before."),
-    new PetalConfig("Lightning", 22.5 * 2.5, 20, 12)
+    new PetalConfig("Lightning", 22.5 * 2.5, 30, 18)
         .setLightning([2, 3, 4, 5, 6, 7, 8, 9, 10], 32 * 8, 12)
         .setDescription("Shockingly shocking!"),
-    new PetalConfig("Powder", 22.5 * 4, 10, 0)
+    new PetalConfig("Powder", 22.5 * 4, 15, 0)
         .setSize(1.65)
         .setSpeedMultiplier(1.1)
         .setHuddles(1)
@@ -179,21 +179,21 @@ export const petalConfigs = [
         .setMulti(4, false)
         .setHuddles(1)
         .setDescription(["A petal that spawns ants. They'll help you out! Summons Soldier Ants with 375 HP and 6 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 1,125 HP and 18 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 3,375 HP and 54 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 10,125 HP and 162 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 30,375 HP and 486 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 91,125 HP and 1,458 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 273,375 HP and 4,374 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 820,125 HP and 13,122 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 2,460,375 HP and 39,366 damage."]),
-    new PetalConfig("Yucca", 22.5 * 2.5, 10, 5)
+    new PetalConfig("Yucca", 22.5 * 2.5, 15, 7.5)
         .setSize(1.2)
         .setConstantHeal(2, true)
         .setDescription("A strange leaf that heals you but only when you're in defensive mode."),
-    new PetalConfig("Magnet", 22.5 * 1.5, 30, 1)
+    new PetalConfig("Magnet", 22.5 * 1.5, 45, 1.5)
         .setSize(1.55)
         .setExtraPickupRange(125)
         .setAttractsLightning(1)
         .setHuddles(1)
         .setDescription("This petal's magnetic field will attract nearby items. Does not stack."),
-    new PetalConfig("Amulet", 22.5 * 2, 10, 0)
+    new PetalConfig("Amulet", 22.5 * 2, 15, 0)
         .setMulti(0, false)
         .setWearable(WEARABLES.AMULET)
         .setDescription("What an oddity! It's said to reflect a portion of incoming conventional damage. Does not stack."),
-    new PetalConfig("Jelly", 22.5 * 10, 10, 10)
+    new PetalConfig("Jelly", 22.5 * 10, 15, 15)
         .setDensity(20)
         .setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
     new PetalConfig("Yggdrasil", 22.5 * 25, 1000000000, 0)
@@ -204,7 +204,7 @@ export const petalConfigs = [
     new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 11)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
-    new PetalConfig("Dandelion", 22.5 * 1, 8, 8)
+    new PetalConfig("Dandelion", 22.5 * 1, 12, 12)
         .setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3], false)
         .setSize(1.4)
         .setDescription("A paralyzing force."),
@@ -217,16 +217,16 @@ export const petalConfigs = [
             21 * 22.5, 24 * 22.5, 27 * 22.5
         ])
         .setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
-    new PetalConfig("Pearl", 22.5 * 4, 18, 20)
+    new PetalConfig("Pearl", 22.5 * 4, 27, 30)
         .setSize(2)
         .setPlaceDown(1)
         .setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
-    new PetalConfig("Shell", 22.5 * 3.5, 25, 5)
+    new PetalConfig("Shell", 22.5 * 3.5, 37.5, 7.5)
         .setSize(1.5)
         .setShield(7)
         .setHuddles(1)
         .setDescription("A shell that provides extra protection through a shield."),
-    new PetalConfig("Bubble", 22.5 * 2, 1, 1e-15)
+    new PetalConfig("Bubble", 22.5 * 2, 1.5, 1e-15)
         .setSize(1.3)
         .setBoost(
             [5, 7, 11, 15, 20, 25, 30, 35, 55].map(e => e * 2 | 0),
@@ -238,26 +238,26 @@ export const petalConfigs = [
         .setWearable(WEARABLES.AIR)
         .setExtraSize(8)
         .setDescription("Literally nothing at all, but it puffs you up."),
-    new PetalConfig("Starfish", 22.5 * 1.5, 7, 5)
+    new PetalConfig("Starfish", 22.5 * 1.5, 10.5, 7.5)
         .setSize(1.4)
         .setConstantHeal(2, false, .75)
         .setDescription("A leg of a starfish. It will heal you quite effectively while you are under 70% health."),
-    new PetalConfig("Fang", 22.5 * 2.1, 1, 13)
+    new PetalConfig("Fang", 22.5 * 2.1, 1.5, 19.5)
         .setSize(1.15)
         .setHealBack([0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.202, 0.117, 0.067])
         .setDescription("The fang of a dangerous Leech. It will heal back the damage it causes."),
-    new PetalConfig("Goo", 22.5 * 1.75, 10, 10)
+    new PetalConfig("Goo", 22.5 * 1.75, 15, 15)
         .setSize(1.3)
         .setPoison(2, 5)
         .setEnemySpeedMultiplier(.7, 5)
         .setLaunchable(1, 35)
         .setDescription("This sticky goo isn't good for you..."),
-    new PetalConfig("Maggot Poo", 22.5 * 1, 5, 5.5)
+    new PetalConfig("Maggot Poo", 22.5 * 1, 7.5, 8.25)
         .setSize(1.3)
         .setDamageReflection(.05)
         .setLaunchable(0, 75)
         .setDescription("A steaming pile of shi- I mean, poo."),
-    new PetalConfig("Lightbulb", 22.5 * 1, 10, 5)
+    new PetalConfig("Lightbulb", 22.5 * 1, 15, 7.5)
         .setSize(1.4)
         .setAttractsAggro(1)
         .setHuddles(1)
@@ -268,7 +268,7 @@ export const petalConfigs = [
         .setSize(1.34)
         .setLightning([2, 3, 4, 5, 6, 7, 8, 9, 10], 32 * 8, 12, 3, true)
         .setDescription("A battery that can release electric charges when its parent is hit."),
-    new PetalConfig("Dust", 22.5 * .8, 1.7, 4.3)
+    new PetalConfig("Dust", 22.5 * .8, 2.55, 6.45)
         .setMulti(3, true)
         .setLaunchable(.7, 55)
         .setDensity(1.5)
@@ -281,7 +281,7 @@ export const petalConfigs = [
         .setDescription("This petal greatly protects you, but at a cost..."),
     new PetalConfig("Wasp Missile.projectile", 22.5 * 100, 4, 4)
         .setDescription("[object null object]"),
-    new PetalConfig("Shrub", 22.5 * 1.5, 15, 6)
+    new PetalConfig("Shrub", 22.5 * 1.5, 22.5, 9)
         .setSize(1.2)
         .setExtraHealth(15)
         .setPoison(3, 2)
@@ -289,11 +289,11 @@ export const petalConfigs = [
     new PetalConfig("projectile.grape", 22.5 * 100, 1, 3)
         .setPoison(35.7, 0.7)
         .setDescription("[object null object]"),
-    new PetalConfig("Grapes", 22.5 * 1.5, 5, 3)
+    new PetalConfig("Grapes", 22.5 * 1.5, 7.5, 4.5)
         .setSize(1.15)
         .setPoison(35.7, 0.7)
         .setDescription("With an added bonus: Poison!"),
-    new PetalConfig("Lantern", 22.5 * 2, 5, 5)
+    new PetalConfig("Lantern", 22.5 * 2, 7.5, 7.5)
         .setHuddles(1)
         .setDescription("This fragile lantern shines so bright...")
         .setLighting(3),
@@ -302,7 +302,7 @@ export const petalConfigs = [
         .setEnemySpeedMultiplier(.334, .05)
         .setIgnoreWalls(1)
         .setDescription("[object null object]"),
-    new PetalConfig("Branch", 22.5 * 3, 10, 10)
+    new PetalConfig("Branch", 22.5 * 3, 15, 15)
         .setSize(1.5)
         .setHuddles(1)
         .setMulti(2, false)
@@ -316,11 +316,11 @@ export const petalConfigs = [
         .setMulti(2, false)
         .setHuddles(1)
         .setDescription(["Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 300 HP and 10 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 900 HP and 30 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 2,700 HP and 90 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 8,100 HP and 270 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 24,300 HP and 810 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 72,900 HP and 2,430 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 218,700 HP and 7,290 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 656,100 HP and 21,870 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 1,968,300 HP and 65,610 damage."]),
-    new PetalConfig("Candy", 22.5 * 1, 5, 5)
+    new PetalConfig("Candy", 22.5 * 1, 7.5, 7.5)
         .setSize(.9)
         .setMulti(5, true)
         .setDescription("Ooh, tasty!"),
-    new PetalConfig("Claw", 22.5 * 3.5, 10, 5)
+    new PetalConfig("Claw", 22.5 * 3.5, 15, 7.5)
         .setExtraDamage(.8, 1, 20)
         .setDescription("Sharp against the strong, weak against the weak."),
     new PetalConfig("Bullet.projectile", 1000, 12, 2)
@@ -337,7 +337,7 @@ export const petalConfigs = [
         .setSize(1.8)
         .setHuddles(1)
         .setDescription(["This isn't from this world... Summons a Pentagon with 3,750 HP and 20 damage.", "This isn't from this world... Summons a Pentagon with 11,250 HP and 60 damage.", "This isn't from this world... Summons a Pentagon with 33,750 HP and 180 damage.", "This isn't from this world... Summons a Pentagon with 101,250 HP and 540 damage.", "This isn't from this world... Summons a Pentagon with 303,750 HP and 1,620 damage.", "This isn't from this world... Summons a Pentagon with 911,250 HP and 4,860 damage.", "This isn't from this world... Summons a Pentagon with 2,733,750 HP and 14,580 damage.", "This isn't from this world... Summons a Pentagon with 8,201,250 HP and 43,740 damage.", "This isn't from this world... Summons a Pentagon with 24,603,750 HP and 131,220 damage."]),
-    new PetalConfig("Lentil", 22.5 * 2, 12, 13)
+    new PetalConfig("Lentil", 22.5 * 2, 18, 19.5)
         .setSize(.9)
         .setDrawing(new Drawing()
             .addAction("beginPath")

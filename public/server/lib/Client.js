@@ -739,6 +739,7 @@ const SKILL_DEFS = [
     { key: "reload", name: "Reload", costs: [2, 4, 7, 10, 13, 15, 18, 20, 23], effect: x => `reload x${Math.pow(0.8425, effLevel(x)).toFixed(2)}` },
     { key: "useTime", name: "Use Time", costs: [2, 3, 6, 9, 11, 14, 16, 18, 20], effect: x => `use time x${Math.pow(0.8425, effLevel(x)).toFixed(2)}` },
     { key: "petalHP", name: "Petal HP", costs: [2, 3, 5, 7, 9, 10, 12, 14, 15], effect: x => `petal HP x${Math.pow(1.15, effLevel(x)).toFixed(2)}` },
+    { key: "eggHP", name: "Egg HP", costs: [2, 3, 6, 8, 10, 11, 13, 16, 17], effect: x => `egg summon HP x${Math.pow(1.15, effLevel(x)).toFixed(2)}` },
     { key: "regen", name: "Regeneration", costs: [2, 3, 5, 7, 9, 10, 12, 14, 15], effect: x => `regen x${Math.pow(1.15, effLevel(x)).toFixed(2)}` },
     { key: "duplicator", name: "Duplicator", costs: [4, 9, 13, 17, 21], effect: x => `+${x} copy on 2+ progeny petals` + (x >= 3 ? `, +1 count in slots 0-${Math.min(2, x - 3)}` : "") },
     { key: "maxHP", name: "Max HP", costs: [2, 4, 7, 9, 12, 14, 17, 18, 20], effect: x => `max HP x${Math.pow(1.3, effLevel(x)).toFixed(2)}` },
@@ -750,6 +751,7 @@ function skillKeyFromName(name) {
     if (n === "reload") return "reload";
     if (n === "usetime") return "useTime";
     if (n === "petalhp") return "petalHP";
+    if (n === "egghp" || n === "egg") return "eggHP";
     if (n === "regen" || n === "regeneration") return "regen";
     if (n === "duplicator" || n === "dup") return "duplicator";
     if (n === "maxhp") return "maxHP";
@@ -805,7 +807,7 @@ export default class Client {
         this.secondarySlots = new Array(5).fill(null).map(() => null);
         this.level = 1;
         this.xp = 1;
-        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
+        this.skills = { reload: 0, useTime: 0, petalHP: 0, eggHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
         this.spentSP = 0;
         this.devCheats = { petalHP: 1, petalDamage: 1, useTime: 1, reload: 1, moveSpeed: 1, damageTaken: 1, eggHP: 1, eggDamage: 1 };
 
@@ -874,6 +876,10 @@ export default class Client {
 
     get petalHPMult() {
         return Math.pow(1.15, effLevel(this.skills.petalHP)) * this.devCheats.petalHP;
+    }
+
+    get eggHPMult() {
+        return Math.pow(1.15, effLevel(this.skills.eggHP ?? 0)) * this.devCheats.eggHP;
     }
 
     get petalDamageMult() {
@@ -1806,7 +1812,7 @@ export default class Client {
                     const arg = message.slice("/skill".length).trim();
                     if (!arg) return this.systemMessage("Usage: /skill <name> or /skill reset", "#ffaa00");
                     if (arg.toLowerCase() === "reset") {
-                        this.skills = { reload: 0, useTime: 0, petalHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
+                        this.skills = { reload: 0, useTime: 0, petalHP: 0, eggHP: 0, regen: 0, duplicator: 0, maxHP: 0, slots: 0, magnetism: 0 };
                         this.spentSP = 0;
                         this.addXP(0);
                         if (this.body && !this.body.health.isDead) {
