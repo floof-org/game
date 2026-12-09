@@ -967,7 +967,7 @@ export class Entity {
                 return;
             }
 
-            if (this.type === ENTITY_TYPES.MOB && other.type === ENTITY_TYPES.MOB && this.friendly && other.friendly) {
+            if (this.type === ENTITY_TYPES.MOB && other.type === ENTITY_TYPES.MOB && this.friendly && other.friendly && (this.isSandstormSummon || other.isSandstormSummon)) {
                 return;
             }
 
