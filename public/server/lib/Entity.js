@@ -995,6 +995,8 @@ export class Entity {
 
                     thisDamageDone = thisDamageDone - other.armor
                     otherDamageDone = otherDamageDone - this.armor
+                    if (this.phases) otherDamageDone = 0;
+                    if (other.phases) thisDamageDone = 0;
 
                     if (this.type === ENTITY_TYPES.PETAL && this.parent?.type === ENTITY_TYPES.PLAYER) {
                         let velocity = this.velocity.magnitude;
