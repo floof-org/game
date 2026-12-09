@@ -567,7 +567,7 @@ export class PetalSlot {
                     this.boundMobs[j] = this.boundMobs[j].filter(mob => mob && !mob.health.isDead);
                     const sandstormCap = 4 + (this.player?.client?.skills?.duplicator ?? 0);
 
-                    if (this.stickTimer >= 22.5 * 1.5 * (this.player?.client?.useTimeMult ?? 1) && this.boundMobs[j].length < sandstormCap) {
+                    if (this.stickTimer >= 22.5 * 4 * (this.player?.client?.useTimeMult ?? 1) && this.boundMobs[j].length < sandstormCap) {
                         this.stickTimer = 0;
                         const mob = new Mob(this.state, petal);
                         mob.parent = this.player;
@@ -602,8 +602,13 @@ export class PetalSlot {
                         mob.friendly = true;
                         this.state.livingMobCount--;
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
-                        mob.health.maxHealth *= 6;
-                        mob.health.health *= 6;
+                        if (this.config.tiers[this.rarity].summonHealth) {
+                            mob.health.set(this.config.tiers[this.rarity].summonHealth, false);
+                            mob.damage = this.config.tiers[this.rarity].summonDamage;
+                        } else {
+                            mob.health.maxHealth *= 6;
+                            mob.health.health *= 6;
+                        }
                         mob.size /= 1.5;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
@@ -1235,7 +1240,7 @@ export class Entity {
                 }
             }
 
-            if (!this.nullCollision && !other.nullCollision && !this.phases && !other.phases) {
+            if (!this.nullCollision && !other.nullCollision && !this.phases && !other.phases && !((this.isSandstormSummon && other.type === ENTITY_TYPES.MOB) || (other.isSandstormSummon && this.type === ENTITY_TYPES.MOB))) {
                 const angle = Math.atan2(dy, dx);
                 const combinedSize = this.size + other.size;
                 const strength = combinedSize - Math.sqrt(distSqr);
