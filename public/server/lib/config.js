@@ -201,7 +201,7 @@ export const petalConfigs = [
         .setHuddles(1)
         .setPhases(1)
         .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 11)
+    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 22)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
     new PetalConfig("Dandelion", 22.5 * 1, 12, 12)
