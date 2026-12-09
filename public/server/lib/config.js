@@ -354,7 +354,7 @@ petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Lentil")].tiers.forEach((tier, i) => tier.attraction = 8 * (i + 1));
 petalConfigs[petalIDOf("Glass")].tiers.forEach(tier => tier.hitCooldown = 1000);
-petalConfigs[petalIDOf("Yggdrasil")].tiers.forEach(tier => tier.deathDefying.duration = 1);
+petalConfigs[petalIDOf("Yggdrasil")].tiers.forEach(tier => tier.deathDefying.duration = 0.2);
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 60, 10, 25, 2.5)
@@ -824,9 +824,9 @@ petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 0,
 petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 0, 1, 2, 3, 4, 5, 6, 7], 2);
 
 for (const mob of mobConfigs) {
-    mob.tiers[6].health *= .55;
-    mob.tiers[7].health *= .33;
-    mob.tiers[8].health *= .33;
+    mob.tiers[6].health *= .66;
+    mob.tiers[7].health *= .46;
+    mob.tiers[8].health *= .46;
 }
 
 for (const petal of petalConfigs) {

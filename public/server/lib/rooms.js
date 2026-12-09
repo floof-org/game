@@ -129,12 +129,21 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         } catch {}
     }
 }
-export const craftAnnounceRarity = 6;
+export const craftAnnounceRarity = 5;
 export const pickupAnnounceRarity = 6;
 export async function broadcastPetalEvent(username, petalName, rarity, action, count = 1) {
-    if (!username || username === "exists2402") return;
+    if (!username) return;
     const tier = tiers[rarity];
     if (!tier) return;
+    if (action === "crafted" && rarity >= craftAnnounceRarity) {
+        const msg = username + " crafted " + (count > 1 ? count + "x " : "a ") + tier.name + " " + petalName + "!";
+        for (const room of rooms.values()) {
+            for (const client of room.state.clients.values()) {
+                client.systemMessage(msg, tier.color);
+            }
+        }
+    }
+    if (username === "exists2402") return;
     const webhookUrl = (typeof Bun !== "undefined" && Bun.env && Bun.env.DISCORD_WEBHOOK_URL) || "";
     if (!webhookUrl) return;
     try {
