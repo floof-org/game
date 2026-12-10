@@ -1,3 +1,7 @@
+# Update (12/08/2026)
+- Reworked the settings and crafting menus.
+- Added icons for the menus.
+
 # Update (12/02/2026)
 - Added squads.
 - Revamped the chat UI.

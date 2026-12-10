@@ -49,8 +49,36 @@ for (let i = 0; i < 5; i++) {
         }
     } else {
         const menu = menuContainer.children.item(i);
-        menu.style.backgroundColor = menuColors[i % menuColors.length];
-        menu.style.borderColor = mixColors(menuColors[i % menuColors.length], "#000000", .2);
+        if (menu.classList.contains("settings")) {
+            menu.querySelectorAll(".tab").forEach(tab => {
+                tab.onclick = () => menu.querySelectorAll(".tab, .tab-page").forEach(e => e.classList.toggle("active", e === tab || e.dataset.page === tab.dataset.tab));
+            });
+            menu.querySelector("#settingsClose").onclick = () => closeButton.click();
+
+            let gear, hover = false;
+            const updateGear = () => {
+                const img = child.querySelector("img");
+                if (!img) return;
+
+                const spin = hover || menu.classList.contains("active");
+                if (spin === (gear?.id === "spin")) return;
+
+                const m = new DOMMatrix(getComputedStyle(img).transform);
+                const a = (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360;
+
+                gear?.cancel();
+                gear = spin
+                    ? img.animate({ transform: [`rotate(${a}deg)`, `rotate(${a + 360}deg)`] }, { duration: 6000, iterations: Infinity })
+                    : img.animate({ transform: [`rotate(${a}deg)`, `rotate(${a > 180 ? 360 : 0}deg)`] }, { duration: 500 + Math.min(a, 360 - a) * 8, easing: "ease-in-out" });
+                gear.id = spin ? "spin" : "back";
+            };
+            child.addEventListener("mouseenter", () => { hover = true; updateGear(); });
+            child.addEventListener("mouseleave", () => { hover = false; updateGear(); });
+            new MutationObserver(updateGear).observe(menu, { attributes: true, attributeFilter: ["class"] });
+        } else {
+            menu.style.backgroundColor = menuColors[i % menuColors.length];
+            menu.style.borderColor = mixColors(menuColors[i % menuColors.length], "#000000", .2);
+        }
 
         child.onclick = function () {
             if (menu.classList.contains("active")) {
