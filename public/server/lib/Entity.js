@@ -212,6 +212,12 @@ export class PetalSlot {
     update(nSpots, i, orbitRatio) {
         let orbit = this.player.size + 52.5 * (this.config.huddles ? .65 : orbitRatio);
 
+        if (this.player.hide) {
+            this.petals.forEach(petal => petal?.destroy());
+            this.cooldowns.fill(0);
+            return this.clumps ? i + 1 : i + this.amount;
+        }
+
         if (this.config.wingMovement === true && this.player.attack) {
             orbit += (1 + Math.sin(performance.now() / 125 + this.index)) * (this.player.size * 4);
         }
@@ -746,7 +752,12 @@ export class Entity {
             _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range }
         });
 
-        const valid = retrieved.values().filter(entity => !(entity.parent.id === this.parent.id || entity.parent.team === this.parent.team || entity.type === ENTITY_TYPES.PETAL));
+        const valid = retrieved.values().filter(entity => !(
+            entity.parent.id === this.parent.id ||
+            entity.parent.team === this.parent.team ||
+            entity.type === ENTITY_TYPES.PETAL ||
+            entity.hide
+        ));
         if (valid.length === 0) return null;
         if (random) return valid[Math.floor(Math.random() * valid.length)];
 
@@ -787,14 +798,22 @@ export class Entity {
             this.speedDebuff.timer--;
         }
 
+        if (this._onLava) {
+            this.velocity.multiply(1 / 3);
+        }
+
         this.x += this.velocity.x;
         this.y += this.velocity.y;
+
+        if (this._onLava) {
+            this.velocity.multiply(3);
+        }
 
         if (this.speedDebuff.timer > 0) {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
 
-        this.velocity.multiply(this.friction);
+        this.velocity.multiply(this.friction * (this._onIce ? 0.98 : 1));
 
         this._AABB = state.spatialHash.getAABB(this);
         if (this.canBeViewed) {
@@ -1062,88 +1081,162 @@ export class Entity {
         });
     }
 
-    collideTerrain() {
-        const retrieved = state.terrainSpatialHash.retrieve(this);
+collideTerrain() {
+    const retrieved = state.terrainSpatialHash.retrieve(this);
 
-        /** @type {Terrain[]} */
-        const collisionResponses = [];
+    /** @type {Terrain[]} */
+    const collisionResponses = [];
 
-        retrieved.forEach(/** @param {Terrain} terrain */ terrain => {
-            if (terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
-                const resolution = terrain.polygon.resolve(this.x, this.y, this.size);
-                this.x = resolution.x;
-                this.y = resolution.y;
+    let touchingIce = false;
+    let touchingLava = false;
+    let touchingIceBricks = false;
 
-                if (this.config?.bumblebeeMovement) {
-                    this.movementAngle = Math.random() * Math.PI * 2;
-                }
-
-                collisionResponses.push(terrain);
-            }
-        });
-
-        if (collisionResponses.length > 0) {
-            this.velocity.multiply(.5);
-        } else {
-            this.lastGoodPosition = {
-                x: this.x,
-                y: this.y
-            };
+    retrieved.forEach(/** @param {Terrain} terrain */ terrain => {
+        if (!terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
+            return;
         }
 
-        if (collisionResponses.length === 2) {
-            const xDiff = Math.abs(collisionResponses[0].gridX - collisionResponses[1].gridX);
-            const yDiff = Math.abs(collisionResponses[0].gridY - collisionResponses[1].gridY);
+        // Ice: special movement effect, without physical collision
+        if (terrain.blockType === 1) {
+            touchingIce = true;
+            return;
+        }
 
-            if (xDiff === yDiff || xDiff > 1 || yDiff > 1) {
+        // Lava: damages and slows players, without physical collision
+        if (terrain.blockType === 4) {
+            if (this.type === ENTITY_TYPES.PLAYER) {
+                touchingLava = true;
+            }
+        
+            return;
+        }
+
+        // Ice bricks: hide players while touching them, without physical collision
+        if (terrain.blockType === 5) {
+            if (this.type === ENTITY_TYPES.PLAYER) {
+                touchingIceBricks = true;
                 return;
             }
-
-            const avg = {
-                x: 0,
-                y: 0,
-                size: 0
-            };
-
-            for (const polygon of collisionResponses) {
-                avg.x += polygon.x;
-                avg.y += polygon.y;
-                avg.size += polygon.size;
-            }
-
-            avg.x /= collisionResponses.length;
-            avg.y /= collisionResponses.length;
-            avg.size /= collisionResponses.length;
-
-            const dx = this.x - avg.x;
-            const dy = this.y - avg.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < this.size) {
-                return;
-            }
-
-            const angle = Math.atan2(this.y - avg.y, this.x - avg.x);
-            this.x = avg.x + Math.cos(angle) * (avg.size + this.size + 3);
-            this.y = avg.y + Math.sin(angle) * (avg.size + this.size + 3);
         }
 
-        let good = this.x > -state.width / 2 && this.x < state.width / 2 && this.y > -state.height / 2 && this.y < state.height / 2;
+        if (terrain.collidable) {
+            const resolution = terrain.polygon.resolve(this.x, this.y, this.size);
+            this.x = resolution.x;
+            this.y = resolution.y;
 
-        if (good) {
-            this._AABB = state.spatialHash.getAABB(this);
-            state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
-                if (good && terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
-                    good = false;
-                }
-            });
+            if (this.config?.bumblebeeMovement) {
+                this.movementAngle = Math.random() * Math.PI * 2;
+            }
+
+            collisionResponses.push(terrain);
+        }
+    });
+
+    this._onLava = touchingLava;
+
+    if (this.type === ENTITY_TYPES.PLAYER) {
+        this.hide = touchingIceBricks;
+    }
+
+    if (touchingLava) {
+        const damage = this.health.maxHealth * 0.001;
+    
+        this.health.damage(damage);
+        this.hit = 3;
+    }
+
+    if (collisionResponses.length > 0) {
+        this.velocity.multiply(.5);
+    } else {
+        this.lastGoodPosition = {
+            x: this.x,
+            y: this.y
+        };
+    }
+
+    // Ice movement
+    if (touchingIce) {
+        const maxIceSpeed = this.speed * 4.5;
+
+        // Gradually accelerate toward the ice speed limit
+        const currentSpeed = Math.sqrt(
+            this.velocity.x ** 2 + this.velocity.y ** 2
+        );
+
+        if (currentSpeed < maxIceSpeed) {
+            this.velocity.multiply(2.05);
         }
 
-        if (!good) {
-            this.x = this.lastGoodPosition.x;
-            this.y = this.lastGoodPosition.y;
+        // Prevent exceeding the ice speed limit
+        const speed = Math.sqrt(
+            this.velocity.x ** 2 + this.velocity.y ** 2
+        );
+
+        if (speed > maxIceSpeed) {
+            this.velocity.multiply(maxIceSpeed / speed);
         }
     }
+
+    this._onIce = touchingIce;
+
+    if (collisionResponses.length === 2) {
+        const xDiff = Math.abs(collisionResponses[0].gridX - collisionResponses[1].gridX);
+        const yDiff = Math.abs(collisionResponses[0].gridY - collisionResponses[1].gridY);
+
+        if (xDiff === yDiff || xDiff > 1 || yDiff > 1) {
+            return;
+        }
+
+        const avg = {
+            x: 0,
+            y: 0,
+            size: 0
+        };
+
+        for (const polygon of collisionResponses) {
+            avg.x += polygon.x;
+            avg.y += polygon.y;
+            avg.size += polygon.size;
+        }
+
+        avg.x /= collisionResponses.length;
+        avg.y /= collisionResponses.length;
+        avg.size /= collisionResponses.length;
+
+        const dx = this.x - avg.x;
+        const dy = this.y - avg.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < this.size) {
+            return;
+        }
+
+        const angle = Math.atan2(this.y - avg.y, this.x - avg.x);
+        this.x = avg.x + Math.cos(angle) * (avg.size + this.size + 3);
+        this.y = avg.y + Math.sin(angle) * (avg.size + this.size + 3);
+    }
+
+    let good = this.x > -state.width / 2 && this.x < state.width / 2 && this.y > -state.height / 2 && this.y < state.height / 2;
+
+    if (good) {
+        this._AABB = state.spatialHash.getAABB(this);
+        state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
+            if (
+                good &&
+                terrain.collidable &&
+                !(this.type === ENTITY_TYPES.PLAYER && terrain.blockType === 5) &&
+                terrain.polygon.circleIntersects(this.x, this.y, this.size)
+            ) {
+                good = false;
+            }
+        });
+    }
+
+    if (!good) {
+        this.x = this.lastGoodPosition.x;
+        this.y = this.lastGoodPosition.y;
+    }
+}
 
     /** @returns {{id:number,type:number,damage:number,name:string,clientID:?number}[]} */
     getTopDamagers(n = 3, filterType = -1) {
@@ -1227,6 +1320,7 @@ export class Petal extends Entity {
     define(config, rarity) {
         const tier = config.tiers[rarity];
         this.rarity = rarity;
+        this.customStats = tier.customStats ?? [];
 
         this.health.set(tier.health);
         this.damage = tier.damage;
@@ -1425,6 +1519,7 @@ export class Player extends Entity {
         this.moveStrength = 0;
         this.attack = false;
         this.defend = false;
+        this.hide = false;
 
         this.petalRotation = 0;
         this.size = 17;
@@ -1939,6 +2034,8 @@ export class Mob extends Entity {
         this.config = config;
         rarity = Math.min(config.tiers.length - 1, rarity);
         const tier = config.tiers[rarity];
+
+        this.customStats = tier.customStats ?? [];
 
         this.health.set(tier.health);
         this.damage = tier.damage;
@@ -2565,7 +2662,7 @@ export class Mob extends Entity {
 
         this.targetTick--;
         if (this.aggressive) {
-            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead) {
+            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead || this.target.hide) {
                 this.targetTick = 25 + Math.random() * 100 | 0;
                 this.target = this.findTarget(this.size * 12 + 50);
             }
@@ -3102,25 +3199,28 @@ class Polygon {
 export class Terrain {
     static idAccum = 1;
 
-    constructor(position, size, flags) {
+    constructor(state, position, size, flags, blockType = 0) {
+        this.state = state;
         this.id = Terrain.idAccum++;
 
         this.x = position.x;
         this.y = position.y;
         this.size = size;
+        this.blockType = blockType;
+        this.collidable = ![1, 4].includes(blockType);
 
-        const data = getTerrain(flags);
+        const data = getTerrain(flags, blockType);
         this.type = data.id;
         this.polygon = new Polygon(data.terrain, this.x, this.y, this.size, 0);
 
         this.gridX = 0;
         this.gridY = 0;
 
-        state.terrain.set(this.id, this);
+        this.state.terrain.set(this.id, this);
     }
 
     destroy() {
-        state.terrain.delete(this.id);
-        state.updateTerrain();
+        this.state.terrain.delete(this.id);
+        this.state.updateTerrain();
     }
 }

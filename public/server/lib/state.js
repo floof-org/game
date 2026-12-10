@@ -337,25 +337,27 @@ const state = {
         });
     },
 
-    sendTerrain: id => {
-        const writer = new Writer(true);
-        writer.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
-        writer.setUint16(id > 0 ? id : 0);
-        writer.setUint8(CLIENT_BOUND.TERRAIN);
+sendTerrain: id => {
+    const writer = new Writer(true);
+    writer.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
+    writer.setUint16(id > 0 ? id : 0);
+    writer.setUint8(CLIENT_BOUND.TERRAIN);
 
-        writer.setUint32(state.terrainGridWidth);
-        writer.setUint32(state.terrainGridHeight);
+    writer.setUint32(state.terrainGridWidth);
+    writer.setUint32(state.terrainGridHeight);
 
-        writer.setUint32(state.terrain.size);
-        state.terrain.forEach(terrain => {
-            writer.setInt32(terrain.gridX);
-            writer.setInt32(terrain.gridY);
-            writer.setUint8(terrain.type[0]);
-            writer.setUint8(terrain.type[1]);
-        });
+    writer.setUint32(state.terrain.size);
+    state.terrain.forEach(terrain => {
+        writer.setInt32(terrain.gridX);
+        writer.setInt32(terrain.gridY);
+        writer.setUint8(terrain.type[0] ?? 0);
+        writer.setUint8(terrain.type[1] ?? 0);
+        writer.setUint8(terrain.type[2] ?? 0);
+        writer.setUint8(terrain.blockType ?? 0);
+    });
 
-        state.router.postMessage(writer.build());
-    },
+    state.router.postMessage(writer.build());
+},
 
     mobTable: null
 };

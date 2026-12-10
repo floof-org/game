@@ -17,6 +17,7 @@ const MAP_TYPES = {
     allMobs: "/server/maps/allMobs.json",
     sleepyMaze: "/server/maps/sleepyMaze.json",
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",
+    tundra: "/server/maps/desert.json",
     crypt: "/server/maps/crypt_map.json"
 };
 
@@ -51,6 +52,9 @@ export default async function initTerrain(type) {
                 break;
             case BIOME_TYPES.DARK_FOREST:
                 mapSrc = MAP_TYPES.darkForest;
+                break;
+            case BIOME_TYPES.TUNDRA:
+                mapSrc = MAP_TYPES.tundra;
                 break;
             case BIOME_TYPES.CRYPT:
                 mapSrc = MAP_TYPES.crypt;
@@ -125,10 +129,18 @@ export default async function initTerrain(type) {
                     flags |= SIDE_FLAGS.LEFT;
                 }
 
-                const object = new Terrain({
-                    x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
-                    y: (j - state.terrainGridWidth / 2 + .5) * size * 2
-                }, size, flags);
+const blockType = generator.get(i, j).blockType ?? 0;
+
+const object = new Terrain(
+    state,
+    {
+        x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
+        y: (j - state.terrainGridHeight / 2 + .5) * size * 2
+    },
+    size,
+    flags,
+    blockType
+);
 
                 object.gridX = i;
                 object.gridY = j;

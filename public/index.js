@@ -11,9 +11,12 @@ import SpatialHashGrid from "./server/lib/SpatialHashGrid.js";
 import "./lib/inventory.js";
 import "./lib/craftMenu.js";
 import { drawSquadProfiles, drawSquadMinimapDots } from "./lib/squad.js";
+import { ScreenEffects } from "./lib/screenEffects.js";
 
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
+
+ScreenEffects.setSnow(true);
 
 const mobRenderSpatialHash = new SpatialHashGrid();
 
@@ -591,6 +594,8 @@ function processDrop() {
 
     return true;
 }
+
+let lastFrameTime = 0;
 
 const clientDebug = {
     fps: 0,
@@ -1514,6 +1519,12 @@ function draw() {
 
     const start = performance.now();
 
+const deltaTime = lastFrameTime
+    ? Math.min((start - lastFrameTime) / 1000, 0.05)
+    : 0;
+
+lastFrameTime = start;
+
     if (net.state.socket?.readyState !== WebSocket.OPEN) {
         net.state.camera.realX += 0.5;
         net.state.camera.realY = Math.sin(net.state.camera.realX / 100) * 50;
@@ -1948,6 +1959,25 @@ function draw() {
 
         const size = entity.size * scale;
 
+        if (entity.hide) {
+            const oldFillStyle = ctx.fillStyle;
+            const oldGlobalAlpha = ctx.globalAlpha;
+            const oldStrokeStyle = ctx.strokeStyle;
+            const oldLineWidth = ctx.lineWidth;
+
+            ctx.globalAlpha *= 0.25;
+            ctx.fillStyle = colors.black;
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, size, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = oldFillStyle;
+            ctx.globalAlpha = oldGlobalAlpha;
+            ctx.strokeStyle = oldStrokeStyle;
+            ctx.lineWidth = oldLineWidth;
+            return;
+        }
+        
         if (entity.wearing & WEARABLES.AMULET) {
             // ctx.save();
             // ctx.translate(drawX, drawY);
@@ -2849,14 +2879,26 @@ function draw() {
         }
     }
 
-    ctx.restore();
+ctx.restore();
 
-    if (isMobile) {
-        drawButtons(ctx);
-    }
+if (isMobile) {
+    drawButtons(ctx);
+}
 
-    clientDebug.frames++;
-    clientDebug.totalTime += performance.now() - start;
+// Screen effects
+const effectScale = uiScale();
+const effectWidth = canvas.width / effectScale;
+const effectHeight = canvas.height / effectScale;
+
+ScreenEffects.update(deltaTime, effectWidth, effectHeight);
+
+ctx.save();
+ctx.setTransform(effectScale, 0, 0, effectScale, 0, 0);
+ScreenEffects.render(ctx);
+ctx.restore();
+
+clientDebug.frames++;
+clientDebug.totalTime += performance.now() - start;
 }
 
 draw();

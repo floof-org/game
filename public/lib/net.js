@@ -653,6 +653,9 @@ export function createServer(name, gamemode, modded, isPrivate, biome, crafting)
         case "dark_forest":
             biomeInt = BIOME_TYPES.DARK_FOREST;
             break;
+        case "tundra":
+            biomeInt = BIOME_TYPES.TUNDRA;
+            break;
         default:
             return new Promise((resolve) =>
                 resolve({
@@ -1660,6 +1663,7 @@ export class ClientSocket extends WebSocket {
                         player.attack = (eflags & ENTITY_MODIFIER_FLAGS.ATTACK) === ENTITY_MODIFIER_FLAGS.ATTACK;
                         player.defend = (eflags & ENTITY_MODIFIER_FLAGS.DEFEND) === ENTITY_MODIFIER_FLAGS.DEFEND;
                         player.poisoned = (eflags & ENTITY_MODIFIER_FLAGS.POISON) === ENTITY_MODIFIER_FLAGS.POISON;
+                        player.hide = (eflags & ENTITY_MODIFIER_FLAGS.HIDE) === ENTITY_MODIFIER_FLAGS.HIDE;
 
                         if (eflags & ENTITY_MODIFIER_FLAGS.TDM) {
                             player.team = reader.getUint8();
@@ -1706,6 +1710,7 @@ export class ClientSocket extends WebSocket {
                         player.attack = (eflags & ENTITY_MODIFIER_FLAGS.ATTACK) === ENTITY_MODIFIER_FLAGS.ATTACK;
                         player.defend = (eflags & ENTITY_MODIFIER_FLAGS.DEFEND) === ENTITY_MODIFIER_FLAGS.DEFEND;
                         player.poisoned = (eflags & ENTITY_MODIFIER_FLAGS.POISON) === ENTITY_MODIFIER_FLAGS.POISON;
+                        player.hide = (eflags & ENTITY_MODIFIER_FLAGS.HIDE) === ENTITY_MODIFIER_FLAGS.HIDE;
 
                         if (eflags & ENTITY_MODIFIER_FLAGS.TDM) {
                             player.team = reader.getUint8();
@@ -2335,21 +2340,31 @@ export class ClientSocket extends WebSocket {
         break;
       case CLIENT_BOUND.TERRAIN:
         state.terrain = {
-          width: reader.getUint32(),
-          height: reader.getUint32(),
-          blocks: ((blocks = []) => {
+        width: reader.getUint32(),
+        height: reader.getUint32(),
+        blocks: ((blocks = []) => {
             for (let i = reader.getUint32(); i > 0; i--) {
-              blocks.push({
-                x: reader.getInt32(),
-                y: reader.getInt32(),
-                type: [reader.getUint8(), reader.getUint8()],
-                terrain: [],
-              });
+                blocks.push({
+                    x: reader.getInt32(),
+                    y: reader.getInt32(),
+                    type: [
+                        reader.getUint8(),
+                        reader.getUint8(),
+                        reader.getUint8()
+                    ],
+                    blockType: reader.getUint8(),
+                    terrain: [],
+                });
+                
+                const block = blocks[blocks.length - 1];
 
-                            blocks[blocks.length - 1].terrain = terrains[blocks[blocks.length - 1].type[0]][blocks[blocks.length - 1].type[1]];
-                        }
+                block.terrain =
+                    terrains[block.blockType]?.[block.type[0]]?.[block.type[1]] ??
+                    terrains[0]?.[block.type[0]]?.[block.type[1]] ??
+                    terrains[0]?.["0"]?.[0];
+            }
 
-                        return blocks;
+            return blocks;
                     })(),
                     overlay: null,
                 };
@@ -2637,6 +2652,8 @@ export const state = {
                     }
                 case "dark_forest":
                     return BIOME_TYPES.DARK_FOREST;
+                case "tundra":
+                    return BIOME_TYPES.TUNDRA;
                 default:
                     return BIOME_TYPES.DEFAULT;
             }

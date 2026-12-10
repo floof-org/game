@@ -5472,7 +5472,8 @@ function createPetalTooltip(index, rarityIndex) {
             (tier.lightning?.charges > 1) +
             (petal.extraLighting > 0) +
             (petal.extraDamage !== undefined) * 2 +
-            (tier.armor !== 0));
+            (tier.armor !== 0) +
+            (tier.customStats?.length ?? 0));            
 
     const canvas = new OffscreenCanvas(width * 2, height * 2);
     const ctx = canvas.getContext("2d");
@@ -5731,6 +5732,19 @@ function createPetalTooltip(index, rarityIndex) {
         newY += 17.5;
     }
 
+if (tier.customStats) {
+    for (const stat of tier.customStats) {
+        const value = typeof stat.value === "number"
+            ? formatLargeNumber(+stat.value.toFixed(2))
+            : String(stat.value);
+
+        let x = 10 + text(stat.name + ": ", 10, newY, 15, stat.color, ctx);
+        text(value, x, newY, 15, colors.white, ctx);
+
+        newY += 17.5;
+    }
+}
+
     return canvas;
 }
 
@@ -5869,7 +5883,8 @@ function createMobTooltip(index, rarityIndex) {
             (tier.projectile?.damage > 0) +
             Number.isFinite(tier.projectile?.health) +
             (projectileConfig?.enemySpeedDebuff !== undefined) +
-            (projectileConfigTier?.poison !== undefined));
+            (projectileConfigTier?.poison !== undefined) +
+            (tier.customStats?.length ?? 0));
 
     if (useDropTable && dropTableEntries.length > 0) {
         height += dropHeight;
@@ -5963,6 +5978,19 @@ function createMobTooltip(index, rarityIndex) {
         newY += 17.5;
     }
 
+    if (tier.customStats) {
+        for (const stat of tier.customStats) {
+            const value = typeof stat.value === "number"
+                ? formatLargeNumber(+stat.value.toFixed(2))
+                : String(stat.value);
+
+            let x = 10 + text(stat.name + ": ", 10, newY, 15, stat.color, ctx);
+            text(value, x, newY, 15, colors.white, ctx);
+
+            newY += 17.5;
+        }
+    }
+    
     if (tier.projectile !== null) {
         let projectileName = state.petalConfigs[tier.projectile.index].name;
         if (projectileName.includes(".")) {

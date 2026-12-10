@@ -90,6 +90,10 @@ export class PlayerClientCache {
             flags |= ENTITY_MODIFIER_FLAGS.POISON;
         }
 
+        if (real.hide) {
+            flags |= ENTITY_MODIFIER_FLAGS.HIDE;
+        }
+
         let team = Math.min(255, Math.max(0, real.team < 0 ? -real.team : 0));
         if (team !== this.team) {
             this.team = team;
