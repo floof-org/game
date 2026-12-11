@@ -130,6 +130,8 @@ document.getElementById("createLobbyButton").onclick = async () => {
     net.beginState(server.party);
 };
 
+let pointerOverMenu = false;
+
 let lastFlag = 0,
     mouseX = 0,
     mouseY = 0;
@@ -459,6 +461,7 @@ window.addEventListener("keyup", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
+    pointerOverMenu = !!e.target.closest?.("#menus .menu, #menus2 .menu");
     mouse.x = e.clientX * window.devicePixelRatio;
     mouse.y = e.clientY * window.devicePixelRatio;
 
@@ -2239,7 +2242,7 @@ function draw() {
                         ctx.restore();
                     }
 
-                    if (mX > x && mX < x + boxSize && mY > y && mY < y + boxSize) {
+                    if (!pointerOverMenu && mX > x && mX < x + boxSize && mY > y && mY < y + boxSize) {
                         net.state.petalHover = [slot.index, slot.rarity, x, y];
 
                         if (mouse.left && !dragConfig.enabled && !inventoryDragConfig.enabled && !joystick.on) {
@@ -2327,7 +2330,7 @@ function draw() {
                     ctx.drawImage(getPetalIcon(slot.index, slot.rarity), 0, 0, 1, 1);
                     ctx.restore();
 
-                    if (mX > x && mX < x + secondaryBoxSize && mY > y && mY < y + secondaryBoxSize) {
+                    if (!pointerOverMenu && mX > x && mX < x + secondaryBoxSize && mY > y && mY < y + secondaryBoxSize) {
                         net.state.petalHover = [slot.index, slot.rarity, x, y];
 
                         if (mouse.left && !dragConfig.enabled && !inventoryDragConfig.enabled && !joystick.on) {
@@ -2569,7 +2572,7 @@ function draw() {
             net.state.mobHover = null;
 
             net.state.iconStuff.forEach((hit) => {
-                if (mX > hit.x && mX < hit.x + hit.size && mY > hit.y && mY < hit.y + hit.size) {
+                if (!pointerOverMenu && mX > hit.x && mX < hit.x + hit.size && mY > hit.y && mY < hit.y + hit.size) {
                     net.state.mobHover = [hit.index, hit.rarity, hit.x + hit.size / 2 - 350 / 2, hit.y + hit.size + 10];
                 }
             });

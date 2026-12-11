@@ -1,7 +1,7 @@
 import { getPetalIcon, petalTooltip, mobTooltip } from "./renders.js";
 import { getWaveIcon } from "../index.js";
 import { state, sendChatMessage, onChatMessage, captureChatMessage } from "./net.js";
-import { formatAmount } from "./inventory.js";
+import { formatAmount, createMoveHandle } from "./inventory.js";
 import { SERVER_BOUND } from "./protocol.js";
 
 const TAU = Math.PI * 2;
@@ -160,6 +160,8 @@ const RING_R = 90;
 const SLOT = 60;
 const RESULT = 70;
 const SLOT_COUNT = 5;
+const CELL_SIZE = 60;
+const CELL_STEP = 70;
 const SLOT_BG = '#B17F49';
 const SLOT_BG_HI = '#BC8B53';
 const SLOT_FILLED_OUTER = '#606060';
@@ -261,6 +263,7 @@ class CraftBoardView {
       this.closeBtn.style.background = '#974545'; closeIn.style.background = '#BB5555';
     });
     this.el.appendChild(this.closeBtn);
+    this.el.appendChild(createMoveHandle(craft.panel, 'craft', 'left:534px;top:12.3px;width:29px;height:29px;border-width:4px;border-radius:7px;'));
 
     this.ringEl = document.createElement('div');
     this.ringEl.style.cssText =
@@ -1180,6 +1183,27 @@ if (!galleryPanel) {
     document.getElementById('menus2').appendChild(galleryPanel);
 }
 
+var galleryHandle = createMoveHandle(galleryPanel, 'gallery', 'top:4px;right:38px;width:26px;height:26px;');
+
+var galleryClose = document.createElement('div');
+galleryClose.setAttribute('role', 'button');
+galleryClose.setAttribute('aria-label', 'Close');
+galleryClose.style.cssText =
+    'position:absolute;top:4px;right:6px;width:26px;height:26px;box-sizing:border-box;' +
+    'border:3px solid #974545;border-radius:4px;background:#bb5555;cursor:pointer;' +
+    'display:flex;align-items:center;justify-content:center;z-index:5;';
+galleryClose.innerHTML =
+    '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="#e9c3c3" stroke-width="3" ' +
+    'stroke-linecap="round" style="display:block;pointer-events:none"><path d="M2 2 L12 12 M12 2 L2 12"/></svg>';
+galleryClose.addEventListener('mouseenter', function () { galleryClose.style.filter = 'brightness(1.1)'; });
+galleryClose.addEventListener('mouseleave', function () { galleryClose.style.filter = ''; });
+galleryClose.addEventListener('click', function () {
+    galleryPanel.classList.remove('active');
+    galleryTooltip.style.display = 'none';
+});
+
+galleryPanel.append(galleryHandle, galleryClose);
+
 if (!galleryBtn) {
     galleryBtn = document.createElement('button');
     galleryBtn.id = 'galleryMenuButton';
@@ -1276,6 +1300,7 @@ function renderGalleryGrid() {
     }
 
     galleryPanel.replaceChildren();
+    galleryPanel.append(galleryHandle, galleryClose);
 
     galleryPanel.style.display = 'flex';
     galleryPanel.style.flexDirection = 'column';
@@ -1553,6 +1578,7 @@ if (!document.getElementById('galleryMenuStyles')) {
     style.id = 'galleryMenuStyles';
 
     style.textContent =
+        '#menus2 #galleryMenuPanel.movable{height:326px;padding-top:34px;}' +
         '#galleryMenuGridWrapper::-webkit-scrollbar{' +
             'width:10px;height:10px;' +
         '}' +
@@ -2140,6 +2166,100 @@ if (!document.getElementById('galleryMenuStyles')) {
     }
   };
 
+  craft.queueVisibleSync = function () {
+    if (craft._syncQueued) return;
+    craft._syncQueued = true;
+    requestAnimationFrame(function () {
+      craft._syncQueued = false;
+      craft.syncVisible();
+    });
+  };
+
+  craft.mountCell = function (v, r, c) {
+    var host = document.createElement('div');
+    host.style.cssText =
+      'position:absolute;left:' + (5 + c * CELL_STEP) + 'px;top:' + (r * CELL_STEP) + 'px;' +
+      'box-sizing:border-box;width:' + CELL_SIZE + 'px;height:' + CELL_SIZE + 'px;' +
+      'background:' + SLOT_BG + ';border-radius:1.5px;';
+    craft._grid.appendChild(host);
+    var entry = { host: host, cell: null };
+    if (r >= v.rows.length || !v.ready) return entry;
+
+    var cell = { el: host, petalIdx: v.rows[r], rarIdx: c, size: CELL_SIZE, owned: 0, displayed: 0, usable: false, shownCount: 0 };
+    host.addEventListener('mouseenter', function () {
+      if (cell.usable) host.style.background = SLOT_BG_HI;
+      if (cell.displayed <= 0) return;
+      craft.hoverEntry = { index: cell.petalIdx, rarity: cell.rarIdx };
+      craft.showTooltip(host);
+    });
+    host.addEventListener('mouseleave', function () {
+      host.style.background = SLOT_BG;
+      if (craft.hoverEntry && craft.hoverEntry.index === cell.petalIdx && craft.hoverEntry.rarity === cell.rarIdx) {
+        craft.hoverEntry = null;
+        craft.tip.style.display = 'none';
+      }
+    });
+    host.addEventListener('click', function (ev) {
+      if (!cell.usable) return;
+      if (craft.loadCraft(cell.petalIdx, cell.rarIdx, cell.owned, !!ev.shiftKey)) craft.refresh();
+    });
+    entry.cell = cell;
+    craft.paintCell(cell);
+    return entry;
+  };
+
+  craft.unmountCell = function (entry) {
+    var cell = entry.cell;
+    if (cell) {
+      if (cell.shownCount) craft.invGrid.release(cellKey(cell.petalIdx, cell.rarIdx));
+      var h = craft.hoverEntry;
+      if (h && h.index === cell.petalIdx && h.rarity === cell.rarIdx) {
+        craft.hoverEntry = null;
+        craft.tip.style.display = 'none';
+      }
+    }
+    entry.host.remove();
+  };
+
+  craft.syncVisible = function () {
+    var v = craft._virt;
+    if (!v || !v.wrapper.isConnected || craft._grid !== v.wrapper.firstChild) return;
+    var w = v.wrapper;
+    var viewH = w.clientHeight || craft._gridH || GRID_FULL_H;
+    var viewW = w.clientWidth || 578;
+    var r0 = Math.max(0, Math.floor(w.scrollTop / CELL_STEP) - 1);
+    var r1 = Math.min(v.rowCount - 1, Math.floor((w.scrollTop + viewH) / CELL_STEP) + 1);
+    var c0 = Math.max(0, Math.floor((w.scrollLeft - 5) / CELL_STEP) - 1);
+    var c1 = Math.min(v.nCols - 1, Math.floor((w.scrollLeft + viewW) / CELL_STEP) + 1);
+    var changed = false;
+
+    v.mounted.forEach(function (entry, key) {
+      var r = Math.floor(key / v.nCols);
+      var c = key % v.nCols;
+      if (r < r0 || r > r1 || c < c0 || c > c1) {
+        craft.unmountCell(entry);
+        v.mounted.delete(key);
+        changed = true;
+      }
+    });
+
+    for (var r = r0; r <= r1; r++) {
+      for (var c = c0; c <= c1; c++) {
+        var key = r * v.nCols + c;
+        if (v.mounted.has(key)) continue;
+        v.mounted.set(key, craft.mountCell(v, r, c));
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      craft._cells = [];
+      v.mounted.forEach(function (entry) {
+        if (entry.cell) craft._cells.push(entry.cell);
+      });
+    }
+  };
+
   craft.render = function () {
     try {
       var s = state;
@@ -2172,9 +2292,7 @@ if (!document.getElementById('galleryMenuStyles')) {
       craft.layer.appendChild(gridWrapper);
 
       var grid = document.createElement('div');
-      grid.style.cssText =
-        'display:grid;grid-template-columns:repeat(' + nCols + ',' + SIZE + 'px);' +
-        'gap:10px;width:max-content;padding:0 10px 0 5px;';
+      grid.style.cssText = 'position:relative;width:' + (5 + nCols * CELL_STEP) + 'px;';
       gridWrapper.appendChild(grid);
 
       craft.invGrid.resetCells();
@@ -2185,42 +2303,12 @@ if (!document.getElementById('galleryMenuStyles')) {
       craft._gridH = Math.max(0, Math.min(GRID_FULL_H, rowCount * 70 - 2));
       gridWrapper.style.height = craft._gridH + 'px';
       craft.applyPanelSize();
-      for (var r = 0; r < rowCount; r++) {
-        for (var c = 0; c < nCols; c++) {
-          var host = document.createElement('div');
-          host.style.cssText =
-            'box-sizing:border-box;width:' + SIZE + 'px;height:' + SIZE + 'px;' +
-            'background:' + SLOT_BG + ';border-radius:1.5px;';
-          grid.appendChild(host);
-          if (r >= rows.length || !ready) continue;
-
-          var cell = { el: host, petalIdx: rows[r], rarIdx: c, size: SIZE, owned: 0, displayed: 0, usable: false, shownCount: 0 };
-          (function (cell, host) {
-            host.addEventListener('mouseenter', function () {
-              if (cell.usable) host.style.background = SLOT_BG_HI;
-              if (cell.displayed <= 0) return;
-              craft.hoverEntry = { index: cell.petalIdx, rarity: cell.rarIdx };
-              craft.showTooltip(host);
-            });
-            host.addEventListener('mouseleave', function () {
-              host.style.background = SLOT_BG;
-              if (craft.hoverEntry && craft.hoverEntry.index === cell.petalIdx && craft.hoverEntry.rarity === cell.rarIdx) {
-                craft.hoverEntry = null;
-                craft.tip.style.display = 'none';
-              }
-            });
-            host.addEventListener('click', function (ev) {
-              if (!cell.usable) return;
-              if (craft.loadCraft(cell.petalIdx, cell.rarIdx, cell.owned, !!ev.shiftKey)) craft.refresh();
-            });
-          })(cell, host);
-          craft._cells.push(cell);
-          craft.paintCell(cell);
-        }
-      }
-
+      grid.style.height = Math.max(0, rowCount * CELL_STEP - 10) + 'px';
+      craft._virt = { rows: rows, ready: ready, nCols: nCols, rowCount: rowCount, wrapper: gridWrapper, mounted: new Map() };
       gridWrapper.scrollTop = savedScrollTop;
       gridWrapper.scrollLeft = savedScrollLeft;
+      gridWrapper.addEventListener('scroll', craft.queueVisibleSync, { passive: true });
+      craft.syncVisible();
     } catch (err) {
       craft.derror('render failed', err);
     }
