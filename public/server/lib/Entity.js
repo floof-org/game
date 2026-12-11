@@ -2925,7 +2925,8 @@ export class Mob extends Entity {
 
                     {
                         const output = [];
-                        const rolls = this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1;
+                        const baseRolls = (this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
+                        const rolls = Math.floor(baseRolls) + (Math.random() < baseRolls % 1 ? 1 : 0);
                         const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
                             for (let r = 0; r < rolls; r++) {

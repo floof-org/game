@@ -1783,20 +1783,26 @@ export default class Client {
                     let rarity = 0;
                     let spawnHealth = 1;
                     let spawnSize = 1;
+                    let dropMult = 1;
                     let parts = args.slice(1);
                     if (parts.length && !isNaN(Number(parts[0]))) {
                         rarity = Number(parts[0]);
                         parts = parts.slice(1);
                     }
                     const trailing = [];
-                    while (parts.length > 1 && trailing.length < 3 && !isNaN(Number(parts[parts.length - 1]))) {
+                    while (parts.length > 1 && trailing.length < 4 && !isNaN(Number(parts[parts.length - 1]))) {
                         trailing.unshift(Number(parts.pop()));
                     }
                     let amount = 1;
-                    if (trailing.length === 3) {
+                    if (trailing.length === 4) {
                         spawnHealth = Math.max(0, trailing[0]);
                         spawnSize = Math.max(0, trailing[1]);
-                        amount = Math.max(1, Math.floor(trailing[2]));
+                        dropMult = Math.max(0, trailing[2]);
+                        amount = Math.max(1, Math.floor(trailing[3]));
+                    } else if (trailing.length === 3) {
+                        spawnHealth = Math.max(0, trailing[0]);
+                        spawnSize = Math.max(0, trailing[1]);
+                        dropMult = Math.max(0, trailing[2]);
                     } else if (trailing.length === 2) {
                         spawnHealth = Math.max(0, trailing[0]);
                         spawnSize = Math.max(0, trailing[1]);
@@ -1806,7 +1812,7 @@ export default class Client {
                     }
                     const name = parts.join(" ");
                     if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [health mult] [size mult] [amount]", "#ffaa00");
+                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [health mult] [size mult] [drop mult] [amount]", "#ffaa00");
                     }
                     const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
                     if (index === -1) {
@@ -1822,11 +1828,12 @@ export default class Client {
                         mob.health.health = mob.health.maxHealth;
                         mob.size *= spawnSize;
                         if (mob.segmentBodies) mob.segmentBodies.forEach(segment => segment.size *= spawnSize);
+                        mob.dropMult = dropMult;
                         mob._AABB = mob.state.spatialHash.getAABB(mob);
                     }
                     if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
                     broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
-                    this.systemMessage(`Spawned ${amount}x ${mobConfigs[index].name} (health x${spawnHealth}, size x${spawnSize}).`, "#de00cb");
+                    this.systemMessage(`Spawned ${amount}x ${mobConfigs[index].name} (health x${spawnHealth}, size x${spawnSize}, drops x${dropMult}).`, "#de00cb");
                     return;
                 }
                 if (message === "/skills") {
