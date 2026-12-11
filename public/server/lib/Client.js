@@ -1794,20 +1794,19 @@ export default class Client {
                     }
                     let amount = 1;
                     if (trailing.length === 3) {
-                        spawnHealth = Math.min(1, Math.max(0, trailing[0]));
-                        spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                        spawnHealth = Math.max(0, trailing[0]);
+                        spawnSize = Math.max(0, trailing[1]);
                         amount = Math.max(1, Math.floor(trailing[2]));
                     } else if (trailing.length === 2) {
-                        spawnHealth = Math.min(1, Math.max(0, trailing[0]));
-                        if (trailing[1] > 1) amount = Math.max(1, Math.floor(trailing[1]));
-                        else spawnSize = Math.min(1, Math.max(0, trailing[1]));
+                        spawnHealth = Math.max(0, trailing[0]);
+                        spawnSize = Math.max(0, trailing[1]);
                     } else if (trailing.length === 1) {
-                        if (trailing[0] > 1) amount = Math.max(1, Math.floor(trailing[0]));
-                        else spawnHealth = Math.min(1, Math.max(0, trailing[0]));
+                        if (Number.isInteger(trailing[0]) && trailing[0] > 1) amount = trailing[0];
+                        else spawnHealth = Math.max(0, trailing[0]);
                     }
                     const name = parts.join(" ");
                     if (!name) {
-                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [spawn health 0-1] [spawn size 0-1] [amount]", "#ffaa00");
+                        return this.systemMessage("Usage: /spawnmob [rarity] [mob name] [health mult] [size mult] [amount]", "#ffaa00");
                     }
                     const index = mobConfigs.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
                     if (index === -1) {
@@ -1819,13 +1818,15 @@ export default class Client {
                         const dist = i === 0 ? 0 : 40 + Math.random() * 120;
                         const mob = new Mob(this.state, { x: pos.x + Math.cos(angle) * dist, y: pos.y + Math.sin(angle) * dist });
                         mob.define(mobConfigs[index], rarity);
-                        mob.health.health = Math.max(1, mob.health.maxHealth * spawnHealth);
+                        mob.health.maxHealth = Math.max(1, mob.health.maxHealth * spawnHealth);
+                        mob.health.health = mob.health.maxHealth;
                         mob.size *= spawnSize;
                         if (mob.segmentBodies) mob.segmentBodies.forEach(segment => segment.size *= spawnSize);
+                        mob._AABB = mob.state.spatialHash.getAABB(mob);
                     }
                     if (rarity >= this.state.announceRarity && this.state.announceRarity > -1) this.state.clients.forEach(c => c.systemMessage(applyArticle(tiers[rarity].name, true) + " " + mobConfigs[index].name + " has spawned!", tiers[rarity].color));
                     broadcastRareSpawn(roomOfClient(this.id) ?? getMainRoom(), mobConfigs[index], rarity);
-                    this.systemMessage(`Spawned ${amount}x ${mobConfigs[index].name}.`, "#de00cb");
+                    this.systemMessage(`Spawned ${amount}x ${mobConfigs[index].name} (health x${spawnHealth}, size x${spawnSize}).`, "#de00cb");
                     return;
                 }
                 if (message === "/skills") {
