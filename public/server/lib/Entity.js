@@ -610,6 +610,7 @@ export class PetalSlot {
                             mob.health.health *= 6;
                         }
                         mob.size /= 1.5;
+                        if (["Leech Egg", "Hornet Egg", "Square Egg", "Triangle Egg", "Pentagon Egg"].includes(this.config.name)) mob.eggTransformTimer = 22.5 * 30;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
                             if (clear) {
@@ -2537,6 +2538,13 @@ export class Mob extends Entity {
         } else if (this.speed > 0) {
             this.tick--;
             if (this.tick2) this.tick2--;
+
+            if (this.eggTransformTimer !== undefined && --this.eggTransformTimer <= 0) {
+                const wild = new Mob(this.state, this);
+                wild.define(this.config, this.rarity);
+                this.destroy();
+                return;
+            }
 
             if (this.isSandstormSummon) {
                 if (--this.summonLifetime <= 0) {
