@@ -307,11 +307,11 @@ export const petalConfigs = [
         .setHuddles(1)
         .setMulti(2, false)
         .setDescription("A fragile branch from the Wilt."),
-    new PetalConfig("Leech Egg", 22.5 * .2, 25, 1)
+    new PetalConfig("Leech Egg", 22.5 * 30, 25, 1)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription(["Summons leeches to help protect you! Summons a Leech with 1,350 HP and 8 damage.", "Summons leeches to help protect you! Summons a Leech with 4,050 HP and 24 damage.", "Summons leeches to help protect you! Summons a Leech with 12,150 HP and 72 damage.", "Summons leeches to help protect you! Summons a Leech with 36,450 HP and 216 damage.", "Summons leeches to help protect you! Summons a Leech with 109,350 HP and 648 damage.", "Summons leeches to help protect you! Summons a Leech with 328,050 HP and 1,944 damage.", "Summons leeches to help protect you! Summons a Leech with 984,150 HP and 5,832 damage.", "Summons leeches to help protect you! Summons a Leech with 2,952,450 HP and 17,496 damage.", "Summons leeches to help protect you! Summons a Leech with 8,857,350 HP and 52,488 damage."]),
-    new PetalConfig("Hornet Egg", 22.5 * .2, 25, 1)
+    new PetalConfig("Hornet Egg", 22.5 * 30, 25, 1)
         .setSize(1.5)
         .setMulti(2, false)
         .setHuddles(1)
@@ -325,15 +325,15 @@ export const petalConfigs = [
         .setDescription("Sharp against the strong, weak against the weak."),
     new PetalConfig("Bullet.projectile", 1000, 12, 2)
         .setDescription("[object null object]"),
-    new PetalConfig("Square Egg", 22.5 * .2, 50, 1)
+    new PetalConfig("Square Egg", 22.5 * 30, 50, 1)
         .setSize(1.2)
         .setHuddles(1)
         .setDescription(["This isn't from this world... Summons a Square with 2,250 HP and 5 damage.", "This isn't from this world... Summons a Square with 6,750 HP and 15 damage.", "This isn't from this world... Summons a Square with 20,250 HP and 45 damage.", "This isn't from this world... Summons a Square with 60,750 HP and 135 damage.", "This isn't from this world... Summons a Square with 182,250 HP and 405 damage.", "This isn't from this world... Summons a Square with 546,750 HP and 1,215 damage.", "This isn't from this world... Summons a Square with 1,640,250 HP and 3,645 damage.", "This isn't from this world... Summons a Square with 4,920,750 HP and 10,935 damage.", "This isn't from this world... Summons a Square with 14,762,250 HP and 32,805 damage."]),
-    new PetalConfig("Triangle Egg", 22.5 * .3, 100, 2)
+    new PetalConfig("Triangle Egg", 22.5 * 30, 100, 2)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription(["This isn't from this world... Summons a Triangle with 4,500 HP and 10 damage.", "This isn't from this world... Summons a Triangle with 13,500 HP and 30 damage.", "This isn't from this world... Summons a Triangle with 40,500 HP and 90 damage.", "This isn't from this world... Summons a Triangle with 121,500 HP and 270 damage.", "This isn't from this world... Summons a Triangle with 364,500 HP and 810 damage.", "This isn't from this world... Summons a Triangle with 1,093,500 HP and 2,430 damage.", "This isn't from this world... Summons a Triangle with 3,280,500 HP and 7,290 damage.", "This isn't from this world... Summons a Triangle with 9,841,500 HP and 21,870 damage.", "This isn't from this world... Summons a Triangle with 29,524,500 HP and 65,610 damage."]),
-    new PetalConfig("Pentagon Egg", 22.5 * .4, 200, 4)
+    new PetalConfig("Pentagon Egg", 22.5 * 30, 200, 4)
         .setSize(1.8)
         .setHuddles(1)
         .setDescription(["This isn't from this world... Summons a Pentagon with 11,250 HP and 20 damage.", "This isn't from this world... Summons a Pentagon with 33,750 HP and 60 damage.", "This isn't from this world... Summons a Pentagon with 101,250 HP and 180 damage.", "This isn't from this world... Summons a Pentagon with 303,750 HP and 540 damage.", "This isn't from this world... Summons a Pentagon with 911,250 HP and 1,620 damage.", "This isn't from this world... Summons a Pentagon with 2,733,750 HP and 4,860 damage.", "This isn't from this world... Summons a Pentagon with 8,201,250 HP and 14,580 damage.", "This isn't from this world... Summons a Pentagon with 24,603,750 HP and 43,740 damage.", "This isn't from this world... Summons a Pentagon with 73,811,250 HP and 131,220 damage."]),
@@ -825,11 +825,6 @@ petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 1,
 petalConfigs[petalIDOf("Stick")].tiers.forEach((tier, i) => { tier.summonHealth = 1500 * Math.pow(3, i); tier.summonDamage = 15 * Math.pow(3, i); });
 petalConfigs[petalIDOf("Beetle Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 4050 * Math.pow(3, i); tier.summonDamage = 5 * Math.pow(3, i); });
 petalConfigs[petalIDOf("Ant Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 1125 * Math.pow(3, i); tier.summonDamage = 6 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Leech Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 1350 * Math.pow(3, i); tier.summonDamage = 8 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Hornet Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 900 * Math.pow(3, i); tier.summonDamage = 10 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Square Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 2250 * Math.pow(3, i); tier.summonDamage = 5 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Triangle Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 4500 * Math.pow(3, i); tier.summonDamage = 10 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Pentagon Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 11250 * Math.pow(3, i); tier.summonDamage = 20 * Math.pow(3, i); });
 
 for (const mob of mobConfigs) {
     mob.tiers[6].health *= .66;

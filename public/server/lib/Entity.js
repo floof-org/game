@@ -605,12 +605,13 @@ export class PetalSlot {
                         if (this.config.tiers[this.rarity].summonHealth) {
                             mob.health.set(this.config.tiers[this.rarity].summonHealth * (this.player?.client?.eggHPMult ?? 1), false);
                             mob.damage = this.config.tiers[this.rarity].summonDamage;
-                        } else {
+                        } else if (this.config.name === "Branch") {
                             mob.health.maxHealth *= 6;
                             mob.health.health *= 6;
+                        } else {
+                            mob.health.set(mob.health.maxHealth * (this.player?.client?.eggHPMult ?? 1), false);
                         }
                         mob.size /= 1.5;
-                        if (["Leech Egg", "Hornet Egg", "Square Egg", "Triangle Egg", "Pentagon Egg"].includes(this.config.name)) mob.eggTransformTimer = 22.5 * 30;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
                             if (clear) {
@@ -2538,13 +2539,6 @@ export class Mob extends Entity {
         } else if (this.speed > 0) {
             this.tick--;
             if (this.tick2) this.tick2--;
-
-            if (this.eggTransformTimer !== undefined && --this.eggTransformTimer <= 0) {
-                const wild = new Mob(this.state, this);
-                wild.define(this.config, this.rarity);
-                this.destroy();
-                return;
-            }
 
             if (this.isSandstormSummon) {
                 if (--this.summonLifetime <= 0) {
