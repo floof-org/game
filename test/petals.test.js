@@ -28,9 +28,13 @@ describe("desert-maze balance", () => {
             for (let tier = 17; tier < petal.tiers.length; tier++) {
                 const data = petal.tiers[tier];
 
-                if (!data.poison) continue;
+                if (data.poison) {
+                    expect(data.poison.damage * 22.5 / data.damage).toBeCloseTo(12, 10);
+                }
 
-                expect(data.poison.damage * 22.5 / data.damage).toBeCloseTo(12, 10);
+                if (data.pentagramAbility?.poison) {
+                    expect(data.pentagramAbility.poison.damage * 22.5 / data.damage).toBeCloseTo(12, 10);
+                }
             }
         }
     });

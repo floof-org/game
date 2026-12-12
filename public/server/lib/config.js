@@ -1150,6 +1150,10 @@ for (const petal of petalConfigs) {
         if (data.poison) {
             data.poison.damage = (12 * data.damage) / 22.5;
         }
+
+        if (data.pentagramAbility?.poison) {
+            data.pentagramAbility.poison.damage = (12 * data.damage) / 22.5;
+        }
     }
 }
 
