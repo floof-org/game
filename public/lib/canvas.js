@@ -135,7 +135,10 @@ function getTile(name) {
     }
 
     const img = new Image();
-    img.src = `./assets/${name}`;
+img.src = name.startsWith("data:")
+    ? name
+    : `./assets/${name}`;
+    
     img.onload = () => {
         img.ready = true;
     }
@@ -463,7 +466,8 @@ const wallBrown = [
     "#682A24", // hell
     "#68472E", // sewers
     "#68472E", // dark forest
-    "#353535" // halloween
+    "#353535", // halloween
+    "#DCE7E9"  // tundra
 ];
 const wallDark = [
     "#414d4f", // default
@@ -474,11 +478,65 @@ const wallDark = [
     "#4E1F1B", // hell
     "#4F3422", // sewers
     "#4F3422", // dark forest
-    "#252525" // halloween
+    "#252525", // halloween
+    "#A9BBC2"  // tundra
 ];
+const terrainShadows = [
+    "rgba(0, 0, 0, .3)", // default
+    "rgba(0, 0, 0, .3)", // garden
+    "rgba(0, 0, 0, .3)", // desert
+    "rgba(0, 0, 0, .3)", // ocean
+    "rgba(0, 0, 0, .3)", // ant hell
+    "rgba(0, 0, 0, .3)", // hell
+    "rgba(0, 0, 0, .3)", // sewers
+    "rgba(0, 0, 0, .3)", // dark forest
+    "rgba(0, 0, 0, .3)", // halloween
+    "rgba(105, 125, 132, .25)" // tundra
+];
+
+// BlockType 1: Ice lake
+const iceTerrain = {
+    base: "#B9DDE8",
+    crack: "rgba(76, 142, 166, .4)",
+    highlight: "rgba(255, 255, 255, .4)",
+    shadow: "rgba(188, 225, 245, 0.66)",
+    outline: "#78B5CC"
+};
+
+// BlockType 2: Default colors, independent of biome (Cave)
+const defaultTerrain = {
+    wallBrown: wallBrown[0],
+    wallDark: wallDark[0],
+    shadow: terrainShadows[0]
+};
+
+// BlockType 3: Water
+const waterTerrain = {
+    base: "#579DBB",
+    wave: "rgba(37, 105, 137, .35)",
+    highlight: "rgba(190, 231, 245, .45)",
+    shadow: "rgba(35, 91, 119, .55)",
+    outline: "#397F9D"
+};
+
+// BlockType 4: Lava
+const lavaTerrain = {
+    base: "#fd7c51",
+    molten: "rgba(255, 109, 41, 0.75)",
+    highlight: "rgba(255, 205, 65, .7)",
+    shadow: "rgba(211, 94, 65, 0.88)",
+    outline: "#e65430"
+};
+
+// BlockType 5: Ice Bricks
+const iceBricksTerrain = {
+    shadow: "rgba(105, 125, 132, .35)",
+    outline: "#A9BBC2"
+};
+
 const tileSize = 96;
 
-function createTile(biomeInfo) {
+function createTile(baseColor, darkColor) {
     const tile = document.createElement("canvas");
     tile.width = tileSize;
     tile.height = tileSize;
@@ -487,10 +545,10 @@ function createTile(biomeInfo) {
     tileCtx.imageSmoothingEnabled = true;
     tileCtx.imageSmoothingQuality = "high";
 
-    tileCtx.fillStyle = wallBrown[biomeInfo];
+    tileCtx.fillStyle = baseColor;
     tileCtx.fillRect(0, 0, tileSize, tileSize);
 
-    tileCtx.fillStyle = wallDark[biomeInfo];
+    tileCtx.fillStyle = darkColor;
 
     const poses = [];
 
@@ -516,7 +574,7 @@ function createTile(biomeInfo) {
     return tile;
 }
 
-function createTiles(nX, nY, biomeInfo) {
+function createTiles(nX, nY, baseColor, darkColor) {
     const tile = document.createElement("canvas");
     tile.width = tileSize * nX;
     tile.height = tileSize * nY;
@@ -527,7 +585,357 @@ function createTiles(nX, nY, biomeInfo) {
 
     for (let y = 0; y < nY; y++) {
         for (let x = 0; x < nX; x++) {
-            tileCtx.drawImage(createTile(biomeInfo), x * tileSize, y * tileSize);
+            tileCtx.drawImage(createTile(baseColor, darkColor), x * tileSize, y * tileSize);
+        }
+    }
+
+    return tile;
+}
+
+function createIceTile() {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize;
+    tile.height = tileSize;
+
+    const ctx = tile.getContext("2d");
+
+    ctx.fillStyle = iceTerrain.base;
+    ctx.fillRect(0, 0, tileSize, tileSize);
+
+    // Ice cracks
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = iceTerrain.crack;
+
+    for (let i = 0; i < 4; i++) {
+        let x = Math.random() * tileSize;
+        let y = Math.random() * tileSize;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+
+        for (let j = 0; j < 3; j++) {
+            x += (Math.random() - .5) * 24;
+            y += (Math.random() - .5) * 24;
+            ctx.lineTo(x, y);
+        }
+
+        ctx.stroke();
+    }
+
+    // Small ice reflections
+    ctx.fillStyle = iceTerrain.highlight;
+
+    for (let i = 0; i < 7; i++) {
+        const x = Math.random() * tileSize;
+        const y = Math.random() * tileSize;
+
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3 + Math.random() * 4, 1, -.3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    return tile;
+}
+
+function createIceTiles(nX, nY) {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize * nX;
+    tile.height = tileSize * nY;
+
+    const ctx = tile.getContext("2d");
+
+    for (let y = 0; y < nY; y++) {
+        for (let x = 0; x < nX; x++) {
+            ctx.drawImage(createIceTile(), x * tileSize, y * tileSize);
+        }
+    }
+
+    return tile;
+}
+
+function createWaterTile() {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize;
+    tile.height = tileSize;
+
+    const ctx = tile.getContext("2d");
+
+    ctx.fillStyle = waterTerrain.base;
+    ctx.fillRect(0, 0, tileSize, tileSize);
+
+    // Subtle water waves
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = waterTerrain.wave;
+
+    for (let i = 0; i < 5; i++) {
+        const x = Math.random() * (tileSize - 35);
+        const y = 10 + Math.random() * (tileSize - 20);
+        const length = 12 + Math.random() * 28;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(
+            x + length * .5,
+            y - 3 + Math.random() * 6,
+            x + length,
+            y
+        );
+        ctx.stroke();
+    }
+
+    // Small water reflections
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = waterTerrain.highlight;
+
+    for (let i = 0; i < 4; i++) {
+        const x = Math.random() * (tileSize - 20);
+        const y = Math.random() * tileSize;
+        const length = 5 + Math.random() * 15;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + length, y);
+        ctx.stroke();
+    }
+
+    return tile;
+}
+
+function createWaterTiles(nX, nY) {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize * nX;
+    tile.height = tileSize * nY;
+
+    const ctx = tile.getContext("2d");
+
+    for (let y = 0; y < nY; y++) {
+        for (let x = 0; x < nX; x++) {
+            ctx.drawImage(createWaterTile(), x * tileSize, y * tileSize);
+        }
+    }
+
+    return tile;
+}
+
+function createLavaTile() {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize;
+    tile.height = tileSize;
+
+    const ctx = tile.getContext("2d");
+
+    // Dark volcanic crust
+    ctx.fillStyle = lavaTerrain.base;
+    ctx.fillRect(0, 0, tileSize, tileSize);
+
+    // Irregular molten channels
+    const channelCount = 5;
+
+    for (let i = 0; i < channelCount; i++) {
+        const margin = tileSize * 0.2;
+        const startX = margin + Math.random() * (tileSize - margin * 2);
+        const startY = margin + Math.random() * (tileSize - margin * 2);
+        const angle = Math.random() * Math.PI * 2;
+        const length = tileSize * (0.15 + Math.random() * 0.25);
+
+        const points = [{ x: startX, y: startY }];
+        let x = startX;
+        let y = startY;
+        let direction = angle;
+
+        const segments = 5 + Math.floor(Math.random() * 5);
+
+        for (let j = 0; j < segments; j++) {
+            direction += (Math.random() - 0.5) * 1.1;
+
+            x += Math.cos(direction) * (length / segments);
+            y += Math.sin(direction) * (length / segments);
+
+            points.push({ x, y });
+        }
+
+        // Wide molten channel
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+
+        for (let j = 1; j < points.length; j++) {
+            ctx.lineTo(points[j].x, points[j].y);
+        }
+
+        ctx.strokeStyle = lavaTerrain.molten;
+        ctx.lineWidth = 5 + Math.random() * 5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Bright center of the lava
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+
+        for (let j = 1; j < points.length; j++) {
+            ctx.lineTo(points[j].x, points[j].y);
+        }
+
+        ctx.strokeStyle = lavaTerrain.highlight;
+        ctx.lineWidth = 1.5 + Math.random() * 2;
+        ctx.stroke();
+
+        // Small branching cracks
+        for (let j = 1; j < points.length - 1; j++) {
+            if (Math.random() > 0.45) continue;
+
+            const point = points[j];
+            const branchAngle = direction + (Math.random() - 0.5) * Math.PI;
+            const branchLength = 5 + Math.random() * 12;
+
+            ctx.beginPath();
+            ctx.moveTo(point.x, point.y);
+            ctx.lineTo(
+                point.x + Math.cos(branchAngle) * branchLength,
+                point.y + Math.sin(branchAngle) * branchLength
+            );
+
+            ctx.strokeStyle = lavaTerrain.molten;
+            ctx.lineWidth = 3 + Math.random() * 2;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            ctx.strokeStyle = lavaTerrain.highlight;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+    }
+
+    // Subtle glowing spots
+    for (let i = 0; i < 12; i++) {
+        const x = Math.random() * tileSize;
+        const y = Math.random() * tileSize;
+
+        ctx.fillStyle = lavaTerrain.highlight;
+        ctx.globalAlpha = 0.3 + Math.random() * 0.4;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 1 + Math.random() * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+
+    return tile;
+}
+
+function createLavaTiles(nX, nY) {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize * nX;
+    tile.height = tileSize * nY;
+
+    const ctx = tile.getContext("2d");
+
+    for (let y = 0; y < nY; y++) {
+        for (let x = 0; x < nX; x++) {
+            ctx.drawImage(createLavaTile(), x * tileSize, y * tileSize);
+        }
+    }
+
+    return tile;
+}
+
+function createIceBrickTile() {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize;
+    tile.height = tileSize;
+
+    const ctx = tile.getContext("2d");
+
+    // Icy mortar background
+    ctx.fillStyle = "#A9BBC2";
+    ctx.fillRect(0, 0, tileSize, tileSize);
+
+    const brickWidth = 48;
+    const brickHeight = 24;
+    const gap = 2;
+
+    const brickColors = [
+        "#DCE7E9",
+        "#D3E0E3",
+        "#E5ECEE",
+        "#CAD9DE",
+        "#D8E4E7"
+    ];
+
+    // Staggered brick pattern
+    for (let row = 0; row < Math.ceil(tileSize / brickHeight); row++) {
+        const offset = row % 2 === 0 ? 0 : brickWidth / 2;
+        const y = row * brickHeight;
+
+        for (let col = -1; col < Math.ceil(tileSize / brickWidth) + 1; col++) {
+            const x = col * brickWidth - offset;
+
+            const color = brickColors[
+                Math.floor(Math.random() * brickColors.length)
+            ];
+
+            // Main brick surface
+            ctx.fillStyle = color;
+            ctx.fillRect(
+                x + gap,
+                y + gap,
+                brickWidth - gap * 2,
+                brickHeight - gap * 2
+            );
+
+            // Subtle icy highlight along the top
+            ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+            ctx.fillRect(
+                x + gap,
+                y + gap,
+                brickWidth - gap * 2,
+                2
+            );
+
+            // Subtle shadow along the bottom
+            ctx.fillStyle = "rgba(105, 125, 132, 0.25)";
+            ctx.fillRect(
+                x + gap,
+                y + brickHeight - gap - 2,
+                brickWidth - gap * 2,
+                2
+            );
+
+            // Small surface cracks
+            if (Math.random() < 0.55) {
+                const crackX = x + 8 + Math.random() * (brickWidth - 16);
+                const crackY = y + 6 + Math.random() * 10;
+
+                ctx.beginPath();
+                ctx.moveTo(crackX, crackY);
+                ctx.lineTo(crackX - 2, crackY + 3);
+                ctx.lineTo(crackX + 1, crackY + 6);
+
+                ctx.strokeStyle = "rgba(105, 125, 132, 0.45)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+    }
+
+    return tile;
+}
+
+function createIceBrickTiles(nX, nY) {
+    const tile = document.createElement("canvas");
+    tile.width = tileSize * nX;
+    tile.height = tileSize * nY;
+
+    const ctx = tile.getContext("2d");
+
+    for (let y = 0; y < nY; y++) {
+        for (let x = 0; x < nX; x++) {
+            ctx.drawImage(
+                createIceBrickTile(),
+                x * tileSize,
+                y * tileSize
+            );
         }
     }
 
@@ -547,32 +955,106 @@ export function renderTerrain(mapWidth, mapHeight, gridWidth, blocks, biomeInfo)
 
     const size = mapWidth / gridWidth / 2;
 
-    imgCtx.beginPath();
+    const blockGroups = new Map();
+
     for (const block of blocks) {
-        const x = 2 * (block.x + .5) * size;
-        const y = 2 * (block.y + .5) * size;
-        const points = block.terrain;
+        const blockType = block.blockType ?? 0;
+        const type = blockType >= 1 && blockType <= 5 ? blockType : 0;
 
-        imgCtx.moveTo(x + points[0].x * size, y + points[0].y * size);
-
-        for (let i = 1; i < points.length; i++) {
-            imgCtx.lineTo(x + points[i].x * size, y + points[i].y * size);
+        if (!blockGroups.has(type)) {
+            blockGroups.set(type, []);
         }
 
-        imgCtx.lineTo(x + points[0].x * size, y + points[0].y * size);
+        blockGroups.get(type).push(block);
     }
 
-    imgCtx.strokeStyle = "rgba(0, 0, 0, .3)";
-    imgCtx.lineWidth = size * .2;
-    imgCtx.stroke();
+    for (const [blockType, group] of blockGroups) {
+        const path = new Path2D();
 
-    // imgCtx.fillStyle = mixColors(util.colors.scorpionBrown, util.colors.spider, .25);
-    const pattern = imgCtx.createPattern(createTiles(4, 4, biomeInfo), "repeat");
-    imgCtx.fillStyle = pattern;
-    imgCtx.strokeStyle = wallDark;
-    imgCtx.lineWidth = size * .1;
-    imgCtx.stroke();
-    imgCtx.fill();
+        for (const block of group) {
+            const x = 2 * (block.x + .5) * size;
+            const y = 2 * (block.y + .5) * size;
+            const points = block.terrain;
+
+            if (!points?.length) continue;
+
+            path.moveTo(x + points[0].x * size, y + points[0].y * size);
+
+            for (let i = 1; i < points.length; i++) {
+                path.lineTo(x + points[i].x * size, y + points[i].y * size);
+            }
+
+            path.closePath();
+        }
+
+        let palette;
+        let pattern;
+
+if (blockType === 1) {
+    palette = {
+        wallDark: iceTerrain.outline,
+        shadow: iceTerrain.shadow
+    };
+
+    pattern = imgCtx.createPattern(createIceTiles(4, 4), "repeat");
+} else if (blockType === 5) {
+    palette = {
+        wallDark: iceBricksTerrain.outline,
+        shadow: iceBricksTerrain.shadow
+    };
+
+    pattern = imgCtx.createPattern(createIceBrickTiles(4, 4), "repeat");
+} else if (blockType === 3) {
+    palette = {
+        wallDark: waterTerrain.outline,
+        shadow: waterTerrain.shadow
+    };
+
+    pattern = imgCtx.createPattern(createWaterTiles(4, 4), "repeat");
+} else if (blockType === 4) {
+    palette = {
+        wallDark: lavaTerrain.outline,
+        shadow: lavaTerrain.shadow
+    };
+
+    pattern = imgCtx.createPattern(createLavaTiles(4, 4), "repeat");
+} else {
+    palette = blockType === 2
+        ? defaultTerrain
+        : {
+            wallBrown: wallBrown[biomeInfo],
+            wallDark: wallDark[biomeInfo],
+            shadow: terrainShadows[biomeInfo]
+        };
+
+    pattern = imgCtx.createPattern(
+        createTiles(4, 4, palette.wallBrown, palette.wallDark),
+        "repeat"
+    );
+}
+
+if (blockType === 5) {
+    imgCtx.save();
+    imgCtx.globalAlpha = 0.8;
+}
+
+        // Shadow
+        imgCtx.strokeStyle = palette.shadow;
+        imgCtx.lineWidth = size * .2;
+        imgCtx.stroke(path);
+
+        // Outline and fill
+        imgCtx.fillStyle = pattern;
+        imgCtx.strokeStyle = palette.wallDark;
+        imgCtx.lineWidth = size * .1;
+
+        imgCtx.stroke(path);
+        imgCtx.fill(path);
+        
+if (blockType === 5) {
+    imgCtx.restore();
+}
+    }
 
     return img;
 }
@@ -599,23 +1081,30 @@ export function renderTerrainForMap(
     imgCtx.fillStyle = "#FFFFFF";
     imgCtx.fillRect(0, 0, 512, 512);
 
-    imgCtx.fillStyle = "#000000";
-
-    imgCtx.beginPath();
+    const blockColors = {
+        0: "#000000",
+        1: "#55DDEB", // Ice lakes
+        2: "#000000", // Default terrain
+        3: "#2589D8", // Water
+        4: "#F28C28", // Lava
+        5: "rgba(125, 135, 140, 0.90)" // Ice bricks
+    };
 
     for (const block of (blocks ?? [])) {
         const x = 2 * (block.x + 0.5) * size;
         const y = 2 * (block.y + 0.5) * size;
 
-        imgCtx.rect(
+        const blockType = block.blockType ?? 0;
+
+        imgCtx.fillStyle = blockColors[blockType] ?? "#000000";
+
+        imgCtx.fillRect(
             x - size,
             y - size,
             size * 2,
             size * 2,
         );
     }
-
-    imgCtx.fill();
 
     if (
         !showTerrainScores ||

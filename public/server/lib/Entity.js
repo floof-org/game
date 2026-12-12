@@ -5,6 +5,8 @@ import { inSquad, getSquadKey, clientByUserId } from "./squads.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
 import { broadcastMobSpawn } from "./webhooks.js";
+import Squad from "./Squad.js";
+import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
 // A petal or projectile can only damage something its owner can see. Without
 // this, a player can stand behind a one-cell wall and farm a boss that has no
@@ -751,6 +753,13 @@ export class PetalSlot {
 
     update(nSpots, i, orbitRatio) {
         let orbit = this.player.size + 52.5 * (this.config.huddles ? .65 : orbitRatio);
+
+        if (this.player.hide) {
+            this.petals.forEach(petal => petal?.destroy());
+            this.cooldowns.fill(0);
+            return this.clumps ? i + 1 : i + this.amount;
+        }
+
         if (this.config.wingMovement === true && this.player.attack) {
             orbit += (1 + Math.sin(performance.now() / 125 + this.index)) * (this.player.size * 4);
         }
@@ -1331,7 +1340,12 @@ export class Entity {
             _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range }
         });
 
-        const valid = retrieved.values().filter(entity => !(entity.parent.id === this.parent.id || entity.parent.team === this.parent.team || (entity.type === ENTITY_TYPES.PETAL && (!(entity.aggroLevel > 0) || (this.isBoss && entity.config?.petalAttractsAggro)))));
+        const valid = retrieved.values().filter(entity => !(
+            entity.parent.id === this.parent.id ||
+            entity.parent.team === this.parent.team ||
+            entity.type === ENTITY_TYPES.PETAL ||
+            entity.hide
+        ));
         if (valid.length === 0) return null;
         if (random) return valid[Math.floor(Math.random() * valid.length)];
 
@@ -1396,14 +1410,22 @@ export class Entity {
         this._terrainStartX = this.x;
         this._terrainStartY = this.y;
 
+        if (this._onLava) {
+            this.velocity.multiply(1 / 3);
+        }
+
         this.x += this.velocity.x;
         this.y += this.velocity.y;
+
+        if (this._onLava) {
+            this.velocity.multiply(3);
+        }
 
         if (this.speedDebuff.timer > 0) {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
 
-        this.velocity.multiply(this.friction);
+        this.velocity.multiply(this.friction * (this._onIce ? 0.98 : 1));
 
         this._AABB = state.spatialHash.getAABB(this);
         if (this.canBeViewed) {
@@ -2131,8 +2153,37 @@ export class Entity {
         /** @type {Terrain[]} */
         const collisionResponses = [];
 
+        let touchingIce = false;
+        let touchingLava = false;
+        let touchingIceBricks = false;
+
         retrieved.forEach(/** @param {Terrain} terrain */ terrain => {
-            if (terrain.polygon.circleIntersects(this.x, this.y, radius)) {
+            if (!terrain.polygon.circleIntersects(this.x, this.y, radius)) {
+                return;
+            }
+
+            // Ice: special movement effect, without physical collision.
+            if (terrain.blockType === 1) {
+                touchingIce = true;
+                return;
+            }
+
+            // Lava: damages players, without physical collision.
+            if (terrain.blockType === 4) {
+                if (this.type === ENTITY_TYPES.PLAYER) {
+                    touchingLava = true;
+                }
+
+                return;
+            }
+
+            // Ice bricks: hide players while touching them, without physical collision.
+            if (terrain.blockType === 5 && this.type === ENTITY_TYPES.PLAYER) {
+                touchingIceBricks = true;
+                return;
+            }
+
+            if (terrain.collidable) {
                 const resolution = terrain.polygon.resolve(this.x, this.y, radius, padding);
                 this.x = resolution.x;
                 this.y = resolution.y;
@@ -2145,6 +2196,19 @@ export class Entity {
             }
         });
 
+        this._onLava = touchingLava;
+
+        if (this.type === ENTITY_TYPES.PLAYER) {
+            this.hide = touchingIceBricks;
+        }
+
+        if (touchingLava) {
+            const damage = this.health.maxHealth * 0.001;
+
+            this.health.damage(damage);
+            this.hit = 3;
+        }
+
         if (collisionResponses.length > 0) {
             this.velocity.multiply(.5);
         } else {
@@ -2153,6 +2217,31 @@ export class Entity {
                 y: this.y
             };
         }
+
+        // Ice movement.
+        if (touchingIce) {
+            const maxIceSpeed = this.speed * 4.5;
+
+            // Gradually accelerate toward the ice speed limit.
+            const currentSpeed = Math.sqrt(
+                this.velocity.x ** 2 + this.velocity.y ** 2
+            );
+
+            if (currentSpeed < maxIceSpeed) {
+                this.velocity.multiply(2.05);
+            }
+
+            // Prevent exceeding the ice speed limit.
+            const speed = Math.sqrt(
+                this.velocity.x ** 2 + this.velocity.y ** 2
+            );
+
+            if (speed > maxIceSpeed) {
+                this.velocity.multiply(maxIceSpeed / speed);
+            }
+        }
+
+        this._onIce = touchingIce;
 
         if (collisionResponses.length === 2) {
             const xDiff = Math.abs(collisionResponses[0].gridX - collisionResponses[1].gridX);
@@ -2191,12 +2280,22 @@ export class Entity {
             this.y = avg.y + Math.sin(angle) * (avg.size + this.size + 3);
         }
 
-        let good = this.x > -state.width / 2 && this.x < state.width / 2 && this.y > -state.height / 2 && this.y < state.height / 2;
+        let good =
+            this.x > -state.width / 2 &&
+            this.x < state.width / 2 &&
+            this.y > -state.height / 2 &&
+            this.y < state.height / 2;
 
         if (good) {
             this._AABB = state.spatialHash.getAABB(this);
+
             state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
-                if (good && terrain.polygon.circleIntersects(this.x, this.y, radius)) {
+                if (
+                    good &&
+                    terrain.collidable &&
+                    !(this.type === ENTITY_TYPES.PLAYER && terrain.blockType === 5) &&
+                    terrain.polygon.circleIntersects(this.x, this.y, radius)
+                ) {
                     good = false;
                 }
             });
@@ -2206,14 +2305,14 @@ export class Entity {
             this.x = this.lastGoodPosition.x;
             this.y = this.lastGoodPosition.y;
 
-            // The last good position can itself be inside terrain, for example when
-            // a large body was created on a narrow spawn cell and never had a valid
-            // position to fall back to. In that case search for a nearby clear spot
-            // so the entity does not stay stuck forever. Throttled because this runs
-            // every terrain tick.
+            // If the last good position is also inside terrain, search for
+            // a nearby clear position. Throttle this because it runs every tick.
             const now = Date.now();
 
-            if (now - this.terrainRescueAt >= 1000 && !state.isClearOfTerrain(this.x, this.y, radius)) {
+            if (
+                now - this.terrainRescueAt >= 1000 &&
+                !state.isClearOfTerrain(this.x, this.y, radius)
+            ) {
                 this.terrainRescueAt = now;
 
                 const clear = state.findClearPosition(this.x, this.y, radius);
@@ -2311,14 +2410,12 @@ export class Entity {
             this.movementAngle = Math.random() * Math.PI * 2;
         }
 
-        // Keep the mob inside the room. This is the only snap that remains,
-        // since the outside of the map has no smooth alternative.
+        // Keep the mob inside the room.
         this.x = Math.max(-state.width / 2, Math.min(state.width / 2, this.x));
         this.y = Math.max(-state.height / 2, Math.min(state.height / 2, this.y));
         this._AABB = state.spatialHash.getAABB(this);
 
-        // A circle that exactly fills a one-tile corridor touches both walls,
-        // so allow a tiny tolerance before treating it as stuck inside terrain.
+        // Allow a tiny tolerance when a circle exactly fills a one-tile corridor.
         const clearRadius = Math.max(radius - .01, 0);
         const clear = state.isClearOfTerrain(this.x, this.y, clearRadius);
 
@@ -2329,9 +2426,7 @@ export class Entity {
             };
         }
 
-        // A mob that spawned inside a wall, or got pushed deep into one, still
-        // needs a way out, but only when settling failed. Throttled because
-        // this runs every terrain tick.
+        // Rescue mobs that spawned inside a wall or got pushed deep into one.
         if (!clear) {
             const now = Date.now();
 
@@ -2453,6 +2548,7 @@ export class Petal extends Entity {
     define(config, rarity) {
         const tier = config.tiers[rarity];
         this.rarity = rarity;
+        this.customStats = tier.customStats ?? [];
 
         this.health.set(tier.health);
         this.damage = tier.damage;
@@ -2927,6 +3023,7 @@ export class Player extends Entity {
         this.moveStrength = 0;
         this.attack = false;
         this.defend = false;
+        this.hide = false;
 
         this.petalRotation = 0;
         // Per-tick petal spin speed. Faster petals raise it through extraRadians
@@ -3565,6 +3662,8 @@ export class Mob extends Entity {
         rarity = Math.min(config.tiers.length - 1, rarity);
         const tier = config.tiers[rarity];
 
+        this.customStats = tier.customStats ?? [];
+
         const isSummon = this.team !== -69 || this.friendly;
 
         const bossMultiplier = this.isBoss ? BOSS_STAT_MULTIPLIER : 1;
@@ -3620,6 +3719,14 @@ export class Mob extends Entity {
         if (tier.poison) {
             this.poison.toApply.damage = tier.poison.damage;
             this.poison.toApply.timer = tier.poison.duration;
+        }
+        
+        if (config.name === "Assembler") {
+            const recipes = ASSEMBLER_CONFIG.recipes;
+        
+            this.assemblerRecipe = recipes.length
+                ? Math.random() * recipes.length | 0
+                : null;
         }
 
         if (config.name === "Demon") {
@@ -4369,7 +4476,7 @@ export class Mob extends Entity {
         if (this.aggressive) {
             const aggroRange = (this.size * 12 + 50) * (this.isBoss ? .75 : 1);
 
-            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead) {
+            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead || this.target.hide) {
                 this.targetTick = 25 + Math.random() * 100 | 0;
                 this.target = this.findTarget(aggroRange);
             }
@@ -5239,25 +5346,28 @@ class Polygon {
 export class Terrain {
     static idAccum = 1;
 
-    constructor(position, size, flags) {
+    constructor(state, position, size, flags, blockType = 0) {
+        this.state = state;
         this.id = Terrain.idAccum++;
 
         this.x = position.x;
         this.y = position.y;
         this.size = size;
+        this.blockType = blockType;
+        this.collidable = ![1, 4].includes(blockType);
 
-        const data = getTerrain(flags);
+        const data = getTerrain(flags, blockType);
         this.type = data.id;
         this.polygon = new Polygon(data.terrain, this.x, this.y, this.size, 0);
 
         this.gridX = 0;
         this.gridY = 0;
 
-        state.terrain.set(this.id, this);
+        this.state.terrain.set(this.id, this);
     }
 
     destroy() {
-        state.terrain.delete(this.id);
-        state.updateTerrain();
+        this.state.terrain.delete(this.id);
+        this.state.updateTerrain();
     }
 }

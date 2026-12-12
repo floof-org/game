@@ -181,6 +181,15 @@ function applyBiome(int) {
             [mobIDOf("Stickbug")]: 8,
             [mobIDOf("Shrub")]: 15
         }),
+        [BIOME_TYPES.TUNDRA]: createTable({
+            [mobIDOf("Jellyfish")]: 5,
+            [mobIDOf("Sponge")]: 5,
+            [mobIDOf("Bubble")]: 4,
+            [mobIDOf("Shell")]: 4,
+            [mobIDOf("Starfish")]: 3,
+            [mobIDOf("Leech")]: 3,
+            [mobIDOf("Crab")]: 2.5
+        }),
     }[int];
 
     if (mobTable) {
@@ -257,10 +266,10 @@ export default class Router {
 
         applyBiome(message[4]);
 
-        if (Router.isSandbox && message[1] === "maze") {
+/*        if (Router.isSandbox && message[1] === "maze") {
             message[1] = "ffa";
             console.warn("Maze is not supported in sandbox");
-        }
+        }*/
 
         switch (message[1]) {
             case "maze":

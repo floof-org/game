@@ -1654,6 +1654,8 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Square Egg"), .1)
         .addDrop(petalIDOf("Triangle Egg"), .05)
         .addDrop(petalIDOf("Pentagon Egg"), .01),
+    new MobConfig("Oracle", 1000, 100, 25, 0),
+    new MobConfig("Assembler", 1000, 100, 20, 0),
     new MobConfig("Sandstone", 75, 5, 32, 0, 15)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, .3, 0).addAction("paint", "#d4be94", .225, .2).addAction("beginPath").addAction("dipPolygon", 8, .6, .3, 0).addAction("fill", "#dbc9a6").addAction("beginPath").addAction("dipPolygon", 8, .4, .3, 0).addAction("fill", "#d4be94")
         )

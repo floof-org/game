@@ -1260,6 +1260,33 @@ export class PetalConfig {
         return this;
     }
 
+    addCustomStat(color, name, value, tiers = null) {
+        this.customStatDefinitions ??= [];
+
+        const index = this.customStatDefinitions.length;
+
+        this.customStatDefinitions.push({ name, color });
+
+        for (let i = 0; i < this.tiers.length; i++) {
+            if (tiers && !tiers.includes(i)) continue;
+
+            const statValue = value instanceof Array
+                ? (value[i] ?? value[value.length - 1])
+                : value;
+
+            this.tiers[i].customStats ??= [];
+
+            this.tiers[i].customStats.push({
+                name,
+                color,
+                value: statValue,
+                index
+            });
+        }
+
+        return this;
+    }
+
     setPomegranate(baseRatio) {
         const table = globalThis.POMEGRANATE_TABLE;
 
@@ -1894,6 +1921,33 @@ export class MobConfig {
         return this;
     }
 
+    addCustomStat(color, name, value, tiers = null) {
+        this.customStatDefinitions ??= [];
+
+        const index = this.customStatDefinitions.length;
+
+        this.customStatDefinitions.push({ name, color });
+
+        for (let i = 0; i < this.tiers.length; i++) {
+            if (tiers && !tiers.includes(i)) continue;
+
+            const statValue = value instanceof Array
+                ? (value[i] ?? value[value.length - 1])
+                : value;
+
+            this.tiers[i].customStats ??= [];
+
+            this.tiers[i].customStats.push({
+                name,
+                color,
+                value: statValue,
+                index
+            });
+        }
+
+        return this;
+    }
+
     setThornSpawn(chance, mobName, speed = 12) {
         this.thornSpawn = {
             chance,
@@ -1921,6 +1975,12 @@ export const CLIENT_BOUND = {
     CRAFT_RESULT: 0x0C,
     TITLE: 0x0D,
     SQUAD: 0x0E,
+    ORACLE_CONFIG: 0x0F,
+    ORACLE_RESULT: 0x10,
+    ORACLE_NEARBY: 0x11,
+    ASSEMBLER_CONFIG: 0x12,
+    ASSEMBLER_RESULT: 0x13,
+    ASSEMBLER_NEARBY: 0x14,
 
     CUSTOM_GRADIENTS: 111,
     TERRAIN_SCORES: 113,
@@ -1943,6 +2003,8 @@ export const SERVER_BOUND = {
     CHAT_MESSAGE: 0x06,
     INVENTORY_CHANGE_LOADOUT: 0x07,
     CRAFT_REQUEST: 0x08,
+    ORACLE_REQUEST: 0x09,
+    ASSEMBLER_REQUEST: 0x0A,
 };
 
 export const DEV_CHEAT_IDS = {
@@ -1977,7 +2039,7 @@ export const ENTITY_MODIFIER_FLAGS = {
     TDM: 0x10,
     FRIEND: 0x20,
     WEARABLES: 0x40,
-    BOSS: 0x80
+    HIDE: 0x80
 };
 
 export const WEARABLES = {
@@ -2013,8 +2075,66 @@ export const BIOME_TYPES = {
     SEWERS: 6,
     DARK_FOREST: 7,
     HALLOWEEN: 8,
-    CRYPT: 9
+    TUNDRA: 9,
+    CRYPT: 10
 };
+
+/*const TUNDRA_SVG = `
+
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+    <rect width="256" height="256" fill="#dce7e9"/>
+
+    <path
+        d="M0 0 H256 V70
+           C192 70 192 112 128 112
+           C64 112 64 70 0 70 Z"
+        fill="#d2e0e4"
+    />
+
+    <path
+        d="M0 70
+           C64 70 64 112 128 112
+           C192 112 192 70 256 70
+           V190
+           C192 190 192 150 128 150
+           C64 150 64 190 0 190 Z"
+        fill="#e8f0f0"
+    />
+
+    <path
+        d="M0 190
+           C64 190 64 150 128 150
+           C192 150 192 190 256 190
+           V256 H0 Z"
+        fill="#d2e0e4"
+    />
+
+    <path
+        d="M0 70
+           C64 70 64 112 128 112
+           C192 112 192 70 256 70
+           V76
+           C192 76 192 118 128 118
+           C64 118 64 76 0 76 Z"
+        fill="#e8f0f0"
+        opacity=".12"
+    />
+
+    <g fill="#9fb5bc" opacity=".22">
+        <path d="M59 25 l23 2 -2 22 -23 -2 Z"/>
+        <path d="M119 29 l23 9 -10 21 -23 -9 Z"/>
+        <path d="M24 94 l21 -5 6 21 -21 5 Z"/>
+        <path d="M160 91 l24 5 -5 23 -24 -5 Z"/>
+        <path d="M55 144 l22 -7 8 21 -22 8 Z"/>
+        <path d="M207 132 l22 8 -9 21 -22 -8 Z"/>
+        <path d="M126 218 l17 -17 17 17 -17 17 Z"/>
+        <path d="M193 184 l21 1 -1 22 -21 -1 Z"/>
+        <path d="M24 194 l22 -8 9 21 -22 9 Z"/>
+    </g>
+</svg>
+`;
+
+const TUNDRA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TUNDRA_SVG)}`;*/
 
 export const BIOME_BACKGROUNDS = {
     [BIOME_TYPES.DEFAULT]: {
@@ -2063,6 +2183,11 @@ export const BIOME_BACKGROUNDS = {
         name: "Halloween",
         color: "#CF5704",
         tile: "tiles/pumpkin.svg"
+    },
+    [BIOME_TYPES.TUNDRA]: {
+        name: "Tundra",
+        color: "#dadfe0",
+        tile: "tiles/tundra.svg"
     },
     [BIOME_TYPES.CRYPT]: {
         name: "Crypt",
@@ -2558,6 +2683,22 @@ export function encodePetalConfig(config) {
         output.push(config.splits.count);
     }
 
+    const customStats = config.customStatDefinitions ?? [];
+
+    output.push(customStats.length);
+
+    for (let i = 0; i < customStats.length; i++) {
+        const stat = customStats[i];
+
+        output.push(stat.name, stat.color);
+
+        for (const tier of config.tiers) {
+            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
+
+            output.push(tierStat ? tierStat.value : null);
+        }
+    }
+
     return output.map(value => {
         if (Number.isFinite(value)) {
             return +value.toFixed(2);
@@ -2776,6 +2917,29 @@ export function decodePetalConfig(data, nTiers) {
         output.splits = data.shift();
     }
 
+    const customStatCount = data.shift();
+
+    if (customStatCount > 0) {
+        for (let i = 0; i < customStatCount; i++) {
+            const name = data.shift();
+            const color = data.shift();
+
+            for (const tier of output.tiers) {
+                const value = data.shift();
+
+                if (value === null) continue;
+
+                tier.customStats ??= [];
+
+                tier.customStats.push({
+                    name,
+                    color,
+                    value
+                });
+            }
+    }
+}
+
     return output;
 }
 
@@ -2882,6 +3046,22 @@ function encodeMobConfig(config) {
         output.push(config.wavesIconSize);
     }
 
+    const customStats = config.customStatDefinitions ?? [];
+
+    output.push(customStats.length);
+
+    for (let i = 0; i < customStats.length; i++) {
+        const stat = customStats[i];
+
+        output.push(stat.name, stat.color);
+
+        for (const tier of config.tiers) {
+            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
+
+            output.push(tierStat ? tierStat.value : null);
+        }
+    }
+
     return output.map(value => {
         if (Number.isFinite(value)) {
             return +value.toFixed(2);
@@ -2967,6 +3147,30 @@ function decodeMobConfig(data, nTiers) {
         output.wavesIconSize = data.shift();
     }
 
+    const customStatCount = data.shift();
+
+    if (customStatCount > 0) {
+        for (let i = 0; i < customStatCount; i++) {
+            const name = data.shift();
+            const color = data.shift();
+
+            for (const tier of output.tiers) {
+                const value = data.shift();
+
+                if (value === null) continue;
+
+                tier.customStats ??= [];
+
+                tier.customStats.push({
+                    name,
+                    color,
+                    value,
+                    index: i
+                });
+            }
+        }
+}
+
     return output;
 }
 
@@ -3027,8 +3231,13 @@ export async function loadTerrains() {
     const response = await fetch("/assets/terrains.json");
     const data = await response.json();
 
-    Object.assign(terrains, data);
+    if (Array.isArray(data["0"])) {
+        terrains[0] = data;
+    } else {
+        Object.assign(terrains, data);
+    }
 }
+
 
 export const SIDE_FLAGS = {
     TOP: 1,
@@ -3037,19 +3246,27 @@ export const SIDE_FLAGS = {
     LEFT: 8
 };
 
-export function getTerrain(flags) {
-    const choices = terrains[flags];
 
-    if (!choices) {
+export function getTerrain(flags, blockType = 0) {
+    let choices = terrains[blockType]?.[flags];
+    let resolvedBlockType = blockType;
+
+    if (!choices?.length) {
+        choices = terrains[0]?.[flags];
+        resolvedBlockType = 0;
+    }
+
+    if (!choices?.length) {
         return {
-            id: [0, 0],
-            terrain: terrains["0"][0]
+            id: [0, 0, 0],
+            terrain: terrains[0]?.["0"]?.[0]
         };
     }
 
     const choice = Math.random() * choices.length | 0;
+
     return {
-        id: [flags, choice],
+        id: [flags, choice, resolvedBlockType],
         terrain: choices[choice]
     };
 }

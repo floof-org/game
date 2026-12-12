@@ -67,6 +67,148 @@ function savePref(key, value) {
     } catch {}
 }
 
+const MOVE_STYLE_ID = "movableMenuStyles";
+const MOVE_STORAGE_PREFIX = "floof.menuPosition.";
+
+const MOVE_ICON =
+    '<svg viewBox="0 0 512 512" fill="#fff"><path d="m256 34.47-90.51 90.51h67.883v108.393H124.98V165.49L34.47 256l90.51 90.51v-67.883h108.393V387.02H165.49L256 477.53l90.51-90.51h-67.883V278.627H387.02v67.883L477.53 256l-90.51-90.51v67.883H278.627V124.98h67.883L256 34.47z"/></svg>';
+
+function injectMoveStyles() {
+    if (document.getElementById(MOVE_STYLE_ID)) return;
+
+    const moveStyle = document.createElement("style");
+    moveStyle.id = MOVE_STYLE_ID;
+    moveStyle.textContent = `
+#menus2 .menu.movable { left: var(--menu-x, 60px) !important; }
+#menus2 .menu.movable.active { bottom: var(--menu-bottom, 5px) !important; }
+#menus2 .menu.movable.dragging {
+    scale: 1.03;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    will-change: translate;
+    transition: scale 0.2s ease-out, box-shadow 0.2s ease-out !important;
+}
+.menu-move {
+    position: absolute;
+    box-sizing: border-box;
+    background: #55bb77;
+    border: 3px solid #459760;
+    border-radius: 4px;
+    cursor: grab;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+.menu-move:hover { filter: brightness(1.1); }
+.menu-move svg { width: 60%; height: 60%; display: block; pointer-events: none; transition: none; }
+.menu-move.dragging { cursor: grabbing; filter: brightness(0.9); }
+.menu-move.dragging svg { animation: menuMovePulse 0.6s ease-in-out infinite alternate; }
+@keyframes menuMovePulse {
+    from { transform: scale(0.8); }
+    to { transform: scale(1.15); }
+}
+`;
+    document.head.appendChild(moveStyle);
+}
+
+function loadMovePosition(storageKey) {
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Number.isFinite(saved?.x) && Number.isFinite(saved?.bottom)) return saved;
+    } catch {}
+    return null;
+}
+
+function saveMovePosition(storageKey, position) {
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(position));
+    } catch {}
+}
+
+export function createMoveHandle(panel, key, css) {
+    injectMoveStyles();
+    panel.classList.add("movable");
+
+    const storageKey = MOVE_STORAGE_PREFIX + key;
+    let position = loadMovePosition(storageKey);
+    let drag = null;
+
+    const handle = document.createElement("div");
+    handle.className = "menu-move";
+    handle.style.cssText = css;
+    handle.setAttribute("role", "button");
+    handle.setAttribute("aria-label", "Move menu");
+    handle.innerHTML = MOVE_ICON;
+
+    const clamp = (value, max) => Math.max(0, Math.min(value, max));
+
+    const place = () => {
+        if (!position || drag) return;
+        panel.style.setProperty("--menu-x", clamp(position.x, window.innerWidth - panel.offsetWidth) + "px");
+        panel.style.setProperty("--menu-bottom", clamp(position.bottom, window.innerHeight - panel.offsetHeight) + "px");
+    };
+
+    const target = (d) => ({
+        x: clamp(d.left + d.lastX - d.startX, d.maxX),
+        bottom: clamp(d.bottom - (d.lastY - d.startY), d.maxBottom),
+    });
+
+    const render = () => {
+        if (!drag) return;
+        drag.frame = 0;
+        const t = target(drag);
+        panel.style.translate = t.x - drag.left + "px " + (drag.bottom - t.bottom) + "px";
+    };
+
+    handle.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || drag) return;
+        e.preventDefault();
+        drag = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            left: panel.offsetLeft,
+            bottom: window.innerHeight - panel.offsetTop - panel.offsetHeight,
+            maxX: window.innerWidth - panel.offsetWidth,
+            maxBottom: window.innerHeight - panel.offsetHeight,
+            frame: 0,
+        };
+        handle.setPointerCapture(e.pointerId);
+        handle.classList.add("dragging");
+        panel.classList.add("dragging");
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== drag?.id) return;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        if (!drag.frame) drag.frame = requestAnimationFrame(render);
+    });
+
+    handle.addEventListener("lostpointercapture", (e) => {
+        if (e.pointerId !== drag?.id) return;
+        const finished = drag;
+        drag = null;
+        if (finished.frame) cancelAnimationFrame(finished.frame);
+        position = target(finished);
+        place();
+        panel.style.translate = "";
+        void panel.offsetWidth;
+        handle.classList.remove("dragging");
+        panel.classList.remove("dragging");
+        saveMovePosition(storageKey, position);
+    });
+
+    window.addEventListener("resize", place);
+    new ResizeObserver(place).observe(panel);
+    place();
+
+    return handle;
+}
+
 let searchTerms = [];
 let stackMode = loadPref("stack", "0") === "1";
 let lastRenderedVersion = -1;
@@ -196,7 +338,7 @@ if (menu) {
     closeBtn.setAttribute("aria-label", "Close");
     closeBtn.addEventListener("click", () => setInventoryOpen(false));
 
-    menu.replaceChildren(root, closeBtn);
+    menu.replaceChildren(root, closeBtn, createMoveHandle(menu, "inventory", "top:7px;right:38px;width:26px;height:26px;"));
 }
 
 const observer = menu
