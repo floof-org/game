@@ -4604,6 +4604,16 @@ export default class Client {
                         ? `${prefix} ${formatLabel(key)}`
                         : formatLabel(key);
 
+                    // Poison is stored per tick; display it the same way the
+                    // petal tooltip does, as damage per second and seconds.
+                    if (key === "poison" && value && typeof value === "object") {
+                        const label = prefix ? `${prefix} ` : "";
+
+                        this.systemMessage(`- ${label}Poison Damage: ${formatNumber(value.damage * 22.5)}/s`, "#FFFFFF");
+                        this.systemMessage(`- ${label}Poison Duration: ${formatNumber(value.duration / 22.5)}s`, "#FFFFFF");
+                        continue;
+                    }
+
                     if (typeof value === "number") {
                         if (value === 0 || value === 1) continue;
                         this.systemMessage(`- ${fullLabel}: ${formatNumber(value)}`, "#FFFFFF");
