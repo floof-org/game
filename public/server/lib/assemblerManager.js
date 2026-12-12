@@ -135,8 +135,6 @@ class AssemblerManager {
         const recipeId = nearby ? assembler.assemblerRecipe : 0;
         const rarity = nearby ? assembler.rarity : null;
 
-        // Track the actual nearest entity as well as its recipe and rarity.
-        // Two different Assemblers can have the same recipe ID but different rarities.
         const assemblerId = nearby ? assembler.id : null;
 
         if (
@@ -178,8 +176,6 @@ class AssemblerManager {
                 return;
             }
 
-            // Send the selected recipe and the nearest Assembler's rarity
-            // before enabling the menu client-side.
             client.talk(CLIENT_BOUND.ASSEMBLER_CONFIG, {
                 recipeId,
                 rarity,
@@ -248,7 +244,6 @@ class AssemblerManager {
 
         const inventory = client.inventory[rarityName] || {};
 
-        // Aggregate duplicate inputs and outputs before validating or changing inventory.
         const requiredInputs = new Map();
         const producedOutputs = new Map();
 
@@ -284,13 +279,10 @@ class AssemblerManager {
             return sendError("Error: Assembly output amount is too large!");
         }
 
-        // The result packet uses a uint8 output count.
         if (producedOutputs.size > MAX_UINT8) {
             return sendError("Error: Too many different assembly outputs!");
         }
 
-        // Validate all affected inventory values and calculate final counts first.
-        // This also handles recipes where an output is the same petal as an input.
         const finalAmounts = new Map();
         const affectedPetalIds = new Set([
             ...requiredInputs.keys(),
@@ -332,7 +324,6 @@ class AssemblerManager {
             finalAmounts.set(petalId, finalAmount);
         }
 
-        // All checks passed. Apply the inventory changes together.
         client.handlingAssembler = true;
 
         try {

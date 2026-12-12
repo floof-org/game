@@ -50,7 +50,6 @@ function shadeHex(hex, amount) {
     return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 }
 
-// Petal-only icon: no slot frame, background, label, or inventory badge.
 function makePetalIcon({ petalId, rarity, size, dim = false, badge = "" }) {
     const wrap = document.createElement("div");
     wrap.style.cssText =
@@ -66,7 +65,7 @@ function makePetalIcon({ petalId, rarity, size, dim = false, badge = "" }) {
     try {
         const icon = getPetalIcon(petalId, rarity, "oneshot");
         if (icon) canvas.getContext("2d").drawImage(icon, 0, 0, canvas.width, canvas.height);
-    } catch (_) {}
+    } catch (_) { }
     wrap.appendChild(canvas);
 
     if (badge) {
@@ -83,7 +82,7 @@ function makePetalIcon({ petalId, rarity, size, dim = false, badge = "" }) {
 }
 
 class AssemblerMenu {
-constructor(buttonContainer) {
+    constructor(buttonContainer) {
         this.buttonContainer = buttonContainer;
         this.amount = 1;
         this.pending = false;
@@ -110,14 +109,14 @@ constructor(buttonContainer) {
         state.assemblerMenu = this;
     }
 
-setAvailable(available) {
-    this.button.style.display = available ? "flex" : "none";
+    setAvailable(available) {
+        this.button.style.display = available ? "flex" : "none";
 
-    if (!available && this.panel.classList.contains("active")) {
-        this.setOpen(false);
+        if (!available && this.panel.classList.contains("active")) {
+            this.setOpen(false);
+        }
     }
-}
-setRecipe(recipe) {
+    setRecipe(recipe) {
         state.assemblerRecipe = recipe || null;
         this.pending = false;
         this.animating = false;
@@ -130,7 +129,7 @@ setRecipe(recipe) {
     getAmount() {
         return this.amount;
     }
-requestAssemble() {
+    requestAssemble() {
         if (!this.canAssemble() || !state.socket) return;
 
         const amount = this.getAmount();
@@ -142,8 +141,7 @@ requestAssemble() {
         state.socket.talk(SERVER_BOUND.ASSEMBLER_REQUEST, { amount });
     }
 
-    // Reveal the output. outputs: [{ petalId, rarity?, amount }]
-showResult(outputs) {
+    showResult(outputs) {
         this.clearResult();
         const list = (outputs || []).filter(o => o && Number.isInteger(Number(o.petalId)));
         if (!list.length) {
@@ -183,7 +181,7 @@ showResult(outputs) {
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     if (!slot.isConnected) return;
-            
+
                     slot.style.transition =
                         "transform 320ms cubic-bezier(.16,.8,.24,1),opacity 260ms ease-out";
                     slot.style.transform = "scale(1) rotate(0deg)";
@@ -199,7 +197,7 @@ showResult(outputs) {
         }
         this.updateAction();
     }
-dismissResult() {
+    dismissResult() {
         if (this.resultAnimating || !this.resultShown) return;
         this.resultAnimating = true;
         const outputs = Array.from(this.resultLayer.querySelectorAll('[data-result-output="1"]'));
@@ -214,15 +212,15 @@ dismissResult() {
                 fill: "forwards",
             }
         ));
-        Promise.all(animations.map(animation => animation.finished.catch(() => {})))
+        Promise.all(animations.map(animation => animation.finished.catch(() => { })))
             .then(() => this.restoreIngredients(true));
     }
 
-clearResult() {
+    clearResult() {
         if (this.resultLayer) this.resultLayer.replaceChildren();
         this._hideTip();
     }
-onSlotClick() {
+    onSlotClick() {
         // Ingredient icons are display-only.
     }
 
@@ -279,7 +277,6 @@ onSlotClick() {
         if (!data || data.error) {
             this.pendingResult = null;
             if (this.animating) {
-                // Let the inward animation finish, then softly restore the ingredients.
                 this.restoreAfterAnimation = true;
             } else {
                 this.restoreIngredients(true);
@@ -335,7 +332,6 @@ onSlotClick() {
         this.updateAction();
     }
 
-    // ---- tooltips (reuses the craft menu tooltip, like the Oracle) ---------
 
     _hover(petalId, rarity, element) {
         const craft = state.craftMenu;
@@ -358,7 +354,6 @@ onSlotClick() {
         if (craft.tip) craft.tip.style.display = "none";
     }
 
-    // ---- DOM ---------------------------------------------------------------
 
     createButton() {
         this.button = document.createElement("button");
@@ -367,7 +362,6 @@ onSlotClick() {
         this.button.style.cssText =
             "width:40px;height:40px;padding:0;background:#999999;border:4px solid #6e6e6e;" +
             "display:none;align-items:center;justify-content:center;cursor:pointer;";
-        // Cogwheel: ring + hub + 8 teeth.
         this.button.innerHTML =
             '<svg class="menuIcon" viewBox="0 0 512 512" width="28" height="28">' +
             '<circle cx="256" cy="256" r="128" fill="none" stroke="#fff" stroke-width="64"/>' +
@@ -415,14 +409,12 @@ onSlotClick() {
         this.applyPanelSize();
         window.addEventListener("resize", () => this.applyPanelSize());
 
-        // Title
         const title = document.createElement("div");
         title.textContent = "Assemble";
         title.style.cssText = "position:absolute;left:0;top:14px;width:" + PANEL_W + "px;text-align:center;line-height:24px;";
         outlinedText(title, 24, 2.88);
         this.layer.appendChild(title);
 
-        // Close button
         this.closeButton = document.createElement("div");
         this.closeButton.style.cssText =
             "position:absolute;left:" + (PANEL_W - 29 - 14) + "px;top:12px;width:29px;height:29px;border-radius:7px;" +
@@ -444,7 +436,6 @@ onSlotClick() {
         });
         this.layer.appendChild(this.closeButton);
 
-        // Ingredient ring (rebuilt on refresh) and output layer (hidden until assembled)
         this.slotLayer = document.createElement("div");
         this.slotLayer.style.cssText = "position:absolute;left:0;top:0;width:" + PANEL_W + "px;height:" + PANEL_H + "px;pointer-events:none;";
         this.layer.appendChild(this.slotLayer);
@@ -453,7 +444,6 @@ onSlotClick() {
         this.resultLayer.style.cssText = "position:absolute;left:0;top:0;width:" + PANEL_W + "px;height:" + PANEL_H + "px;pointer-events:none;z-index:2;";
         this.layer.appendChild(this.resultLayer);
 
-        // Assemble button
         this.actionButton = document.createElement("div");
         this.actionButton.style.cssText =
             "position:absolute;left:" + ((PANEL_W - BTN_W) / 2) + "px;top:" + BTN_TOP + "px;width:" + BTN_W + "px;height:" + BTN_H + "px;" +
@@ -474,7 +464,6 @@ onSlotClick() {
         this.actionButton.addEventListener("mouseleave", () => { this.actionButton.style.filter = ""; });
         this.layer.appendChild(this.actionButton);
 
-        // Amount stepper:  <  [ 1 ]  >
         const stepper = document.createElement("div");
         const stepW = ARROW_W * 2 + BOX_W;
         stepper.style.cssText =
@@ -507,7 +496,6 @@ onSlotClick() {
         this.amountInput.addEventListener("input", () => {
             const digits = this.amountInput.value.replace(/\D/g, "").slice(0, String(MAX_AMOUNT).length);
             if (digits !== this.amountInput.value) this.amountInput.value = digits;
-            // Thresholds follow the typed number live; the box is tidied on blur.
             if (digits !== "") this.applyAmount(parseInt(digits, 10), false);
         });
         this.amountInput.addEventListener("blur", () => {
@@ -522,7 +510,6 @@ onSlotClick() {
         stepper.append(makeArrow(-1), this.amountInput, makeArrow(1));
         this.layer.appendChild(stepper);
 
-        // Description
         const desc = document.createElement("div");
         desc.textContent = "Combine specific petals to assemble a new petal.";
         desc.style.cssText =
@@ -530,12 +517,11 @@ onSlotClick() {
             "text-align:center;line-height:20px;";
         outlinedText(desc, 15, 1.8);
         desc.style.whiteSpace = "normal";
-        desc.style.textWrap = "balance"; // avoids a lone word on the second line
+        desc.style.textWrap = "balance";
         this.layer.appendChild(desc);
 
     }
 
-    // Press once = one step; hold = repeat.
     bindHold(el, dir) {
         let delay = 0;
         let repeat = 0;
@@ -569,7 +555,7 @@ onSlotClick() {
     toggle() {
         this.setOpen(!this.panel.classList.contains("active"));
     }
-setOpen(open) {
+    setOpen(open) {
         if (open) closeSiblingMenus(this.panel);
         this.panel.classList.toggle("active", !!open);
         if (open) {
@@ -588,8 +574,6 @@ setOpen(open) {
             this.refresh();
         }
     }
-
-    // ---- data --------------------------------------------------------------
 
     applyAmount(value, rewriteInput) {
         const next = Math.min(MAX_AMOUNT, Math.max(1, Math.floor(Number(value)) || 1));
@@ -617,10 +601,10 @@ setOpen(open) {
         return Number((state.inventory && state.inventory[tier.name] || {})[petalId]) || 0;
     }
 
-getRecipe() {
-    return state.assemblerRecipe || null;
-}
-hasIngredients(recipe) {
+    getRecipe() {
+        return state.assemblerRecipe || null;
+    }
+    hasIngredients(recipe) {
         if (!recipe || !Array.isArray(recipe.inputs)) return false;
         const required = new Map();
         for (const entry of recipe.inputs) {
@@ -633,18 +617,18 @@ hasIngredients(recipe) {
         }
         return true;
     }
-canAssemble() {
+    canAssemble() {
         return !this.pending && !this.animating && !this.resultShown &&
             this.hasIngredients(this.getRecipe());
     }
 
-    // ---- rendering ---------------------------------------------------------
+
 
     refresh() {
         this.renderSlots();
         this.updateAction();
     }
-renderSlots() {
+    renderSlots() {
         if (!this.slotLayer || this.animating || this.resultShown) return;
         this._hideTip();
         const recipe = this.getRecipe();
@@ -684,7 +668,7 @@ renderSlots() {
         }
         this.slotLayer.replaceChildren(...nodes);
     }
-updateAction() {
+    updateAction() {
         if (!this.actionButton) return;
         const can = this.canAssemble();
         const tier = this.getRecipe() && state.tiers && state.tiers[this.getRecipe().rarity];
@@ -698,7 +682,6 @@ updateAction() {
 
 export function initAssemblerMenu(buttonContainer) {
     if (!buttonContainer || document.getElementById("assemblerMenuButton")) return;
-    // Never let a problem in this menu take the whole game down with it.
     try {
         const menu = new AssemblerMenu(buttonContainer);
         return menu;

@@ -2491,55 +2491,55 @@ case CLIENT_BOUND.ASSEMBLER_NEARBY: {
                     state.craftMenu.abortCraft();
                 }
                 break;
-case CLIENT_BOUND.ORACLE_RESULT:
-    if (reader.getUint8() === 0) {
-        const data = {
-            fromRarity: reader.getUint8(),
-            petalIdx: reader.getUint8(),
-            cost: reader.getUint32(),
-            cooldown: reader.getUint32(),
-        };
+            case CLIENT_BOUND.ORACLE_RESULT:
+                if (reader.getUint8() === 0) {
+                    const data = {
+                        fromRarity: reader.getUint8(),
+                        petalIdx: reader.getUint8(),
+                        cost: reader.getUint32(),
+                        cooldown: reader.getUint32(),
+                    };
 
-        state.oracleMenu?.handleResult(data);
-    } else {
-        const errorMsg = reader.getStringUTF8();
+                    state.oracleMenu?.handleResult(data);
+                } else {
+                    const errorMsg = reader.getStringUTF8();
 
-        new ChatMessage(1, errorMsg, util.colors.legendary);
-        state.oracleMenu?.abortOracle();
-    }
-    break;
-case CLIENT_BOUND.ASSEMBLER_RESULT: {
-    if (reader.getUint8() === 0) {
-        const rarity = reader.getUint8();
-        const count = reader.getUint8();
-        const outputs = [];
+                    new ChatMessage(1, errorMsg, util.colors.legendary);
+                    state.oracleMenu?.abortOracle();
+                }
+                break;
+            case CLIENT_BOUND.ASSEMBLER_RESULT: {
+                if (reader.getUint8() === 0) {
+                    const rarity = reader.getUint8();
+                    const count = reader.getUint8();
+                    const outputs = [];
 
-        for (let i = 0; i < count; i++) {
-            outputs.push({
-                petalId: reader.getUint8(),
-                rarity,
-                amount: reader.getUint32(),
-            });
-        }
+                    for (let i = 0; i < count; i++) {
+                        outputs.push({
+                            petalId: reader.getUint8(),
+                            rarity,
+                            amount: reader.getUint32(),
+                        });
+                    }
 
-        state.assemblerMenu?.handleResult({
-            error: false,
-            rarity,
-            outputs,
-        });
-    } else {
-        const errorMsg = reader.getStringUTF8();
+                    state.assemblerMenu?.handleResult({
+                        error: false,
+                        rarity,
+                        outputs,
+                    });
+                } else {
+                    const errorMsg = reader.getStringUTF8();
 
-        state.assemblerMenu?.handleResult({
-            error: true,
-            errorMsg,
-        });
+                    state.assemblerMenu?.handleResult({
+                        error: true,
+                        errorMsg,
+                    });
 
-        new ChatMessage(1, errorMsg, util.colors.legendary);
-    }
+                    new ChatMessage(1, errorMsg, util.colors.legendary);
+                }
 
-    break;
-}
+                break;
+            }
             case CLIENT_BOUND.TITLE: {
                 const text = reader.getStringUTF8();
                 const color = reader.getStringUTF8();
@@ -2695,9 +2695,9 @@ case CLIENT_BOUND.ASSEMBLER_RESULT: {
                 writer.setUint8(data.rarity);
                 writer.setUint8(data.petalId);
                 break;
-case SERVER_BOUND.ASSEMBLER_REQUEST:
-    writer.setUint32(data.amount);
-    break;
+            case SERVER_BOUND.ASSEMBLER_REQUEST:
+                writer.setUint32(data.amount);
+                break;
         }
 
         const output = writer.build();

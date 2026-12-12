@@ -6061,21 +6061,21 @@ function getDropTableEntries(mobName, rarityIndex) {
     const dropTables = state.DROP_TABLES;
 
     if (!dropTables) {
-        console.warn("[DropTables] Client data not received yet.");
+//        console.warn("[DropTables] Client data not received yet.");
         return null;
     }
 
     const mobTable = dropTables[mobName];
 
     if (!mobTable) {
-        console.warn("[DropTables] Mob not found:", mobName);
+//        console.warn("[DropTables] Mob not found:", mobName);
         return [];
     }
 
     const tierDrops = mobTable.tiers?.[rarityIndex];
 
     if (!Array.isArray(tierDrops)) {
-        console.warn("[DropTables] Rarity not found:", mobName, rarityIndex);
+//        console.warn("[DropTables] Rarity not found:", mobName, rarityIndex);
         return [];
     }
 

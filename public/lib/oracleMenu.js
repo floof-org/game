@@ -1,7 +1,7 @@
 import { getPetalIcon } from "./renders.js";
 import { state } from "./net.js";
 import { SERVER_BOUND } from "./protocol.js";
-import { formatAmount } from "./inventory.js";
+import { formatAmount, createMoveHandle } from "./inventory.js";
 import { closeSiblingMenus } from "./craftMenu.js";
 
 const PANEL_W = 610;
@@ -47,7 +47,7 @@ function makePetalCell(petalId, rarity, owned, requirement, size = SLOT, preview
     try {
         const icon = getPetalIcon(petalId, rarity, "oneshot");
         if (icon) canvas.getContext("2d").drawImage(icon, 0, 0, size, size);
-    } catch (_) {}
+    } catch (_) { }
     wrap.appendChild(canvas);
 
     if (owned > 0) {
@@ -78,6 +78,9 @@ class OracleMenu {
         this.lastInventorySignature = "";
         this.cells = [];
 
+        this._virtualGrid = null;
+        this._syncQueued = false;
+
         this.createButton();
         this.createPanel();
         this.refresh();
@@ -97,7 +100,7 @@ class OracleMenu {
 
     setAvailable(available) {
         this.button.style.display = available ? "flex" : "none";
-    
+
         if (!available && this.panel.classList.contains("active")) {
             this.setOpen(false);
         }
@@ -106,21 +109,21 @@ class OracleMenu {
     _hover(petalId, rarity, element) {
         const craft = state.craftMenu;
         if (!craft || !craft.showTooltip || !craft.tip) return;
-    
+
         craft.hoverEntry = {
             index: petalId,
             rarity,
         };
-    
+
         craft.showTooltip(element);
     }
-    
+
     _unhover(petalId, rarity) {
         const craft = state.craftMenu;
         if (!craft) return;
-    
+
         const hover = craft.hoverEntry;
-    
+
         if (hover && hover.index === petalId && hover.rarity === rarity) {
             craft.hoverEntry = null;
             if (craft.tip) craft.tip.style.display = "none";
@@ -204,6 +207,13 @@ class OracleMenu {
             closeInner.style.background = "#BB5555";
         });
         this.layer.appendChild(this.closeButton);
+        this.layer.appendChild(
+            createMoveHandle(
+                this.panel,
+                "oracle",
+                "left:534px;top:12.3px;width:29px;height:29px;border-width:4px;border-radius:7px;"
+            )
+        );
 
         this.preview = document.createElement("div");
         this.preview.style.cssText =
@@ -214,7 +224,7 @@ class OracleMenu {
             const data = this.previewData();
             if (data) this._hover(data.petalId, data.rarity, this.preview);
         });
-        
+
         this.preview.addEventListener("mouseleave", () => {
             const data = this.previewData();
             if (data) this._unhover(data.petalId, data.rarity);
@@ -283,8 +293,13 @@ class OracleMenu {
         this.gridWrapper.style.cssText =
             "position:absolute;left:17px;top:358.6px;width:578px;height:331.4px;overflow-x:auto;overflow-y:auto;";
         this.layer.appendChild(this.gridWrapper);
+        this.gridWrapper.addEventListener(
+            "scroll",
+            () => this.queueVisibleSync(),
+            { passive: true }
+        );
 
-        this.panel.addEventListener("click", () => {});
+        this.panel.addEventListener("click", () => { });
     }
 
     applyPanelSize() {
@@ -368,81 +383,198 @@ class OracleMenu {
         this.updateAction();
     }
 
-    renderGrid() {
-        if (!this.gridWrapper || !state.tiers || !state.inventory || !state.petalConfigs) return;
-        const oldScrollTop = this.gridWrapper.scrollTop;
-        const oldScrollLeft = this.gridWrapper.scrollLeft;
-        const petalIds = this.computePetalIds();
-        const tierCount = Math.max(1, state.tiers.length - 1);
-        const grid = document.createElement("div");
-        grid.style.cssText =
-            "display:grid;grid-template-columns:repeat(" + tierCount + "," + SLOT + "px);" +
-            "gap:10px;width:max-content;padding:0 10px 0 5px;";
-        const rowCount = this.searchQuery ? petalIds.length : Math.max(5, petalIds.length);
-        this.gridWrapper.style.height = Math.max(0, Math.min(331.4, rowCount * 70 - 2)) + "px";
-        this.cells = [];
+    queueVisibleSync() {
+        if (this._syncQueued) return;
+        this._syncQueued = true;
 
-        for (let row = 0; row < rowCount; row++) {
-            for (let rarity = 0; rarity < tierCount; rarity++) {
-                const host = document.createElement("div");
+        requestAnimationFrame(() => {
+            this._syncQueued = false;
+            this.syncVisible();
+        });
+    }
 
-                host.className = "oracle-cell";
-                host.style.cssText =
-                    "box-sizing:border-box;width:" + SLOT + "px;height:" + SLOT + "px;" +
-                    "background:" + SLOT_BG + ";border-radius:1.5px;cursor:default;";
-                grid.appendChild(host);
-                if (row >= petalIds.length) continue;
+    mountCell(v, row, rarity) {
+        const host = document.createElement("div");
+        host.className = "oracle-cell";
+        host.style.cssText =
+            "position:absolute;left:" + (5 + rarity * 70) + "px;top:" + (row * 70) + "px;" +
+            "box-sizing:border-box;width:" + SLOT + "px;height:" + SLOT + "px;" +
+            "background:" + SLOT_BG + ";border-radius:1.5px;cursor:default;";
 
-                const petalId = petalIds[row];
-                const owned = this.getOwned(rarity, petalId);
-                const requirement = this.getCost(rarity);
-                const usable = owned >= requirement && requirement > 0;
-                const selected = this.selected && this.selected.petalId === petalId && this.selected.rarity === rarity;
-                const cell = { el: host, petalId, rarity, owned, requirement, usable };
-                this.cells.push(cell);
+        const entry = { host, cell: null };
+
+        if (row < v.petalIds.length) {
+            const petalId = v.petalIds[row];
+            const owned = this.getOwned(rarity, petalId);
+            const requirement = this.getCost(rarity);
+            const usable = owned >= requirement && requirement > 0;
+            const selected = this.selected &&
+                this.selected.petalId === petalId &&
+                this.selected.rarity === rarity;
+
+            const cell = {
+                el: host,
+                petalId,
+                rarity,
+                owned,
+                requirement,
+                usable,
+            };
+
+            entry.cell = cell;
+
+            if (owned > 0) {
+                host.appendChild(makePetalCell(petalId, rarity, owned, requirement));
+                host.style.filter = usable ? "" : "grayscale(1)";
+                host.style.opacity = usable ? "" : "0.55";
+                host.style.cursor = usable ? "pointer" : "default";
+
+                if (selected) host.style.background = SLOT_BG_HI;
 
                 host.addEventListener("mouseenter", () => {
-                    if (owned > 0) this._hover(petalId, rarity, host);
-                });
-                
-                host.addEventListener("mouseleave", () => {
-                    if (owned > 0) this._unhover(petalId, rarity);
+                    this._hover(petalId, rarity, host);
+                    if (cell.usable) host.style.background = SLOT_BG_HI;
                 });
 
-                if (owned > 0) {
-                    host.appendChild(makePetalCell(petalId, rarity, owned, requirement));
-                    host.style.filter = usable ? "" : "grayscale(1)";
-                    host.style.opacity = usable ? "" : "0.55";
-                    host.style.cursor = usable ? "pointer" : "default";
-                    if (selected) host.style.background = SLOT_BG_HI;
-                    host.addEventListener("mouseenter", () => {
-                        if (cell.usable) host.style.background = SLOT_BG_HI;
-                    });
-                    host.addEventListener("mouseleave", () => {
-                        host.style.background = selected ? SLOT_BG_HI : SLOT_BG;
-                    });
-                    host.addEventListener("click", () => {
-                        if (!cell.usable || this.pending) return;
-                        this.selected = { petalId, rarity };
-                        this.previewKey = "";
-                        this.renderPreview(true);
-                        this.renderGrid();
-                        this.updateAction();
-                    });
-                }
+                host.addEventListener("mouseleave", () => {
+                    this._unhover(petalId, rarity);
+                    host.style.background = selected ? SLOT_BG_HI : SLOT_BG;
+                });
+
+                host.addEventListener("click", () => {
+                    if (!cell.usable || this.pending) return;
+
+                    this.selected = { petalId, rarity };
+                    this.previewKey = "";
+                    this.renderPreview(true);
+                    this.renderGrid();
+                    this.updateAction();
+                });
             }
         }
 
-        if (!petalIds.length) {
-            const empty = document.createElement("div");
-            empty.textContent = this.searchQuery ? "No matching petals" : "No petals in your inventory";
-            empty.style.cssText = "grid-column:1/-1;padding:20px;color:#fff;font: bold 14px Ubuntu,sans-serif;text-shadow:1px 1px #000;";
-            grid.appendChild(empty);
+        v.grid.appendChild(host);
+        return entry;
+    }
+
+    unmountCell(entry) {
+        if (entry.cell) {
+            this._unhover(entry.cell.petalId, entry.cell.rarity);
         }
 
+        entry.host.remove();
+    }
+
+    syncVisible() {
+        const v = this._virtualGrid;
+        if (!v || !this.gridWrapper) return;
+
+        const wrapper = this.gridWrapper;
+        const scrollTop = wrapper.scrollTop;
+        const scrollLeft = wrapper.scrollLeft;
+        const viewWidth = wrapper.clientWidth || 578;
+        const viewHeight = wrapper.clientHeight || 331;
+
+        const firstRow = Math.max(0, Math.floor(scrollTop / 70) - 1);
+        const lastRow = Math.min(
+            v.rowCount - 1,
+            Math.floor((scrollTop + viewHeight) / 70) + 1
+        );
+
+        const firstCol = Math.max(
+            0,
+            Math.floor((scrollLeft - 5) / 70) - 1
+        );
+        const lastCol = Math.min(
+            v.tierCount - 1,
+            Math.floor((scrollLeft + viewWidth - 5) / 70) + 1
+        );
+
+        const wanted = new Set();
+
+        for (let row = firstRow; row <= lastRow; row++) {
+            for (let col = firstCol; col <= lastCol; col++) {
+                wanted.add(row + ":" + col);
+            }
+        }
+
+        for (const [key, entry] of v.mounted) {
+            if (!wanted.has(key)) {
+                this.unmountCell(entry);
+                v.mounted.delete(key);
+            }
+        }
+
+        for (const key of wanted) {
+            if (v.mounted.has(key)) continue;
+
+            const [row, col] = key.split(":").map(Number);
+            v.mounted.set(key, this.mountCell(v, row, col));
+        }
+
+        this.cells = [];
+
+        for (const entry of v.mounted.values()) {
+            if (entry.cell) this.cells.push(entry.cell);
+        }
+    }
+
+    renderGrid() {
+        if (!this.gridWrapper || !state.tiers || !state.inventory || !state.petalConfigs) return;
+
+        const oldScrollTop = this.gridWrapper.scrollTop;
+        const oldScrollLeft = this.gridWrapper.scrollLeft;
+
+        if (this._virtualGrid) {
+            for (const entry of this._virtualGrid.mounted.values()) {
+                this.unmountCell(entry);
+            }
+        }
+
+        this._virtualGrid = null;
+        this.cells = [];
+
+        const petalIds = this.computePetalIds();
+        const tierCount = Math.max(1, state.tiers.length - 1);
+        const rowCount = this.searchQuery
+            ? petalIds.length
+            : Math.max(5, petalIds.length);
+
+        this.gridWrapper.style.height =
+            Math.max(0, Math.min(331.4, rowCount * 70 - 2)) + "px";
+
+        const grid = document.createElement("div");
+        grid.style.cssText =
+            "position:relative;width:" + (5 + tierCount * 70) + "px;" +
+            "height:" + Math.max(0, rowCount * 70 - 10) + "px;";
+
         this.gridWrapper.replaceChildren(grid);
+
+        if (!petalIds.length) {
+            const empty = document.createElement("div");
+            empty.textContent = this.searchQuery
+                ? "No matching petals"
+                : "No petals in your inventory";
+
+            empty.style.cssText =
+                "position:absolute;left:0;top:0;padding:20px;color:#fff;" +
+                "font:bold 14px Ubuntu,sans-serif;text-shadow:1px 1px #000;";
+
+            grid.appendChild(empty);
+        } else {
+            this._virtualGrid = {
+                petalIds,
+                tierCount,
+                rowCount,
+                grid,
+                mounted: new Map(),
+            };
+        }
+
         this.gridWrapper.scrollTop = oldScrollTop;
         this.gridWrapper.scrollLeft = oldScrollLeft;
+
+        this.syncVisible();
         this.updateAction();
     }
 
@@ -486,7 +618,6 @@ class OracleMenu {
         cell.style.pointerEvents = "none";
         this.preview.appendChild(cell);
         if (animate) {
-            // Reverse of removePreview(): grow and unwind the petal back into the slot.
             cell.style.transformOrigin = "center center";
             cell.style.transform = "scale(0.35) rotate(" + (TAU * 0.35) + "rad)";
             cell.style.opacity = "0";
@@ -592,8 +723,6 @@ class OracleMenu {
         this.pending = false;
         this.cooldownUntil = Date.now() + Math.max(0, Number(data.cooldown) || 0);
 
-        // net.js decodes ORACLE_RESULT as { fromRarity, petalIdx, cost, cooldown }.
-        // Accept the server field names too, so the preview remains compatible with either shape.
         const fromRarity = Number(data.fromRarity ?? data.rarity);
         const petalId = Number(data.petalIdx ?? data.petalId);
         const nextRarity = fromRarity + 1;

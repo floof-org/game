@@ -19,7 +19,10 @@ import { initAssemblerMenu } from "./lib/assemblerMenu.js";
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
 
-ScreenEffects.setSnow(true);
+// Screen Effects
+if (options.fancyGraphics && net.state.room.biome === BIOME_TYPES.TUNDRA) {
+    ScreenEffects.setSnow(true);
+}
 
 function initializeMenus() {
     const buttonContainer = document.getElementById("bottomButtons");
@@ -29,9 +32,9 @@ function initializeMenus() {
         return;
     }
 
-    initMobGallery(buttonContainer);
     initOracleMenu(buttonContainer);
     initAssemblerMenu(buttonContainer);
+    initMobGallery(buttonContainer);
 }
 
 if (document.readyState === "loading") {

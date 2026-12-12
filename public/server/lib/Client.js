@@ -1448,21 +1448,21 @@ export default class Client {
                 // Craft request data should be in the following order: Rarity, Petal ID, Amount.
                 craftManager.handleCraftRequest(this, reader.getUint8(), reader.getUint8(), reader.getUint32());
                 break;
-case SERVER_BOUND.ORACLE_REQUEST: {
-    oracleManager.handleOracleRequest(
-        this,
-        reader.getUint8(),
-        reader.getUint8()
-    );
-    break;
-}
-case SERVER_BOUND.ASSEMBLER_REQUEST: {
-    assemblerManager.handleAssembleRequest(
-        this,
-        reader.getUint32()
-    );
-    break;
-}
+            case SERVER_BOUND.ORACLE_REQUEST: {
+                oracleManager.handleOracleRequest(
+                    this,
+                    reader.getUint8(),
+                    reader.getUint8()
+                );
+                break;
+            }
+            case SERVER_BOUND.ASSEMBLER_REQUEST: {
+                assemblerManager.handleAssembleRequest(
+                    this,
+                    reader.getUint32()
+                );
+                break;
+            }
         }
     }
 
@@ -1583,44 +1583,44 @@ case SERVER_BOUND.ASSEMBLER_REQUEST: {
             case CLIENT_BOUND.ORACLE_NEARBY:
                 writer.setUint8(data.nearby ? 1 : 0);
                 break;
-case CLIENT_BOUND.ASSEMBLER_RESULT:
-    if (data.error) {
-        writer.setUint8(1);
-        writer.setStringUTF8(data.errorMsg);
-    } else {
-        writer.setUint8(0);
-        writer.setUint8(data.rarity);
-        writer.setUint8(data.outputs.length);
+            case CLIENT_BOUND.ASSEMBLER_RESULT:
+                if (data.error) {
+                    writer.setUint8(1);
+                    writer.setStringUTF8(data.errorMsg);
+                } else {
+                    writer.setUint8(0);
+                    writer.setUint8(data.rarity);
+                    writer.setUint8(data.outputs.length);
 
-        for (const output of data.outputs) {
-            writer.setUint8(output.petalId);
-            writer.setUint32(output.amount);
-        }
-    }
-    break;
-case CLIENT_BOUND.ASSEMBLER_NEARBY:
-    writer.setUint8(data.nearby ? 1 : 0);
-    writer.setUint8(data.recipeId);
-    break;
+                    for (const output of data.outputs) {
+                        writer.setUint8(output.petalId);
+                        writer.setUint32(output.amount);
+                    }
+                }
+                break;
+            case CLIENT_BOUND.ASSEMBLER_NEARBY:
+                writer.setUint8(data.nearby ? 1 : 0);
+                writer.setUint8(data.recipeId);
+                break;
 
-case CLIENT_BOUND.ASSEMBLER_CONFIG:
-    writer.setUint8(data.recipeId);
-    writer.setUint8(data.rarity);
+            case CLIENT_BOUND.ASSEMBLER_CONFIG:
+                writer.setUint8(data.recipeId);
+                writer.setUint8(data.rarity);
 
-    writer.setUint8(data.inputs.length);
+                writer.setUint8(data.inputs.length);
 
-    for (const input of data.inputs) {
-        writer.setUint8(input.petalId);
-        writer.setUint32(input.amount);
-    }
+                for (const input of data.inputs) {
+                    writer.setUint8(input.petalId);
+                    writer.setUint32(input.amount);
+                }
 
-    writer.setUint8(data.outputs.length);
+                writer.setUint8(data.outputs.length);
 
-    for (const output of data.outputs) {
-        writer.setUint8(output.petalId);
-        writer.setUint32(output.amount);
-    }
-    break;
+                for (const output of data.outputs) {
+                    writer.setUint8(output.petalId);
+                    writer.setUint32(output.amount);
+                }
+                break;
         }
 
         state.router.postMessage(writer.build());
@@ -1809,25 +1809,25 @@ case CLIENT_BOUND.ASSEMBLER_CONFIG:
             }
         }
 
-if (!this.__sentOracleConfig) {
-    this.__sentOracleConfig = true;
+        if (!this.__sentOracleConfig) {
+            this.__sentOracleConfig = true;
 
-    const oracleWriter = new Writer(true);
+            const oracleWriter = new Writer(true);
 
-    oracleWriter.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
-    oracleWriter.setUint16(this.id);
-    oracleWriter.setUint8(CLIENT_BOUND.ORACLE_CONFIG);
+            oracleWriter.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
+            oracleWriter.setUint16(this.id);
+            oracleWriter.setUint8(CLIENT_BOUND.ORACLE_CONFIG);
 
-    oracleWriter.setUint8(ORACLE_CONFIG.costs.length);
+            oracleWriter.setUint8(ORACLE_CONFIG.costs.length);
 
-    for (const cost of ORACLE_CONFIG.costs) {
-        oracleWriter.setUint32(cost);
-    }
+            for (const cost of ORACLE_CONFIG.costs) {
+                oracleWriter.setUint32(cost);
+            }
 
-    oracleWriter.setUint32(ORACLE_CONFIG.cooldown);
+            oracleWriter.setUint32(ORACLE_CONFIG.cooldown);
 
-    state.router.postMessage(oracleWriter.build());
-}
+            state.router.postMessage(oracleWriter.build());
+        }
 
         if (!this.__sentDropTables) {
             this.__sentDropTables = true;

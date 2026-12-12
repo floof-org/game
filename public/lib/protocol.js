@@ -572,32 +572,32 @@ export class PetalConfig {
 
         return this;
     }
-addCustomStat(color, name, value, tiers = null) {
-    this.customStatDefinitions ??= [];
+    addCustomStat(color, name, value, tiers = null) {
+        this.customStatDefinitions ??= [];
 
-    const index = this.customStatDefinitions.length;
+        const index = this.customStatDefinitions.length;
 
-    this.customStatDefinitions.push({ name, color });
+        this.customStatDefinitions.push({ name, color });
 
-    for (let i = 0; i < this.tiers.length; i++) {
-        if (tiers && !tiers.includes(i)) continue;
+        for (let i = 0; i < this.tiers.length; i++) {
+            if (tiers && !tiers.includes(i)) continue;
 
-        const statValue = value instanceof Array
-            ? (value[i] ?? value[value.length - 1])
-            : value;
+            const statValue = value instanceof Array
+                ? (value[i] ?? value[value.length - 1])
+                : value;
 
-        this.tiers[i].customStats ??= [];
+            this.tiers[i].customStats ??= [];
 
-        this.tiers[i].customStats.push({
-            name,
-            color,
-            value: statValue,
-            index
-        });
+            this.tiers[i].customStats.push({
+                name,
+                color,
+                value: statValue,
+                index
+            });
+        }
+
+        return this;
     }
-
-    return this;
-}
 }
 
 export class MobDrop {
@@ -912,32 +912,32 @@ export class MobConfig {
         this.wavesIconSize = wavesIconSize;
         return this;
     }
-addCustomStat(color, name, value, tiers = null) {
-    this.customStatDefinitions ??= [];
+    addCustomStat(color, name, value, tiers = null) {
+        this.customStatDefinitions ??= [];
 
-    const index = this.customStatDefinitions.length;
+        const index = this.customStatDefinitions.length;
 
-    this.customStatDefinitions.push({ name, color });
+        this.customStatDefinitions.push({ name, color });
 
-    for (let i = 0; i < this.tiers.length; i++) {
-        if (tiers && !tiers.includes(i)) continue;
+        for (let i = 0; i < this.tiers.length; i++) {
+            if (tiers && !tiers.includes(i)) continue;
 
-        const statValue = value instanceof Array
-            ? (value[i] ?? value[value.length - 1])
-            : value;
+            const statValue = value instanceof Array
+                ? (value[i] ?? value[value.length - 1])
+                : value;
 
-        this.tiers[i].customStats ??= [];
+            this.tiers[i].customStats ??= [];
 
-        this.tiers[i].customStats.push({
-            name,
-            color,
-            value: statValue,
-            index
-        });
+            this.tiers[i].customStats.push({
+                name,
+                color,
+                value: statValue,
+                index
+            });
+        }
+
+        return this;
     }
-
-    return this;
-}
 }
 
 export const CLIENT_BOUND = {
@@ -1059,7 +1059,7 @@ export const BIOME_TYPES = {
     CRYPT: 10
 };
 
-const TUNDRA_SVG = `
+/*const TUNDRA_SVG = `
 
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="#dce7e9"/>
@@ -1114,7 +1114,7 @@ const TUNDRA_SVG = `
 </svg>
 `;
 
-const TUNDRA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TUNDRA_SVG)}`;
+const TUNDRA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TUNDRA_SVG)}`;*/
 
 export const BIOME_BACKGROUNDS = {
     [BIOME_TYPES.DEFAULT]: {
@@ -1167,7 +1167,7 @@ export const BIOME_BACKGROUNDS = {
     [BIOME_TYPES.TUNDRA]: {
         name: "Tundra",
         color: "#dadfe0",
-        tile: TUNDRA_URL
+        tile: "tiles/tundra.svg"
     },
     [BIOME_TYPES.CRYPT]: {
         name: "Crypt",
@@ -1663,21 +1663,21 @@ export function encodePetalConfig(config) {
         output.push(config.splits.count);
     }
 
-const customStats = config.customStatDefinitions ?? [];
+    const customStats = config.customStatDefinitions ?? [];
 
-output.push(customStats.length);
+    output.push(customStats.length);
 
-for (let i = 0; i < customStats.length; i++) {
-    const stat = customStats[i];
+    for (let i = 0; i < customStats.length; i++) {
+        const stat = customStats[i];
 
-    output.push(stat.name, stat.color);
+        output.push(stat.name, stat.color);
 
-    for (const tier of config.tiers) {
-        const tierStat = (tier.customStats ?? []).find(s => s.index === i);
+        for (const tier of config.tiers) {
+            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
 
-        output.push(tierStat ? tierStat.value : null);
+            output.push(tierStat ? tierStat.value : null);
+        }
     }
-}
 
     return output.map(value => {
         if (Number.isFinite(value)) {
@@ -1897,26 +1897,26 @@ export function decodePetalConfig(data, nTiers) {
         output.splits = data.shift();
     }
 
-const customStatCount = data.shift();
+    const customStatCount = data.shift();
 
-if (customStatCount > 0) {
-    for (let i = 0; i < customStatCount; i++) {
-        const name = data.shift();
-        const color = data.shift();
+    if (customStatCount > 0) {
+        for (let i = 0; i < customStatCount; i++) {
+            const name = data.shift();
+            const color = data.shift();
 
-for (const tier of output.tiers) {
-    const value = data.shift();
+            for (const tier of output.tiers) {
+                const value = data.shift();
 
-    if (value === null) continue;
+                if (value === null) continue;
 
-    tier.customStats ??= [];
+                tier.customStats ??= [];
 
-    tier.customStats.push({
-        name,
-        color,
-        value
-    });
-}
+                tier.customStats.push({
+                    name,
+                    color,
+                    value
+                });
+            }
     }
 }
 
@@ -2026,21 +2026,21 @@ function encodeMobConfig(config) {
         output.push(config.wavesIconSize);
     }
 
-const customStats = config.customStatDefinitions ?? [];
+    const customStats = config.customStatDefinitions ?? [];
 
-output.push(customStats.length);
+    output.push(customStats.length);
 
-for (let i = 0; i < customStats.length; i++) {
-    const stat = customStats[i];
+    for (let i = 0; i < customStats.length; i++) {
+        const stat = customStats[i];
 
-    output.push(stat.name, stat.color);
+        output.push(stat.name, stat.color);
 
-    for (const tier of config.tiers) {
-        const tierStat = (tier.customStats ?? []).find(s => s.index === i);
+        for (const tier of config.tiers) {
+            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
 
-        output.push(tierStat ? tierStat.value : null);
+            output.push(tierStat ? tierStat.value : null);
+        }
     }
-}
 
     return output.map(value => {
         if (Number.isFinite(value)) {
@@ -2127,28 +2127,28 @@ function decodeMobConfig(data, nTiers) {
         output.wavesIconSize = data.shift();
     }
 
-const customStatCount = data.shift();
+    const customStatCount = data.shift();
 
-if (customStatCount > 0) {
-    for (let i = 0; i < customStatCount; i++) {
-        const name = data.shift();
-        const color = data.shift();
+    if (customStatCount > 0) {
+        for (let i = 0; i < customStatCount; i++) {
+            const name = data.shift();
+            const color = data.shift();
 
-        for (const tier of output.tiers) {
-            const value = data.shift();
+            for (const tier of output.tiers) {
+                const value = data.shift();
 
-            if (value === null) continue;
+                if (value === null) continue;
 
-            tier.customStats ??= [];
+                tier.customStats ??= [];
 
-            tier.customStats.push({
-                name,
-                color,
-                value,
-                index: i
-            });
+                tier.customStats.push({
+                    name,
+                    color,
+                    value,
+                    index: i
+                });
+            }
         }
-    }
 }
 
     return output;
