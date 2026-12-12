@@ -3109,6 +3109,309 @@ function drawSpider(ctx = _ctxid, id, color, attack = false, hit = false, date) 
     ctx.stroke();
 }
 
+function drawOracle(ctx = _ctxid, id, color, attack = false, hit = false, date) {
+    // Legs — slow, independently moving
+    const legColor = mixColors("#222222", "#FF0000", hit * 0.5);
+    const time = date * 0.00065;
+
+    ctx.strokeStyle = legColor;
+    ctx.lineWidth = 0.34;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+
+    for (let i = 0; i < 8; i++) {
+        const angle = i * TAU / 8 - Math.PI / 2;
+        const movement = Math.sin(time + i * 1.3 + id / 3) * 0.09;
+
+        const startAngle = angle;
+        const endAngle = angle + movement;
+
+        const sx = Math.cos(startAngle) * 1.32;
+        const sy = Math.sin(startAngle) * 1.32;
+
+        const cx = Math.cos(endAngle) * 1.85;
+        const cy = Math.sin(endAngle) * 1.85;
+
+        const ex = Math.cos(endAngle + movement * 0.5) * 2.05;
+        const ey = Math.sin(endAngle + movement * 0.5) * 2.05;
+
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+    }
+
+    ctx.stroke();
+    ctx.closePath();
+
+    // Outer body
+    ctx.fillStyle = mixColors("#222222", "#FF0000", hit * 0.5);
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.55, 0, TAU);
+    ctx.fill();
+
+    // Yellow outer ring
+    ctx.fillStyle = mixColors("#FFE66B", "#FF0000", hit * 0.5);
+    ctx.strokeStyle = "#BBAA45";
+    ctx.lineWidth = 0.07;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.43, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    // Dark inner eye
+    ctx.fillStyle = mixColors("#222222", "#FF0000", hit * 0.5);
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.94, 0, TAU);
+    ctx.fill();
+
+    // White pupil
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(0.34, 0, 0.52, 0, TAU);
+    ctx.fill();
+}
+
+function drawAssembler(ctx = _ctxid, id, color, attack = false, hit = false, date) {
+    const damaged = hit * 0.5;
+    const time = date * 0.001;
+
+    const metal = mixColors("#A5A5A5", "#FF0000", damaged);
+    const metalLight = mixColors("#B9B9B9", "#FF0000", damaged);
+    const metalDark = mixColors("#777777", "#FF0000", damaged);
+    const outline = mixColors("#777777", "#FF0000", damaged);
+    const black = mixColors("#292929", "#FF0000", damaged);
+    const gold = mixColors("#AAA181", "#FF0000", damaged);
+
+    ctx.save();
+    ctx.scale(0.25, 0.25);
+
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    // Main circuit board
+    ctx.fillStyle = metal;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 0.12;
+    ctx.beginPath();
+    ctx.moveTo(-2.25, -2.75);
+    ctx.lineTo(2.05, -2.75);
+    ctx.lineTo(2.75, -2.05);
+    ctx.lineTo(2.75, 2.25);
+    ctx.lineTo(2.25, 2.75);
+    ctx.lineTo(-2.05, 2.75);
+    ctx.lineTo(-2.75, 2.05);
+    ctx.lineTo(-2.75, -2.25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Central metal panel
+    ctx.fillStyle = metalLight;
+    ctx.strokeStyle = metalDark;
+    ctx.lineWidth = 0.09;
+    ctx.beginPath();
+    ctx.moveTo(-1.72, -1.95);
+    ctx.lineTo(1.72, -1.95);
+    ctx.lineTo(1.95, -1.72);
+    ctx.lineTo(1.95, 1.72);
+    ctx.lineTo(1.72, 1.95);
+    ctx.lineTo(-1.72, 1.95);
+    ctx.lineTo(-1.95, 1.72);
+    ctx.lineTo(-1.95, -1.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Panel screws
+    ctx.fillStyle = "#777777";
+    for (const [x, y] of [
+        [-1.65, -1.65],
+        [1.65, -1.65],
+        [-1.65, 1.65],
+        [1.65, 1.65]
+    ]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.055, 0, TAU);
+        ctx.fill();
+    }
+
+    ctx.save();
+    ctx.rotate(Math.PI / 2);
+    ctx.scale(0.9, 0.9);
+
+    // Upper-right dark component
+    ctx.fillStyle = black;
+    ctx.strokeStyle = "#555555";
+    ctx.lineWidth = 0.09;
+    ctx.beginPath();
+    ctx.moveTo(0.85, -2.55);
+    ctx.lineTo(1.35, -2.55);
+    ctx.lineTo(2.55, -1.35);
+    ctx.lineTo(2.55, -0.9);
+    ctx.lineTo(2.3, -0.8);
+    ctx.lineTo(0.8, -2.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#5B5B5B";
+    ctx.lineWidth = 0.13;
+    ctx.beginPath();
+    ctx.moveTo(1.08, -2.38);
+    ctx.lineTo(2.35, -1.1);
+    ctx.stroke();
+
+    // Lower-left dark component
+    ctx.fillStyle = black;
+    ctx.strokeStyle = "#555555";
+    ctx.lineWidth = 0.09;
+    ctx.beginPath();
+    ctx.moveTo(-2.55, 0.9);
+    ctx.lineTo(-2.3, 0.8);
+    ctx.lineTo(-0.8, 2.3);
+    ctx.lineTo(-0.85, 2.55);
+    ctx.lineTo(-1.35, 2.55);
+    ctx.lineTo(-2.55, 1.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#5B5B5B";
+    ctx.lineWidth = 0.13;
+    ctx.beginPath();
+    ctx.moveTo(-2.35, 1.1);
+    ctx.lineTo(-1.08, 2.38);
+    ctx.stroke();
+
+    // Upper-left control panel
+    ctx.fillStyle = metalDark;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 0.07;
+    ctx.beginPath();
+    ctx.moveTo(-2.5, -1.85);
+    ctx.lineTo(-1.85, -2.5);
+    ctx.lineTo(-1.35, -2);
+    ctx.lineTo(-2, -1.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ventilation holes
+    ctx.fillStyle = "#333333";
+    for (let x = -2.28; x <= -1.85; x += 0.16) {
+        for (let y = -2.28; y <= -1.85; y += 0.16) {
+            ctx.beginPath();
+            ctx.arc(x, y, 0.045, 0, TAU);
+            ctx.fill();
+        }
+    }
+
+    // Control dials
+    for (const [x, y] of [
+        [-1.45, -2.05],
+        [-1.85, -1.65]
+    ]) {
+        ctx.fillStyle = "#333333";
+        ctx.beginPath();
+        ctx.arc(x, y, 0.19, 0, TAU);
+        ctx.fill();
+
+        ctx.fillStyle = "#E5E5E5";
+        ctx.beginPath();
+        ctx.arc(x, y, 0.135, 0, TAU);
+        ctx.fill();
+
+        ctx.strokeStyle = "#888888";
+        ctx.lineWidth = 0.045;
+        ctx.beginPath();
+        ctx.arc(x, y, 0.135, 0, TAU);
+        ctx.stroke();
+
+        ctx.fillStyle = "#D94D4D";
+        ctx.beginPath();
+        ctx.arc(x + 0.045, y - 0.045, 0.045, 0, TAU);
+        ctx.fill();
+    }
+
+    // Circular socket housing
+    ctx.fillStyle = metalDark;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 0.09;
+    ctx.beginPath();
+    ctx.arc(2.05, -0.15, 0.58, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    // Socket outer ring
+    ctx.fillStyle = "#777777";
+    ctx.beginPath();
+    ctx.arc(2.05, -0.15, 0.43, 0, TAU);
+    ctx.fill();
+
+    // Socket black opening
+    ctx.fillStyle = "#242424";
+    ctx.beginPath();
+    ctx.arc(2.05, -0.15, 0.31, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = "#080808";
+    ctx.beginPath();
+    ctx.arc(2.05, -0.15, 0.22, 0, TAU);
+    ctx.fill();
+
+    // Gold connector assembly
+    ctx.fillStyle = gold;
+    ctx.strokeStyle = "#81795F";
+    ctx.lineWidth = 0.07;
+
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 3; j++) {
+            const x = 0.65 + i * 0.3;
+            const y = 1.95 + j * 0.28;
+
+            ctx.beginPath();
+            ctx.arc(x, y, 0.16, 0, TAU);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#8D856B";
+            ctx.beginPath();
+            ctx.arc(x - 0.025, y - 0.025, 0.055, 0, TAU);
+            ctx.fill();
+
+            ctx.fillStyle = gold;
+        }
+    }
+
+    // Green status indicator
+    const pulse = 0.9 + Math.sin(time * 2 + id) * 0.1;
+
+    ctx.fillStyle = mixColors("#69E52C", "#FF0000", damaged);
+    ctx.beginPath();
+    ctx.arc(-1.35, 1.35, 0.105 * pulse, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = "#A0F56C";
+    ctx.beginPath();
+    ctx.arc(-1.38, 1.32, 0.035 * pulse, 0, TAU);
+    ctx.fill();
+
+    // Outer board screws
+    ctx.fillStyle = "#777777";
+    for (const [x, y] of [
+        [-2.25, -2.25],
+        [2.25, -2.25],
+        [-2.25, 2.25],
+        [2.25, 2.25]
+    ]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.065, 0, TAU);
+        ctx.fill();
+    }
+
+    ctx.restore();
+    ctx.restore();
+}
+
 function drawBeetle(id, color, hit = false, ctx = _ctx, attack = false, date) {
     const pincerRot = Math.sin(date * (0.0075 + 0.0075 * attack) + id / 4) * 0.15 + Math.PI / 20;
 
@@ -5379,6 +5682,12 @@ function mobRender(ctx, id, index, rarity, hit, attack, friend, rot, extra, date
             break;
         case 73:
             drawDiepTank(ctx, hit);
+            break;
+        case 74:
+            drawOracle(ctx, id, friend ? colors.playerYellow : "#FFE66B", attack, hit, date);
+            break;
+        case 75:
+            drawAssembler(ctx, id, friend ? colors.playerYellow : "#A5A5A5", attack, hit, date);
             break;
     }
 }

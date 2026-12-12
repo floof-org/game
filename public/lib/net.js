@@ -2287,6 +2287,71 @@ export class ClientSocket extends WebSocket {
       
           break;
       }
+      case CLIENT_BOUND.ORACLE_CONFIG: {
+          const costs = [];
+          const count = reader.getUint8();
+      
+          for (let i = 0; i < count; i++) {
+              costs.push(reader.getUint32());
+          }
+      
+          state.oracleConfig = {
+              costs,
+              cooldown: reader.getUint32(),
+          };
+      
+          break;
+      }
+      case CLIENT_BOUND.ORACLE_NEARBY: {
+          const nearby = reader.getUint8() === 1;
+      
+          state.oracleMenu?.setAvailable(nearby);
+      
+          break;
+      }
+case CLIENT_BOUND.ASSEMBLER_CONFIG: {
+    const recipeId = reader.getUint8();
+    const rarity = reader.getUint8();
+
+    const inputCount = reader.getUint8();
+    const inputs = [];
+
+    for (let i = 0; i < inputCount; i++) {
+        inputs.push({
+            petalId: reader.getUint8(),
+            amount: reader.getUint32(),
+        });
+    }
+
+    const outputCount = reader.getUint8();
+    const outputs = [];
+
+    for (let i = 0; i < outputCount; i++) {
+        outputs.push({
+            petalId: reader.getUint8(),
+            amount: reader.getUint32(),
+        });
+    }
+
+    state.assemblerRecipe = {
+        recipeId,
+        rarity,
+        inputs,
+        outputs,
+    };
+
+    state.assemblerMenu?.setRecipe(state.assemblerRecipe);
+    break;
+}
+case CLIENT_BOUND.ASSEMBLER_NEARBY: {
+    const nearby = reader.getUint8() === 1;
+    const recipeId = reader.getUint8();
+
+    state.assemblerRecipeId = nearby ? recipeId : null;
+    state.assemblerMenu?.setAvailable(nearby);
+
+    break;
+}
       case CLIENT_BOUND.SQUAD:
           updateSquad(JSON.parse(reader.getStringUTF8()));
           break;
@@ -2426,6 +2491,55 @@ export class ClientSocket extends WebSocket {
                     state.craftMenu.abortCraft();
                 }
                 break;
+case CLIENT_BOUND.ORACLE_RESULT:
+    if (reader.getUint8() === 0) {
+        const data = {
+            fromRarity: reader.getUint8(),
+            petalIdx: reader.getUint8(),
+            cost: reader.getUint32(),
+            cooldown: reader.getUint32(),
+        };
+
+        state.oracleMenu?.handleResult(data);
+    } else {
+        const errorMsg = reader.getStringUTF8();
+
+        new ChatMessage(1, errorMsg, util.colors.legendary);
+        state.oracleMenu?.abortOracle();
+    }
+    break;
+case CLIENT_BOUND.ASSEMBLER_RESULT: {
+    if (reader.getUint8() === 0) {
+        const rarity = reader.getUint8();
+        const count = reader.getUint8();
+        const outputs = [];
+
+        for (let i = 0; i < count; i++) {
+            outputs.push({
+                petalId: reader.getUint8(),
+                rarity,
+                amount: reader.getUint32(),
+            });
+        }
+
+        state.assemblerMenu?.handleResult({
+            error: false,
+            rarity,
+            outputs,
+        });
+    } else {
+        const errorMsg = reader.getStringUTF8();
+
+        state.assemblerMenu?.handleResult({
+            error: true,
+            errorMsg,
+        });
+
+        new ChatMessage(1, errorMsg, util.colors.legendary);
+    }
+
+    break;
+}
             case CLIENT_BOUND.TITLE: {
                 const text = reader.getStringUTF8();
                 const color = reader.getStringUTF8();
@@ -2577,6 +2691,13 @@ export class ClientSocket extends WebSocket {
                 writer.setUint8(data.petalId);
                 writer.setUint32(data.amount);
                 break;
+            case SERVER_BOUND.ORACLE_REQUEST:
+                writer.setUint8(data.rarity);
+                writer.setUint8(data.petalId);
+                break;
+case SERVER_BOUND.ASSEMBLER_REQUEST:
+    writer.setUint32(data.amount);
+    break;
         }
 
         const output = writer.build();

@@ -12,11 +12,33 @@ import "./lib/inventory.js";
 import "./lib/craftMenu.js";
 import { drawSquadProfiles, drawSquadMinimapDots } from "./lib/squad.js";
 import { ScreenEffects } from "./lib/screenEffects.js";
+import { initMobGallery } from "./lib/mobGallery.js";
+import { initOracleMenu } from "./lib/oracleMenu.js";
+import { initAssemblerMenu } from "./lib/assemblerMenu.js";
 
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
 
 ScreenEffects.setSnow(true);
+
+function initializeMenus() {
+    const buttonContainer = document.getElementById("bottomButtons");
+
+    if (!buttonContainer) {
+        setTimeout(initializeMenus, 200);
+        return;
+    }
+
+    initMobGallery(buttonContainer);
+    initOracleMenu(buttonContainer);
+    initAssemblerMenu(buttonContainer);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeMenus);
+} else {
+    initializeMenus();
+}
 
 const mobRenderSpatialHash = new SpatialHashGrid();
 

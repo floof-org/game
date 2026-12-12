@@ -4,6 +4,7 @@ import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPoss
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
 import Squad from "./Squad.js";
+import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
 const EMPTY_PETAL_CONFIG = new PetalConfig("Empty", 0, 0, 0);
 PetalConfig.idAccumulator--;
@@ -2068,6 +2069,14 @@ export class Mob extends Entity {
         if (tier.poison) {
             this.poison.toApply.damage = tier.poison.damage;
             this.poison.toApply.timer = tier.poison.duration;
+        }
+        
+        if (config.name === "Assembler") {
+            const recipes = ASSEMBLER_CONFIG.recipes;
+        
+            this.assemblerRecipe = recipes.length
+                ? Math.random() * recipes.length | 0
+                : null;
         }
 
         if (config.name === "Demon") {

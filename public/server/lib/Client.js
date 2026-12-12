@@ -4,7 +4,11 @@ import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, ROUT
 import { mobConfigs, mobIDOf, petalConfigs, tiers } from "./config.js";
 import { colors, xpForLevel } from "../../lib/util.js";
 import craftManager from "./CraftManager.js";
+import oracleManager from "./oracleManager.js";
+import assemblerManager from "./assemblerManager.js";
 import Squad, { SQUAD_CONFIG } from "./Squad.js";
+import { ORACLE_CONFIG } from "./menuConfigs.js";
+import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -711,6 +715,7 @@ class Disconnect {
         this.team = client.team;
         this.inventory = client.inventory;
         this.craftAttempts = client.craftAttempts;
+        this.oracleCooldownUntil = client.oracleCooldownUntil ?? 0;
         this.mobsKilled = client.mobsKilled;
 
         Client.disconnects.set(this.userId, this);
@@ -912,6 +917,7 @@ export default class Client {
                     this.team = dc.team;
                     this.inventory = dc.inventory;
                     this.craftAttempts = dc.craftAttempts;
+                    this.oracleCooldownUntil = dc.oracleCooldownUntil ?? 0;
                     this.mobsKilled = dc.mobsKilled ?? {};
                     this.mobsKilledDirty = true;
                     this.addXP(0);
@@ -1442,6 +1448,21 @@ export default class Client {
                 // Craft request data should be in the following order: Rarity, Petal ID, Amount.
                 craftManager.handleCraftRequest(this, reader.getUint8(), reader.getUint8(), reader.getUint32());
                 break;
+case SERVER_BOUND.ORACLE_REQUEST: {
+    oracleManager.handleOracleRequest(
+        this,
+        reader.getUint8(),
+        reader.getUint8()
+    );
+    break;
+}
+case SERVER_BOUND.ASSEMBLER_REQUEST: {
+    assemblerManager.handleAssembleRequest(
+        this,
+        reader.getUint32()
+    );
+    break;
+}
         }
     }
 
@@ -1547,6 +1568,59 @@ export default class Client {
                     writer.setFloat32(data.pity);
                 }
                 break;
+            case CLIENT_BOUND.ORACLE_RESULT:
+                if (data.error) {
+                    writer.setUint8(1);
+                    writer.setStringUTF8(data.errorMsg);
+                } else {
+                    writer.setUint8(0);
+                    writer.setUint8(data.rarity);
+                    writer.setUint8(data.petalId);
+                    writer.setUint32(data.cost);
+                    writer.setUint32(data.cooldown);
+                }
+                break;
+            case CLIENT_BOUND.ORACLE_NEARBY:
+                writer.setUint8(data.nearby ? 1 : 0);
+                break;
+case CLIENT_BOUND.ASSEMBLER_RESULT:
+    if (data.error) {
+        writer.setUint8(1);
+        writer.setStringUTF8(data.errorMsg);
+    } else {
+        writer.setUint8(0);
+        writer.setUint8(data.rarity);
+        writer.setUint8(data.outputs.length);
+
+        for (const output of data.outputs) {
+            writer.setUint8(output.petalId);
+            writer.setUint32(output.amount);
+        }
+    }
+    break;
+case CLIENT_BOUND.ASSEMBLER_NEARBY:
+    writer.setUint8(data.nearby ? 1 : 0);
+    writer.setUint8(data.recipeId);
+    break;
+
+case CLIENT_BOUND.ASSEMBLER_CONFIG:
+    writer.setUint8(data.recipeId);
+    writer.setUint8(data.rarity);
+
+    writer.setUint8(data.inputs.length);
+
+    for (const input of data.inputs) {
+        writer.setUint8(input.petalId);
+        writer.setUint32(input.amount);
+    }
+
+    writer.setUint8(data.outputs.length);
+
+    for (const output of data.outputs) {
+        writer.setUint8(output.petalId);
+        writer.setUint32(output.amount);
+    }
+    break;
         }
 
         state.router.postMessage(writer.build());
@@ -1611,6 +1685,9 @@ export default class Client {
                 this.slotRatios.push(this.body.petalSlots[i].displayRatio);
             }
         }
+
+        oracleManager.updateProximity(this);
+        assemblerManager.updateProximity(this);
 
         const writer = new Writer(true);
         writer.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
@@ -1731,6 +1808,26 @@ export default class Client {
                 state.router.postMessage(terrainWriter.build());
             }
         }
+
+if (!this.__sentOracleConfig) {
+    this.__sentOracleConfig = true;
+
+    const oracleWriter = new Writer(true);
+
+    oracleWriter.setUint8(ROUTER_PACKET_TYPES.PIPE_PACKET);
+    oracleWriter.setUint16(this.id);
+    oracleWriter.setUint8(CLIENT_BOUND.ORACLE_CONFIG);
+
+    oracleWriter.setUint8(ORACLE_CONFIG.costs.length);
+
+    for (const cost of ORACLE_CONFIG.costs) {
+        oracleWriter.setUint32(cost);
+    }
+
+    oracleWriter.setUint32(ORACLE_CONFIG.cooldown);
+
+    state.router.postMessage(oracleWriter.build());
+}
 
         if (!this.__sentDropTables) {
             this.__sentDropTables = true;
