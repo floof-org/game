@@ -223,6 +223,11 @@ export function isInventoryOpen() {
 
 export function setInventoryOpen(open) {
     if (!menu) return;
+    if (open && menu.parentElement) {
+        for (const sibling of menu.parentElement.children) {
+            if (sibling !== menu) sibling.classList.remove("active");
+        }
+    }
     menu.classList.toggle("active", open);
 }
 

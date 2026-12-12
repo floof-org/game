@@ -81,7 +81,7 @@ class CraftInventoryGrid {
     this.els = new Map();
   }
 
-  prime() { this.prev = null; this.pop.clear(); }
+  prime() { this.prev = null; this.pop.clear(); if (this.urlCache) this.urlCache.clear(); }
 
   diffInventory(keys) {
     if (this.prev) {
@@ -97,7 +97,6 @@ class CraftInventoryGrid {
   cellCanvas(petalIdx, rarIdx, count, size) {
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
-    c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;display:block;pointer-events:none;transition:none;';
     const ctx = c.getContext('2d');
     try {
       const src = this.getIcon(petalIdx, rarIdx, 'oneshot');
@@ -114,11 +113,24 @@ class CraftInventoryGrid {
       ctx.strokeText(txt, size - 4, 4);
       ctx.fillText(txt, size - 4, 4);
     }
+    if (!this.urlCache) this.urlCache = new Map();
+    const ukey = petalIdx + '|' + rarIdx + '|' + count + '|' + size;
+    let url = this.urlCache.get(ukey);
+    if (!url) {
+      try { url = c.toDataURL(); } catch (_) { url = ''; }
+      if (this.urlCache.size > 600) this.urlCache.clear();
+      this.urlCache.set(ukey, url);
+    }
+    const el = document.createElement('div');
+    el.style.cssText =
+      'width:' + size + 'px;height:' + size + 'px;display:block;pointer-events:none;transition:none;' +
+      'background-color:inherit;border-radius:inherit;background-size:100% 100%;background-repeat:no-repeat;' +
+      (url ? 'background-image:url(' + url + ');' : '');
     const key = cellKey(petalIdx, rarIdx);
-    this.els.set(key, c);
+    this.els.set(key, el);
     const p = this.pop.get(key);
-    if (p !== undefined) applyPop(c, p);
-    return c;
+    if (p !== undefined) applyPop(el, p);
+    return el;
   }
 
   busy() { return this.pop.size > 0; }
@@ -139,13 +151,66 @@ class CraftInventoryGrid {
   }
 }
 
-const BOARD = 150;
-const CENTER = BOARD / 2;
-const SLOT = 48;
-const RESULT = 60;
+const PANEL_W = 610;
+const PANEL_H = 700;
+const GRID_FULL_H = 331.4;
+const CX = 205;
+const CY = 178.64;
+const RING_R = 90;
+const SLOT = 60;
+const RESULT = 70;
 const SLOT_COUNT = 5;
-const SLOT_BG = 'rgba(0,0,0,.15)';
+const SLOT_BG = '#B17F49';
+const SLOT_BG_HI = '#BC8B53';
+const SLOT_FILLED_OUTER = '#606060';
+const SLOT_FILLED_INNER = '#777777';
 const OUTLINE = '1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000';
+
+const menuIconAttrs = (viewBox) => 'class="menuIcon" viewBox="' + viewBox + '" fill="#fff"';
+const ICON_INVENTORY =
+  '<svg ' + menuIconAttrs('-4.8 2.5 512 512') + '><path d="M363.783 23.545c-9.782.057-16.583 3.047-20.744 10.22-17.51 30.18-38.432 61.645-48.552 97.245 2.836.83 5.635 1.787 8.373 2.853 7.353 2.863 14.38 6.482 20.542 10.858 27.534-25.542 58.165-45.21 87.45-65.462 11.356-7.854 12.273-13.584 10.183-20.83-2.09-7.246-9.868-16.365-20.525-23.176-10.658-6.81-23.87-11.33-34.73-11.68-.68-.022-1.345-.03-1.997-.027zm-68.998.746c-10.02-.182-17.792 6.393-23.924 20.24-8.94 20.194-10.212 53.436-1.446 83.185.156-.008.31-.023.467-.03 1.99-.087 3.99-.072 6 .03 9.436-34.822 27.966-64.72 44.013-91.528-10.31-8.496-18.874-11.782-25.108-11.896zM197.5 82.5 187 97.97c14.82 10.04 29.056 19.725 39.813 31.374 3.916 4.24 7.37 8.722 10.31 13.607a38.13 38.13 0 0 1 13.69-10.792c.407-.188.82-.355 1.228-.53-3.423-5.44-7.304-10.418-11.51-14.972C227.765 102.83 212.29 92.52 197.5 82.5zm223.77 12.27c-29.255 20.228-58.575 39.152-84.348 62.78.438.576.848 1.168 1.258 1.76 20.68-6.75 49.486-15.333 73.916-19.41 11.484-1.916 15.66-6.552 17.574-13.228 1.914-6.676.447-16.71-5.316-26.983a63.277 63.277 0 0 0-3.083-4.92zm-223.938 47.87c-14.95.2-29.732 4.3-43.957 12.766l9.563 16.03c21.657-12.89 42.626-14.133 65.232-4.563.52-5.592 1.765-10.66 3.728-15.21.35-.806.73-1.586 1.123-2.354-11.87-4.52-23.83-6.827-35.688-6.67zm75.8 3.934c-5.578-.083-10.597.742-14.427 2.526-4.377 2.038-7.466 4.914-9.648 9.97-.884 2.047-1.572 4.54-1.985 7.494.456-.007.91-.03 1.365-.033 16.053-.084 32.587 2.77 49.313 9.19 7.714 2.96 15.062 7.453 22.047 13.184 3.217-2.445 4.99-4.72 5.773-6.535 1.21-2.798 1.095-5.184-.634-8.82-3.46-7.275-15.207-16.955-28.856-22.27-6.824-2.658-13.98-4.224-20.523-4.614-.818-.05-1.627-.08-2.424-.092zm-24.757 38.457c-22.982.075-44.722 7.386-65 19.782-32.445 19.835-60.565 53.124-80.344 90.032-19.777 36.908-31.133 77.41-31.186 110.53-.053 33.06 10.26 57.27 32.812 67.782.043.02.082.043.125.063h.032c24.872 11.51 65.616 19.337 108.407 20.092 42.79.756 87.79-5.457 121.874-20.187 21.96-9.49 34.545-28.452 40.5-54.156 5.954-25.705 4.518-57.657-2.375-89.314-6.894-31.657-19.2-63.06-34.095-87.875-14.894-24.814-32.614-42.664-48.063-48.593-14.664-5.627-28.898-8.2-42.687-8.156z"/></svg>';
+const ICON_GALLERY =
+  '<svg ' + menuIconAttrs('6.4 -13.5 512 512') + '><path d="M314.78 19.47c-18.84 33-23.783 72.886 5.876 69.56 24.07-2.696 16.35-40.304-5.875-69.56zm-122.217 4c-17.095 33.8-19.95 73.854 9.5 69.218 23.9-3.764 14.227-40.983-9.5-69.22zm222.125 75.343c-21.958 30.365-30.705 69.304-.813 69.687 24.262.312 20.163-37.94.813-69.688zm-318.063 3.25C79.9 134.972 79 173.245 103.25 171.22c29.88-2.498 17.868-40.543-6.625-69.157zm217.594 8.374c-55.61 2.262-50.322 118.727 2.592 116.594 52.018-2.088 52.118-118.81-2.593-116.593zm-107.095 1.844c-.828.016-1.648.084-2.5.157-55.42 4.785-43.925 120.847 8.813 116.313 51.033-4.38 45.872-117.42-6.313-116.47zm-82.875 83.44a35.508 35.508 0 0 0-4.938.28c-55.146 6.99-38.225 122.506 14.25 115.875 49.975-6.31 40.645-115.58-9.312-116.156zm278.625 1.343c-55.653-1.027-58.487 115.502-5.53 116.5 52.054.986 60.284-115.482 5.53-116.5zm-145 67.218c-57.02 1.258-12.988 60.186-113.78 94.44-78.123 26.548-30.808 106.533 36.06 106.81 36.702.154 49.8-28.817 79.845-28.686 34.116.144 36.844 26.134 86.78 26.344 63.76.263 100.665-80.2 27.72-107.532-92.875-34.798-54-90.786-113.813-91.375-.957-.008-1.907-.02-2.812 0z"/></svg>';
+const ICON_CRAFT =
+  '<svg ' + menuIconAttrs('0 0 512 512') + '><path d="m352.75 39.47-33.094 83.374 111.156 111.28 58.22-58.28L352.75 39.47zm-160.344 5.218c-98.25 66.974-166.87 161.246-169.47 288.906 62.25-119.817 162.457-225.092 255.22-269.75l-85.75-19.157zM97.75 60.156 68.187 89.72c7.276 6.96 14.53 13.893 21.813 20.843 8.887-10.39 18.37-20.35 28.313-29.907l-20.563-20.5zm353.813 0L425.688 86l28.718 28.75c8.91-8.36 17.822-16.728 26.72-25.094l-29.563-29.5zm-263.938 89.75a634.862 634.862 0 0 0-28.063 27.063c25.263 24.13 50.526 48.323 75.688 72.75l26.188-26.126-73.813-73.688zm153.313 20.72L68 443.155l29.313 29.22c83.48-96.13 175.757-186.498 269.812-275.532l-26.188-26.22zm-28.25 104.155a5506.599 5506.599 0 0 0-25.97 25.314c55.896 55.38 111.166 112.353 165.157 172.437l29.438-29.374L312.688 274.78z"/></svg>';
+
+function addMenuButtonIcon(btn, svg) {
+  if (!btn || btn.querySelector('svg.menuIcon')) return;
+  btn.insertAdjacentHTML('afterbegin', svg);
+  const el = btn.querySelector('svg.menuIcon');
+  btn.style.padding = '0';
+  el.style.cssText = 'width:28px;height:28px;display:block;margin:auto;pointer-events:none;transition:none;';
+}
+
+function closeSiblingMenus(panel) {
+  var parent = panel && panel.parentElement;
+  if (!parent) return;
+  for (var i = 0; i < parent.children.length; i++) {
+    if (parent.children[i] !== panel) parent.children[i].classList.remove('active');
+  }
+}
+
+function shadeHex(hex, amt) {
+  var m = /^#?([\da-fA-F]{6})$/.exec(hex || '');
+  if (!m) return '#606060';
+  var n = parseInt(m[1], 16);
+  var r = Math.round(((n >> 16) & 255) * (1 - amt));
+  var g = Math.round(((n >> 8) & 255) * (1 - amt));
+  var b = Math.round((n & 255) * (1 - amt));
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+
+function outlinedText(el, px, lw) {
+  el.style.fontFamily = 'Ubuntu,sans-serif';
+  el.style.fontWeight = 'bold';
+  el.style.fontSize = px + 'px';
+  el.style.color = '#fff';
+  el.style.whiteSpace = 'nowrap';
+  el.style.webkitTextStroke = lw + 'px #000';
+  el.style.paintOrder = 'stroke fill';
+  el.style.pointerEvents = 'none';
+  el.style.userSelect = 'none';
+}
 
 class CraftBoardView {
   constructor(craft, { state, clock, getIcon, formatAmount }) {
@@ -169,16 +234,38 @@ class CraftBoardView {
 
     this.el = document.createElement('div');
     this.el.style.cssText =
-      'display:flex;justify-content:center;align-items:center;height:' + (BOARD + 60) + 'px;' +
-      'margin-bottom:8px;flex:0 0 auto;';
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:4px;';
-    this.el.appendChild(row);
+      'position:absolute;left:0;top:0;width:' + PANEL_W + 'px;height:350px;';
+
+    const title = document.createElement('div');
+    title.textContent = 'Craft';
+    title.style.cssText = 'position:absolute;left:0;top:14px;width:' + PANEL_W + 'px;text-align:center;line-height:24px;';
+    outlinedText(title, 24, 2.88);
+    this.el.appendChild(title);
+
+    this.closeBtn = document.createElement('div');
+    this.closeBtn.style.cssText =
+      'position:absolute;left:569px;top:12.3px;width:29px;height:29px;border-radius:7px;' +
+      'background:#974545;cursor:pointer;box-sizing:border-box;z-index:3;';
+    const closeIn = document.createElement('div');
+    closeIn.style.cssText =
+      'position:absolute;left:4px;top:4px;width:21px;height:21px;border-radius:5px;background:#BB5555;';
+    closeIn.innerHTML =
+      '<svg viewBox="0 0 21 21" width="21" height="21" style="display:block"><path d="M5 5 L16 16 M16 5 L5 16" ' +
+      'stroke="#CCCCCC" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg>';
+    this.closeBtn.appendChild(closeIn);
+    this.closeBtn.addEventListener('click', () => this.craft.setOpen(false));
+    this.closeBtn.addEventListener('mouseenter', () => {
+      this.closeBtn.style.background = '#a64d4d'; closeIn.style.background = '#c96161';
+    });
+    this.closeBtn.addEventListener('mouseleave', () => {
+      this.closeBtn.style.background = '#974545'; closeIn.style.background = '#BB5555';
+    });
+    this.el.appendChild(this.closeBtn);
 
     this.ringEl = document.createElement('div');
     this.ringEl.style.cssText =
-      'position:relative;width:' + BOARD + 'px;height:' + BOARD + 'px;margin:30px 50px 30px 30px;z-index:1;';
-    row.appendChild(this.ringEl);
+      'position:absolute;left:0;top:0;width:' + PANEL_W + 'px;height:350px;z-index:1;pointer-events:none;';
+    this.el.appendChild(this.ringEl);
 
     this.slots = [];
     for (let i = 0; i < SLOT_COUNT; i++) {
@@ -188,7 +275,8 @@ class CraftBoardView {
         'transition:none;will-change:transform;';
       const box = document.createElement('div');
       box.style.cssText =
-        'position:relative;width:' + SLOT + 'px;height:' + SLOT + 'px;border-radius:4px;background:' + SLOT_BG + ';';
+        'position:relative;width:' + SLOT + 'px;height:' + SLOT + 'px;border-radius:1.5px;background:' + SLOT_BG + ';';
+      el.style.pointerEvents = 'auto';
       el.appendChild(box);
       const slot = { el, box, wrap: null, sig: '', petalIdx: null, rarity: null };
       el.addEventListener('click', () => {
@@ -205,7 +293,7 @@ class CraftBoardView {
     this.resultEl = document.createElement('div');
     this.resultEl.style.cssText =
       'position:absolute;left:0;top:0;display:none;cursor:pointer;z-index:1;transition:none;will-change:transform;' +
-      'width:' + RESULT + 'px;height:' + RESULT + 'px;border-radius:4px;background:' + SLOT_BG + ';';
+      'width:' + RESULT + 'px;height:' + RESULT + 'px;border-radius:1.5px;background:' + SLOT_BG + ';pointer-events:auto;';
     this.resultEl.addEventListener('click', () => {
       this.craft.craftResult = null;
       this.craft.craftResultToken++;
@@ -220,33 +308,60 @@ class CraftBoardView {
     });
     this.ringEl.appendChild(this.resultEl);
 
-    const side = document.createElement('div');
-    side.style.cssText = 'position:relative;';
-    row.appendChild(side);
-
     this.craftBtn = document.createElement('div');
-    this.craftBtn.textContent = 'Craft';
     this.craftBtn.style.cssText =
-      'cursor:pointer;display:grid;place-items:center;position:relative;overflow:hidden;' +
-      'border:2px solid rgba(0,0,0,.2);border-radius:5px;background:#bbb;padding:6px 18px;white-space:nowrap;' +
-      'font-family:Ubuntu,sans-serif;font-weight:bold;font-size:22px;color:#fff;text-shadow:' + OUTLINE + ';' +
-      'user-select:none;transition:none;';
+      'position:absolute;left:402.2px;top:161.1px;width:65.5px;height:35px;box-sizing:border-box;' +
+      'border-radius:8px;background:#606060;cursor:default;z-index:2;user-select:none;transition:none;';
+    this.craftInner = document.createElement('div');
+    this.craftInner.style.cssText =
+      'position:absolute;left:5px;top:5px;right:5px;bottom:5px;border-radius:5px;background:#777777;';
+    this.craftBtn.appendChild(this.craftInner);
+    const craftLabel = document.createElement('div');
+    craftLabel.textContent = 'Craft';
+    craftLabel.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center;';
+    outlinedText(craftLabel, 16, 1.92);
+    this.craftBtn.appendChild(craftLabel);
     this.craftBtn.addEventListener('click', () => { if (this._canCraft()) this.craft.doCraft(); });
     this.craftBtn.addEventListener('mouseenter', () => { if (this._canCraft()) this.craftBtn.style.filter = 'brightness(1.15)'; });
     this.craftBtn.addEventListener('mouseleave', () => { this.craftBtn.style.filter = ''; });
-    side.appendChild(this.craftBtn);
+    this.el.appendChild(this.craftBtn);
 
     this.rateEl = document.createElement('div');
     this.rateEl.style.cssText =
-      'position:absolute;top:100%;left:50%;transform:translate(-50%,2px);white-space:nowrap;' +
-      'color:#fff;font-weight:bold;font-size:14px;font-family:Ubuntu,sans-serif;text-shadow:' + OUTLINE + ';';
-    side.appendChild(this.rateEl);
+      'position:absolute;left:434.9px;top:196px;transform:translateX(-50%);line-height:16px;';
+    outlinedText(this.rateEl, 14, 1.68);
+    this.el.appendChild(this.rateEl);
 
     this.statusEl = document.createElement('div');
     this.statusEl.style.cssText =
-      'position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);white-space:nowrap;' +
-      'font-weight:bold;font-size:20px;font-family:Ubuntu,sans-serif;text-shadow:' + OUTLINE + ';';
-    side.appendChild(this.statusEl);
+      'position:absolute;left:305.1px;top:306px;transform:translateX(-50%);line-height:18px;';
+    outlinedText(this.statusEl, 16, 1.92);
+    this.el.appendChild(this.statusEl);
+
+    this.searchEl = document.createElement('input');
+    this.searchEl.type = 'text';
+    this.searchEl.id = 'craftMenuSearch';
+    this.searchEl.placeholder = 'Search petals...';
+    this.searchEl.autocomplete = 'off';
+    this.searchEl.spellcheck = false;
+    this.searchEl.value = craft.searchQuery || '';
+    this.searchEl.style.cssText =
+      'position:absolute;left:195.1px;top:329px;width:220px;height:24px;box-sizing:border-box;' +
+      'background:#efefef;color:#555;border:2px solid #000;border-radius:3px;padding:0 6px;' +
+      'font-family:Ubuntu,sans-serif;font-weight:bold;font-size:13px;outline:none;text-align:left;' +
+      'user-select:text;-webkit-user-select:text;z-index:2;';
+    this.searchEl.addEventListener('input', () => {
+      craft.searchQuery = this.searchEl.value;
+      if (craft._searchDebounceTimer) clearTimeout(craft._searchDebounceTimer);
+      craft._searchDebounceTimer = setTimeout(() => {
+        craft._searchDebounceTimer = null;
+        craft.render();
+      }, craft._SEARCH_DEBOUNCE_MS);
+    });
+    ['keydown', 'keyup', 'keypress'].forEach((evt) => {
+      this.searchEl.addEventListener(evt, (e) => e.stopPropagation());
+    });
+    this.el.appendChild(this.searchEl);
 
     this._layout();
     this.sync();
@@ -278,8 +393,27 @@ class CraftBoardView {
     const collapsed = this._collapsed();
     return (
       this.crafting || !!this.pendingResult || this.animations.length > 0 ||
-      Math.abs(this.blend - (collapsed ? 1 : 0)) > 1e-4 || Math.abs(this.spinPhase - this.spinTarget) > 1e-4
+      Math.abs(this.blend - (collapsed ? 1 : 0)) > 1e-4 || Math.abs(this.spinPhase - this.spinTarget) > 1e-4 ||
+      this.resultAnimating()
     );
+  }
+
+  _settled() {
+    const cr = this.craft.craftResult;
+    if (!cr || cr.type === 'pending') return true;
+    if (this.crafting || this.pendingResult) return false;
+    if (Math.abs(this.spinPhase - this.spinTarget) > 0.05) return false;
+    if (cr.type === 'success') return this.blend > 0.9;
+    return this.animations.every((a) => a.progress === undefined || a.progress > 0.9);
+  }
+
+  resultAnimating() {
+    const cr = this.craft.craftResult;
+    return !!cr && cr.type !== 'pending' && !this._settled();
+  }
+
+  holdsResult() {
+    return this.crafting || !!this.pendingResult || this.resultAnimating();
   }
 
   _collapsed() {
@@ -319,19 +453,24 @@ class CraftBoardView {
       if (slot.el.style.cursor !== cursor) slot.el.style.cursor = cursor;
     }
 
-    const rate = craft.getCraftRateText() + '% success rate';
+    const rate = craft.getCraftRateText() + '% success chance';
     if (this.rateEl.textContent !== rate) this.rateEl.textContent = rate;
     const can = this._canCraft();
     const tier = craft.craftRarity != null && this.state.tiers ? this.state.tiers[craft.craftRarity] : null;
-    const bg = can && tier && tier.color ? tier.color : '#bbb';
-    if (this.craftBtn.style.background !== bg) this.craftBtn.style.background = bg;
+    const useTier = can && tier && tier.color;
+    const inner = useTier ? tier.color : '#777777';
+    if (this._btnInner !== inner) {
+      this._btnInner = inner;
+      this.craftInner.style.background = inner;
+      this.craftBtn.style.background = useTier ? shadeHex(tier.color, 0.3) : '#606060';
+    }
     const ptr = can ? 'pointer' : 'default';
     if (this.craftBtn.style.cursor !== ptr) this.craftBtn.style.cursor = ptr;
 
-    let color = '#fff', text = '';
+    let color = '#fff', text = 'Combine 5 of the same petal to craft an upgrade';
     if (cr) {
-      if (cr.type === 'success') { color = '#4ade80'; text = 'Success. +' + cr.delta; }
-      else if (cr.type === 'fail') { color = '#ff6b6b'; text = 'Failed after ' + cr.attempts + ' attempt(s).'; }
+      if (cr.type === 'success' && this._settled()) { color = '#4ade80'; text = 'Success. +' + cr.delta; }
+      else if (cr.type === 'fail' && this._settled()) { color = '#ff6b6b'; text = 'Failed after ' + cr.attempts + ' attempt(s).'; }
       else text = 'Crafting...';
     }
     if (this.statusEl.textContent !== text) this.statusEl.textContent = text;
@@ -340,10 +479,11 @@ class CraftBoardView {
 
   _petalEl(petalIdx, rarity, count, size) {
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:absolute;left:0;top:0;width:' + size + 'px;height:' + size + 'px;border-radius:4px;transition:none;';
+    wrap.style.cssText =
+      'position:absolute;left:0;top:0;width:' + size + 'px;height:' + size + 'px;transition:none;';
     const c = document.createElement('canvas');
     c.width = size; c.height = size;
-    c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;display:block;pointer-events:none;';
+    c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;display:block;pointer-events:none;background:' + SLOT_BG + ';border-radius:1.5px;';
     try { c.getContext('2d').drawImage(this.getIcon(petalIdx, rarity), 0, 0, size, size); } catch (_) {}
     wrap.appendChild(c);
     const badge = document.createElement('div');
@@ -417,7 +557,7 @@ class CraftBoardView {
     if (this.burstPending && this.blend > 0.85) {
       this.burstPending = false;
       const tier = this.state.tiers[this.resultInfo.rarity];
-      craft.spawnSuccessBurst(this.ringEl, CENTER, CENTER, (tier && tier.color) || '#ffd860');
+      craft.spawnSuccessBurst(this.ringEl, CX, CY, (tier && tier.color) || '#ffd860');
     }
     if (this.resultInfo && !this._collapsed() && this.blend === 0) this._clearResult();
 
@@ -454,17 +594,17 @@ class CraftBoardView {
 
   _layout() {
     const scale = 1 - this.blend;
-    const e = (1 - 0.4 * (0.5 * Math.sin(this.spinPhase * TAU) + 0.5)) * scale;
+    const e = (1 - 0.2 * Math.sin(this.spinPhase * TAU)) * scale;
     for (let i = 0; i < SLOT_COUNT; i++) {
-      const angle = (i / SLOT_COUNT) * TAU + this.spinPhase * TAU;
-      const x = (Math.cos(angle) * e * 0.5 + 0.5) * BOARD;
-      const y = (Math.sin(angle) * e * 0.5 + 0.5) * BOARD;
+      const angle = -Math.PI / 2 + (i / SLOT_COUNT) * TAU + this.spinPhase * TAU;
+      const x = CX + Math.cos(angle) * RING_R * e;
+      const y = CY + Math.sin(angle) * RING_R * e;
       this.slots[i].el.style.transform = 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
     }
   }
 
   _resultTransform(p) {
-    return 'translate(-50%, -50%) translate(' + CENTER + 'px, ' + CENTER + 'px) rotate(' + (p * TAU) + 'rad) scale(' + p + ')';
+    return 'translate(-50%, -50%) translate(' + CX + 'px, ' + CY + 'px) rotate(' + (p * TAU) + 'rad) scale(' + p + ')';
   }
 }
 
@@ -943,73 +1083,42 @@ var craftRef = null;
     var st = document.createElement('style');
     st.id = 'craftMenuStyles';
     st.textContent =
-      '#craftMenuPanel ::-webkit-scrollbar{width:10px;height:10px;}' +
-      '#craftMenuPanel ::-webkit-scrollbar-track{background:rgba(0,0,0,0.12);border-radius:4px;}' +
-      '#craftMenuPanel ::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.35);border-radius:4px;}' +
-      '#craftMenuPanel ::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,0.55);}' +
+      '#menus2 #craftMenuPanel{left:60px;bottom:-500px;}' +
+      '#craftMenuGridWrapper,#craftMenuGridWrapper *{transition:none !important;}' +
+      '#menus2 #craftMenuPanel.active{left:60px;bottom:5px;}' +
+      '#craftMenuPanel ::-webkit-scrollbar{width:8px;height:8px;}' +
+      '#craftMenuPanel ::-webkit-scrollbar-track{background:transparent;}' +
+      '#craftMenuPanel ::-webkit-scrollbar-thumb{background:#B17F49;border-radius:4px;}' +
+      '#craftMenuPanel ::-webkit-scrollbar-thumb:hover{background:#9d6f3d;}' +
       '#craftMenuPanel ::-webkit-scrollbar-corner{background:transparent;}' +
-      '#craftMenuSearch::placeholder{color:rgba(255,255,255,0.75);}' +
-      '#craftMenuSearch::-webkit-input-placeholder{color:rgba(255,255,255,0.75);}' +
+      '#craftMenuSearch::placeholder{color:#777;}' +
+      '#craftMenuSearch::-webkit-input-placeholder{color:#777;}' +
 
       '@keyframes craftMenuSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}' +
       '.craftMenuSpinning{animation:craftMenuSpin 0.5s linear infinite;transform-origin:center center;}';
     (document.head || document.documentElement).appendChild(st);
   };
 
+  craft.MENU_SCALE = 0.7;
+
   craft.applyPanelSize = function () {
-    if (!craft.panel) return;
-    if (craft.isFullscreen) {
-      var fsW = craft._fsWidth != null ? craft._fsWidth : craft.computeFullscreenWidth();
-      craft.panel.style.maxWidth = 'none';
-      if (fsW != null) {
-        craft.panel.style.width = fsW + 'px';
-        craft.panel.style.left = ((window.innerWidth - fsW) / 2) + 'px';
-      } else {
-        craft.panel.style.width = '95vw';
-        craft.panel.style.left = '2.5vw';
-      }
-      craft.panel.style.height = '95vh';
-      craft.panel.style.maxHeight = '95vh';
-      craft.panel.style.right = 'auto';
-      craft.panel.style.bottom = 'auto';
-      craft.panel.style.top = '2.5vh';
-    } else {
-      craft.panel.style.width = '632px';
-      craft.panel.style.maxWidth = '632px';
-      craft.panel.style.height = 'auto';
-      craft.panel.style.maxHeight =
-        window.innerHeight < 900 ? 'calc(100vh - 130px)' : '45vh';
-      craft.panel.style.left = '5px';
-      craft.panel.style.right = 'auto';
-      craft.panel.style.bottom = '65px';
-      craft.panel.style.top = 'auto';
-    }
+    if (!craft.panel || !craft.layer) return;
+    var s = Math.min(craft.MENU_SCALE, (window.innerHeight - 20) / (PANEL_H + 7), (window.innerWidth - 70) / (PANEL_W + 7));
+    s = Math.max(0.25, s);
+    craft._scale = s;
+    var gridH = craft._gridH != null ? craft._gridH : GRID_FULL_H;
+    var panelH = PANEL_H - (GRID_FULL_H - gridH);
+    craft.panel.style.width = ((PANEL_W + 7) * s) + 'px';
+    craft.panel.style.height = ((panelH + 7) * s) + 'px';
+    craft.layer.style.height = panelH + 'px';
+    craft.panel.style.borderWidth = (7 * s) + 'px';
+    craft.layer.style.left = (-3.5 * s) + 'px';
+    craft.layer.style.top = (-3.5 * s) + 'px';
+    craft.layer.style.transform = 'scale(' + s + ')';
   };
 
-  craft.computeIconSize = function (nRarities) {
-    if (!craft.isFullscreen) return 50;
-    var available = window.innerWidth * 0.95 - 32;
-    var maxPerCol = Math.floor((available - (nRarities - 1) * 5) / nRarities);
-    return Math.max(24, Math.min(50, maxPerCol));
-  };
-
-  craft.computeFullscreenWidth = function () {
-    var s = state;
-    var n = (s && Array.isArray(s.tiers)) ? s.tiers.length : 0;
-    if (!n) return null;
-    var SIZE = craft.computeIconSize(n);
-    var gridWidth = n * SIZE + (n - 1) * 5;
-    var desired = gridWidth + (8 * 2 + 4 * 2 + 12);
-    if (desired < 632) desired = 632;
-    var maxWidth = window.innerWidth * 0.95;
-    if (desired > maxWidth) desired = maxWidth;
-    return desired;
-  };
-
-  craft.toggleFullscreen = function () {
-    craft.isFullscreen = !craft.isFullscreen;
-    craft.applyPanelSize();
-    craft.render();
+  craft.computeIconSize = function () {
+    return 60;
   };
 
   craft.updateButtonVisibility = function () {
@@ -1085,6 +1194,7 @@ if (!galleryBtn) {
 galleryBtn.addEventListener('click', function () {
     var opening = !galleryPanel.classList.contains('active');
 
+    if (opening) closeSiblingMenus(galleryPanel);
     galleryPanel.classList.toggle('active');
 
     if (opening) {
@@ -1109,6 +1219,7 @@ if (!window.galleryKeyListenerAdded) {
 
 var opening = !galleryPanel.classList.contains('active');
 
+if (opening) closeSiblingMenus(galleryPanel);
 galleryPanel.classList.toggle('active');
 
 if (opening) {
@@ -1471,17 +1582,20 @@ if (!document.getElementById('galleryMenuStyles')) {
 
       craft.panel = document.createElement('div');
       craft.panel.id = 'craftMenuPanel';
+      craft.panel.className = 'menu';
 
       craft.panel.style.cssText =
-        'position:fixed;display:none;flex-direction:column;' +
-        'background:#db9d5a;border-radius:8px;border:4px solid #a47040;' +
-        'padding:8px;z-index:9999;font-family:Ubuntu,sans-serif;color:#fff;' +
-        'overflow:hidden;box-sizing:border-box;' +
-        'transition:width .25s ease-in-out,height .25s ease-in-out,max-width .25s ease-in-out,' +
-        'max-height .25s ease-in-out,left .25s ease-in-out,right .25s ease-in-out,' +
-        'top .25s ease-in-out,bottom .25s ease-in-out;';
+        'box-sizing:border-box;padding:0;overflow:hidden;background:#DB9D5A;' +
+        'border:7px solid #B17F49;border-radius:0;font-family:Ubuntu,sans-serif;color:#fff;';
+      craft.layer = document.createElement('div');
+      craft.layer.style.cssText =
+        'position:absolute;left:-3.5px;top:-3.5px;width:' + PANEL_W + 'px;height:' + PANEL_H + 'px;' +
+        'transform-origin:0 0;transition:none;';
+      craft.panel.appendChild(craft.layer);
       craft.applyPanelSize();
-      document.body.appendChild(craft.panel);
+      (document.getElementById('menus2') || document.body).appendChild(craft.panel);
+      new MutationObserver(function () { craft._syncOpenState(); })
+        .observe(craft.panel, { attributes: true, attributeFilter: ['class'] });
 
       craft.tip = document.createElement('div');
       craft.tip.id = 'craftMenuTooltip';
@@ -1494,8 +1608,12 @@ if (!document.getElementById('galleryMenuStyles')) {
       craft.initBoard();
 
       craft.btn.addEventListener('click', craft.togglePanel);
+      window.addEventListener('resize', craft.applyPanelSize);
       c.appendChild(craft.btn);
       c.appendChild(galleryBtn);
+      addMenuButtonIcon(craft.btn, ICON_CRAFT);
+      addMenuButtonIcon(galleryBtn, ICON_GALLERY);
+      addMenuButtonIcon(c.querySelector('#inventory'), ICON_INVENTORY);
 
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'c' && e.key !== 'C') return;
@@ -1635,47 +1753,34 @@ if (!document.getElementById('galleryMenuStyles')) {
     craft.setOpen(!craft.isOpen);
   };
 
-  craft.setOpen = function (open, instant) {
+  craft.setOpen = function (open) {
     if (!craft.panel) return;
-    craft.isOpen = !!open;
+    open = !!open;
+    if (open) closeSiblingMenus(craft.panel);
+    craft.panel.classList.toggle('active', open);
+    craft._syncOpenState();
+  };
+
+  craft._syncOpenState = function () {
+    if (!craft.panel) return;
+    var open = craft.panel.classList.contains('active');
+    if (open === craft.isOpen) return;
+    craft.isOpen = open;
     if (open) {
-      if (craft.panel.style.display === 'none') {
-        craft.panel.style.display = 'flex';
-        craft.applyPanelSize();
-        craft.invGrid && craft.invGrid.prime();
-        craft.applyPanelTransform();
-        craft.render();
-      }
-      if (instant) { craft.panelT = 1; craft.applyPanelTransform(); }
+      craft.applyPanelSize();
+      craft.invGrid && craft.invGrid.prime();
+      craft.render();
+      craft._invSigLast = craft._inventorySig(state);
     } else {
       craft.hoverEntry = null;
       if (craft.tip) craft.tip.style.display = 'none';
-      if (instant) {
-        craft.panelT = 0;
-        craft._panelLastT = 0;
-        craft.panel.style.display = 'none';
-      }
+      craft._visibleUntil = performance.now() + 400;
     }
     craft.startLoop();
   };
 
-  craft.applyPanelTransform = function () {
-    var offset = 130 * (1 - craft.panelT);
-    craft.panel.style.transform = craft.panelT >= 1 ? '' : 'translate(0%, ' + offset + '%)';
-    craft.panel.style.willChange = craft.panelT < 1 ? 'transform' : '';
-  };
-
-  craft.updatePanelAnim = function () {
-    if (!craft.panel) return;
-    craft.panelT = approach(craft.panelT, craft.isOpen ? 1 : 0, craft.clock.smooth(0.25));
-    if (craft.panelT !== craft._panelLastT) {
-      craft._panelLastT = craft.panelT;
-      craft.applyPanelTransform();
-    }
-    if (!craft.isOpen && craft.panelT === 0 && craft.panel.style.display !== 'none') {
-      craft.panel.style.display = 'none';
-    }
-  };
+  craft.applyPanelTransform = function () {};
+  craft.updatePanelAnim = function () {};
 
   craft.clearCraft = function () {
     craft.craftSlots = [0, 0, 0, 0, 0];
@@ -1793,8 +1898,9 @@ if (!document.getElementById('galleryMenuStyles')) {
     return { rows: rows, emptyInventory: emptyInventory };
   };
 
-  craft.rowSignature = function (rows, nRarities, size) {
-    return rows.join(',') + '|' + nRarities + '|' + size + '|' + craft.searchQuery;
+  craft.rowSignature = function (rows, tiers) {
+    var names = (tiers || []).map(function (t) { return t && t.name; }).join(',');
+    return rows.join(',') + '|' + names + '|' + craft.searchQuery;
   };
 
   craft.paintCell = function (cell) {
@@ -1833,13 +1939,12 @@ if (!document.getElementById('galleryMenuStyles')) {
   };
 
   craft.refresh = function () {
-    if (!craft.panel || craft.panel.style.display === 'none') return;
+    if (!craft.panel || !craft.isOpen) return;
+    if (craft.board && craft.board.resultAnimating()) { craft._refreshDeferred = true; return; }
     var s = state;
     var intact = !!(craft._grid && craft._grid.isConnected && s && s.inventory && s.tiers && s.petalConfigs);
     if (intact) {
-      var info = craft.computeRows(s);
-      intact = info.rows.length > 0 &&
-        craft.rowSignature(info.rows, s.tiers.length, craft.computeIconSize(s.tiers.length)) === craft._rowSig;
+      intact = craft.rowSignature(craft.computeRows(s).rows, s.tiers) === craft._rowSig;
     }
     if (!intact) {
       craft.render();
@@ -1990,7 +2095,7 @@ if (!document.getElementById('galleryMenuStyles')) {
   };
 
   craft.panelVisible = function () {
-    return !!craft.panel && craft.panel.style.display !== 'none';
+    return !!craft.panel && (craft.isOpen || performance.now() < (craft._visibleUntil || 0));
   };
 
   craft.startLoop = function () {
@@ -1998,11 +2103,32 @@ if (!document.getElementById('galleryMenuStyles')) {
     craft._raf = requestAnimationFrame(craft.frame);
   };
 
+  craft._inventorySig = function (s) {
+    if (!s || !s.inventory) return '';
+    var parts = [s._inventoryVersion || 0];
+    for (var tn in s.inventory) {
+      var p = s.inventory[tn] || {};
+      for (var pid in p) if (p[pid] > 0) parts.push(tn + ':' + pid + ':' + p[pid]);
+    }
+    return parts.join('|');
+  };
+
   craft.frame = function (now) {
     craft._raf = null;
     craft.clock.tick(now);
     craft.updatePanelAnim();
     var visible = craft.panelVisible();
+    if (craft.isOpen && now - (craft._lastInvCheck || 0) > 150) {
+      craft._lastInvCheck = now;
+      if (!(craft.board && craft.board.holdsResult())) {
+        var sig = craft._inventorySig(state);
+        if (sig !== craft._invSigLast || craft._refreshDeferred) {
+          craft._invSigLast = sig;
+          craft._refreshDeferred = false;
+          craft.refresh();
+        }
+      }
+    }
     if (craft.board) craft.board.update();
     if (craft.invGrid && visible) {
       craft.invGrid.update();
@@ -2022,173 +2148,79 @@ if (!document.getElementById('galleryMenuStyles')) {
       var oldWrap = document.getElementById('craftMenuGridWrapper');
       var savedScrollTop = oldWrap ? oldWrap.scrollTop : 0;
       var savedScrollLeft = oldWrap ? oldWrap.scrollLeft : 0;
+      if (oldWrap) oldWrap.remove();
 
-      craft.panel.innerHTML = '';
       craft._grid = null;
       craft._cells = [];
 
-      var headerBar = document.createElement('div');
-      headerBar.style.cssText =
-        'display:flex;align-items:center;gap:8px;' +
-        'margin-bottom:6px;flex:0 0 auto;';
-
-      var title = document.createElement('div');
-      title.textContent = 'Crafting';
-      title.style.cssText = 'font-weight:bold;font-size:14px;flex:0 0 auto;';
-      headerBar.appendChild(title);
-
-      var searchInput = document.createElement('input');
-      searchInput.type = 'text';
-      searchInput.placeholder = 'Search petals...';
-      searchInput.value = craft.searchQuery;
-      searchInput.id = 'craftMenuSearch';
-      searchInput.style.cssText =
-        'flex:1 1 auto;max-width:240px;background:#8a5e35;color:#fff;' +
-        'border:1px solid rgba(0,0,0,0.25);border-radius:4px;padding:3px 6px;' +
-        'font-family:Ubuntu,sans-serif;font-size:12px;outline:none;';
-      searchInput.addEventListener('input', function () {
-        craft.searchQuery = searchInput.value;
-
-        var pos = searchInput.selectionStart;
-        if (craft._searchDebounceTimer) clearTimeout(craft._searchDebounceTimer);
-        craft._searchDebounceTimer = setTimeout(function () {
-          craft._searchDebounceTimer = null;
-          craft.render();
-          var fresh = document.getElementById('craftMenuSearch');
-          if (fresh) {
-            fresh.focus();
-            if (typeof pos === 'number') {
-              try { fresh.setSelectionRange(pos, pos); } catch (_) {}
-            }
-          }
-        }, craft._SEARCH_DEBOUNCE_MS);
-      });
-
-      searchInput.addEventListener('keydown', function (e) { e.stopPropagation(); });
-      headerBar.appendChild(searchInput);
-
-      var spacer = document.createElement('div');
-      spacer.style.cssText = 'flex:1 1 auto;';
-      headerBar.appendChild(spacer);
-
-      craft.fsBtn = document.createElement('button');
-      craft.fsBtn.innerHTML = craft.isFullscreen ? craft.COLLAPSE_SVG : craft.EXPAND_SVG;
-      craft.fsBtn.title = craft.isFullscreen ? 'Return to compact view' : 'Show all rarities at once';
-      craft.fsBtn.setAttribute('aria-label', craft.isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
-      craft.fsBtn.style.cssText =
-        'background:transparent;border:1px solid rgba(255,255,255,0.3);' +
-        'color:#fff;cursor:pointer;border-radius:4px;padding:3px 5px;' +
-        'display:inline-flex;align-items:center;justify-content:center;' +
-        'line-height:0;';
-      craft.fsBtn.addEventListener('click', craft.toggleFullscreen);
-      headerBar.appendChild(craft.fsBtn);
-
-      craft.panel.appendChild(headerBar);
-
-      if (!s || !s.inventory || !s.tiers || !s.petalConfigs || typeof getIcon !== 'function') {
-        var e = document.createElement('div');
-        e.textContent = 'Inventory is empty.';
-        e.style.cssText =
-          'flex:1 1 auto;display:flex;align-items:center;justify-content:center;' +
-          'color:#fff;font-size:16px;font-weight:bold;' +
-          'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
-        craft.panel.appendChild(e);
-        return;
-      }
-
       craft.board.sync();
-      craft.panel.appendChild(craft.board.el);
+      if (craft.board.el.parentNode !== craft.layer) craft.layer.appendChild(craft.board.el);
       craft.startLoop();
 
-      var rowInfo = craft.computeRows(s);
-      var petalIndices = rowInfo.rows;
-      var emptyInventory = rowInfo.emptyInventory;
+      var ready = !!(s && s.inventory && s.tiers && s.petalConfigs && typeof getIcon === 'function');
+      var rows = ready ? craft.computeRows(s).rows : [];
+      var tiers = ready ? s.tiers : [];
+      var nCols = tiers.length || 8;
+      if (ready) craft.diffInventoryForPops(s);
 
-      craft.diffInventoryForPops(s);
-
-      if (!petalIndices.length) {
-        var emp = document.createElement('div');
-        emp.textContent = emptyInventory ? 'Inventory is empty.' : 'No petals match "' + craft.searchQuery + '".';
-        emp.style.cssText =
-          'flex:1 1 auto;display:flex;align-items:center;justify-content:center;' +
-          'color:#fff;font-size:16px;font-weight:bold;' +
-          'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
-        craft.panel.appendChild(emp);
-        return;
-      }
-
-      var nRarities = s.tiers.length;
-      var SIZE = craft.computeIconSize(nRarities);
-
+      var SIZE = 60;
       var gridWrapper = document.createElement('div');
       gridWrapper.id = 'craftMenuGridWrapper';
-      gridWrapper.style.cssText = 'flex:1 1 auto;overflow-x:scroll;overflow-y:auto;min-height:0;';
-      craft.panel.appendChild(gridWrapper);
+      gridWrapper.style.cssText =
+        'position:absolute;left:17px;top:358.6px;width:578px;height:331.4px;' +
+        'overflow-x:auto;overflow-y:auto;';
+      craft.layer.appendChild(gridWrapper);
 
       var grid = document.createElement('div');
       grid.style.cssText =
-        'display:grid;grid-template-columns:repeat(' + nRarities + ',' + SIZE + 'px);' +
-        'gap:5px;align-items:center;width:max-content;';
+        'display:grid;grid-template-columns:repeat(' + nCols + ',' + SIZE + 'px);' +
+        'gap:10px;width:max-content;padding:0 10px 0 5px;';
       gridWrapper.appendChild(grid);
-
-      s.tiers.forEach(function (tier) {
-        var th = document.createElement('div');
-        th.textContent = tier.name || '';
-        th.style.cssText =
-          'font-size:10px;color:' + (tier.color || '#fff') + ';' +
-          'font-weight:bold;text-align:center;' +
-          'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' +
-          'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
-        grid.appendChild(th);
-      });
 
       craft.invGrid.resetCells();
       craft._grid = grid;
-      craft._rowSig = craft.rowSignature(petalIndices, nRarities, SIZE);
+      craft._rowSig = craft.rowSignature(rows, tiers);
 
-      petalIndices.forEach(function (petalIdx) {
-        s.tiers.forEach(function (tier, rarIdx) {
+      var rowCount = craft.searchQuery ? rows.length : Math.max(5, rows.length);
+      craft._gridH = Math.max(0, Math.min(GRID_FULL_H, rowCount * 70 - 2));
+      gridWrapper.style.height = craft._gridH + 'px';
+      craft.applyPanelSize();
+      for (var r = 0; r < rowCount; r++) {
+        for (var c = 0; c < nCols; c++) {
           var host = document.createElement('div');
           host.style.cssText =
-            'box-sizing:border-box;' +
-            'width:' + SIZE + 'px;height:' + SIZE + 'px;' +
-            'background:#a87545;border-radius:6px;';
-          var cell = { el: host, petalIdx: petalIdx, rarIdx: rarIdx, size: SIZE, owned: 0, displayed: 0, usable: false, shownCount: 0 };
-          host.addEventListener('mouseenter', function () {
-            if (cell.displayed <= 0) return;
-            craft.hoverEntry = { index: cell.petalIdx, rarity: cell.rarIdx };
-            craft.showTooltip(host);
-          });
-          host.addEventListener('mouseleave', function () {
-            if (craft.hoverEntry && craft.hoverEntry.index === cell.petalIdx && craft.hoverEntry.rarity === cell.rarIdx) {
-              craft.hoverEntry = null;
-              craft.tip.style.display = 'none';
-            }
-          });
-          host.addEventListener('click', function (ev) {
-            if (!cell.usable) return;
-            if (craft.loadCraft(cell.petalIdx, cell.rarIdx, cell.owned, !!ev.shiftKey)) craft.refresh();
-          });
+            'box-sizing:border-box;width:' + SIZE + 'px;height:' + SIZE + 'px;' +
+            'background:' + SLOT_BG + ';border-radius:1.5px;';
+          grid.appendChild(host);
+          if (r >= rows.length || !ready) continue;
+
+          var cell = { el: host, petalIdx: rows[r], rarIdx: c, size: SIZE, owned: 0, displayed: 0, usable: false, shownCount: 0 };
+          (function (cell, host) {
+            host.addEventListener('mouseenter', function () {
+              if (cell.usable) host.style.background = SLOT_BG_HI;
+              if (cell.displayed <= 0) return;
+              craft.hoverEntry = { index: cell.petalIdx, rarity: cell.rarIdx };
+              craft.showTooltip(host);
+            });
+            host.addEventListener('mouseleave', function () {
+              host.style.background = SLOT_BG;
+              if (craft.hoverEntry && craft.hoverEntry.index === cell.petalIdx && craft.hoverEntry.rarity === cell.rarIdx) {
+                craft.hoverEntry = null;
+                craft.tip.style.display = 'none';
+              }
+            });
+            host.addEventListener('click', function (ev) {
+              if (!cell.usable) return;
+              if (craft.loadCraft(cell.petalIdx, cell.rarIdx, cell.owned, !!ev.shiftKey)) craft.refresh();
+            });
+          })(cell, host);
           craft._cells.push(cell);
           craft.paintCell(cell);
-          grid.appendChild(host);
-        });
-      });
+        }
+      }
 
       gridWrapper.scrollTop = savedScrollTop;
       gridWrapper.scrollLeft = savedScrollLeft;
-
-      if (craft.isFullscreen) {
-        var gridWidth = grid.offsetWidth;
-        var panelChrome = 8 * 2 + 4 * 2 + 12;
-        var desired = gridWidth + panelChrome;
-        if (desired < 632) desired = 632;
-        var maxWidth = window.innerWidth * 0.95;
-        if (desired > maxWidth) desired = maxWidth;
-        craft.panel.style.width = desired + 'px';
-        craft.panel.style.left = ((window.innerWidth - desired) / 2) + 'px';
-        craft._fsWidth = desired;
-      }
     } catch (err) {
       craft.derror('render failed', err);
     }
