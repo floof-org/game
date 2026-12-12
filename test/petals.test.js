@@ -23,6 +23,18 @@ describe("desert-maze balance", () => {
         expect(fireMissile.tiers[17].damage / normalDamage).toBeCloseTo(2, 10);
     });
 
+    test("Chaos and above poison deals 12x physical damage per second", () => {
+        for (const petal of petalConfigs) {
+            for (let tier = 17; tier < petal.tiers.length; tier++) {
+                const data = petal.tiers[tier];
+
+                if (!data.poison) continue;
+
+                expect(data.poison.damage * 22.5 / data.damage).toBeCloseTo(12, 10);
+            }
+        }
+    });
+
     test("Chaos Blood Leaf max stacks cannot break Multiversal armor", () => {
         const bloodLeaf = petal("Blood Leaf");
         const data = globalThis.BLOOD_LEAF_TABLE[17];

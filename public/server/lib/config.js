@@ -1141,6 +1141,18 @@ export const petalConfigs = [
     }
 }
 
+// desert-maze balance: from Chaos upward, poison deals 12x the petal's base
+// physical damage per second. Poison ticks 22.5 times per second.
+for (const petal of petalConfigs) {
+    for (let tier = 17; tier < petal.tiers.length; tier++) {
+        const data = petal.tiers[tier];
+
+        if (data.poison) {
+            data.poison.damage = (12 * data.damage) / 22.5;
+        }
+    }
+}
+
 export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
 
 // After references are set
