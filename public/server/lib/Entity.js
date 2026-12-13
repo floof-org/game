@@ -2157,7 +2157,7 @@ export class Mob extends Entity {
         this.health.set(tier.health * (isEgg ? devEggCheats.hp : 1));
         this.damage = tier.damage * (isEgg ? devEggCheats.damage : 1);
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
-        this.speed = config.speed;
+        this.speed = config.speed * (rarity === 9 ? 1.2 : 1);
         this.index = config.id;
         this.rarity = rarity;
         this.aggressive = config.aggressive;
@@ -2458,7 +2458,7 @@ export class Mob extends Entity {
             direction: 0
         }
 
-        this.pushability = config.pushability
+        this.pushability = config.pushability * (rarity === 9 ? 1 / 25 : 1)
 
         if (positionInWall(this.state, this.x, this.y, this.size)) {
             const anchor = this.parent && this.parent !== this && typeof this.parent.x === "number" ? this.parent : this;
