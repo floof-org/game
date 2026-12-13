@@ -211,7 +211,7 @@ export const petalConfigs = [
     new PetalConfig("Sponge", 22.5 * 2.5, 1e15, 0)
         .setSize(4 / 3)
         .setHuddles(1)
-        .setAbsorbsDamage(Infinity, [
+        .setAbsorbsDamage(1e15, [
             3 * 22.5, 6 * 22.5, 9 * 22.5,
             12 * 22.5, 15 * 22.5, 18 * 22.5,
             21 * 22.5, 24 * 22.5, 27 * 22.5
@@ -376,7 +376,7 @@ export const mobConfigs = [
         .setProjectile({
             petalIndex: petalIDOf("Web") + 1,
             cooldown: 22.5,
-            health: Infinity,
+            health: 1e15,
             damage: 0,
             speed: 0,
             range: 175,
@@ -695,7 +695,7 @@ export const mobConfigs = [
         .setProjectile({
             petalIndex: petalIDOf("Web") + 1,
             cooldown: 22.5,
-            health: Infinity,
+            health: 1e15,
             damage: 0,
             speed: 0,
             range: 175,
