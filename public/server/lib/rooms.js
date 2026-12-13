@@ -204,8 +204,8 @@ export function createMazeRoom(options = {}) {
     return createRoom({
         gamemode: GAMEMODES.MAZE,
         isTDM: true,
-        width: 32 * (256 + 64 + 64),
-        height: 32 * (256 + 64 + 64),
+        width: 32 * (256 + 64 + 64) * 4,
+        height: 32 * (256 + 64 + 64) * 4,
         mobsExpire: true,
         teamCount: 0,
         announceRarity: 7,
@@ -325,7 +325,7 @@ export async function createHoleRoom(holeMob) {
     const s = room.state;
     s.mobsExpire = false;
     const baseSize = mobConfigs[mobIDOf(holeMob.config.name)]?.size ?? holeMob.size;
-    s.width = s.height = HOLE_ROOM_WORLD_SIZE * (holeMob.size / baseSize);
+    s.width = s.height = HOLE_ROOM_WORLD_SIZE * Math.sqrt(holeMob.size / baseSize);
     s.gamemode = GAMEMODES.MAZE;
     s.teamCount = 0;
     s.isHoleRoom = true;
@@ -371,6 +371,7 @@ function spawnHoleMob(room, name, rarity) {
     }
     const mob = new Mob(s, { x: pos.x, y: pos.y });
     mob.define(cfg, rarity);
+    mob.size *= 1.15;
     broadcastRareSpawn(room, cfg, rarity);
     return mob;
 }
