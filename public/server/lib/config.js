@@ -41,7 +41,7 @@ export const petalConfigs = [
         .setDescription("It comes and it goes."),
     new PetalConfig("Bone", 22.5 * 2.5, 15, 21)
         .setSize(1.6)
-        .setArmor(10/3)
+        .setArmor(10 / 3)
         .setDescription("A petal that reduces incoming damage."),
     new PetalConfig("Dirt", 22.5 * 1.5, 12, 12)
         .setSize(1.3)
@@ -208,7 +208,7 @@ export const petalConfigs = [
         .setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3], false)
         .setSize(1.4)
         .setDescription("A paralyzing force."),
-    new PetalConfig("Sponge", 22.5 * 2.5, Infinity, 0)
+    new PetalConfig("Sponge", 22.5 * 2.5, 1e15, 0)
         .setSize(4 / 3)
         .setHuddles(1)
         .setAbsorbsDamage(Infinity, [

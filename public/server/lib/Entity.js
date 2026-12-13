@@ -107,7 +107,8 @@ export class HealthComponent {
     }
 
     get ratio() {
-        return Math.max(0, this.health) / this.maxHealth;
+        const ratio = Math.max(0, this.health) / this.maxHealth;
+        return Number.isFinite(ratio) ? ratio : 1;
     }
 
     get shieldRatio() {
