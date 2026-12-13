@@ -15,7 +15,11 @@ class CraftManager {
      * this with a different pity system for your own lobbies.
      */
     calculateChance(rarity, attempts) {
-        if (rarity < tiers.length - 1) {
+        if (rarity === 7) {
+            return 0.10;
+        } else if (rarity === 8) {
+            return 0.04;
+        } else if (rarity < tiers.length - 1) {
             return Math.pow(2, (7 - rarity))/200
         } else {
             return 0;

@@ -1753,8 +1753,8 @@ export default class Client {
     if (!targetName || isNaN(rarity) || !petalName) {
         return this.systemMessage("Usage: /give [username] [rarity] [petal] [amount]", "#ffaa00");
     }
-    if (rarity < 0 || rarity > 8 || !tiers[rarity]) {
-        return this.systemMessage("Rarity must be 0-8.", "#ff5555");
+    if (rarity < 0 || rarity > 9 || !tiers[rarity]) {
+        return this.systemMessage("Rarity must be 0-9.", "#ff5555");
     }
     const petalId = petalConfigs.findIndex(p => p.name.toLowerCase() === petalName.toLowerCase());
     if (petalId === -1) {
@@ -2321,7 +2321,7 @@ export default class Client {
                 for (const cell of cells) {
                     terrainWriter.setUint32(cell.x);
                     terrainWriter.setUint32(cell.y);
-                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 8);
+                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 9);
                 }
 
                 this.state.router.postMessage(terrainWriter.build());

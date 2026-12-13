@@ -46,7 +46,7 @@ function findClearSpawn(state, fromX, fromY, size) {
     }
     return null;
 }
-const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000];
+const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
 };
@@ -2150,6 +2150,7 @@ export class Mob extends Entity {
     /** @param {MobConfig} config */
     define(config, rarity = 0) {
         this.config = config;
+        if (rarity === 8 && !this.friendly && !this.head && Math.random() < 0.2) rarity = 9;
         rarity = Math.min(config.tiers.length - 1, rarity);
         const tier = config.tiers[rarity];
 
@@ -2919,7 +2920,7 @@ export class Mob extends Entity {
 
                 if (client && damager.damage / this.health.maxHealth >= (this.rarity >= 7 ? 0.03 : 0.12)) {
                     const xpOverride = MOB_XP[mobConfigs[this.index].name];
-                    client.addXP(xpOverride ? xpOverride[this.rarity] : Math.max(1, Math.round(mobConfigs[this.index].tiers[0].health / 150)) * FLORR_MOB_XP[this.rarity]);
+                    client.addXP(xpOverride && xpOverride[this.rarity] !== undefined ? xpOverride[this.rarity] : Math.max(1, Math.round(mobConfigs[this.index].tiers[0].health / 150)) * FLORR_MOB_XP[this.rarity]);
 
                     if (!this.friendly) {
                         client.recordMobKill(this.index, this.rarity);
@@ -2927,7 +2928,7 @@ export class Mob extends Entity {
 
                     {
                         const output = [];
-                        const baseRolls = (this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
+                        const baseRolls = (this.rarity === 9 ? 100 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
                         const rolls = Math.floor(baseRolls) + (Math.random() < baseRolls % 1 ? 1 : 0);
                         const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
@@ -2936,7 +2937,7 @@ export class Mob extends Entity {
                                     continue;
                                 }
 
-                                const rarity = getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
+                                const rarity = this.rarity === 9 ? (Math.random() < 0.005 ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
                                 if (rarity < 0 || rarity < drop.minRarity) {
                                     continue;
                                 }
