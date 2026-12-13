@@ -2150,7 +2150,6 @@ export class Mob extends Entity {
     /** @param {MobConfig} config */
     define(config, rarity = 0) {
         this.config = config;
-        if (rarity === 8 && !this.friendly && !this.head && Math.random() < 0.2) rarity = 9;
         rarity = Math.min(config.tiers.length - 1, rarity);
         const tier = config.tiers[rarity];
 

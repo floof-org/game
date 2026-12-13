@@ -1,5 +1,5 @@
 import { broadcastRareSpawn, checkHoles, getMainRoom, listRooms, roomOfClient, setTickHandler, setPostMessageHandler } from "./lib/rooms.js";
-import { saveAll } from "./lib/save.js";
+import { getSavePath, saveAll } from "./lib/save.js";
 import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAMEMODES, PetalTier, ROUTER_PACKET_TYPES } from "../lib/protocol.js";
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers } from "./lib/config.js";
 import { AIPlayer, Mob, Player } from "./lib/Entity.js";
@@ -8,6 +8,16 @@ import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
 import "./lib/dropTables.js";
+
+console.log("Save file: " + getSavePath());
+const saveAndExit = signal => {
+    console.log("Received " + signal + ", saving before exit...");
+    try { saveAll(); } catch (e) { console.log("Save on exit failed: " + e.message); }
+    process.exit(0);
+};
+process.once("SIGINT", () => saveAndExit("SIGINT"));
+process.once("SIGTERM", () => saveAndExit("SIGTERM"));
+if (!globalThis.__saveAutosave) { globalThis.__saveAutosave = true; setInterval(() => { try { saveAll(); } catch {} }, 60 * 1000); }
 function createWave(state, n) {
     const output = [];
 
@@ -275,6 +285,7 @@ function tickRoom(room) {
         if (zone) cfg = zone.cfg;
         let rarity = 7;
         if (Math.random() < 1 / 50) rarity = 8;
+        if (rarity === 8 && Math.random() < 0.2) rarity = 9;
         const mob = new Mob(state, pos);
         mob.define(cfg, rarity);
         if (rarity >= state.announceRarity && state.announceRarity > -1) {
@@ -482,10 +493,6 @@ switch (globalThis.environmentName) {
         lobbySocket.onopen = () => {
             console.log("Connected to server");
             getMainRoom().router.begin(["start", Bun.env.GAMEMODE, Bun.env.MODDED == "true", crypto.randomUUID(), +Bun.env.BIOME, Bun.env.CRAFTING == "true"]);
-            const saveAndExit = () => { try { saveAll(); } catch {} process.exit(0); };
-            process.once("SIGINT", saveAndExit);
-            process.once("SIGTERM", saveAndExit);
-            if (!globalThis.__saveAutosave) { globalThis.__saveAutosave = true; setInterval(() => { try { saveAll(); } catch {} }, 5 * 60 * 1000); }
 
             lobbySocket.onmessage = event => {
                 const data = new Uint8Array(event.data);
