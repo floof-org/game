@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { petalConfigs } from "../public/server/lib/config.js";
-import { RARITY_TABLE, petalTierMultiplier } from "../public/lib/protocol.js";
+import { RARITY_TABLE, SUMMON_STATS, petalTierMultiplier } from "../public/lib/protocol.js";
 
 const petal = name => petalConfigs.find(config => config.name === name);
 
@@ -37,6 +37,17 @@ describe("desert-maze balance", () => {
                 }
             }
         }
+    });
+
+    test("Chaos summons are 16x Transcestrial summons", () => {
+        expect(SUMMON_STATS[17].health).toBe(SUMMON_STATS[16].health * 16);
+        expect(SUMMON_STATS[17].damage).toBe(SUMMON_STATS[16].damage * 16);
+    });
+
+    test("the Chaos summon buff does not touch Lilypad healing", () => {
+        const aura = petal("Lilypad.aura");
+
+        expect(aura.tiers[17].summonHealing).toBeLessThan(aura.tiers[16].summonHealing * 16);
     });
 
     test("Chaos Blood Leaf max stacks cannot break Multiversal armor", () => {

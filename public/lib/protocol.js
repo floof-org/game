@@ -650,7 +650,7 @@ export const SUMMON_STATS = {
     14: { health: 1976160000000, damage: 90300000, size: 3 },
     15: { health: 7156960000000, damage: 1300300000, size: 3.2 },
     16: { health: 300380002800000, damage: 19201200000, size: 3.4 },
-    17: { health: 18909500700000, damage: 650000000, size: 3.6 },
+    17: { health: 4806080044800000, damage: 307219200000, size: 3.6 },
     18: { health: 11040000000000, damage: 990000000, size: 3.8 },
     19: { health: 43450000000000, damage: 400500000, size: 4 },
     20: { health: 462000000000000, damage: 430000000, size: 4.2 },
