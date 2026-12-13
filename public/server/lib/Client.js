@@ -640,7 +640,6 @@ export class Camera {
             writer.setUint8(drop.index);
             writer.setUint8(drop.rarity);
             writer.setUint16(drop.duration);
-            writer.setUint16(drop.amount ?? 1);
         });
 
         writer.setUint32(0);
