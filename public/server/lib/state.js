@@ -230,7 +230,7 @@ const state = {
                 r = Math.max(0, Math.min(state.mapData.maxRarity ?? 8, r));
                 if (r === 6 && Math.random() > 0.985) r++;
                 if (r === 7 && Math.random() > 0.92) r++;
-                if (r === 8 && Math.random() < 0.2) r++;
+                if (r === 8 && Math.random() < 0.05) r++;
                 return r;
             };
 
