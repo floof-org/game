@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { petalConfigs } from "../public/server/lib/config.js";
+import { petalConfigs, mobConfigs } from "../public/server/lib/config.js";
+import { Mob } from "../public/server/lib/Entity.js";
 import { RARITY_TABLE, SUMMON_STATS, petalTierMultiplier } from "../public/lib/protocol.js";
 
 const petal = name => petalConfigs.find(config => config.name === name);
@@ -42,6 +43,29 @@ describe("desert-maze balance", () => {
     test("Chaos summons are 16x Transcestrial summons", () => {
         expect(SUMMON_STATS[17].health).toBe(SUMMON_STATS[16].health * 16);
         expect(SUMMON_STATS[17].damage).toBe(SUMMON_STATS[16].damage * 16);
+    });
+
+    test("Chaos egg summons use the 16x summon stats", () => {
+        const spawnable = petal("Ant Egg").tiers[17].spawnable;
+        const config = mobConfigs[spawnable.index];
+
+        const summon = rarity => {
+            const mob = new Mob({ x: 0, y: 0 });
+
+            mob.team = 0;
+            mob.friendly = true;
+            mob.define(config, rarity);
+            mob.health.maxHealth *= spawnable.healthMultiplier;
+            mob.damage *= spawnable.damageMultiplier;
+
+            return mob;
+        };
+
+        const transcestrial = summon(16);
+        const chaos = summon(17);
+
+        expect(chaos.health.maxHealth / transcestrial.health.maxHealth).toBeCloseTo(16, 10);
+        expect(chaos.damage / transcestrial.damage).toBeCloseTo(16, 10);
     });
 
     test("the Chaos summon buff does not touch Lilypad healing", () => {

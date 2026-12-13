@@ -3670,9 +3670,11 @@ export class Mob extends Entity {
                             const rarity = Math.max(0, this.rarity - (Math.random() * 2 | 0));
                             const index = rollShiny(this.config.antShiny, spawn.index);
                             const mob = new Mob(sp(mobConfigs[index].tiers[rarity].size));
-                            mob.define(mobConfigs[index], rarity);
+                            // Set ownership before define so friendly children use
+                            // the summon stat multipliers too.
                             mob.team = this.team;
                             mob.friendly = this.friendly;
+                            mob.define(mobConfigs[index], rarity);
                             spawn.count--;
                             spawn.maxCount--;
 
@@ -3696,10 +3698,12 @@ export class Mob extends Entity {
                             const rarity = spawn.maxCount === 1 ? this.rarity : Math.max(0, this.rarity - (Math.random() * 2 | 0));
                             const index = rollShiny(this.config.antShiny, spawn.index);
                             const mob = new Mob(sp(mobConfigs[index].tiers[rarity].size));
-                            mob.define(mobConfigs[index], rarity);
-                            mob.aggressive = true;
+                            // Set ownership before define so friendly children use
+                            // the summon stat multipliers too.
                             mob.team = this.team;
                             mob.friendly = this.friendly;
+                            mob.define(mobConfigs[index], rarity);
+                            mob.aggressive = true;
                             spawn.count--;
 
                             if (state.isWaves) {
@@ -3744,11 +3748,13 @@ export class Mob extends Entity {
             for (let i = 0; i < count; i++) {
                 const segment = new Mob(this);
                 segment.head = last;
+                // Set ownership before define so friendly segments use the summon
+                // stat multipliers too.
+                segment.team = this.team;
+                segment.friendly = this.friendly;
                 segment.define(mobConfigs[config.segment], this.rarity);
                 segment.countsTowardsMobCount = false;
                 segment.segmentID = segmentID;
-                segment.team = this.team;
-                segment.friendly = this.friendly;
 
                 segment.x = last.x - Math.cos(this.facing) * (this.size + segment.size + 1);
                 segment.y = last.y - Math.sin(this.facing) * (this.size + segment.size + 1);
@@ -3773,11 +3779,13 @@ export class Mob extends Entity {
                 for (let i = 0; i < count; i++) {
                     const segment = new Mob(this);
                     segment.head = last;
+                    // Set ownership before define so friendly segments use the summon
+                    // stat multipliers too.
+                    segment.team = this.team;
+                    segment.friendly = this.friendly;
                     segment.define(mobConfigs[config.branch.index], this.rarity);
                     segment.countsTowardsMobCount = false;
                     segment.segmentID = segmentID;
-                    segment.team = this.team;
-                    segment.friendly = this.friendly;
 
                     const ang = this.facing + branchID * (Math.PI * 2) / config.branch.branches
 
@@ -4042,10 +4050,12 @@ export class Mob extends Entity {
                 const index = rollShiny(rule, this.hatchable.index);
 
                 const mob = new Mob(this);
-                mob.define(mobConfigs[index], this.rarity);
-                mob.target = this.parent.target;
+                // Set ownership before define so friendly hatches use the summon
+                // stat multipliers too.
                 mob.team = this.team;
                 mob.friendly = this.friendly;
+                mob.define(mobConfigs[index], this.rarity);
+                mob.target = this.parent.target;
                 if (state.isWaves && !mob.friendly) {
                     state.aliveMobs.push(mob)
                 }
@@ -4092,10 +4102,12 @@ export class Mob extends Entity {
                             const poop = new Mob(this);
                             poop.x -= Math.cos(this.facing) * this.size * 2;
                             poop.y -= Math.sin(this.facing) * this.size * 2;
-                            poop.define(mobConfigs[this.poopable.index], Math.max(0, this.rarity - 1));
+                            // Set ownership before define so friendly children use
+                            // the summon stat multipliers too.
                             poop.team = this.team;
                             poop.parent = this;
                             poop.friendly = this.friendly;
+                            poop.define(mobConfigs[this.poopable.index], Math.max(0, this.rarity - 1));
                             this.poopsMade = (this.poopsMade || 0) + 1;
 
                             if (state.isWaves) {
