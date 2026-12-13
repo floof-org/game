@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { listRooms } from "./rooms.js";
 
-function getSavePath() {
+export function getSavePath() {
     if (typeof Bun !== "undefined" && Bun.env && Bun.env.SAVE_FILE) return Bun.env.SAVE_FILE;
     if (typeof Bun !== "undefined" && Bun.main) {
         return path.join(path.dirname(Bun.main), "..", "..", "saves.json");
