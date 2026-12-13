@@ -24,7 +24,7 @@ export function buildDropTables() {
                         petal: petal.name,
                         rarity: r,
                         chance,
-                        amount: mobRarity === 9 ? 100 : mobRarity === 8 ? 15 : mobRarity === 7 ? 2 : 1
+                        amount: mobRarity === 9 ? 250 : mobRarity === 8 ? 15 : mobRarity === 7 ? 2 : 1
                     });
                 }
                 if (drops.length > 0) rolls.push({ drops });

@@ -640,6 +640,7 @@ export class Camera {
             writer.setUint8(drop.index);
             writer.setUint8(drop.rarity);
             writer.setUint16(drop.duration);
+            writer.setUint16(drop.amount ?? 1);
         });
 
         writer.setUint32(0);
@@ -929,26 +930,26 @@ export default class Client {
 
     /** @param {Drop} drop */
     pickupDrop(drop) {
-        let placed = false;
+        let amount = drop.amount ?? 1;
         for (let i = 0; i < this.secondarySlots.length; i++) {
             if (!this.secondarySlots[i]) {
                 this.secondarySlots[i] = {
                     id: drop.index,
                     rarity: drop.rarity
                 };
-                placed = true;
+                amount--;
                 break;
             }
         }
-        if (!placed) {
+        if (amount > 0) {
             const rarity = tiers[drop.rarity].name;
             if (!this.inventory[rarity][drop.index]) {
                 this.inventory[rarity][drop.index] = 0;
             }
-            this.inventory[rarity][drop.index] += 1;
+            this.inventory[rarity][drop.index] += amount;
         }
         if (drop.rarity >= pickupAnnounceRarity) {
-            broadcastPetalEvent(this.username, petalConfigs[drop.index].name, drop.rarity, "picked up");
+            broadcastPetalEvent(this.username, petalConfigs[drop.index].name, drop.rarity, "picked up", drop.amount ?? 1);
         }
         return true;
     }

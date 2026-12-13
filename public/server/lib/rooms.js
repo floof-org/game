@@ -129,8 +129,8 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         } catch {}
     }
 }
-export const craftAnnounceRarity = 7;
-export const pickupAnnounceRarity = 7;
+export const craftAnnounceRarity = 5;
+export const pickupAnnounceRarity = 6;
 export async function broadcastPetalEvent(username, petalName, rarity, action, count = 1) {
     if (!username) return;
     const tier = tiers[rarity];
@@ -144,7 +144,7 @@ export async function broadcastPetalEvent(username, petalName, rarity, action, c
         }
     }
     if (action === "picked up" && rarity >= 7) {
-        const msg = username + " picked up a " + tier.name + " " + petalName + "!";
+        const msg = username + " picked up " + (count > 1 ? count + "x " : "a ") + tier.name + " " + petalName + "!";
         for (const room of rooms.values()) {
             for (const client of room.state.clients.values()) {
                 client.systemMessage(msg, tier.color);

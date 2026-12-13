@@ -2926,8 +2926,8 @@ export class Mob extends Entity {
                     }
 
                     {
-                        const output = [];
-                        const baseRolls = (this.rarity === 9 ? 100 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
+                        const rolled = new Map();
+                        const baseRolls = (this.rarity === 9 ? 250 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
                         const rolls = Math.floor(baseRolls) + (Math.random() < baseRolls % 1 ? 1 : 0);
                         const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
@@ -2941,10 +2941,16 @@ export class Mob extends Entity {
                                     continue;
                                 }
 
-                                output.push(new Drop(this.state, this, client, drop.index, rarity));
+                                const key = drop.index + ":" + rarity;
+                                rolled.set(key, (rolled.get(key) ?? 0) + 1);
                             }
                         }
 
+                        const output = [];
+                        for (const [key, amount] of rolled) {
+                            const [index, rarity] = key.split(":").map(Number);
+                            output.push(new Drop(this.state, this, client, index, rarity, amount));
+                        }
                         for (let i = 0; i < output.length; i++) {
                             output[i].x += Math.cos(i / output.length * Math.PI * 2) * 30;
                             output[i].y += Math.sin(i / output.length * Math.PI * 2) * 30;
@@ -2994,7 +3000,7 @@ export class Mob extends Entity {
 export class Drop {
     static idAccumulator = 1;
 
-    constructor(state, position = { x: 0, y: 0 }, client, i, r) {
+    constructor(state, position = { x: 0, y: 0 }, client, i, r, amount = 1) {
         this.state = state;
         this.id = Drop.idAccumulator++;
         this.x = position.x;
@@ -3007,6 +3013,7 @@ export class Drop {
 
         this.index = i;
         this.rarity = r;
+        this.amount = amount;
         this.duration = 20 * Math.pow(1.1, r);
 
         this.creation = performance.now();
