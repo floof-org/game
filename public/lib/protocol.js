@@ -238,6 +238,15 @@ export class PetalConfig {
         return this;
     }
 
+    setExtraReload(base, perRarity = 0) { this.extraReload = { base, perRarity }; return this; }
+    setArmorDebuff(amount) { this.armorDebuff = amount; return this; }
+    setExtraHealthBoost(base, perRarity = 0) { this.extraHealthBoost = { base, perRarity }; return this; }
+    setPmovementBuff(amount, range) { this.pmovementBuff = { amount, range }; return this; }
+    setLaser(range) { this.laser = range; return this; }
+    setWears(...args) { this.wears = args; return this; }
+
+    setExtraAttraction(value) { this.extraAttraction = value; return this; }
+
     setExtraRadians(extraRadians) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraRadians = extraRadians * Math.pow(1.15, i);
@@ -524,7 +533,7 @@ export class PetalConfig {
     }
 
     setAttractsAggro(attractsAggro) {
-        this.attractsAggro = Boolean(attractsAggro);
+        this.attractsAggro = attractsAggro;
         return this;
     }
 
@@ -783,6 +792,13 @@ export class MobConfig {
         return this;
     }
 
+    setEvades(value) { this.evades = value; return this; }
+    setSharesDamage(value) { this.sharesDamage = value; return this; }
+    setAssembles(value) { this.assembles = value; return this; }
+    setPortals(value) { this.portals = value; return this; }
+    setSucks(value) { this.sucks = value; return this; }
+    setLaser(value) { this.laser = value; return this; }
+
     /** @param {{index:number,count:number|number[],minHealthRatio?:number}[]} data */
     setAntHoleSpawns(data) {
         for (let i = 0; i < this.tiers.length; i++) {
@@ -990,7 +1006,8 @@ export const BIOME_TYPES = {
     SEWERS: 6,
     DARK_FOREST: 7,
     HALLOWEEN: 8,
-    CRYPT: 9
+    CRYPT: 9,
+    FACTORY: 10
 };
 
 export const BIOME_BACKGROUNDS = {
@@ -1045,6 +1062,11 @@ export const BIOME_BACKGROUNDS = {
         name: "Crypt",
         color: "#000000",
         tile: "tiles/pumpkin.svg"
+    },
+    [BIOME_TYPES.FACTORY]: {
+        name: "Factory",
+        color: "#5A5A5A",
+        tile: "tiles/factory.svg"
     }
 };
 

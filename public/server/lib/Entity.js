@@ -201,7 +201,7 @@ export class PetalSlot {
         }
 
         if (this.config.attractsAggro) {
-            this.player.aggroLevel += this.rarity;
+            this.player.aggroLevel += this.rarity * this.config.attractsAggro;
         }
 
         if (this.player.client) {
@@ -253,7 +253,7 @@ export class PetalSlot {
         }
 
         if (this.config.attractsAggro) {
-            this.player.aggroLevel -= this.rarity;
+            this.player.aggroLevel -= this.rarity * this.config.attractsAggro;
         }
 
         if (this.player.client) {
@@ -576,8 +576,8 @@ export class PetalSlot {
                         mob.friendly = true;
                         this.state.livingMobCount--;
                         mob.define(mobConfigs[this.config.tiers[this.rarity].spawnable.index], this.config.tiers[this.rarity].spawnable.rarity);
-                        mob.health.set(this.config.tiers[this.rarity].summonHealth, false);
-                        mob.damage = this.config.tiers[this.rarity].summonDamage;
+                        mob.health.set(this.config.tiers[this.rarity].summonHealth * 1.5, false);
+                        mob.damage = this.config.tiers[this.rarity].summonDamage * 2.5;
                         mob.size /= 1.5;
                         mob.isSandstormSummon = true;
                         mob.summonLifetime = 22.5 * 45;
@@ -612,6 +612,8 @@ export class PetalSlot {
                         } else {
                             mob.health.set(mob.health.maxHealth * (this.player?.client?.eggHPMult ?? 1), false);
                         }
+                        mob.health.set(mob.health.maxHealth * 1.5, false);
+                        mob.damage *= 2.5;
                         mob.size /= 1.5;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
@@ -1112,8 +1114,11 @@ export class Entity {
                     thisDamageDone = thisDealtTotal;
                     otherDamageDone = otherDealtTotal;
 
-                    if (this.config?.name === "Starfish" && this.type === ENTITY_TYPES.MOB && other.config?.name === "Dandelion") {
-                        this.dandelionCooldown = 1 + (0.5 * other.rarity)
+                    if (this.type === ENTITY_TYPES.MOB && this.healing > 0 && other.config?.name === "Dandelion") {
+                        this.dandelionCooldown = 15 * 22.5;
+                    }
+                    if (other.type === ENTITY_TYPES.MOB && other.healing > 0 && this.config?.name === "Dandelion") {
+                        other.dandelionCooldown = 15 * 22.5;
                     }
 
                     if (this.damageReflection?.reflection > 0 && !other.parent.spawnInvincibility) {
@@ -2282,7 +2287,9 @@ export class Mob extends Entity {
             this.poopable = {
                 index: config.poopable.index,
                 ticker: 0,
-                interval: config.poopable.interval
+                interval: config.poopable.interval,
+                children: new Set(),
+                spawned: 0
             };
         }
 
@@ -2472,12 +2479,76 @@ export class Mob extends Entity {
             this.collideTerrain();
             this.lastGoodPosition = { x: this.x, y: this.y };
         }
+
+        if (this.config.name === "Silverfish" && !this.friendly && !this.carriedGarbage) {
+            const garbage = new Mob(this.state, this);
+            garbage.define(mobConfigs.find(config => config.name === "Garbage"), this.rarity);
+            garbage.carriedBy = this;
+            garbage.team = this.team;
+            this.carriedGarbage = garbage;
+        }
     }
 
     update() {
         if (this.parent.type === ENTITY_TYPES.PLAYER && this.parent.health.isDead) {
             this.destroy();
             return;
+        }
+
+        if (this.config.name === "Garbage" && this.poopable !== null && !(this.target?.health.ratio > 0)) {
+            this.poopable.ticker = (this.poopable.ticker ?? 0) + 1;
+            if (this.poopable.ticker >= this.poopable.interval) {
+                this.poopable.ticker = 0;
+                for (const child of this.poopable.children) if (child.health.isDead) this.poopable.children.delete(child);
+                const cap = this.rarity >= 7 ? 30 : 3;
+                const count = this.rarity >= 7 ? this.poopable.children.size : this.poopable.spawned;
+                if (count < cap) {
+                    const fly = new Mob(this.state, this);
+                    fly.define(mobConfigs[this.poopable.index], Math.min(7, Math.max(0, this.rarity - 1)));
+                    fly.team = this.team;
+                    fly.friendly = this.friendly;
+                    this.poopable.children.add(fly);
+                    this.poopable.spawned++;
+                }
+            }
+        }
+        if (this.config.name === "Silverfish" && !this.friendly) {
+            if (this.carriedGarbage && this.carriedGarbage.health.isDead) this.carriedGarbage = null;
+            if (this.carriedGarbage) {
+                const garbage = this.carriedGarbage;
+                garbage.x = this.x;
+                garbage.y = this.y;
+                garbage.velocity.x = 0;
+                garbage.velocity.y = 0;
+                const beforeX = garbage.x;
+                const beforeY = garbage.y;
+                garbage._AABB = garbage.state.spatialHash.getAABB(garbage);
+                garbage.collideTerrain();
+                this.x += garbage.x - beforeX;
+                this.y += garbage.y - beforeY;
+                garbage.x = this.x;
+                garbage.y = this.y;
+            } else {
+                let best = null;
+                let bestD = Infinity;
+                this.state.spatialHash.retrieve({
+                    _AABB: { x1: this.x - 1500, y1: this.y - 1500, x2: this.x + 1500, y2: this.y + 1500 }
+                }).forEach(entity => {
+                    if (entity.type !== ENTITY_TYPES.MOB || entity.config?.name !== "Garbage" || entity.rarity !== this.rarity || entity.health.isDead || entity.carriedBy) return;
+                    const d = quickDiff(this, entity);
+                    if (d < bestD) { bestD = d; best = entity; }
+                });
+                if (best) {
+                    if (bestD < Math.pow(this.size + best.size, 2)) {
+                        best.carriedBy = this;
+                        this.carriedGarbage = best;
+                        this.target = null;
+                    } else {
+                        this.target = best;
+                        this.targetTick = 100;
+                    }
+                }
+            }
         }
 
         if (this.state.mobsExpire) {
@@ -2514,7 +2585,7 @@ export class Mob extends Entity {
                 this.destroy();
 
                 const mob = new Mob(this.state, this);
-                mob.define(mobConfigs[this.hatchable.index], this.rarity);
+                mob.define(mobConfigs[this.hatchable.index], Math.min(7, this.rarity));
                 mob.target = this.parent.target;
                 mob.team = this.team;
                 mob.friendly = this.friendly;
@@ -2565,18 +2636,24 @@ export class Mob extends Entity {
 
                     if (this.poopable.ticker >= this.poopable.interval) {
                         this.poopable.ticker = 0;
-
+                        for (const child of this.poopable.children) if (child.health.isDead) this.poopable.children.delete(child);
+                        const poopCap = this.config.name === "Garbage" ? (this.rarity >= 7 ? 30 : 3) : 10;
+                        const poopCount = this.config.name === "Garbage" && this.rarity < 7 ? this.poopable.spawned : this.poopable.children.size;
+                        if (poopCount < poopCap) {
                         const poop = new Mob(this.state, this);
                         poop.x -= Math.cos(this.facing) * this.size * 2;
                         poop.y -= Math.sin(this.facing) * this.size * 2;
-                        poop.define(mobConfigs[this.poopable.index], Math.max(0, this.rarity - 1));
+                        poop.define(mobConfigs[this.poopable.index], Math.min(7, Math.max(0, this.rarity - 1)));
                         poop.team = this.team;
                         poop.parent = this;
                         poop.friendly = this.friendly;
 
+                        this.poopable.children.add(poop);
+                        this.poopable.spawned++;
                         if (this.state.isWaves) {
                             this.state.maxMobs++;
                             this.state.aliveMobs.push(poop);
+                        }
                         }
                     }
                 }
@@ -2937,7 +3014,7 @@ export class Mob extends Entity {
                                     continue;
                                 }
 
-                                const rarity = this.rarity === 9 ? (Math.random() < 0.005 ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
+                                const rarity = this.rarity === 9 ? (Math.random() < 0.005 * ((drop.dropConstant ?? 25) / 25) ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
                                 if (rarity < 0 || rarity < drop.minRarity) {
                                     continue;
                                 }

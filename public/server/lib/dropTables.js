@@ -12,7 +12,7 @@ export function buildDropTables() {
                 const petal = petalConfigs[drop.index];
                 if (!petal) continue;
                 const dropMult = mobRarity === 8 ? 2.25 : mobRarity >= 6 ? 1.5 : 1;
-                const { probs } = mobRarity === 9 ? { probs: [0, 0, 0, 0, 0, 0, 0.995, 0.005] } : getDropProbabilities(mobRarity, (drop.dropConstant ?? 25) * dropMult);
+                const { probs } = mobRarity === 9 ? { probs: [0, 0, 0, 0, 0, 0, 1 - 0.005 * ((drop.dropConstant ?? 25) / 25), 0.005 * ((drop.dropConstant ?? 25) / 25)] } : getDropProbabilities(mobRarity, (drop.dropConstant ?? 25) * dropMult);
                 const drops = [];
                 const maxRarity = probs.length - 1;
                 for (let r = Math.max(0, drop.minRarity ?? 0); r <= maxRarity; r++) {

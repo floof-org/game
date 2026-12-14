@@ -49,44 +49,38 @@ function applyBiome(s, int) {
 
     const mobTable = {
         [BIOME_TYPES.GARDEN]: createTable({
-            [mobIDOf("Ladybug")]: 5,
-            [mobIDOf("Bee")]: 5,
-            [mobIDOf("Bumblebee")]: 2,
-            [mobIDOf("Rock")]: 4,
-            [mobIDOf("Hornet")]: 6,
-            [mobIDOf("Baby Ant")]: 3,
-            [mobIDOf("Ant Egg")]: 1,
-            [mobIDOf("Worker Ant")]: 4,
-            [mobIDOf("Soldier Ant")]: 5,
-            [mobIDOf("Spider")]: 4,
-            [mobIDOf("Leafbug")]: 3,
-            [mobIDOf("Centipede")]: 2,
-            [mobIDOf("Ant Hole")]: 1,
-            [mobIDOf("Dandelion")]: 2
+            [mobIDOf("Ladybug")]: 50,
+            [mobIDOf("Bee")]: 50,
+            [mobIDOf("Bumblebee")]: 20,
+            [mobIDOf("Rock")]: 40,
+            [mobIDOf("Hornet")]: 60,
+            [mobIDOf("Baby Ant")]: 30,
+            [mobIDOf("Worker Ant")]: 40,
+            [mobIDOf("Soldier Ant")]: 50,
+            [mobIDOf("Spider")]: 40,
+            [mobIDOf("Centipede")]: 20,
+            [mobIDOf("Ant Hole")]: 3,
+            [mobIDOf("Dandelion")]: 20,
+            [mobIDOf("Bubble")]: 5
         }),
         [BIOME_TYPES.DESERT]: createTable({
             [mobIDOf("Shiny Ladybug")]: 1,
-            [mobIDOf("Sandstorm")]: 3,
-            [mobIDOf("Scorpion")]: 6,
-            [mobIDOf("Beetle")]: 6,
-            [mobIDOf("Fire Ant Egg")]: 1,
-            [mobIDOf("Baby Fire Ant")]: 2,
-            [mobIDOf("Worker Fire Ant")]: 3,
-            [mobIDOf("Soldier Fire Ant")]: 4,
-            [mobIDOf("Pupa")]: 3,
-            [mobIDOf("Moth")]: 3,
-            [mobIDOf("Desert Centipede")]: 3,
-            [mobIDOf("Fire Ant Hole")]: 1,
-            [mobIDOf("Cactus")]: 4
+            [mobIDOf("Sandstorm")]: 30,
+            [mobIDOf("Scorpion")]: 60,
+            [mobIDOf("Beetle")]: 60,
+            [mobIDOf("Desert Centipede")]: 30,
+            [mobIDOf("Fire Ant Hole")]: 3,
+            [mobIDOf("Cactus")]: 40
         }),
         [BIOME_TYPES.OCEAN]: createTable({
-            [mobIDOf("Jellyfish")]: 5,
-            [mobIDOf("Sponge")]: 5,
-            [mobIDOf("Bubble")]: 4,
-            [mobIDOf("Shell")]: 4,
-            [mobIDOf("Starfish")]: 3,
-            [mobIDOf("Leech")]: 3,
-            [mobIDOf("Crab")]: 2.5
+            [mobIDOf("Jellyfish")]: 497,
+            [mobIDOf("Sponge")]: 142,
+            [mobIDOf("Bubble")]: 142,
+            [mobIDOf("Shell")]: 213,
+            [mobIDOf("Starfish")]: 426,
+            [mobIDOf("Leech")]: 284,
+            [mobIDOf("Crab")]: 284,
+            [mobIDOf("Diver Ant")]: 1
         }),
         [BIOME_TYPES.SEWERS]: createTable({
             [mobIDOf("Fly")]: 5,
@@ -138,19 +132,23 @@ function applyBiome(s, int) {
             [mobIDOf("Termite Mound")]: 1
         }),
         [BIOME_TYPES.DARK_FOREST]: createTable({
-            [mobIDOf("Evil Centipede")]: 2,
-            [mobIDOf("Evil Ladybug")]: 12.5,
-            [mobIDOf("Termite Mound")]: 2,
-            [mobIDOf("Soldier Termite")]: 16,
-            [mobIDOf("Worker Termite")]: 8,
-            [mobIDOf("Baby Termite")]: 8,
-            [mobIDOf("Termite Egg")]: 1,
-            [mobIDOf("Termite Overmind")]: 1,
-            [mobIDOf("Wasp")]: 32.5,
-            [mobIDOf("Spider")]: 25,
-            [mobIDOf("Fly")]: 12.5,
-            [mobIDOf("Stickbug")]: 8,
-            [mobIDOf("Shrub")]: 15
+            [mobIDOf("Evil Centipede")]: 54,
+            [mobIDOf("Evil Ladybug")]: 162,
+            [mobIDOf("Termite Mound")]: 18,
+            [mobIDOf("Wasp")]: 576,
+            [mobIDOf("Mantis")]: 576,
+            [mobIDOf("Bush")]: 162,
+            [mobIDOf("Firefly")]: 162,
+            [mobIDOf("Leafbug")]: 324,
+            [mobIDOf("Golden Leafbug")]: 1
+        }),
+        [BIOME_TYPES.FACTORY]: createTable({
+            [mobIDOf("Mecha Wasp")]: 6,
+            [mobIDOf("Mecha Spider")]: 6,
+            [mobIDOf("Mecha Crab")]: 5,
+            [mobIDOf("Silverfish")]: 5,
+            [mobIDOf("Garbage")]: 4,
+            [mobIDOf("Assembler")]: 2
         }),
     }[int];
 
@@ -232,7 +230,7 @@ export default class Router {
         switch (message[1]) {
             case "maze":
                 this.state.isTDM = true;
-                this.state.width = this.state.height = 32 * (256 + 64 + 64);
+                this.state.width = this.state.height = 32 * (256 + 64 + 64) * 16;
                 this.state.gamemode = GAMEMODES.MAZE;
                 this.state.mobsExpire = true;
                 this.state.teamCount = 0;

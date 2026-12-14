@@ -16,9 +16,9 @@ class CraftManager {
      */
     calculateChance(rarity, attempts) {
         if (rarity === 7) {
-            return 0.10;
+            return 0.08;
         } else if (rarity === 8) {
-            return 0.04;
+            return 0.32;
         } else if (rarity < tiers.length - 1) {
             return Math.pow(2, (7 - rarity))/200
         } else {
@@ -74,9 +74,9 @@ class CraftManager {
 
             let chance = this.calculateChance(rarity, client.craftAttempts[rarityName][petalId]);
             if (Math.random() < chance) {
-                // Make sure the client's petal amount is defined
-                client.inventory[nextRarityName][petalId] ??= 0;
-                client.inventory[nextRarityName][petalId]++;
+                const outputId = petalName === "Fragment" && rarity + 1 >= 7 ? petalConfigs.findIndex(petal => petal.name === "Mjolnir") : petalId;
+                client.inventory[nextRarityName][outputId] ??= 0;
+                client.inventory[nextRarityName][outputId]++;
                 amount -= 5;
                 client.inventory[rarityName][petalId] -= 5;
                 client.craftAttempts[rarityName][petalId] = 0;
@@ -92,7 +92,7 @@ class CraftManager {
         client.handlingCraft = false;
 
         if (crafted > 0 && rarity + 1 >= craftAnnounceRarity) {
-            broadcastPetalEvent(client.username, petalName, rarity + 1, "crafted", crafted);
+            broadcastPetalEvent(client.username, petalName === "Fragment" && rarity + 1 >= 7 ? "Mjolnir" : petalName, rarity + 1, "crafted", crafted);
         }
 
         return client.talk(CLIENT_BOUND.CRAFT_RESULT, {

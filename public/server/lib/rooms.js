@@ -57,6 +57,8 @@ const START_ROOMS = [
     { name: "jungle", biome: 7, id: 3 },
     { name: "antHell", biome: 4, id: 4 },
     { name: "eventMap", biome: 0, id: 5 },
+    { name: "sewers", biome: 6, id: 6 },
+    { name: "factory", biome: 10, id: 7 },
 ];
 const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
 const useCrafting = true;
@@ -204,8 +206,8 @@ export function createMazeRoom(options = {}) {
     return createRoom({
         gamemode: GAMEMODES.MAZE,
         isTDM: true,
-        width: 32 * (256 + 64 + 64) * 4,
-        height: 32 * (256 + 64 + 64) * 4,
+        width: 32 * (256 + 64 + 64) * 16,
+        height: 32 * (256 + 64 + 64) * 16,
         mobsExpire: true,
         teamCount: 0,
         announceRarity: 7,

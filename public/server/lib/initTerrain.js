@@ -11,7 +11,8 @@ const MAP_TYPES = {
     pvp: "/server/maps/pvp.json",
     ocean: "/server/maps/oce.json",
     hell: "/server/maps/hell.json",
-    sewers: "/server/maps/sewers.json",
+    sewers: "/server/maps/sew.json",
+    factory: "/server/maps/fac.json",
     darkForest: "/server/maps/jung.json",
     allMobs: "/server/maps/allMobs.json",
     sleepyMaze: "/server/maps/sleepyMaze.json",
@@ -52,6 +53,9 @@ export default async function initTerrain(state, type, mapFile) {
                 break;
             case BIOME_TYPES.CRYPT:
                 mapSrc = MAP_TYPES.crypt;
+                break;
+            case BIOME_TYPES.FACTORY:
+                mapSrc = MAP_TYPES.factory;
                 break;
             default:
                 throw new Error("Invalid biome type");

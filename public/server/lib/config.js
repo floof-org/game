@@ -3,310 +3,83 @@ export const tiers = structuredClone(_tiers);
 export { Drawing, WEARABLES, PetalTier, MobTier, PetalConfig, MobDrop, MobConfig };
 
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 2.5, 15, 15)
-        .setDescription("A simple petal. Not too strong, not too weak."),
-    new PetalConfig("Light", 22.5 * .8, 7.5, 19.5)
-        .setMulti([1, 2, 2, 3, 3, 5, 5, 5, 5], 0, true)
-        .setSize(.75)
-        .setDescription("It's very light and recharges quickly, at the cost of damage."),
-    new PetalConfig("Faster", 22.5 * 2.5, 7.5, 18)
-        .setSize(.75)
-        .setExtraRadians(.03)
-        .setDescription("This one makes your petals spin faster."),
-    new PetalConfig("Heavy", 22.5 * 10, 75, 13.5)
-        .setSize(1.25)
-        .setDensity(3)
-        .setDescription("A more chunky petal that hits harder but takes longer to recharge."),
-    new PetalConfig("Stinger", 22.5 * 10, 1.5, 150)
-        .setMulti([1, 1, 1, 1, 1, 3, 5, 5, 5], 1, true)
-        .setDescription("A fragile petal that deals lots of damage."),
-    new PetalConfig("Rice", 22.5 * .05, 1.5, 6)
-        .setSize(1.25)
-        .setDescription("A bit weak, but recharges instantly."),
-    new PetalConfig("Rock", 22.5 * 3, 45, 33)
-        .setSize(1.3)
-        .setDescription("It's a rock, not much to say about it."),
-    new PetalConfig("Cactus", 22.5 * 1, 22.5, 10.5)
-        .setSize(1.25)
-        .setExtraHealth(30)
-        .setHuddles(1)
-        .setDescription("A petal that gives you extra health. Pretty magical if you ask me."),
-    new PetalConfig("Leaf", 22.5 * 1.8, 18, 24)
-        .setSize(1.2)
-        .setConstantHeal(1)
-        .setDescription("A petal that heals you over time by the power of photosynthesis."),
-    new PetalConfig("Wing", 22.5 * 3, 15, 30)
-        .setSize(1.3)
-        .setWingMovement(true)
-        .setDescription("It comes and it goes."),
-    new PetalConfig("Bone", 22.5 * 2.5, 15, 21)
-        .setSize(1.6)
-        .setArmor(10 / 3)
-        .setDescription("A petal that reduces incoming damage."),
-    new PetalConfig("Dirt", 22.5 * 1.5, 12, 12)
-        .setSize(1.3)
-        .setExtraHealth(55)
-        .setSpeedMultiplier(.925)
-        .setExtraSize(2.5)
-        .setHuddles(1)
-        .setDescription("The extra soil gives your flower more mass, but it does slow you down a bit..."),
-    new PetalConfig("Magnolia", 22.5 * 1.5, 12, 12)
-        .setConstantHeal(3)
-        .setExtraHealth(20)
-        .setSize(1.5)
-        .setDescription("A purely magical petal that heals you over time while simultaneously making you tougher."),
-    new PetalConfig("Corn", 22.5 * 7, 150, 7.5)
-        .setSize(1.6)
-        .setDescription("It's a piece of corn. They say ants like to snack on it."),
-    new PetalConfig("Sand", 22.5 * 1.5, 1.88, 7.5)
-        .setSize(.85)
-        .setMulti(4, true)
-        .setDescription("Some fine grains of sand. They recharge quickly and can pack a punch."),
-    new PetalConfig("Orange", 22.5 * 3.5, 9.9, 12)
-        .setMulti(3, true)
-        .setDescription("A bunch of oranges. They're pretty juicy."),
-    new PetalConfig("Missile", 22.5 * 1.5, 3, 52.5)
-        .setLaunchable(.7, 45)
-        .setSize(1.35)
-        .setDescription("You can actually shoot this one!"),
-    new PetalConfig("Pea.projectile", 22.5 * 100, 3, 15)
-        .setDescription("[object null object]"),
-    new PetalConfig("Rose", 22.5 * 3.5, 7.5, 7.5)
-        .setHealing(7.5)
-        .setHuddles(1)
-        .setDescription("Not great at combat, but it's healing properties are amazing."),
-    new PetalConfig("Yin Yang", 22.5 * 2, 15, 15)
-        .setYinYang(1)
-        .setDescription("The mysterious petal of balance."),
-    new PetalConfig("Pollen", 22.5 * 2, 7.5, 57)
-        .setSize(.6)
-        .setLaunchable(0, 75)
-        .setMulti([1, 1, 2, 3, 3, 3, 3, 3, 3], false, true)
-        .setDescription("It makes you sneeze. Don't drop it!"),
-    new PetalConfig("Honey", 22.5 * 2, 75, 0)
-        .setSize(1.1)
-        .setLaunchable(1, 225)
-        .setDescription("Sweet! Mobs can't resist it and will wander over for a taste."),
-    new PetalConfig("Iris", 22.5 * 4, 7.5, 7.5)
-        .setSize(.8)
-        .setPoison(70 / 3, 3)
-        .setDescription("Packs an unexpected punch in its secret weapon: poison."),
-    new PetalConfig("Web", 22.5 * 3, 5000000000000, 0)
-        .setDescription("Sticky!"),
-    new PetalConfig("Web.projectile", 22.5 * 100, 1E5, 0)
-        .setSize(30)
-        .setEnemySpeedMultiplier(.334, .05)
-        .setIgnoreWalls(1)
-        .setDescription("[object null object]"),
-    new PetalConfig("Third Eye", 0, 0, 0)
-        .setExtraRange(.5)
-        .setMulti(0, false)
-        .setWearable(WEARABLES.THIRD_EYE)
-        .setDescription("Through the eye of the beholder comes extra range."),
-    new PetalConfig("Pincer", 22.5 * 2.5, 7.5, 7.5)
-        .setSize(1.2)
-        .setPoison(20, 0.75)
-        .setEnemySpeedMultiplier(.2, 0.75)
-        .setDescription("Poisonous, and it slows down your enemies. A perfect double whammy."),
+    new PetalConfig("Basic",56.25,10,10).setDescription("A simple petal. Not too strong, not too weak."),
+    new PetalConfig("Light",16.875,5,12).setMulti([1, 2, 2, 3, 3, 5, 5, 5, 5, 5, 7, 7], 0, true).setSize(.75).setDescription("It's very light and recharges quickly, at the cost of damage."),
+    new PetalConfig("Faster",56.25,5,12).setSize(.75).setExtraRadians(.03).setDescription("This one makes your petals spin faster."),
+    new PetalConfig("Heavy",225,150,13).setSize(1.25).setDensity(3).setDescription("A more chunky petal that hits harder but takes longer to recharge."),
+    new PetalConfig("Stinger",225,1,100).setMulti([1, 1, 1, 1, 1, 3, 5, 5, 5, 5], 1, true).setDescription("A fragile petal that deals lots of damage."),
+    new PetalConfig("Rice",1.125,1,4).setSize(1.25).setDescription("A bit weak, but recharges instantly."),
+    new PetalConfig("Rock",67.5,30,22).setSize(1.3).setDescription("It's a rock, not much to say about it."),
+    new PetalConfig("Cactus",22.5,15,7).setSize(1.25).setExtraHealth(30).setHuddles(1).setDescription("A petal that gives you extra health. Pretty magical if you ask me."),
+    new PetalConfig("Leaf",40.5,12,16).setSize(1.2).setConstantHeal(3.45).setDescription("A petal that heals you over time by the power of photosynthesis."),
+    new PetalConfig("Wing",67.5,10,20).setSize(1.3).setWingMovement(true).setDescription("It comes and it goes."),
+    new PetalConfig("Bone",56.25,10,14).setSize(1.6).setArmor(10 / 3).setDescription("Sturdy. Looses 1/2 of its armor per hit."),
+    new PetalConfig("Dirt",56.25,10,10).setSize(1.3).setExtraHealth(50).setSpeedMultiplier(.925).setExtraSize(2.5).setHuddles(1).setDescription("The extra soil gives your flower more mass, but it does slow you down a bit..."),
+    new PetalConfig("Magnolia",33.75,8,8).setConstantHeal(3).setExtraHealth(20).setSize(1.5).setDescription("A purely magical petal that heals you over time while simultaneously making you tougher."),
+    new PetalConfig("Corn",157.5,200,8).setSize(1.6).setDescription("It's a piece of corn. They say ants like to snack on it."),
+    new PetalConfig("Sand",33.75,1.25,5).setSize(.85).setMulti(4, true).setDescription("Some fine grains of sand. They recharge quickly and can pack a punch."),
+    new PetalConfig("Orange",78.75,6.667,8).setMulti(3, true).setDescription("A bunch of oranges. They're pretty juicy."),
+    new PetalConfig("Missile",22.5 * 1.5,2,35).setLaunchable(.7, 45).setSize(1.35).setDescription("You can actually shoot this one!"),
+    new PetalConfig("Pea.projectile",2250,5,15).setDescription("[object null object]"),
+    new PetalConfig("Rose",22.5 * 3.5,5,5).setHealing(8.62).setHuddles(1).setDescription("Not great at combat, but it's healing properties are amazing."),
+    new PetalConfig("Yin Yang",22.5 * 2,10,10).setYinYang(1).setDescription("The mysterious petal of balance."),
+    new PetalConfig("Pollen",22.5 * 2,5,38).setSize(.6).setLaunchable(0, 75).setMulti([1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 4, 5], false, true).setDescription("It makes you sneeze. Don't drop it!"),
+    new PetalConfig("Honey",5 * 22.5,1,1).setSize(1.1).setEnemySpeedMultiplier(.45, 5).setDescription("It's sticky and will slow your enemies down."),
+    new PetalConfig("Iris",22.5 * 4,5,5).setSize(.8).setPoison(70 / 3, 3).setDescription("Packs an unexpected punch in its secret weapon: poison."),
+    new PetalConfig("Web",3 * 22.5,1000000,0).setDescription("Sticky!"),
+    new PetalConfig("Web.projectile",2250,1e5,0).setSize(30).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1).setDescription("[object null object]"),
+    new PetalConfig("Third Eye",0,0,0).setExtraRange(.5).setMulti(0, false).setWearable(WEARABLES.THIRD_EYE).setDescription("Through the eye of the beholder comes extra range."),
+    new PetalConfig("Pincer",22.5 * 2.5,5,5).setSize(1.2).setPoison(2, 5).setEnemySpeedMultiplier(.2, 0.75).setDescription("Poisonous, and it slows down your enemies. A perfect double whammy."),
     new PetalConfig("Beetle Egg", 22.5 * 30, 10000000000, 0)
         .setSize(1.5)
         .setHuddles(1)
         .setDescription(["Something might pop out of this! Summons a Beetle with 4,050 HP and 5 damage.", "Something might pop out of this! Summons a Beetle with 12,150 HP and 15 damage.", "Something might pop out of this! Summons a Beetle with 36,450 HP and 45 damage.", "Something might pop out of this! Summons a Beetle with 109,350 HP and 135 damage.", "Something might pop out of this! Summons a Beetle with 328,050 HP and 405 damage.", "Something might pop out of this! Summons a Beetle with 984,150 HP and 1,215 damage.", "Something might pop out of this! Summons a Beetle with 2,952,450 HP and 3,645 damage.", "Something might pop out of this! Summons a Beetle with 8,857,350 HP and 10,935 damage.", "Something might pop out of this! Summons a Beetle with 26,572,050 HP and 32,805 damage."]),
-    new PetalConfig("Antennae", 0, 0, 0)
-        .setExtraVision(150)
-        .setMulti(0, false)
-        .setWearable(WEARABLES.ANTENNAE)
-        .setDescription("These feelers give you some extra vision."),
-    new PetalConfig("Peas", 22.5 * 1.5, 7.5, 22.5)
-        .setSize(1.15)
-        .setDescription("A pod of peas. They'll explode if you're not careful."),
+    new PetalConfig("Antennae",0,0,0).setExtraVision(150).setMulti(0, false).setWearable(WEARABLES.ANTENNAE).setDescription("These feelers give you some extra vision."),
+    new PetalConfig("Peas",33.75,5,15).setSize(1.15).setDescription("A pod of peas. They'll explode if you're not careful."),
     new PetalConfig("Stick", 22.5 * 2, 100000000000, 0)
         .setSize(1.25)
         .setHuddles(1)
         .setPhases(1)
         .setDescription(["A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 1,500 HP and 15 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 4,500 HP and 45 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 13,500 HP and 135 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 40,500 HP and 405 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 121,500 HP and 1,215 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 364,500 HP and 3,645 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 1,093,500 HP and 10,935 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 3,280,500 HP and 32,805 damage.", "A bundle of sticks... I wonder what'll happen if you spin them around in the desert... Summons Sandstorms with 9,841,500 HP and 98,415 damage."]),
-    new PetalConfig("Scorpion Missile.projectile", 22.5 * 100, 5, 2.5)
-        .setPoison(15, 40 / 15)
-        .setDescription("[object null object]"),
-    new PetalConfig("Dahlia", 22.5 * 1.5, 2.55, 2.55)
-        .setHealing(1.25)
-        .setSize(.5)
-        .setHuddles(1)
-        .setMulti(3, true)
-        .setDescription("A very consistent trickle heal."),
-    new PetalConfig("Primrose", 22.5 * 1, 18.75, 11.25)
-        .setSize(1.3)
-        .setHuddles(1)
-        .setHealSpit(22.5 * 3, 125, 10)
-        .setDescription("Said to be from a mystical covenant of witches who specialized in healing nature."),
-    new PetalConfig("Fire Spellbook", 22.5 * 1.25, 22.5, 7.5)
-        .setSize(1.2)
-        .setPentagramAbility(22.5 * 4, 150, 10, {
-            damage: 5,
-            duration: 5
-        }, {
-            multiplier: .5,
-            duration: 5
-        })
-        .setHuddles(1)
-        .setDescription("A tome of ancient spells. It's said to be able to focus the power of a fallen Demon."),
-    new PetalConfig("Deity", 0, 75, 75)
-        .setSize(1.15)
-        .setMulti(3, true)
-        .setHealSpit(10, 1000, 5)
-        .setConstantHeal(1000)
-        .setExtraHealth(10000)
-        .setEnemySpeedMultiplier(.1, 10)
-        .setDamageReduction(.2)
-        .setExtraRadians(.01)
-        .setExtraRange(1.05)
-        .setExtraVision(5)
-        .setPoison(5, 10)
-        .setSpeedMultiplier(1.05)
-        .setWingMovement(1)
-        .setLightning([5, 5, 6, 6, 7, 7, 8, 8, 10], 32 * 16, 128)
-        .setDescription("A petal that channels the power of all that came before."),
-    new PetalConfig("Lightning", 22.5 * 2.5, 30, 18)
-        .setLightning([2, 3, 4, 5, 6, 7, 8, 9, 10], 32 * 8, 12)
-        .setDescription("Shockingly shocking!"),
-    new PetalConfig("Powder", 22.5 * 4, 15, 0)
-        .setSize(1.65)
-        .setSpeedMultiplier(1.1)
-        .setHuddles(1)
-        .setDescription("This special cocaine will make you go fast!"),
+    new PetalConfig("Scorpion Missile.projectile",2250,5,2.5).setPoison(2.5, 5).setDescription("[object null object]"),
+    new PetalConfig("Dahlia",1.5 * 22.5,5 / 3,5 / 3).setHealing(12.93).setSize(.5).setHuddles(1).setMulti(3, true).setDescription("A very consistent trickle heal."),
+    new PetalConfig("Primrose",22.5,12.5,7.5).setSize(1.3).setHuddles(1).setHealSpit(67.5, 125, 10).setDescription("Said to be from a mystical covenant of witches who specialized in healing nature."),
+    new PetalConfig("Fire Spellbook",28.125,15,5).setSize(1.2).setPentagramAbility(90, 150, 10, { damage: 5, duration: 5 }, { multiplier: .5, duration: 5 }).setHuddles(1).setDescription("A tome of ancient spells. It's said to be able to focus the power of a fallen Demon."),
+    new PetalConfig("Deity",0,50,50).setSize(1.15).setMulti(3, true).setHealSpit(10, 1e3, 5).setConstantHeal(1e3).setExtraHealth(1e4).setEnemySpeedMultiplier(.1, 10).setDamageReduction(.2).setExtraRadians(.01).setExtraRange(1.05).setExtraVision(5).setPoison(5, 10).setSpeedMultiplier(1.05).setWingMovement(1).setLightning([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10], 512, 128).setDescription("A petal that channels the power of all that came before."),
+    new PetalConfig("Lightning",22.5,1e-15,5).setLightning([3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9], 256, 12).setDescription("Shockingly shocking!"),
+    new PetalConfig("Powder",5 * 22.5,25,0).setSize(1.65).setSpeedMultiplier(1.03).setHuddles(1).setDescription("This special cocaine will make you go fast!"),
     new PetalConfig("Ant Egg", 22.5 * 60, 100000000000, 0)
         .setSize(1.1)
         .setMulti(4, false)
         .setHuddles(1)
         .setDescription(["A petal that spawns ants. They'll help you out! Summons Soldier Ants with 1,125 HP and 6 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 3,375 HP and 18 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 10,125 HP and 54 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 30,375 HP and 162 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 91,125 HP and 486 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 273,375 HP and 1,458 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 820,125 HP and 4,374 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 2,460,375 HP and 13,122 damage.", "A petal that spawns ants. They'll help you out! Summons Soldier Ants with 7,381,125 HP and 39,366 damage."]),
-    new PetalConfig("Yucca", 22.5 * 2.5, 15, 7.5)
-        .setSize(1.2)
-        .setConstantHeal(2, true)
-        .setDescription("A strange leaf that heals you but only when you're in defensive mode."),
-    new PetalConfig("Magnet", 22.5 * 1.5, 45, 1.5)
-        .setSize(1.55)
-        .setExtraPickupRange(125)
-        .setAttractsLightning(1)
-        .setHuddles(1)
-        .setDescription("This petal's magnetic field will attract nearby items. Does not stack."),
-    new PetalConfig("Amulet", 22.5 * 2, 15, 0)
-        .setMulti(0, false)
-        .setWearable(WEARABLES.AMULET)
-        .setDescription("What an oddity! It's said to reflect a portion of incoming conventional damage. Does not stack."),
-    new PetalConfig("Jelly", 22.5 * 10, 15, 15)
-        .setDensity(20)
-        .setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
-    new PetalConfig("Yggdrasil", 22.5 * 25, 1000000000, 0)
-        .setDeathDefying(1, 2.5)
-        .setHuddles(1)
-        .setPhases(1)
-        .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass", 22.5 * 2.5, 1e-15, 11)
-        .setPhases(1)
-        .setDescription("A shard of glass that phases through enemies."),
-    new PetalConfig("Dandelion", 22.5 * 1, 12, 12)
-        .setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3], false)
-        .setSize(1.4)
-        .setDescription("A paralyzing force."),
-    new PetalConfig("Sponge", 22.5 * 2.5, 1e15, 0)
-        .setSize(4 / 3)
-        .setHuddles(1)
-        .setAbsorbsDamage(1e15, [
-            3 * 22.5, 6 * 22.5, 9 * 22.5,
-            12 * 22.5, 15 * 22.5, 18 * 22.5,
-            21 * 22.5, 24 * 22.5, 27 * 22.5
-        ])
-        .setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
-    new PetalConfig("Pearl", 22.5 * 4, 27, 30)
-        .setSize(2)
-        .setPlaceDown(1)
-        .setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
-    new PetalConfig("Shell", 22.5 * 3.5, 37.5, 7.5)
-        .setSize(1.5)
-        .setShield(7)
-        .setHuddles(1)
-        .setDescription("A shell that provides extra protection through a shield."),
-    new PetalConfig("Bubble", 22.5 * 2, 1.5, 1e-15)
-        .setSize(1.3)
-        .setBoost(
-            [5, 7, 11, 15, 20, 25, 30, 35, 55].map(e => e * 2 | 0),
-            [0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.1, 0.1].map(e => e * 22.5 | 0)
-        )
-        .setDescription("It will boost you when you pop it."),
-    new PetalConfig("Air", 0, 0, 0)
-        .setMulti(0, false)
-        .setWearable(WEARABLES.AIR)
-        .setExtraSize(8)
-        .setDescription("Literally nothing at all, but it puffs you up."),
-    new PetalConfig("Starfish", 22.5 * 1.5, 10.5, 7.5)
-        .setSize(1.4)
-        .setConstantHeal(2, false, .75)
-        .setDescription("A leg of a starfish. It will heal you quite effectively while you are under 70% health."),
-    new PetalConfig("Fang", 22.5 * 2.1, 1.5, 19.5)
-        .setSize(1.15)
-        .setHealBack([0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.202, 0.117, 0.067])
-        .setDescription("The fang of a dangerous Leech. It will heal back the damage it causes."),
-    new PetalConfig("Goo", 22.5 * 1.75, 15, 15)
-        .setSize(1.3)
-        .setPoison(2, 5)
-        .setEnemySpeedMultiplier(.7, 5)
-        .setLaunchable(1, 35)
-        .setDescription("This sticky goo isn't good for you..."),
-    new PetalConfig("Maggot Poo", 22.5 * 1, 7.5, 8.25)
-        .setSize(1.3)
-        .setDamageReflection(.05)
-        .setLaunchable(0, 75)
-        .setDescription("A steaming pile of shi- I mean, poo."),
-    new PetalConfig("Lightbulb", 22.5 * 1, 15, 7.5)
-        .setSize(1.4)
-        .setAttractsAggro(1)
-        .setHuddles(1)
-        .setLighting(1)
-        .setDescription("Mobs will prioritize your shiny bulb when in use. The priority increases with each rarity, and stacks with itself."),
-    new PetalConfig("Battery", 22.5 * 2.5, 1e-15, 0)
-        .setPhases(1)
-        .setSize(1.34)
-        .setLightning([2, 3, 4, 5, 6, 7, 8, 9, 10], 32 * 8, 12, 3, true)
-        .setDescription("A battery that can release electric charges when its parent is hit."),
-    new PetalConfig("Dust", 22.5 * .8, 2.55, 6.45)
-        .setMulti(3, true)
-        .setLaunchable(.7, 55)
-        .setDensity(1.5)
-        .setDescription("A cloud of dust that can be launched at enemies."),
-    new PetalConfig("Armor", 0, 0, 0)
-        .setMulti(0, false)
-        .setWearable(WEARABLES.ARMOR)
-        .setExtraHealth(-10)
-        .setDamageReduction(.25)
-        .setDescription("This petal greatly protects you, but at a cost..."),
-    new PetalConfig("Wasp Missile.projectile", 22.5 * 100, 4, 4)
-        .setDescription("[object null object]"),
-    new PetalConfig("Shrub", 22.5 * 1.5, 22.5, 9)
-        .setSize(1.2)
-        .setExtraHealth(15)
-        .setPoison(3, 2)
-        .setDescription("Extra HP with a bonus: poison!"),
-    new PetalConfig("projectile.grape", 22.5 * 100, 1, 3)
-        .setPoison(35.7, 0.7)
-        .setDescription("[object null object]"),
-    new PetalConfig("Grapes", 22.5 * 1.5, 7.5, 4.5)
-        .setSize(1.15)
-        .setPoison(35.7, 0.7)
-        .setDescription("With an added bonus: Poison!"),
-    new PetalConfig("Lantern", 22.5 * 2, 7.5, 7.5)
-        .setHuddles(1)
-        .setDescription("This fragile lantern shines so bright...")
-        .setLighting(3),
-    new PetalConfig("web.player.launched", 22.5 * 100, 1e5, 0)
-        .setSize(30)
-        .setEnemySpeedMultiplier(.334, .05)
-        .setIgnoreWalls(1)
-        .setDescription("[object null object]"),
-    new PetalConfig("Branch", 22.5 * 3, 15, 15)
-        .setSize(1.5)
-        .setHuddles(1)
-        .setMulti(2, false)
-        .setDescription("A fragile branch from the Wilt."),
+    new PetalConfig("Yucca",22.5 * 2.5,10,5).setSize(1.2).setConstantHeal(7.5, true).setDescription("A strange leaf that heals you but only when you're in defensive mode."),
+    new PetalConfig("Magnet",1.5 * 22.5,30,1).setSize(1.55).setExtraPickupRange(125).setAttractsLightning(1).setHuddles(1).setDescription("This petal's magnetic field will attract nearby items. Does not stack."),
+    new PetalConfig("Amulet",0,0,0).setMulti(0, false).setWearable(WEARABLES.AMULET).setDamageReflection(.175, .275).setDescription("What an oddity! It's said to reflect a portion of incoming conventional damage. Does not stack."),
+    new PetalConfig("Jelly",225,10,10).setDensity(20).setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
+    new PetalConfig("Yggdrasil",1012.5, 1000000,0).setDeathDefying(.1, .1).setHuddles(1).setPhases(1).setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
+    new PetalConfig("Glass",45,1e-15,0.1).setPhases(1).setDescription("A shard of glass that phases through enemies."),
+    new PetalConfig("Dandelion",22.5,8,8).setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3, 3], false).setSize(1.4).setLaunchable(.575, 35).setDescription("Dandelion."),
+    new PetalConfig("Sponge",22.5 * 2.5,1000000,0).setSize(4 / 3).setHuddles(1).setAbsorbsDamage(35, [67.5, 67.5, 67.5, 90, 90, 90, 112.5, 112.5, 112.5, 135, 157.5, 180]).setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
+    new PetalConfig("Pearl",22.5 * 4,50,20).setSize(2).setPlaceDown(1).setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
+    new PetalConfig("Shell",22.5*3.5,25,5).setSize(1.5).setShield(7).setHuddles(1).setDescription("A shell that provides extra protection through a shield."),
+    new PetalConfig("Bubble",11.25,1e-15,1e-15).setSize(1.3).setBoost([5, 7, 11, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((t => 2 * t | 0)), [1, .9, .8, .7, .6, .5, .5, .4, .3, .2, .1, .1].map((t => 22.5 * t | 0))).setDescription("It will boost you when you pop it."),
+    new PetalConfig("Air",0,0,0).setMulti(0, false).setWearable(WEARABLES.AIR).setExtraSize(3).setDescription("Literally nothing at all, but it puffs you up."),
+    new PetalConfig("Starfish",1.5 * 22.5,7,5).setSize(1.4).setConstantHeal(7, false, .7).setDescription("A leg of a starfish. It will heal you quite effectively while you are under 70% health."),
+    new PetalConfig("Fang",3.5*22.5,1,15).setSize(1.15).setHealBack([.405,.405,.405,.405,.405,.405,.405,.405,.405,.405]).setDescription("The fang of a dangerous Leech. It will heal back the damage it causes."),
+    new PetalConfig("Goo",39.375,10,10).setSize(1.3).setPoison(2, 5).setEnemySpeedMultiplier(.7, 5).setLaunchable(1, 35).setDescription("This sticky goo isn't good for you..."),
+    new PetalConfig("Maggot Poo",22.5,5,5.5).setSize(1.3).setDamageReflection(.05).setLaunchable(0, 75).setDescription("A steaming pile of shi- I mean, poo."),
+    new PetalConfig("Lightbulb",22.5,25,1).setSize(1.4).setAttractsAggro(1).setHuddles(1).setLighting(1).setDescription("Mobs will prioritize your shiny bulb when in use. The priority increases with each rarity, and stacks with itself."),
+    new PetalConfig("Battery",50.625,1e-15,0).setPhases(1).setSize(1.34).setLightning(4, 256, 12, [3,3,3,3,3,3,3,3,3,3,3], true).setDescription("A battery that can release electric charges when its parent is hit."),
+    new PetalConfig("Dust",16.875,1.25,5).setMulti(3, true).setDescription("Particle Accelerator 2000"),
+    new PetalConfig("Armor",0,0,0).setMulti(0, false).setWearable(WEARABLES.ARMOR).setExtraHealth(-10).setDamageReduction(.25).setDescription("This petal greatly protects you, but at a cost..."),
+    new PetalConfig("Wasp Missile.projectile",2250,4,4).setPoison(2, 8).setDescription("[object null object]"),
+    new PetalConfig("Shrub",33.75,15,6).setSize(1.2).setExtraHealth(15).setPoison(3, 2).setDescription("Extra HP with a bonus: poison!"),
+    new PetalConfig("projectile.grape",2250,1,4).setPoison(.75, 6).setDescription("[object null object]"),
+    new PetalConfig("Grapes",33.75,5,15).setSize(1.15).setPoison(7.5, 5).setDescription("With an added bonus: Poison!"),
+    new PetalConfig("Lantern",45,5,5).setHuddles(1).setDescription("This fragile lantern shines so bright...").setLighting(3),
+    new PetalConfig("web.player.launched",2250,1e5,0).setSize(30).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1).setDescription("[object null object]"),
+    new PetalConfig("Branch",67.5,10,10).setSize(1.5).setHuddles(1).setMulti(2, false).setDescription("A fragile branch from the Wilt."),
     new PetalConfig("Leech Egg", 22.5 * 30, 25, 1)
         .setSize(1.5)
         .setHuddles(1)
@@ -316,15 +89,9 @@ export const petalConfigs = [
         .setMulti(2, false)
         .setHuddles(1)
         .setDescription(["Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 900 HP and 10 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 2,700 HP and 30 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 8,100 HP and 90 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 24,300 HP and 270 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 72,900 HP and 810 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 218,700 HP and 2,430 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 656,100 HP and 7,290 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 1,968,300 HP and 21,870 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 5,904,900 HP and 65,610 damage."]),
-    new PetalConfig("Candy", 22.5 * 1, 7.5, 7.5)
-        .setSize(.9)
-        .setMulti(5, true)
-        .setDescription("Ooh, tasty!"),
-    new PetalConfig("Claw", 22.5 * 3.5, 15, 7.5)
-        .setExtraDamage(.8, 1, 20)
-        .setDescription("Sharp against the strong, weak against the weak."),
-    new PetalConfig("Bullet.projectile", 1000, 12, 2)
-        .setDescription("[object null object]"),
+    new PetalConfig("Candy",22.5,5,5).setSize(.9).setMulti(5, true).setDescription("Ooh, tasty!"),
+    new PetalConfig("Claw",45,.25,8).setExtraDamage(.75, 1, 7.5).setDescription("Sharp against the strong, weak against the weak."),
+    new PetalConfig("Bullet.projectile",1e3,12,2).setDescription("[object null object]"),
     new PetalConfig("Square Egg", 22.5 * 30, 50, 1)
         .setSize(1.2)
         .setHuddles(1)
@@ -337,13 +104,24 @@ export const petalConfigs = [
         .setSize(1.8)
         .setHuddles(1)
         .setDescription(["This isn't from this world... Summons a Pentagon with 11,250 HP and 20 damage.", "This isn't from this world... Summons a Pentagon with 33,750 HP and 60 damage.", "This isn't from this world... Summons a Pentagon with 101,250 HP and 180 damage.", "This isn't from this world... Summons a Pentagon with 303,750 HP and 540 damage.", "This isn't from this world... Summons a Pentagon with 911,250 HP and 1,620 damage.", "This isn't from this world... Summons a Pentagon with 2,733,750 HP and 4,860 damage.", "This isn't from this world... Summons a Pentagon with 8,201,250 HP and 14,580 damage.", "This isn't from this world... Summons a Pentagon with 24,603,750 HP and 43,740 damage.", "This isn't from this world... Summons a Pentagon with 73,811,250 HP and 131,220 damage."]),
-    new PetalConfig("Lentil", 22.5 * 2, 18, 19.5)
-        .setSize(.9)
-        .setDrawing(new Drawing()
-            .addAction("beginPath")
-            .addAction("ellipse", 0, 0, 1, .72, -.6)
-            .addAction("paint", "#FFE763", .2, .2))
-        .setDescription("Increases petal attraction range, allowing petals to gravitate towards mobs from farther away.")
+    new PetalConfig("Lentil", 22.5 * 2, 12, 13).setDescription(Array.from({ length: 10 }, (_, i) => `Increases petal attraction. Petal Attraction range: +${8 * (i + 1)}`)).setExtraAttraction(8).setDrawing(new Drawing().addAction("beginPath").addAction("ellipse", 0, 0, 0.9, 0.8, -45).addAction("closePath").addAction("fill", "#ffc629").addAction("stroke", "#cea022", 0.2, 0)),
+    new PetalConfig("Moon", 2250, 150000, 0.1).setSize(2).setDescription("Where did you even get this?").setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", 0.47, -0.28, 0.4).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.12, -0.7, 0.25).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.47, -0.15, 0.2).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", 0.4, 0.5, 0.3).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.64, 0.29, 0.2).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0)),
+    new PetalConfig("Wax", 30 * 22.5, 10000, 0).setDescription("Don't ask where this came from.").setSize(2).setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 6, 1, 0).addAction("closePath").addAction("fill", "#f7cf2f").addAction("stroke", "#c8a826", 0.25, 0)),
+    new PetalConfig("Golden Leaf", 22.5 * 1.8, 12, 16).setExtraReload(5, 2.5).setDescription(Array.from({ length: 10 }, (_, i) => `Increases petal reload speed. Petal Reload Speed: -${2.5 + (2.5 * (i))}%`)).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -2.1, 1.8).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -1.2, 0.9).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -2.1, 1.8).addAction("closePath").addAction("stroke", "#a0a000", 0.3, 0).addAction("beginPath").addAction("moveTo", -1.5, 1.5).addAction("bezierCurveTo", -1.58, 1.49, -0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, -0.9, -0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, -0.9, 1.53, -1.56, 1.5, -1.5).addAction("bezierCurveTo", 1.53, -1.56, 0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, 0.9, 0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, 0.9, -1.58, 1.49, -1.5, 1.5).addAction("closePath").addAction("fill", "#c8c800").addAction("stroke", "#a0a000", 0.3, 0).addAction("beginPath").addAction("moveTo", 0.9, -0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, -0.9, 0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, 0.9, -0.9).addAction("closePath").addAction("stroke", "#a0a000", 0.3, 0)),
+    new PetalConfig("Bur", 2 * 22.5, 10, 3).setArmorDebuff(5).setDescription(Array.from({ length: 10 }, (_, i) => `Decreases mob armor for 3 seconds. Armor Debuff: -${5 * Math.pow(3, i)}`)).setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 16, 1, 0.8, 0).addAction("closePath").addAction("fill", "#aa0000").addAction("stroke", "#780000", 0.15, 0)),
+    new PetalConfig("Dead Leaf", 22.5 * 1.8, 12, 16).setExtraReload(-5, 0).setExtraHealthBoost(-60, 15).setDescription(Array.from({ length: 10 }, (_, i) => `Increases petal health while decreasing petal reload speed. Petal Reload Speed: +5%. Petal Extra Health: +${-60 + (15 * (i))}%`)).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -2.1, 1.8).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -1.2, 0.9).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -2.1, 1.8).addAction("closePath").addAction("stroke", "#444444", 0.3, 0).addAction("beginPath").addAction("moveTo", -1.5, 1.5).addAction("bezierCurveTo", -1.58, 1.49, -0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, -0.9, -0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, -0.9, 1.53, -1.56, 1.5, -1.5).addAction("bezierCurveTo", 1.53, -1.56, 0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, 0.9, 0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, 0.9, -1.58, 1.49, -1.5, 1.5).addAction("closePath").addAction("fill", "#555555").addAction("stroke", "#444444", 0.3, 0).addAction("beginPath").addAction("moveTo", 0.9, -0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, -0.9, 0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, 0.9, -0.9).addAction("closePath").addAction("stroke", "#444444", 0.3, 0)),
+    new PetalConfig("Mjolnir", 22.5 * 8, 50, 0).setDescription("Only the most powerful hammer in the universe.").setLightning(1, 256, 50, 1, false).setSize(1.8).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.37, 0.45).addAction("lineTo", 0.38, 0.45).addAction("lineTo", 0.22, 2.4).addAction("lineTo", -0.22, 2.4).addAction("lineTo", -0.37, 0.45).addAction("closePath").addAction("fill", "#825a00").addAction("stroke", "#825000", 0.25, 0).addAction("beginPath").addAction("rect", -1.12, -0.52, 2.25, 1.05).addAction("closePath").addAction("fill", "#5a5a5a").addAction("stroke", "#464646", 0.25, 0).addAction("beginPath").addAction("dipPolygon", 16, 0.3, 0.6, 0).addAction("closePath").addAction("fill", "#00aaaa").addAction("stroke", "#007878", 0.05, 0)),
+    new PetalConfig("Fragment", 22.5 * 8, 1, 1).setDescription("Perhaps this could be used to forge something great?").setIcon(0.8, [1, 1, 1, 1, 1, 1, 2, 3, 3, 3], "Fragment", 0).setMulti([1, 1, 1, 1, 1, 1, 2, 3, 3, 3], true, true).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.31, 0.95).addAction("lineTo", -0.98, -0.21).addAction("lineTo", 0.67, -0.74).addAction("lineTo", 0.31, 0.95).addAction("closePath").addAction("fill", "#999999").addAction("stroke", "#7c7c7c", 0.25, 0)),
+    new PetalConfig("Mecha Missile", 22.5 * 1.5, 2, 35).setLaunchable(.5, 75, 1).setDescription("This one has a little red blinking light on it. I wonder what it does.").setIcon(0.8, 1, "Mecha Missile", 75).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -1.2, -0.8).addAction("lineTo", -3.2, 0).addAction("lineTo", -1.2, 0.8).addAction("lineTo", -1.2, -0.8).addAction("closePath").addAction("fill", "#ff8200").addAction("stroke", "#ff6e00", 0.32, 0).addAction("beginPath").addAction("moveTo", -1.3, -1.2).addAction("lineTo", -1.3, 1.2).addAction("lineTo", 1.5, 0).addAction("lineTo", -1.3, -1.2).addAction("closePath").addAction("fill", "#999999").addAction("stroke", "#7c7c7c", 0.3, 0).addAction("beginPath").addAction("circle", 0, 0, 0.3).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.1, 0)),
+    new PetalConfig("Mecha Antennae", 0, 1e-15, 0).setIcon(1, 1, "Antennae", -90).setWears(1, 0, 1, -90).setExtraVision(100).setSize(2).setPhases(1).setDescription(Array.from({ length: 10 }, (_, i) => `These feelers have little blinkers on them. Autoaims: (${tiers[i].name}) Mecha Missiles`)).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.9, 0.25).addAction("bezierCurveTo", -0.9, 0.25, 1.1, 1.15, 1.1, 1.15).addAction("bezierCurveTo", 1.08, 1.49, 1.23, 0.84, 0.7, 0.55).addAction("bezierCurveTo", 0.13, 0.22, -0.9, 0.26, -0.9, 0.25).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", -0.9, -0.25).addAction("bezierCurveTo", -0.9, -0.25, 1.1, -1.15, 1.1, -1.15).addAction("bezierCurveTo", 1.08, -1.49, 1.23, -0.84, 0.7, -0.55).addAction("bezierCurveTo", 0.13, -0.22, -0.9, -0.26, -0.9, -0.25).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("circle", 1.1, 1.1, 0.15).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.05, 0).addAction("beginPath").addAction("circle", 1.1, -1.1, 0.15).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.05, 0).addAction("opacity", 0.3)),
+    new PetalConfig("Broccoli", 22.5 * 2.5, 15, 10).setSize(2).setIcon(2, 1, "Broccoli", 18).setDescription("Splits into 3.").setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.12, 0.96).addAction("lineTo", 0.14, 0.92).addAction("bezierCurveTo", 0.14, 0.92, 0.22, 0.68, 0.38, 0.48).addAction("bezierCurveTo", 0.5, 0.34, 0.51, 0.05, 0.51, 0.05).addAction("lineTo", 0.32, 0.02).addAction("bezierCurveTo", 0.32, 0.02, 0.28, 0.4, 0.09, 0.45).addAction("bezierCurveTo", 0.05, 0.35, 0.16, -0.01, 0.16, -0.01).addAction("lineTo", -0.11, -0.01).addAction("bezierCurveTo", -0.11, -0.01, -0.06, 0.3, -0.19, 0.42).addAction("bezierCurveTo", -0.36, 0.34, -0.34, -0.02, -0.34, -0.02).addAction("lineTo", -0.55, -0.01).addAction("bezierCurveTo", -0.55, -0.01, -0.6, 0.27, -0.4, 0.57).addAction("bezierCurveTo", -0.27, 0.8, -0.12, 0.96, -0.12, 0.96).addAction("closePath").addAction("fill", "#00b400").addAction("stroke", "#008200", 0.1, 0).addAction("beginPath").addAction("circle", -0.47, -0.04, 0.35).addAction("closePath").addAction("fill", "#007800").addAction("stroke", "#004600", 0.1, 0).addAction("beginPath").addAction("circle", 0.44, -0.02, 0.35).addAction("closePath").addAction("fill", "#007800").addAction("stroke", "#004600", 0.1, 0).addAction("beginPath").addAction("circle", -0.01, -0.23, 0.35).addAction("closePath").addAction("fill", "#007800").addAction("stroke", "#004600", 0.1, 0)),
+    new PetalConfig("Clay", 22.5 * 4, 10, 5).setDescription("Sticks to particles in the air to grow stronger.").setSize(1).setPmovementBuff(20, 256).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.97, -0.13).addAction("lineTo", -0.61, -0.73).addAction("lineTo", 0.45, -0.82).addAction("lineTo", 0.88, -0.52).addAction("lineTo", 0.98, 0.1).addAction("lineTo", 0.73, 0.65).addAction("lineTo", 0.33, 1.01).addAction("lineTo", -0.73, 0.65).addAction("lineTo", -0.97, -0.13).addAction("closePath").addAction("fill", "#dd8136").addAction("stroke", "#a25d25", 0.2, 0)),
+    new PetalConfig("Poo", 22.5 * 2.5, 50, 50).setAttractsAggro(-1).setDescription("Makes mobs less likely to target you."),
+    new PetalConfig("Electric Web", 22.5 * 2.5, 1000000, 0).setDescription("Sticky! Slows down enemies slightly less but deals some damage in return.").setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.98, 0.01).addAction("bezierCurveTo", 0.98, 0.26, 0.65, 0.27, 0.55, 0.41).addAction("bezierCurveTo", 0.45, 0.55, 0.53, 0.86, 0.3, 0.94).addAction("bezierCurveTo", 0.07, 1.02, -0.05, 0.71, -0.21, 0.66).addAction("bezierCurveTo", -0.37, 0.61, -0.65, 0.79, -0.79, 0.59).addAction("bezierCurveTo", -0.93, 0.39, -0.69, 0.18, -0.69, 0.01).addAction("bezierCurveTo", -0.69, -0.16, -0.93, -0.37, -0.79, -0.57).addAction("bezierCurveTo", -0.65, -0.77, -0.37, -0.59, -0.21, -0.64).addAction("bezierCurveTo", -0.05, -0.69, 0.07, -1, 0.3, -0.92).addAction("bezierCurveTo", 0.53, -0.84, 0.45, -0.53, 0.55, -0.39).addAction("bezierCurveTo", 0.65, -0.25, 0.98, -0.23, 0.98, 0.01).addAction("closePath").addAction("fill", "#00bebe").addAction("stroke", "#008c8c", 0.1, 0).addAction("beginPath").addAction("moveTo", 0.59, 0.01).addAction("bezierCurveTo", 0.59, 0.16, 0.39, 0.16, 0.33, 0.25).addAction("bezierCurveTo", 0.27, 0.33, 0.32, 0.52, 0.18, 0.56).addAction("bezierCurveTo", 0.04, 0.61, -0.03, 0.43, -0.13, 0.4).addAction("bezierCurveTo", -0.22, 0.37, -0.39, 0.47, -0.47, 0.35).addAction("bezierCurveTo", -0.56, 0.23, -0.41, 0.11, -0.41, 0.01).addAction("bezierCurveTo", -0.41, -0.1, -0.56, -0.22, -0.47, -0.34).addAction("bezierCurveTo", -0.39, -0.46, -0.22, -0.35, -0.13, -0.38).addAction("bezierCurveTo", -0.03, -0.41, 0.04, -0.6, 0.18, -0.55).addAction("bezierCurveTo", 0.32, -0.5, 0.27, -0.32, 0.33, -0.23).addAction("bezierCurveTo", 0.39, -0.15, 0.59, -0.14, 0.59, 0.01).addAction("closePath").addAction("stroke", "#008c8c", 0.1, 0)),
+    new PetalConfig("Electric_Web.projectile", 2250, 1000000, 0).setDescription("Object null object").setPoison(5, 0.05).setEnemySpeedMultiplier(.5, .05).setIgnoreWalls(1).setSize(30).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.98, 0.01).addAction("bezierCurveTo", 0.98, 0.26, 0.65, 0.27, 0.55, 0.41).addAction("bezierCurveTo", 0.45, 0.55, 0.53, 0.86, 0.3, 0.94).addAction("bezierCurveTo", 0.07, 1.02, -0.05, 0.71, -0.21, 0.66).addAction("bezierCurveTo", -0.37, 0.61, -0.65, 0.79, -0.79, 0.59).addAction("bezierCurveTo", -0.93, 0.39, -0.69, 0.18, -0.69, 0.01).addAction("bezierCurveTo", -0.69, -0.16, -0.93, -0.37, -0.79, -0.57).addAction("bezierCurveTo", -0.65, -0.77, -0.37, -0.59, -0.21, -0.64).addAction("bezierCurveTo", -0.05, -0.69, 0.07, -1, 0.3, -0.92).addAction("bezierCurveTo", 0.53, -0.84, 0.45, -0.53, 0.55, -0.39).addAction("bezierCurveTo", 0.65, -0.25, 0.98, -0.23, 0.98, 0.01).addAction("closePath").addAction("stroke", "#008c8c", 0.1, 0).addAction("beginPath").addAction("moveTo", 0.65, 0.01).addAction("bezierCurveTo", 0.65, 0.17, 0.43, 0.18, 0.36, 0.27).addAction("bezierCurveTo", 0.3, 0.36, 0.35, 0.57, 0.2, 0.62).addAction("bezierCurveTo", 0.05, 0.67, -0.03, 0.47, -0.14, 0.44).addAction("bezierCurveTo", -0.24, 0.4, -0.43, 0.52, -0.52, 0.39).addAction("bezierCurveTo", -0.61, 0.26, -0.46, 0.12, -0.46, 0.01).addAction("bezierCurveTo", -0.46, -0.11, -0.61, -0.24, -0.52, -0.38).addAction("bezierCurveTo", -0.43, -0.51, -0.24, -0.39, -0.14, -0.42).addAction("bezierCurveTo", -0.03, -0.46, 0.05, -0.66, 0.2, -0.61).addAction("bezierCurveTo", 0.35, -0.55, 0.3, -0.35, 0.36, -0.26).addAction("bezierCurveTo", 0.43, -0.16, 0.65, -0.15, 0.65, 0.01).addAction("closePath").addAction("stroke", "#008c8c", 0.1, 0).addAction("beginPath").addAction("moveTo", 0.32, 0).addAction("bezierCurveTo", 0.32, 0.09, 0.21, 0.09, 0.18, 0.14).addAction("bezierCurveTo", 0.15, 0.18, 0.17, 0.28, 0.1, 0.31).addAction("bezierCurveTo", 0.02, 0.34, -0.02, 0.23, -0.07, 0.22).addAction("bezierCurveTo", -0.12, 0.2, -0.21, 0.26, -0.26, 0.19).addAction("bezierCurveTo", -0.31, 0.13, -0.23, 0.06, -0.23, 0).addAction("bezierCurveTo", -0.23, -0.05, -0.31, -0.12, -0.26, -0.19).addAction("bezierCurveTo", -0.21, -0.25, -0.12, -0.19, -0.07, -0.21).addAction("bezierCurveTo", -0.02, -0.23, 0.02, -0.33, 0.1, -0.3).addAction("bezierCurveTo", 0.17, -0.28, 0.15, -0.17, 0.18, -0.13).addAction("bezierCurveTo", 0.21, -0.08, 0.32, -0.08, 0.32, 0).addAction("closePath").addAction("stroke", "#008c8c", 0.1, 0).addAction("beginPath").addAction("dipPolygon", 5, 1, 0.000001, 0).addAction("closePath").addAction("stroke", "#008c8c", 0.1, 0)),
+    new PetalConfig("Laser", 22.5 * 2.5, 5, 5).setSize(4).setIcon(2, 1, "Laser", -135).setLaser(50).setDrawing(new Drawing().addAction("opacity", 0.3).addAction("beginPath").addAction("rect", 0.5, -0.02, 3.5, 0.05).addAction("closePath").addAction("stroke", "#ff0000", 0.2, 0).addAction("opacity", 1).addAction("beginPath").addAction("circle", 0.45, 0, 0.15).addAction("closePath").addAction("fill", "#c80000").addAction("stroke", "#960000", 0.1, 0).addAction("beginPath").addAction("rect", -0.4, -0.2, 0.8, 0.4).addAction("closePath").addAction("fill", "#494949").addAction("stroke", "#373737", 0.1, 0)),
+    new PetalConfig("Sawblade", 22.5 * 2.5, 40, 25).setSize(2).setIcon(1.8, 1, "Sawblade", 0).setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 16, 1, 0.85, 0).addAction("closePath").addAction("fill", "#505050").addAction("stroke", "#424242", 0.1, 0).addAction("beginPath").addAction("circle", 0, 0, 0.2).addAction("closePath").addAction("stroke", "#424242", 0.1, 0)),
+    new PetalConfig("Broccoli.projecile", 2250, 1, 1).setSize(0.2).setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("fill", "#007800").addAction("stroke", "#004600", 0.1, 0)),
 ];
 
 export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
@@ -357,456 +135,90 @@ petalConfigs[petalIDOf("Glass")].tiers.forEach(tier => tier.hitCooldown = 1000);
 petalConfigs[petalIDOf("Yggdrasil")].tiers.forEach(tier => tier.deathDefying.duration = 0.2);
 
 export const mobConfigs = [
-    new MobConfig("Ladybug", 60, 10, 25, 2.5)
-        .addDrop(petalIDOf("Light"), 1, 0, 25)
-        .addDrop(petalIDOf("Rose"), 1, 0, 25)
-        .setNeutral(1),
-    new MobConfig("Rock", 75, 10, 27.5, 0)
-        .addDrop(petalIDOf("Rock"), 1, 0, 15)
-        .addDrop(petalIDOf("Heavy"), 1, 2, 5),
-    new MobConfig("Bee", 35, 50, 25, 4)
-        .setMoveInSines(1)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Stinger"), 1, 0, 25)
-        .addDrop(petalIDOf("Pollen"), 1, 1, 10)
-        .addDrop(petalIDOf("Honey"), 1, 2, 10),
-    new MobConfig("Spider", 60, 15, 20, 4)
-        .setAggressive(1)
-        .setPoison(15, 40 / 15)
-        .setProjectile({
-            petalIndex: petalIDOf("Web") + 1,
-            cooldown: 22.5,
-            health: 1e15,
-            damage: 0,
-            speed: 0,
-            range: 175,
-            size: 1,
-            runs: true,
-            nullCollision: true
-        })
-        .addDrop(petalIDOf("Faster"), 1, 0, 25)
-        .addDrop(petalIDOf("Web"), 1, 1, 25)
-        .addDrop(petalIDOf("Third Eye"), 1, 5, 2),
-    new MobConfig("Beetle", 100, 30, 30, 3)
-        .setAggressive(1)
-        .addDrop(petalIDOf("Beetle Egg"), 1, 0, 25)
-        .addDrop(petalIDOf("Lentil"), 1, 0, 10),
-    new MobConfig("Leafbug", 50, 30, 30, 2.5)
-        .setNeutral(1)
-        .setDamageReduction(.13)
-        .addDrop(petalIDOf("Leaf"), 1, 1, 25),
-    new MobConfig("Roach", 50, 20, 30, 5.5)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Antennae"), 1, 2, 25),
-    new MobConfig("Hornet", 60, 50, 30, 3)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Missile"),
-            cooldown: 22.5 * 2,
-            health: 5,
-            damage: 10,
-            speed: 3.75,
-            range: 55
-        })
-        .addDrop(petalIDOf("Missile"), 1, 1, 25)
-        .addDrop(petalIDOf("Orange"), 1, 1, 25)
-        .addDrop(petalIDOf("Antennae"), 1, 2, 10),
-    new MobConfig("Mantis", 100, 20, 32.5, 2)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Pea.projectile"),
-            cooldown: 22.5 * 6.25,
-            health: 2.5,
-            damage: 2,
-            speed: 4.5,
-            range: 55,
-            size: .2,
-            multiShot: {
-                count: 3,
-                delay: 256
-            }
-        })
-        .addDrop(petalIDOf("Peas"), 1, 0, 25),
-    new MobConfig("Pupa", 40, 10, 30, 1)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Rock"),
-            cooldown: 22.5 * 3.5,
-            health: .8,
-            damage: 1.1,
-            speed: 4,
-            range: 45,
-            size: .3,
-            multiShot: {
-                count: 5,
-                delay: 10,
-                spread: .2
-            }
-        })
-        .addDrop(petalIDOf("Rock"), 1, 0, 25)
-        .addDrop(petalIDOf("Wing"), 1, 0, 25)
-        .addDrop(petalIDOf("Heavy"), .5, 2, 25),
-    new MobConfig("Sandstorm", 75, 40, 35, 3)
-        .setSandstormMovement(1)
-        .setSize(35, MobTier.SIZE_SCALE, .9, .25)
-        .addDrop(petalIDOf("Sand"), 1, 0, 15)
-        .addDrop(petalIDOf("Glass"), 1, 0, 10)
-        .addDrop(petalIDOf("Stick"), 1, 0, 10),
-    new MobConfig("Scorpion", 100, 15, 32.5, 3)
-        .setAggressive(1)
-        .setStrafes(30, 15, 1.25)
-        .setProjectile({
-            petalIndex: petalIDOf("Scorpion Missile.projectile"),
-            cooldown: 22.5 * 2,
-            health: 5,
-            damage: 5,
-            speed: 5,
-            range: 65,
-            size: .2
-        })
-        .addDrop(petalIDOf("Iris"), 1, 1, 25)
-        .addDrop(petalIDOf("Pincer"), 1, 1, 25),
-    new MobConfig("Demon", 100, 7.5, 35, 1)
-        .setAggressive(1)
-        .setPushability(0.8)
-        .setProjectile({
-            petalIndex: petalIDOf("Missile"),
-            cooldown: 22.5 * 5,
-            health: 1,
-            damage: 1,
-            speed: 5,
-            range: 120,
-            size: .1334,
-            multiShot: {
-                count: 4,
-                delay: 128,
-                spread: .5
-            }
-        })
-        .addDrop(petalIDOf("Bone"), 1, 0, 25)
-        .addDrop(petalIDOf("Lightning"), .2, 0, 25)
-        .addDrop(petalIDOf("Fire Spellbook"), .03, 0, 25),
-    new MobConfig("Jellyfish", 75, 25, 30, 2.5)
-        .setAggressive(1)
-        .setLightning([75, 75, 75, 65, 65, 65, 55, 55, 25], [2, 2, 3, 3, 4, 4, 5, 5, 8], 125, 7)
-        .addDrop(petalIDOf("Jelly"), 1, 0, 25)
-        .addDrop(petalIDOf("Lightning"), 1, 1, 15),
-    new MobConfig("Cactus", 45, 35, 30, 0)
-        .setPushability(0.5)
-        .addDrop(petalIDOf("Cactus"), 1, 0, 65),
-    new MobConfig("Baby Ant", 25, 10, 15, 2)
-        .addDrop(petalIDOf("Light"), 1, 0, 25)
-        .addDrop(petalIDOf("Leaf"), 1, 1, 15)
-        .addDrop(petalIDOf("Rice"), 1, 0, 25),
-    new MobConfig("Worker Ant", 60, 10, 15, 3.25)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Corn"), 1, 0, 15)
-        .addDrop(petalIDOf("Leaf"), 1, 1, 15),
-    new MobConfig("Soldier Ant", 100, 10, 15, 3.5)
-        .setAggressive(1)
-        .addDrop(petalIDOf("Glass"), 1, 0, 30),
-    new MobConfig("Queen Ant", 250, 10, 25, 3.5)
-        .setAggressive(1)
-        .setPushability(0.8)
-        .addDrop(petalIDOf("Ant Egg"), 1, 0, 50),
-    new MobConfig("Ant Hole", 750, 15, 25, 0)
-        .setPushability(0)
-        .addDrop(petalIDOf("Dirt"), 1, 0, 25),
-    new MobConfig("Baby Fire Ant", 25, 20, 15, 2)
-        .addDrop(petalIDOf("Light"), 1, 0, 25)
-        .addDrop(petalIDOf("Yucca"), 1, 1, 10),
-    new MobConfig("Worker Fire Ant", 60, 20, 15, 3.25)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Corn"), 1, 0, 15)
-        .addDrop(petalIDOf("Yucca"), 1, 1, 15),
-    new MobConfig("Soldier Fire Ant", 100, 20, 15, 3.5)
-        .setAggressive(1)
-        .addDrop(petalIDOf("Yucca"), 1, 1, 30),
-    new MobConfig("Queen Fire Ant", 250, 20, 25, 3.5)
-        .setAggressive(1)
-        .setPushability(0.8)
-        .addDrop(petalIDOf("Ant Egg"), 1, 0, 50),
-    new MobConfig("Fire Ant Hole", 100, 2, 25, 0)
-        .setPushability(0)
-        .addDrop(petalIDOf("Magnet"), 1, 2, 50),
-    new MobConfig("Baby Termite", 25, 10, 15, 2)
-        .setDamageReduction(.1)
-        
-        .addDrop(petalIDOf("Bone"), .5, 0, 25)
-        .addDrop(petalIDOf("Amulet"), .15, 0, 25),
-    new MobConfig("Worker Termite", 60, 10, 15, 3.25)
-        .setNeutral(1)
-        .setDamageReduction(.1)
-        
-        .addDrop(petalIDOf("Bone"), .5, 0, 25)
-        .addDrop(petalIDOf("Amulet"), .15, 0, 25),
-    new MobConfig("Soldier Termite", 100, 10, 15, 3.5)
-        .setAggressive(1)
-        .setDamageReduction(.1)
-        
-        .addDrop(petalIDOf("Bone"), 1, 0, 25),
-    new MobConfig("Termite Overmind", 500, 10, 30, .5)
-        .setAggressive(1)
-        .setPushability(0.5)
-        .setDamageReduction(.1)
-        
-        .addDrop(petalIDOf("Ant Egg"), .5, 0, 25)
-        .addDrop(petalIDOf("Amulet"), .4, 0, 25),
-    new MobConfig("Termite Mound", 150, 1, 30, 0)
-        .setDamageReduction(.1)
-        .setPushability(0)
-        .addDrop(petalIDOf("Dirt"), 1, 0, 25),
+    new MobConfig("Ladybug",60,10,25,2.5).setNeutral(1).addDrop(petalIDOf("Light"), 1, 0, 25).addDrop(petalIDOf("Rose"), 1, 0, 25),
+    new MobConfig("Rock",75,10,27.5,0).addDrop(petalIDOf("Rock"), 1, 0, 15).addDrop(petalIDOf("Heavy"), 1, 2, 5).addDrop(petalIDOf("Moon"), .002, 6, 25),
+    new MobConfig("Bee",35,50,25,4).setMoveInSines(1).setNeutral(1).addDrop(petalIDOf("Stinger"), 1, 0, 25).addDrop(petalIDOf("Pollen"), 1, 1, 10).addDrop(petalIDOf("Honey"), 1, 2, 10),
+    new MobConfig("Spider",60,15,20,4).setAggressive(1).setPoison(5, 3).setProjectile({ petalIndex: petalIDOf("Web") + 1, cooldown: 22.5 * 2.5, health: 1e15, damage: 0, speed: 0, range: 175, size: 1, runs: true, nullCollision: true }).addDrop(petalIDOf("Faster"), 1, 0, 25).addDrop(petalIDOf("Web"), 1, 1, 25).addDrop(petalIDOf("Third Eye"), 1, 5, 2),
+    new MobConfig("Beetle",100,30,30,3).setAggressive(1).addDrop(petalIDOf("Beetle Egg"), 1, 0, 25).addDrop(petalIDOf("Lentil"), 1, 0, 10),
+    new MobConfig("Leafbug",50,30,35,2.5).setNeutral(1).setArmor(11).addDrop(petalIDOf("Leaf"), 1, 1, 25),
+    new MobConfig("Roach",30,5,30,5.5).setNeutral(1).addDrop(petalIDOf("Antennae"), 1, 2, 25),
+    new MobConfig("Hornet",60,50,30,3).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Missile"), cooldown: 45, health: 1, damage: 10, speed: 12.5, range: 40 }).addDrop(petalIDOf("Missile"), 1, 1, 25).addDrop(petalIDOf("Orange"), 1, 1, 25).addDrop(petalIDOf("Antennae"), 1, 2, 10),
+    new MobConfig("Mantis",100,20,32.5,2).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Pea.projectile"), cooldown: 140.625, health: 1.25, damage: 1.5, speed: 7.5, range: 50, size: .2, multiShot: { count: 3, delay: 256 } }).addDrop(petalIDOf("Peas"), 1, 0, 25).addDrop(petalIDOf("Bur"), .5, 0, 25),
+    new MobConfig("Pupa",40,10,30,1).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Rock"), cooldown: 78.75, health: .8, damage: 1.1, speed: 4, range: 45, size: .3, multiShot: { count: 5, delay: 10, spread: .2 } }).addDrop(petalIDOf("Rock"), 1, 0, 25).addDrop(petalIDOf("Wing"), 1, 0, 25).addDrop(petalIDOf("Heavy"), .5, 2, 25),
+    new MobConfig("Sandstorm",75,40,35,3).setSandstormMovement(1).setSize(45, MobTier.SIZE_SCALE, .4, .7).addDrop(petalIDOf("Sand"), 1, 0, 15).addDrop(petalIDOf("Glass"), 1, 0, 10).addDrop(petalIDOf("Stick"), 1, 0, 10),
+    new MobConfig("Scorpion",100,15,32.5,3).setAggressive(1).setStrafes(30, 15, 1.25).setProjectile({ petalIndex: petalIDOf("Scorpion Missile.projectile"), cooldown: 45, health: 2, damage: 2, speed: 5, range: 65, size: .2 }).addDrop(petalIDOf("Iris"), 1, 1, 25).addDrop(petalIDOf("Pincer"), 1, 1, 25),
+    new MobConfig("Demon",100,7.5,35,1).setAggressive(1).setPushability(.8).setProjectile({ petalIndex: petalIDOf("Missile"), cooldown: 112.5, health: 1, damage: 1, speed: 7.5, range: 120, size: .1334, multiShot: { count: 4, delay: 128, spread: .5 } }).addDrop(petalIDOf("Bone"), 1, 0, 25).addDrop(petalIDOf("Lightning"), .2, 0, 25).addDrop(petalIDOf("Fire Spellbook"), .03, 0, 25),
+    new MobConfig("Jellyfish",75,25,30,2.5).setAggressive(1).setLightning([75, 75, 75, 65, 65, 65, 55, 55, 55, 45, 35, 25], [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], 125, 2).addDrop(petalIDOf("Jelly"), 1, 0, 25).addDrop(petalIDOf("Lightning"), 1, 1, 15),
+    new MobConfig("Cactus",45,35,30,0).setPushability(.2).addDrop(petalIDOf("Cactus"), 1, 0, 65),
+    new MobConfig("Baby Ant",25,10,15,2).addDrop(petalIDOf("Light"), 1, 0, 25).addDrop(petalIDOf("Leaf"), 1, 1, 15).addDrop(petalIDOf("Rice"), 1, 0, 25),
+    new MobConfig("Worker Ant",60,10,15,3.25).setNeutral(1).addDrop(petalIDOf("Corn"), 1, 0, 15).addDrop(petalIDOf("Leaf"), 1, 1, 15),
+    new MobConfig("Soldier Ant",100,10,15,3.5).setAggressive(1).addDrop(petalIDOf("Glass"), 1, 0, 30),
+    new MobConfig("Queen Ant",250,10,25,3.5).setAggressive(1).setPushability(.8).addDrop(petalIDOf("Ant Egg"), 1, 0, 50),
+    new MobConfig("Ant Hole",750,15,25,0).setPushability(0).addDrop(petalIDOf("Dirt"), 1, 0, 25),
+    new MobConfig("Baby Fire Ant",25,20,15,2).addDrop(petalIDOf("Light"), 1, 0, 25).addDrop(petalIDOf("Yucca"), 1, 1, 10),
+    new MobConfig("Worker Fire Ant",60,20,15,3.25).setNeutral(1).addDrop(petalIDOf("Corn"), 1, 0, 15).addDrop(petalIDOf("Yucca"), 1, 1, 15),
+    new MobConfig("Soldier Fire Ant",100,20,15,3.5).setAggressive(1).addDrop(petalIDOf("Yucca"), 1, 1, 30),
+    new MobConfig("Queen Fire Ant",250,20,25,3.5).setAggressive(1).setPushability(.8).addDrop(petalIDOf("Ant Egg"), 1, 0, 50),
+    new MobConfig("Fire Ant Hole",750,30,25,0).setPushability(0).addDrop(petalIDOf("Magnet"), 1, 2, 50),
+    new MobConfig("Baby Termite",25,10,15,2).setSharesDamage(1).addDrop(petalIDOf("Bone"), .5, 0, 25).addDrop(petalIDOf("Amulet"), .15, 0, 25),
+    new MobConfig("Worker Termite",60,10,15,3.25).setSharesDamage(1).setNeutral(1).addDrop(petalIDOf("Bone"), .5, 0, 25).addDrop(petalIDOf("Amulet"), .15, 0, 25),
+    new MobConfig("Soldier Termite",100,10,15,3.5).setSharesDamage(1).setAggressive(1).addDrop(petalIDOf("Bone"), 1, 0, 25),
+    new MobConfig("Termite Overmind",500,10,150,.5).setSharesDamage(1).setAggressive(1).setPushability(.5).addDrop(petalIDOf("Ant Egg"), .5, 0, 25).addDrop(petalIDOf("Amulet"), .4, 0, 25),
+    new MobConfig("Termite Mound",750,15,30,0).setDamageReduction(.1).setPushability(0).addDrop(petalIDOf("Dirt"), 1, 0, 25),
     new MobConfig("Ant Egg", 20, 1, 15, 0)
         .addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
-    new MobConfig("Queen Ant Egg", 20, 1, 15, 0),
-    new MobConfig("Fire Ant Egg", 20, 2, 15, 0)
-        .addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
-    new MobConfig("Queen Fire Ant Egg", 20, 2, 15, 0),
-    new MobConfig("Termite Egg", 30, 1, 15, 0)
-        .addDrop(petalIDOf("Ant Egg"), 1, 0, 25)
-        .addDrop(petalIDOf("Amulet"), 1, 0, 5),
-    new MobConfig("Evil Ladybug", 85, 10, 25, 2.5)
-        .setAggressive(1)
-        .setDamageReduction(.125)
-        .addDrop(petalIDOf("Dahlia"), 1, 1, 25)
-        .addDrop(petalIDOf("Yin Yang"), 1, 2, 10),
-    new MobConfig("Shiny Ladybug", 85, 10, 25, 2.5)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Dahlia"), 1, 1, 100)
-        .addDrop(petalIDOf("Rose"), 1, 0, 100)
-        .addDrop(petalIDOf("Yggdrasil"), 1, 4, 50),
-    new MobConfig("Angelic Ladybug", 85, 10, 25, 2.5)
-        .setNeutral(1)
-        
-        .addDrop(petalIDOf("Dahlia"), 1, 0, 25)
-        .addDrop(petalIDOf("Yin Yang"), 1, 2, 10)
-        .addDrop(petalIDOf("Third Eye"), .05, 5, 25),
-    new MobConfig("Centipede", 25, 10, 22.5, 3.5)
-        .setNeutral(1)
-        .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Peas"), 1, 0, 5)
-        .addDrop(petalIDOf("Leaf"), 1, 1, 5),
-    new MobConfig("Centipede", 25, 10, 22.5, 3.5)
-        .setSystem(1)
-        .setNeutral(1)
-        .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Peas"), 1, 0, 5)
-        .addDrop(petalIDOf("Leaf"), 1, 1, 5),
-    new MobConfig("Desert Centipede", 25, 10, 22.5, 5)
-        .setDesertCentipedeMovement(1)
-        .addDrop(petalIDOf("Powder"), 1, 2, 5),
-    new MobConfig("Desert Centipede", 25, 10, 22.5, 5)
-        .setSystem(1)
-        .setDesertCentipedeMovement(1)
-        .addDrop(petalIDOf("Powder"), 1, 2, 5),
-    new MobConfig("Evil Centipede", 25, 10, 22.5, 3.5)
-        .setAggressive(1)
-        .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Iris"), 1, 1, 5)
-        .addDrop(petalIDOf("Grapes"), 1, 0, 5),
-    new MobConfig("Evil Centipede", 25, 10, 22.5, 3.5)
-        .setSystem(1)
-        .setAggressive(1)
-        .setCentipedeMovement(1)
-        .addDrop(petalIDOf("Iris"), 1, 1, 5)
-        .addDrop(petalIDOf("Grapes"), 1, 0, 5),
-    new MobConfig("Dandelion", 25, 15, 22.5, 0)
-        .setPushability(0.5)
-        .addDrop(petalIDOf("Dandelion"), 1, 1, 30),
-    new MobConfig("Sponge", 100, 10, 30, 0)
-        .addDrop(petalIDOf("Sponge"), 1, 1, 25),
-    new MobConfig("Bubble", 1, 5, 30, 0)
-        .addDrop(petalIDOf("Bubble"), 1, 0, 25)
-        .addDrop(petalIDOf("Air"), 1, 0, 100),
-    new MobConfig("Shell", 50, 10, 32.5, 25)
-        .setMovesInBursts(1)
-        .setNeutral(1)
-        .addDrop(petalIDOf("Shell"), 1, 0, 15)
-        .addDrop(petalIDOf("Pearl"), 1, 1, 25)
-        .addDrop(petalIDOf("Magnet"), 1, 2, 1),
-    new MobConfig("Starfish", 50, 20, 30, 4)
-        .setAggressive(1)
-        .setSpins(1)
-        .setHealing(.007)
-        .setFleeAtLowHealth(.35)
-        .addDrop(petalIDOf("Starfish"), 1, 1, 25)
-        .addDrop(petalIDOf("Sand"), 1, 0, 5),
-    new MobConfig("Leech", 100, 10, 16, 5.5)
-        .setAggressive(1)
-        .addDrop(petalIDOf("Fang"), 1, 1, 25)
-        .addDrop(petalIDOf("Faster"), 1, 0, 25),
-    new MobConfig("Maggot", 30, 10, 35, 2)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Goo"),
-            cooldown: 22.5 * 2.75,
-            health: 2,
-            damage: 1,
-            speed: 3,
-            range: 45,
-            size: .35
-        })
-        .addDrop(petalIDOf("Goo"), 1, 0, 25)
-        .addDrop(petalIDOf("Maggot Poo"), .5, 0, 25)
-        .addDrop(petalIDOf("Dirt"), .65, 0, 25),
-    new MobConfig("Firefly", 40, 5, 25, 4)
-        .setMoveInSines(1)
-        .addDrop(petalIDOf("Wing"), 1, 0, 25)
-        .addDrop(petalIDOf("Lightbulb"), 1, 0, 25)
-        .addDrop(petalIDOf("Battery"), 1, 0, 5),
-    new MobConfig("Bumblebee", 25, 20, 30, 5)
-        .setMoveInSines(1)
-        .setBumblebeeMovement(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Pollen"),
-            cooldown: 22.5 * .5,
-            health: 5,
-            damage: 10,
-            speed: 0,
-            range: 90
-        })
-        .addDrop(petalIDOf("Pollen"), 1, 1, 75)
-        .addDrop(petalIDOf("Honey"), 1, 2, 20),
-    new MobConfig("Moth", 15, 10, 25, 3)
-        .setMoveInSines(1)
-        .setNeutral(1)
-        .setFleeAtLowHealth(1)
-        .addDrop(petalIDOf("Wing"), 1, 0, 25)
-        .addDrop(petalIDOf("Lightbulb"), 1, 0, 25),
-    new MobConfig("Fly", 5, 10, 20, 6)
-        .setAggressive(1)
-        .setMoveInSines(1)
-        .addDrop(petalIDOf("Wing"), 1, 0, 25),
-    new MobConfig("Square", 37.5, 10, 30, 0)
-        .addDrop(petalIDOf("Square Egg"), 1, 0, 25),
-    new MobConfig("Triangle", 100, 5.5, 32.5, 0)
-        .addDrop(petalIDOf("Triangle Egg"), 1, 0, 25),
-    new MobConfig("Pentagon", 150, 7.5, 35, 0)
-        .addDrop(petalIDOf("Pentagon Egg"), 1, 0, 25),
-    new MobConfig("Hell Beetle", 150, 30, 35, 4)
-        .setAggressive(1)
-        .setPushability(0.8)
-        .addDrop(petalIDOf("Beetle Egg"), 1, 0, 2),
-    new MobConfig("Hell Spider", 25, 15, 20, 4)
-        .setAggressive(1)
-        .setPoison(5, 3)
-        .setPushability(0.8)
-        .addDrop(petalIDOf("Third Eye"), 1, 5, 1)
-        .setProjectile({
-            petalIndex: petalIDOf("Web") + 1,
-            cooldown: 22.5,
-            health: 1e15,
-            damage: 0,
-            speed: 0,
-            range: 175,
-            size: 1,
-            runs: true,
-            nullCollision: true
-        }),
-    new MobConfig("Hell Yellowjacket", 65, 5, 25, 4)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Missile"),
-            cooldown: 22.5 * 4,
-            health: 4,
-            damage: 4,
-            speed: 4.5,
-            range: 65,
-            aimbot: true
-        })
-        .setPushability(0.8)
-        .addDrop(petalIDOf("Missile"), 1, 1, 75),
-    new MobConfig("Termite Overmind Egg", 20, 1, 15, 0),
-    new MobConfig("Spirit", 1e-15, 0, 35, 1)
-        .setSpins(4, 1)
-        .addDrop(petalIDOf("Candy"), .1, 0, 25),
-    new MobConfig("Wasp", 60, 50, 35, 3)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Wasp Missile.projectile"),
-            cooldown: 22.5 * 5,
-            health: 5,
-            damage: 10,
-            speed: 2.5,
-            range: 185,
-            multiShot: {
-                count: 3,
-                delay: 256,
-                spread: .2
-            }
-        })
-        .addDrop(petalIDOf("Antennae"), 1, 2, 20)
-        .addDrop(petalIDOf("Missile"), 1, 1, 75),
-    new MobConfig("Stickbug", 15, 4, 10, 6.5)
-        .setAggressive(1)
-        .setPoison(2, 4)
-        .addDrop(petalIDOf("Iris"), .75, 0, 25)
-        .addDrop(petalIDOf("Powder"), 1, 0, 25),
-    new MobConfig("Shrub", 25, 10, 30, 0)
-        .setPoison(3, 5)
-        .setPushability(0.5)
-        .addDrop(petalIDOf("Iris"), .75, 0, 25)
-        .addDrop(petalIDOf("Shrub"), .6, 0, 25)
-        .addDrop(petalIDOf("Leaf"), 1, 0, 25),
-    new MobConfig("Hell Centipede", 25, 10, 22.5, 4)
-        .setAggressive(1)
-        .setSize(22.5, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Powder"), .5, 0, 25)
-        .addDrop(petalIDOf("Dust"), .5, 0, 75),
-    new MobConfig("Hell Centipede", 25, 10, 22.5, 4)
-        .setSystem(1)
-        .setAggressive(1)
-        .setSize(22.5, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Powder"), .5, 0, 25)
-        .addDrop(petalIDOf("Dust"), .5, 0, 75),
-    new MobConfig("Wilt", 25, 10, 30, 0)
-        .setPushability(0)
-        .addDrop(petalIDOf("Branch"), 1, 0, 25)
-        .addDrop(petalIDOf("Leaf"), .6, 0, 25),
-    new MobConfig("Wilt", 25, 10, 15, 2.75)
-        .setSystem(1)
-        .setAggressive(1)
-        .addDrop(petalIDOf("Branch"), 1, 0, 25)
-        .addDrop(petalIDOf("Leaf"), .6, 0, 25),
-    new MobConfig("Pumpkin", 40, 10, 20, 0)
-        .setSize(20, MobTier.SIZE_SCALE, .75, .25)
-        .addDrop(petalIDOf("Leaf"), .5, 0, 25)
-        .addDrop(petalIDOf("Candy"), .6, 0, 25)
-        .addDrop(petalIDOf("Lantern"), .1, 0, 25),
-    new MobConfig("Jack O' Lantern", 40, 10, 20, 0)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Candy"),
-            cooldown: 22.5 * .175,
-            health: 1,
-            damage: 1,
-            speed: 5,
-            range: 20,
-            size: .4
-        })
-        .addDrop(petalIDOf("Rock"), .8, 0, 25)
-        .addDrop(petalIDOf("Candy"), .6, 0, 25)
-        .addDrop(petalIDOf("Lantern"), .1, 0, 25),
-    new MobConfig("Crab", 75, 25, 30, 7)
-        .setAggressive(1)
-        .setStrafes(125, 25, .5)
-        .addDrop(petalIDOf("Claw"), 1, 0, 25)
-        .addDrop(petalIDOf("Sand"), 1, 0, 5),
-    new MobConfig("Tank", 50, 3, 20, 2)
-        .setAggressive(1)
-        .setProjectile({
-            petalIndex: petalIDOf("Bullet.projectile"),
-            cooldown: 22.5 * .75,
-            health: 7.5,
-            damage: 2.5,
-            speed: 2.5,
-            range: 22.5 * 1.5,
-            size: .3,
-            aimbot: true
-        })
-        .addDrop(petalIDOf("Square Egg"), .1, 0, 25)
-        .addDrop(petalIDOf("Triangle Egg"), .05, 0, 25)
-        .addDrop(petalIDOf("Pentagon Egg"), .01, 0, 25)
+    new MobConfig("Queen Ant Egg",150,3,15,0),
+    new MobConfig("Fire Ant Egg",150,3,15,0).addDrop(petalIDOf("Ant Egg"), 1, 0, 25),
+    new MobConfig("Queen Fire Ant Egg",150,3,15,0),
+    new MobConfig("Termite Egg",150,3,15,0).addDrop(petalIDOf("Ant Egg"), 1, 0, 25).addDrop(petalIDOf("Amulet"), 1, 0, 5),
+    new MobConfig("Evil Ladybug",85,10,25,2.5).setNeutral(1).setDamageReduction(.125).addDrop(petalIDOf("Dahlia"), 1, 1, 25).addDrop(petalIDOf("Yin Yang"), 1, 2, 10),
+    new MobConfig("Shiny Ladybug",25,10,25,2.5).setNeutral(1).addDrop(petalIDOf("Dahlia"), 1, 1, 100).addDrop(petalIDOf("Rose"), 1, 0, 100).addDrop(petalIDOf("Yggdrasil"), 1, 4, 50),
+    new MobConfig("Angelic Ladybug",55,15,25,2.5).setNeutral(1).setDamageReflection(.05, .5).addDrop(petalIDOf("Dahlia"), 1, 0, 25).addDrop(petalIDOf("Yin Yang"), 1, 2, 10).addDrop(petalIDOf("Third Eye"), .05, 5, 25),
+    new MobConfig("Centipede",25,10,22.5,3.5).setNeutral(1).setCentipedeMovement(1).addDrop(petalIDOf("Peas"), 1, 0, 5).addDrop(petalIDOf("Leaf"), 1, 1, 5),
+    new MobConfig("Centipede",25,10,22.5,3.5).setSystem(1).setNeutral(1).setCentipedeMovement(1).addDrop(petalIDOf("Peas"), 1, 0, 5).addDrop(petalIDOf("Leaf"), 1, 1, 5),
+    new MobConfig("Desert Centipede",25,10,22.5,5).setDesertCentipedeMovement(1).addDrop(petalIDOf("Powder"), 1, 2, 5),
+    new MobConfig("Desert Centipede",25,10,22.5,5).setSystem(1).setDesertCentipedeMovement(1).addDrop(petalIDOf("Powder"), 1, 2, 5),
+    new MobConfig("Evil Centipede",25,10,22.5,3.5).setAggressive(1).setCentipedeMovement(1).addDrop(petalIDOf("Iris"), 1, 1, 5).addDrop(petalIDOf("Grapes"), 1, 0, 5),
+    new MobConfig("Evil Centipede",25,10,22.5,3.5).setSystem(1).setAggressive(1).setCentipedeMovement(1).addDrop(petalIDOf("Iris"), 1, 1, 5).addDrop(petalIDOf("Grapes"), 1, 0, 5),
+    new MobConfig("Dandelion",25,15,22.5,0).setPushability(.5).addDrop(petalIDOf("Dandelion"), 1, 1, 30),
+    new MobConfig("Sponge",100,10,30,0).addDrop(petalIDOf("Sponge"), 1, 1, 25),
+    new MobConfig("Bubble",1,5,30,0).addDrop(petalIDOf("Bubble"), 1, 0, 25).addDrop(petalIDOf("Air"), 1, 0, 100),
+    new MobConfig("Shell",50,10,32.5,25).setMovesInBursts(1).setNeutral(1).addDrop(petalIDOf("Shell"), 1, 0, 15).addDrop(petalIDOf("Pearl"), 1, 1, 25).addDrop(petalIDOf("Magnet"), 1, 2, 1),
+    new MobConfig("Starfish",50,20,30,4).setAggressive(1).setSpins(1).setHealing(.001).setFleeAtLowHealth(.5).addDrop(petalIDOf("Starfish"), 1, 1, 25).addDrop(petalIDOf("Sand"), 1, 0, 5),
+    new MobConfig("Leech",100,10,16,5.5).setAggressive(1).addDrop(petalIDOf("Fang"), 1, 1, 25).addDrop(petalIDOf("Faster"), 1, 0, 25),
+    new MobConfig("Maggot",30,10,35,2).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Goo"), cooldown: 61.875, health: 2, damage: 1, speed: 3, range: 45, size: .35 }).addDrop(petalIDOf("Goo"), 1, 0, 25).addDrop(petalIDOf("Maggot Poo"), .5, 0, 25).addDrop(petalIDOf("Dirt"), .65, 0, 25),
+    new MobConfig("Firefly",40,5,25,4).setNeutral(1).setMoveInSines(1).addDrop(petalIDOf("Wing"), 1, 0, 25).addDrop(petalIDOf("Lightbulb"), 1, 0, 25).addDrop(petalIDOf("Battery"), 1, 0, 5),
+    new MobConfig("Bumblebee",25,15,30,5).setMoveInSines(1).setBumblebeeMovement(1).setProjectile({ petalIndex: petalIDOf("Pollen"), cooldown: 11.25, health: 1, damage: 1, speed: 0, range: 90 }).addDrop(petalIDOf("Pollen"), 1, 1, 75).addDrop(petalIDOf("Honey"), 1, 2, 20).addDrop(petalIDOf("Wax"), .5, 1, 25),
+    new MobConfig("Moth",25,10,25,3).setMoveInSines(1).setNeutral(1).setFleeAtLowHealth(1).addDrop(petalIDOf("Wing"), 1, 0, 25).addDrop(petalIDOf("Lightbulb"), 1, 0, 25),
+    new MobConfig("Fly",5,10,20,6).setEvades(0.9).setAggressive(1).setMoveInSines(1).addDrop(petalIDOf("Wing"), 1, 0, 25),
+    new MobConfig("Square",50,3.5,30,0).addDrop(petalIDOf("Square Egg"), 1, 0, 25),
+    new MobConfig("Triangle",100,5.5,32.5,0).addDrop(petalIDOf("Triangle Egg"), 1, 0, 25),
+    new MobConfig("Pentagon",150,7.5,35,0).addDrop(petalIDOf("Pentagon Egg"), 1, 0, 25),
+    new MobConfig("Hell Beetle",35,15,35,4).setAggressive(1).setPushability(.8).addDrop(petalIDOf("Beetle Egg"), 1, 0, 2),
+    new MobConfig("Hell Spider",25,15,20,4).setAggressive(1).setPoison(5, 3).setPushability(.8).setProjectile({ petalIndex: petalIDOf("Web") + 1, cooldown: 22.5, health: 1e15, damage: 0, speed: 0, range: 175, size: 1, runs: true, nullCollision: true }).addDrop(petalIDOf("Third Eye"), 1, 5, 1),
+    new MobConfig("Hell Yellowjacket",65,5,25,4).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Missile"), cooldown: 90, health: 4, damage: 4, speed: 4.5, range: 65, aimbot: true }).setPushability(.8).addDrop(petalIDOf("Missile"), 1, 1, 75),
+    new MobConfig("Termite Overmind Egg",20,1,15,0),
+    new MobConfig("Spirit",1e-15,0,35,1).setSpins(4, 1).addDrop(petalIDOf("Candy"), .1, 0, 25),
+    new MobConfig("Wasp",60,50,35,3).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Wasp Missile.projectile"), cooldown: 112.5, health: 1, damage: 1.25, speed: 7.5, range: 50, multiShot: { count: 3, delay: 256, spread: .2 } }).setPushability(.8).addDrop(petalIDOf("Antennae"), 1, 2, 20).addDrop(petalIDOf("Missile"), 1, 1, 75),
+    new MobConfig("Stickbug",15,4,10,6.5).setAggressive(1).setPoison(2, 4).addDrop(petalIDOf("Iris"), .75, 0, 25).addDrop(petalIDOf("Powder"), 1, 0, 25),
+    new MobConfig("Shrub",25,10,30,0).setPoison(3, 5).setPushability(.5).addDrop(petalIDOf("Iris"), .75, 0, 25).addDrop(petalIDOf("Shrub"), .6, 0, 25).addDrop(petalIDOf("Leaf"), 1, 0, 25),
+    new MobConfig("Hell Centipede",25,10,22.5,4).setAggressive(1).setSize(22.5, MobTier.SIZE_SCALE, .75, .25).addDrop(petalIDOf("Powder"), .5, 0, 25).addDrop(petalIDOf("Dust"), .5, 0, 75),
+    new MobConfig("Hell Centipede",25,10,22.5,4).setSystem(1).setAggressive(1).setSize(22.5, MobTier.SIZE_SCALE, .75, .25).addDrop(petalIDOf("Powder"), .5, 0, 25).addDrop(petalIDOf("Dust"), .5, 0, 75),
+    new MobConfig("Wilt",25,10,30,0).setPushability(0).addDrop(petalIDOf("Branch"), 1, 0, 25).addDrop(petalIDOf("Leaf"), .6, 0, 25),
+    new MobConfig("Wilt",25,10,15,2.75).setSystem(1).setAggressive(1).addDrop(petalIDOf("Branch"), 1, 0, 25).addDrop(petalIDOf("Leaf"), .6, 0, 25),
+    new MobConfig("Pumpkin",40,10,20,0).setSize(20, MobTier.SIZE_SCALE, .75, .25).addDrop(petalIDOf("Leaf"), .5, 0, 25).addDrop(petalIDOf("Candy"), .6, 0, 25).addDrop(petalIDOf("Lantern"), .1, 0, 25),
+    new MobConfig("Jack O' Lantern",40,10,20,0).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Candy"), cooldown: 22.5 * .175, health: 1, damage: 1, speed: 5, range: 20, size: .4 }).addDrop(petalIDOf("Rock"), .8, 0, 25).addDrop(petalIDOf("Candy"), .6, 0, 25).addDrop(petalIDOf("Lantern"), .1, 0, 25),
+    new MobConfig("Crab",75,25,30,7).setAggressive(1).setStrafes(125, 25, .5).addDrop(petalIDOf("Claw"), 1, 0, 25).addDrop(petalIDOf("Sand"), 1, 0, 5),
+    new MobConfig("Tank",50,3,20,2).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Bullet.projectile"), cooldown: 16.875, health: 7.5, damage: 2.5, speed: 2.5, range: 33.75, size: .3, aimbot: true }).addDrop(petalIDOf("Square Egg"), .1, 0, 25).addDrop(petalIDOf("Triangle Egg"), .05, 0, 25).addDrop(petalIDOf("Pentagon Egg"), .01, 0, 25),
+    new MobConfig("Golden Leafbug", 50, 30, 35, 2.5).setArmor(11).setNeutral(1).addDrop(petalIDOf("Golden Leaf"), .25, 5).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.11, -1.48, 0, -1.5).addAction("bezierCurveTo", -0.11, -1.52, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -1.67, -0.95, -1.7, -0.9).addAction("bezierCurveTo", -1.73, -0.85, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.83, -1.49, 0.9, -1.5).addAction("bezierCurveTo", 0.97, -1.51, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.53, -1.32, -0.6, -1.3).addAction("bezierCurveTo", -0.67, -1.28, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.25, 1.54, 0.2, 1.5).addAction("bezierCurveTo", 0.15, 1.46, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -1.47, 1.04, -1.5, 1).addAction("bezierCurveTo", -1.53, 0.96, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 1.25, 1.38, 1.2, 1.4).addAction("bezierCurveTo", 1.15, 1.42, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.7, 1.34, -0.8, 1.3).addAction("bezierCurveTo", -0.9, 1.26, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 1.04, 0.49).addAction("bezierCurveTo", 0.87, 0.31, 1.42, 0.66, 1.91, 0.78).addAction("bezierCurveTo", 2.4, 0.89, 2.87, 0.23, 2.53, 0.35).addAction("bezierCurveTo", 2.18, 0.45, 1.92, 0.44, 1.63, 0.3).addAction("bezierCurveTo", 1.35, 0.17, 1.24, 0.15, 1.24, 0.15).addAction("bezierCurveTo", 1.24, 0.15, 0.87, 0.31, 1.04, 0.49).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 1.04, -0.49).addAction("bezierCurveTo", 0.87, -0.31, 1.42, -0.66, 1.91, -0.78).addAction("bezierCurveTo", 2.4, -0.89, 2.87, -0.23, 2.53, -0.35).addAction("bezierCurveTo", 2.18, -0.45, 1.92, -0.44, 1.63, -0.3).addAction("bezierCurveTo", 1.35, -0.17, 1.24, -0.15, 1.24, -0.15).addAction("bezierCurveTo", 1.24, -0.15, 0.87, -0.31, 1.04, -0.49).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 0, -1).addAction("bezierCurveTo", -0.59, -1, -2, -0.54, -2, 0).addAction("bezierCurveTo", -2, 0.54, -0.55, 1, 0, 1).addAction("bezierCurveTo", 0.55, 1, 0.72, 0.97, 1, 0.8).addAction("bezierCurveTo", 1.28, 0.63, 1.5, 0.35, 1.5, 0).addAction("bezierCurveTo", 1.5, -0.35, 1.25, -0.66, 1, -0.8).addAction("bezierCurveTo", 0.75, -0.94, 0.59, -1, 0, -1).addAction("closePath").addAction("fill", "#dcdc00").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", -1.25, 0).addAction("bezierCurveTo", -1.25, 0.02, 0.75, 0.02, 0.75, 0).addAction("bezierCurveTo", 0.75, -0.02, -1.25, -0.02, -1.25, 0).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0.5).addAction("bezierCurveTo", 0.01, 0.49, 0.51, -0.01, 0.5, 0).addAction("bezierCurveTo", 0.49, 0.01, -0.01, 0.51, 0, 0.5).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", -0.56, 0.4).addAction("bezierCurveTo", -0.55, 0.39, -0.15, -0.01, -0.16, 0).addAction("bezierCurveTo", -0.17, 0.01, -0.57, 0.41, -0.56, 0.4).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, -0.5).addAction("bezierCurveTo", 0.01, -0.49, 0.51, 0.01, 0.5, 0).addAction("bezierCurveTo", 0.49, -0.01, -0.01, -0.51, 0, -0.5).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", -0.56, -0.4).addAction("bezierCurveTo", -0.55, -0.39, -0.15, 0.01, -0.16, 0).addAction("bezierCurveTo", -0.17, -0.01, -0.57, -0.41, -0.56, -0.4).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", -1.01, -0.32).addAction("bezierCurveTo", -1, -0.31, -0.68, 0.01, -0.69, 0).addAction("bezierCurveTo", -0.69, -0.01, -1.01, -0.33, -1.01, -0.32).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0).addAction("beginPath").addAction("moveTo", -1.01, 0.32).addAction("bezierCurveTo", -1, 0.31, -0.68, -0.01, -0.69, 0).addAction("bezierCurveTo", -0.69, 0.01, -1.01, 0.33, -1.01, 0.32).addAction("closePath").addAction("stroke", "#bcbc00", 0.25, 0)),
+    new MobConfig("Bush", 35, 10, 25, 0).setSize(50, MobTier.SIZE_SCALE, .4, .8).addDrop(petalIDOf("Primrose"), .25, 4).addDrop(petalIDOf("Golden Leaf"), .002, 5).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo",-0.642,-1.535).addAction("bezierCurveTo",-0.65,-1.534,-0.67,-1.531,-0.686,-1.528).addAction("bezierCurveTo",-0.702,-1.525,-0.726,-1.518,-0.74,-1.512).addAction("bezierCurveTo",-0.753,-1.507,-0.776,-1.494,-0.791,-1.484).addAction("bezierCurveTo",-0.806,-1.474,-0.831,-1.452,-0.847,-1.434).addAction("bezierCurveTo",-0.864,-1.416,-0.886,-1.384,-0.899,-1.359).addAction("bezierCurveTo",-0.912,-1.335,-0.929,-1.298,-0.937,-1.277).addAction("bezierCurveTo",-0.945,-1.255,-0.957,-1.212,-0.964,-1.182).addAction("bezierCurveTo",-0.971,-1.151,-0.98,-1.1,-0.984,-1.069).addAction("bezierCurveTo",-0.989,-1.036,-0.993,-0.96,-0.994,-0.884).addAction("bezierCurveTo",-0.996,-0.783,-0.995,-0.739,-0.989,-0.686).addAction("bezierCurveTo",-0.985,-0.648,-0.976,-0.595,-0.97,-0.566).addAction("bezierCurveTo",-0.963,-0.538,-0.957,-0.509,-0.955,-0.502).addAction("bezierCurveTo",-0.953,-0.491,-0.954,-0.488,-0.963,-0.485).addAction("bezierCurveTo",-0.969,-0.484,-0.998,-0.471,-1.028,-0.458).addAction("bezierCurveTo",-1.057,-0.444,-1.101,-0.422,-1.125,-0.409).addAction("bezierCurveTo",-1.15,-0.396,-1.189,-0.371,-1.213,-0.355).addAction("bezierCurveTo",-1.238,-0.339,-1.276,-0.311,-1.299,-0.293).addAction("bezierCurveTo",-1.322,-0.276,-1.362,-0.243,-1.389,-0.219).addAction("bezierCurveTo",-1.416,-0.196,-1.46,-0.154,-1.487,-0.126).addAction("bezierCurveTo",-1.514,-0.098,-1.546,-0.061,-1.559,-0.044).addAction("bezierCurveTo",-1.572,-0.026,-1.592,0.003,-1.603,0.022).addAction("bezierCurveTo",-1.614,0.041,-1.628,0.069,-1.635,0.085).addAction("bezierCurveTo",-1.641,0.102,-1.65,0.128,-1.654,0.144).addAction("bezierCurveTo",-1.658,0.16,-1.661,0.192,-1.661,0.215).addAction("bezierCurveTo",-1.661,0.239,-1.658,0.27,-1.653,0.288).addAction("bezierCurveTo",-1.648,0.306,-1.64,0.329,-1.635,0.339).addAction("bezierCurveTo",-1.629,0.35,-1.618,0.369,-1.61,0.381).addAction("bezierCurveTo",-1.602,0.393,-1.588,0.411,-1.58,0.42).addAction("bezierCurveTo",-1.572,0.429,-1.55,0.451,-1.531,0.468).addAction("bezierCurveTo",-1.512,0.485,-1.478,0.512,-1.455,0.527).addAction("bezierCurveTo",-1.432,0.543,-1.388,0.568,-1.357,0.584).addAction("bezierCurveTo",-1.327,0.6,-1.276,0.624,-1.245,0.637).addAction("bezierCurveTo",-1.214,0.65,-1.162,0.67,-1.128,0.681).addAction("bezierCurveTo",-1.094,0.693,-1.039,0.709,-1.006,0.717).addAction("bezierCurveTo",-0.972,0.725,-0.925,0.736,-0.901,0.74).addAction("bezierCurveTo",-0.877,0.744,-0.834,0.749,-0.805,0.751).addAction("lineTo",-0.753,0.754).addAction("bezierCurveTo",-0.749,0.834,-0.744,0.878,-0.739,0.903).addAction("bezierCurveTo",-0.735,0.929,-0.724,0.978,-0.715,1.013).addAction("bezierCurveTo",-0.706,1.048,-0.69,1.102,-0.68,1.133).addAction("bezierCurveTo",-0.669,1.164,-0.65,1.214,-0.637,1.245).addAction("bezierCurveTo",-0.624,1.276,-0.6,1.327,-0.584,1.357).addAction("bezierCurveTo",-0.568,1.388,-0.544,1.43,-0.531,1.45).addAction("bezierCurveTo",-0.517,1.47,-0.494,1.502,-0.479,1.52).addAction("bezierCurveTo",-0.464,1.539,-0.434,1.568,-0.413,1.585).addAction("bezierCurveTo",-0.391,1.602,-0.361,1.623,-0.347,1.631).addAction("bezierCurveTo",-0.332,1.638,-0.301,1.649,-0.278,1.655).addAction("bezierCurveTo",-0.255,1.66,-0.229,1.665,-0.219,1.665).addAction("bezierCurveTo",-0.208,1.665,-0.182,1.661,-0.16,1.657).addAction("bezierCurveTo",-0.138,1.652,-0.105,1.643,-0.088,1.636).addAction("bezierCurveTo",-0.07,1.629,-0.041,1.614,-0.022,1.603).addAction("bezierCurveTo",-0.003,1.592,0.026,1.572,0.044,1.559).addAction("bezierCurveTo",0.061,1.546,0.098,1.514,0.126,1.487).addAction("bezierCurveTo",0.154,1.46,0.196,1.416,0.219,1.389).addAction("bezierCurveTo",0.243,1.362,0.276,1.322,0.293,1.299).addAction("bezierCurveTo",0.311,1.276,0.339,1.238,0.355,1.213).addAction("bezierCurveTo",0.371,1.189,0.396,1.15,0.409,1.125).addAction("bezierCurveTo",0.422,1.101,0.444,1.057,0.458,1.028).addAction("bezierCurveTo",0.471,0.998,0.484,0.969,0.485,0.963).addAction("bezierCurveTo",0.488,0.955,0.491,0.953,0.499,0.955).addAction("bezierCurveTo",0.505,0.956,0.54,0.964,0.576,0.971).addAction("bezierCurveTo",0.612,0.979,0.671,0.988,0.706,0.991).addAction("bezierCurveTo",0.748,0.996,0.809,0.997,0.891,0.995).addAction("bezierCurveTo",0.958,0.993,1.038,0.988,1.069,0.984).addAction("bezierCurveTo",1.1,0.98,1.15,0.971,1.179,0.964).addAction("bezierCurveTo",1.209,0.958,1.251,0.946,1.273,0.938).addAction("bezierCurveTo",1.295,0.929,1.327,0.916,1.344,0.908).addAction("bezierCurveTo",1.361,0.899,1.384,0.885,1.396,0.877).addAction("bezierCurveTo",1.409,0.869,1.429,0.852,1.442,0.84).addAction("bezierCurveTo",1.455,0.828,1.474,0.806,1.484,0.791).addAction("bezierCurveTo",1.494,0.776,1.507,0.753,1.512,0.74).addAction("bezierCurveTo",1.518,0.726,1.525,0.702,1.528,0.686).addAction("bezierCurveTo",1.532,0.668,1.533,0.634,1.532,0.598).addAction("bezierCurveTo",1.53,0.56,1.526,0.525,1.518,0.498).addAction("bezierCurveTo",1.512,0.475,1.5,0.437,1.49,0.413).addAction("bezierCurveTo",1.481,0.388,1.462,0.347,1.449,0.32).addAction("bezierCurveTo",1.435,0.293,1.415,0.255,1.402,0.234).addAction("bezierCurveTo",1.39,0.214,1.365,0.175,1.346,0.146).addAction("bezierCurveTo",1.327,0.118,1.295,0.073,1.275,0.047).addAction("bezierCurveTo",1.254,0.02,1.208,-0.032,1.172,-0.069).addAction("bezierCurveTo",1.136,-0.105,1.096,-0.143,1.084,-0.153).addAction("bezierCurveTo",1.063,-0.17,1.062,-0.171,1.069,-0.182).addAction("bezierCurveTo",1.073,-0.188,1.089,-0.215,1.104,-0.242).addAction("bezierCurveTo",1.12,-0.269,1.145,-0.317,1.159,-0.349).addAction("bezierCurveTo",1.174,-0.381,1.195,-0.437,1.208,-0.474).addAction("bezierCurveTo",1.22,-0.51,1.238,-0.569,1.247,-0.605).addAction("bezierCurveTo",1.256,-0.642,1.269,-0.7,1.275,-0.735).addAction("bezierCurveTo",1.285,-0.787,1.287,-0.816,1.287,-0.898).addAction("bezierCurveTo",1.287,-0.98,1.285,-1.005,1.277,-1.035).addAction("bezierCurveTo",1.272,-1.055,1.259,-1.092,1.247,-1.116).addAction("bezierCurveTo",1.23,-1.151,1.219,-1.166,1.19,-1.194).addAction("bezierCurveTo",1.163,-1.221,1.145,-1.234,1.113,-1.249).addAction("bezierCurveTo",1.09,-1.259,1.055,-1.272,1.035,-1.277).addAction("bezierCurveTo",1.005,-1.285,0.98,-1.287,0.898,-1.287).addAction("bezierCurveTo",0.816,-1.287,0.787,-1.285,0.735,-1.275).addAction("bezierCurveTo",0.7,-1.269,0.642,-1.256,0.605,-1.247).addAction("bezierCurveTo",0.569,-1.238,0.51,-1.22,0.474,-1.208).addAction("bezierCurveTo",0.437,-1.196,0.38,-1.173,0.347,-1.158).addAction("bezierCurveTo",0.313,-1.142,0.264,-1.117,0.237,-1.102).addAction("bezierCurveTo",0.21,-1.087,0.184,-1.071,0.179,-1.068).addAction("bezierCurveTo",0.172,-1.063,0.168,-1.066,0.148,-1.089).addAction("bezierCurveTo",0.135,-1.104,0.104,-1.137,0.078,-1.164).addAction("bezierCurveTo",0.053,-1.19,0.009,-1.231,-0.02,-1.253).addAction("bezierCurveTo",-0.048,-1.276,-0.091,-1.308,-0.115,-1.325).addAction("bezierCurveTo",-0.139,-1.341,-0.177,-1.367,-0.2,-1.381).addAction("bezierCurveTo",-0.223,-1.396,-0.27,-1.423,-0.305,-1.441).addAction("bezierCurveTo",-0.34,-1.459,-0.388,-1.481,-0.413,-1.491).addAction("bezierCurveTo",-0.437,-1.5,-0.475,-1.512,-0.498,-1.518).addAction("bezierCurveTo",-0.521,-1.524,-0.556,-1.53,-0.576,-1.533).addAction("bezierCurveTo",-0.596,-1.536,-0.616,-1.538,-0.62,-1.537).addAction("bezierCurveTo",-0.624,-1.537,-0.634,-1.536,-0.642,-1.535).addAction("lineTo",-0.642,-1.535).addAction("fill","#21853c").addAction("closePath").addAction("beginPath").addAction("moveTo",-0.656,-1.372).addAction("bezierCurveTo",-0.666,-1.369,-0.682,-1.363,-0.692,-1.358).addAction("bezierCurveTo",-0.702,-1.353,-0.719,-1.339,-0.729,-1.328).addAction("bezierCurveTo",-0.739,-1.316,-0.755,-1.292,-0.764,-1.274).addAction("bezierCurveTo",-0.773,-1.257,-0.787,-1.22,-0.796,-1.191).addAction("bezierCurveTo",-0.804,-1.163,-0.814,-1.12,-0.818,-1.096).addAction("bezierCurveTo",-0.821,-1.072,-0.827,-1.027,-0.83,-0.996).addAction("bezierCurveTo",-0.833,-0.965,-0.836,-0.894,-0.836,-0.837).addAction("bezierCurveTo",-0.837,-0.756,-0.835,-0.721,-0.826,-0.667).addAction("bezierCurveTo",-0.82,-0.629,-0.808,-0.571,-0.799,-0.537).addAction("bezierCurveTo",-0.79,-0.504,-0.775,-0.457,-0.767,-0.435).addAction("bezierCurveTo",-0.759,-0.412,-0.752,-0.391,-0.752,-0.389).addAction("bezierCurveTo",-0.752,-0.387,-0.761,-0.383,-0.773,-0.381).addAction("bezierCurveTo",-0.784,-0.378,-0.82,-0.367,-0.852,-0.356).addAction("bezierCurveTo",-0.884,-0.345,-0.934,-0.325,-0.962,-0.312).addAction("bezierCurveTo",-0.99,-0.3,-1.03,-0.28,-1.05,-0.268).addAction("bezierCurveTo",-1.07,-0.257,-1.106,-0.234,-1.13,-0.218).addAction("bezierCurveTo",-1.155,-0.202,-1.201,-0.168,-1.233,-0.142).addAction("bezierCurveTo",-1.265,-0.116,-1.317,-0.07,-1.348,-0.039).addAction("bezierCurveTo",-1.38,-0.008,-1.419,0.036,-1.435,0.059).addAction("bezierCurveTo",-1.452,0.081,-1.472,0.113,-1.48,0.129).addAction("bezierCurveTo",-1.487,0.146,-1.496,0.171,-1.499,0.186).addAction("bezierCurveTo",-1.502,0.2,-1.504,0.222,-1.502,0.233).addAction("bezierCurveTo",-1.5,0.245,-1.495,0.263,-1.489,0.273).addAction("bezierCurveTo",-1.484,0.284,-1.465,0.309,-1.447,0.328).addAction("bezierCurveTo",-1.428,0.347,-1.395,0.375,-1.372,0.39).addAction("bezierCurveTo",-1.349,0.406,-1.313,0.428,-1.292,0.439).addAction("bezierCurveTo",-1.27,0.451,-1.224,0.472,-1.189,0.487).addAction("bezierCurveTo",-1.154,0.501,-1.094,0.524,-1.055,0.537).addAction("bezierCurveTo",-1.016,0.55,-0.956,0.566,-0.923,0.573).addAction("bezierCurveTo",-0.889,0.58,-0.838,0.588,-0.808,0.591).addAction("bezierCurveTo",-0.779,0.593,-0.719,0.596,-0.676,0.596).addAction("lineTo",-0.598,0.596).addAction("bezierCurveTo",-0.593,0.768,-0.588,0.839,-0.584,0.864).addAction("bezierCurveTo",-0.58,0.89,-0.57,0.937,-0.562,0.969).addAction("bezierCurveTo",-0.554,1.001,-0.538,1.053,-0.527,1.084).addAction("bezierCurveTo",-0.516,1.115,-0.497,1.165,-0.484,1.196).addAction("bezierCurveTo",-0.471,1.227,-0.451,1.27,-0.439,1.292).addAction("bezierCurveTo",-0.428,1.313,-0.405,1.35,-0.389,1.374).addAction("bezierCurveTo",-0.372,1.398,-0.342,1.433,-0.322,1.451).addAction("bezierCurveTo",-0.298,1.474,-0.277,1.488,-0.26,1.494).addAction("bezierCurveTo",-0.246,1.5,-0.226,1.504,-0.215,1.504).addAction("bezierCurveTo",-0.204,1.504,-0.179,1.498,-0.16,1.492).addAction("bezierCurveTo",-0.139,1.485,-0.104,1.466,-0.076,1.447).addAction("bezierCurveTo",-0.043,1.425,-0.006,1.393,0.034,1.353).addAction("bezierCurveTo",0.068,1.319,0.119,1.262,0.147,1.226).addAction("bezierCurveTo",0.175,1.189,0.21,1.143,0.223,1.123).addAction("bezierCurveTo",0.237,1.103,0.258,1.069,0.27,1.047).addAction("bezierCurveTo",0.282,1.026,0.302,0.985,0.315,0.957).addAction("bezierCurveTo",0.327,0.929,0.347,0.877,0.359,0.842).addAction("bezierCurveTo",0.371,0.807,0.381,0.776,0.381,0.771).addAction("bezierCurveTo",0.381,0.767,0.383,0.761,0.385,0.758).addAction("bezierCurveTo",0.387,0.753,0.402,0.756,0.452,0.773).addAction("bezierCurveTo",0.487,0.785,0.539,0.8,0.569,0.807).addAction("bezierCurveTo",0.598,0.814,0.649,0.824,0.681,0.828).addAction("bezierCurveTo",0.724,0.835,0.768,0.837,0.842,0.836).addAction("bezierCurveTo",0.899,0.836,0.968,0.833,0.996,0.83).addAction("bezierCurveTo",1.024,0.827,1.069,0.822,1.096,0.817).addAction("bezierCurveTo",1.123,0.813,1.166,0.803,1.193,0.795).addAction("bezierCurveTo",1.219,0.788,1.253,0.775,1.268,0.767).addAction("bezierCurveTo",1.284,0.759,1.308,0.744,1.322,0.733).addAction("bezierCurveTo",1.336,0.722,1.352,0.704,1.357,0.693).addAction("bezierCurveTo",1.363,0.683,1.37,0.661,1.372,0.646).addAction("bezierCurveTo",1.376,0.626,1.376,0.607,1.372,0.581).addAction("bezierCurveTo",1.369,0.561,1.36,0.522,1.351,0.496).addAction("bezierCurveTo",1.342,0.469,1.325,0.428,1.313,0.405).addAction("bezierCurveTo",1.302,0.382,1.278,0.34,1.261,0.31).addAction("bezierCurveTo",1.243,0.281,1.218,0.24,1.205,0.22).addAction("bezierCurveTo",1.191,0.2,1.164,0.162,1.143,0.137).addAction("bezierCurveTo",1.123,0.111,1.09,0.073,1.069,0.052).addAction("bezierCurveTo",1.049,0.031,1.011,-0.005,0.984,-0.028).addAction("bezierCurveTo",0.957,-0.05,0.915,-0.083,0.891,-0.099).addAction("bezierCurveTo",0.867,-0.116,0.845,-0.131,0.843,-0.132).addAction("bezierCurveTo",0.84,-0.134,0.85,-0.151,0.867,-0.174).addAction("bezierCurveTo",0.884,-0.195,0.912,-0.234,0.929,-0.261).addAction("bezierCurveTo",0.947,-0.288,0.972,-0.331,0.986,-0.356).addAction("bezierCurveTo",0.999,-0.382,1.018,-0.421,1.028,-0.444).addAction("bezierCurveTo",1.038,-0.467,1.056,-0.521,1.069,-0.564).addAction("bezierCurveTo",1.082,-0.607,1.098,-0.667,1.105,-0.698).addAction("bezierCurveTo",1.112,-0.729,1.121,-0.786,1.126,-0.825).addAction("bezierCurveTo",1.133,-0.883,1.133,-0.905,1.129,-0.947).addAction("bezierCurveTo",1.126,-0.976,1.119,-1.011,1.113,-1.028).addAction("bezierCurveTo",1.107,-1.044,1.094,-1.066,1.084,-1.076).addAction("bezierCurveTo",1.075,-1.086,1.059,-1.099,1.05,-1.104).addAction("bezierCurveTo",1.04,-1.108,1.02,-1.116,1.003,-1.12).addAction("bezierCurveTo",0.987,-1.124,0.955,-1.129,0.933,-1.131).addAction("bezierCurveTo",0.905,-1.133,0.869,-1.131,0.823,-1.126).addAction("bezierCurveTo",0.785,-1.121,0.726,-1.111,0.691,-1.103).addAction("bezierCurveTo",0.656,-1.095,0.598,-1.08,0.562,-1.069).addAction("bezierCurveTo",0.525,-1.058,0.473,-1.039,0.444,-1.028).addAction("bezierCurveTo",0.416,-1.016,0.369,-0.993,0.339,-0.976).addAction("bezierCurveTo",0.31,-0.96,0.269,-0.935,0.249,-0.922).addAction("bezierCurveTo",0.229,-0.908,0.195,-0.884,0.175,-0.868).addAction("bezierCurveTo",0.154,-0.853,0.136,-0.84,0.135,-0.841).addAction("bezierCurveTo",0.134,-0.842,0.117,-0.865,0.097,-0.894).addAction("bezierCurveTo",0.078,-0.922,0.042,-0.967,0.019,-0.994).addAction("bezierCurveTo",-0.004,-1.021,-0.038,-1.057,-0.057,-1.074).addAction("bezierCurveTo",-0.075,-1.092,-0.111,-1.123,-0.137,-1.143).addAction("bezierCurveTo",-0.162,-1.164,-0.2,-1.191,-0.22,-1.205).addAction("bezierCurveTo",-0.24,-1.218,-0.281,-1.243,-0.31,-1.261).addAction("bezierCurveTo",-0.34,-1.278,-0.382,-1.302,-0.405,-1.313).addAction("bezierCurveTo",-0.428,-1.325,-0.469,-1.342,-0.496,-1.351).addAction("bezierCurveTo",-0.522,-1.359,-0.56,-1.369,-0.579,-1.372).addAction("bezierCurveTo",-0.597,-1.375,-0.618,-1.377,-0.625,-1.376).addAction("bezierCurveTo",-0.632,-1.376,-0.645,-1.374,-0.656,-1.372).addAction("lineTo",-0.656,-1.372).addAction("fill","#32a852").addAction("closePath").addAction("beginPath").addAction("moveTo",-0.238,-0.98).addAction("bezierCurveTo",-0.243,-0.974,-0.265,-0.927,-0.286,-0.875).addAction("bezierCurveTo",-0.307,-0.824,-0.326,-0.782,-0.327,-0.782).addAction("bezierCurveTo",-0.328,-0.782,-0.352,-0.822,-0.378,-0.872).addAction("bezierCurveTo",-0.405,-0.922,-0.433,-0.968,-0.441,-0.975).addAction("bezierCurveTo",-0.45,-0.983,-0.46,-0.986,-0.474,-0.986).addAction("bezierCurveTo",-0.489,-0.986,-0.496,-0.983,-0.508,-0.972).addAction("bezierCurveTo",-0.519,-0.961,-0.522,-0.952,-0.522,-0.94).addAction("bezierCurveTo",-0.522,-0.929,-0.508,-0.891,-0.477,-0.828).addAction("bezierCurveTo",-0.452,-0.775,-0.433,-0.731,-0.435,-0.73).addAction("bezierCurveTo",-0.436,-0.729,-0.483,-0.739,-0.538,-0.752).addAction("bezierCurveTo",-0.621,-0.772,-0.642,-0.775,-0.654,-0.771).addAction("bezierCurveTo",-0.662,-0.769,-0.671,-0.762,-0.674,-0.757).addAction("bezierCurveTo",-0.677,-0.751,-0.679,-0.742,-0.679,-0.736).addAction("bezierCurveTo",-0.679,-0.73,-0.676,-0.721,-0.672,-0.715).addAction("bezierCurveTo",-0.668,-0.709,-0.607,-0.681,-0.513,-0.642).addAction("lineTo",-0.362,-0.579).addAction("bezierCurveTo",-0.297,-0.44,-0.278,-0.4,-0.278,-0.399).addAction("bezierCurveTo",-0.279,-0.398,-0.319,-0.407,-0.368,-0.419).addAction("bezierCurveTo",-0.417,-0.43,-0.476,-0.444,-0.5,-0.45).addAction("bezierCurveTo",-0.526,-0.456,-0.55,-0.459,-0.558,-0.457).addAction("bezierCurveTo",-0.565,-0.456,-0.577,-0.449,-0.583,-0.442).addAction("bezierCurveTo",-0.593,-0.433,-0.596,-0.425,-0.596,-0.409).addAction("bezierCurveTo",-0.595,-0.392,-0.593,-0.386,-0.58,-0.374).addAction("bezierCurveTo",-0.57,-0.365,-0.497,-0.332,-0.375,-0.281).addAction("lineTo",-0.185,-0.203).addAction("bezierCurveTo",-0.171,-0.172,-0.158,-0.142,-0.146,-0.117).addAction("lineTo",-0.125,-0.07).addAction("bezierCurveTo",-0.204,-0.054,-0.233,-0.049,-0.239,-0.049).addAction("bezierCurveTo",-0.246,-0.049,-0.323,-0.093,-0.424,-0.154).addAction("bezierCurveTo",-0.518,-0.212,-0.601,-0.261,-0.608,-0.264).addAction("bezierCurveTo",-0.615,-0.266,-0.626,-0.269,-0.632,-0.269).addAction("bezierCurveTo",-0.639,-0.269,-0.651,-0.263,-0.659,-0.256).addAction("bezierCurveTo",-0.667,-0.25,-0.675,-0.238,-0.676,-0.229).addAction("bezierCurveTo",-0.678,-0.221,-0.675,-0.208,-0.671,-0.199).addAction("bezierCurveTo",-0.667,-0.189,-0.626,-0.15,-0.561,-0.095).addAction("bezierCurveTo",-0.479,-0.025,-0.46,-0.007,-0.467,-0.004).addAction("bezierCurveTo",-0.472,-0.002,-0.511,0.006,-0.554,0.014).addAction("bezierCurveTo",-0.597,0.022,-0.638,0.03,-0.645,0.03).addAction("bezierCurveTo",-0.653,0.031,-0.704,0.002,-0.798,-0.056).addAction("bezierCurveTo",-0.876,-0.103,-0.943,-0.142,-0.946,-0.142).addAction("bezierCurveTo",-0.949,-0.142,-0.959,-0.138,-0.967,-0.133).addAction("bezierCurveTo",-0.975,-0.128,-0.982,-0.119,-0.984,-0.112).addAction("bezierCurveTo",-0.986,-0.106,-0.985,-0.095,-0.982,-0.088).addAction("bezierCurveTo",-0.979,-0.081,-0.94,-0.045,-0.896,-0.007).addAction("bezierCurveTo",-0.831,0.047,-0.817,0.062,-0.824,0.065).addAction("bezierCurveTo",-0.829,0.067,-0.872,0.076,-0.92,0.085).addAction("bezierCurveTo",-0.969,0.094,-1.014,0.104,-1.022,0.107).addAction("bezierCurveTo",-1.029,0.11,-1.039,0.119,-1.043,0.128).addAction("bezierCurveTo",-1.048,0.139,-1.05,0.15,-1.048,0.162).addAction("bezierCurveTo",-1.046,0.174,-1.04,0.184,-1.031,0.191).addAction("bezierCurveTo",-1.022,0.198,-1.011,0.2,-0.994,0.2).addAction("bezierCurveTo",-0.98,0.2,-0.934,0.196,-0.891,0.19).addAction("bezierCurveTo",-0.848,0.185,-0.81,0.181,-0.807,0.182).addAction("bezierCurveTo",-0.804,0.183,-0.823,0.219,-0.854,0.271).addAction("quadraticCurveTo",-0.908,0.359,-0.908,0.374).addAction("bezierCurveTo",-0.908,0.382,-0.906,0.392,-0.902,0.397).addAction("bezierCurveTo",-0.899,0.401,-0.889,0.408,-0.88,0.41).addAction("bezierCurveTo",-0.866,0.414,-0.862,0.413,-0.849,0.402).addAction("bezierCurveTo",-0.84,0.394,-0.789,0.337,-0.735,0.273).addAction("lineTo",-0.636,0.159).addAction("bezierCurveTo",-0.479,0.139,-0.44,0.136,-0.441,0.139).addAction("bezierCurveTo",-0.442,0.142,-0.474,0.196,-0.513,0.259).addAction("bezierCurveTo",-0.578,0.367,-0.582,0.375,-0.579,0.393).addAction("bezierCurveTo",-0.578,0.404,-0.573,0.417,-0.568,0.421).addAction("bezierCurveTo",-0.563,0.426,-0.551,0.432,-0.542,0.434).addAction("bezierCurveTo",-0.529,0.438,-0.522,0.437,-0.51,0.43).addAction("bezierCurveTo",-0.502,0.426,-0.474,0.397,-0.447,0.366).addAction("bezierCurveTo",-0.42,0.335,-0.359,0.264,-0.311,0.209).addAction("bezierCurveTo",-0.245,0.131,-0.221,0.107,-0.211,0.105).addAction("bezierCurveTo",-0.204,0.104,-0.177,0.101,-0.151,0.098).addAction("bezierCurveTo",-0.126,0.095,-0.104,0.093,-0.104,0.094).addAction("bezierCurveTo",-0.103,0.095,-0.106,0.126,-0.111,0.164).addAction("bezierCurveTo",-0.118,0.219,-0.121,0.234,-0.129,0.242).addAction("bezierCurveTo",-0.135,0.247,-0.208,0.311,-0.292,0.383).addAction("bezierCurveTo",-0.418,0.492,-0.446,0.518,-0.45,0.532).addAction("bezierCurveTo",-0.454,0.545,-0.453,0.553,-0.448,0.563).addAction("bezierCurveTo",-0.445,0.571,-0.438,0.581,-0.432,0.584).addAction("bezierCurveTo",-0.427,0.588,-0.414,0.591,-0.403,0.591).addAction("bezierCurveTo",-0.386,0.591,-0.365,0.58,-0.266,0.52).addAction("bezierCurveTo",-0.202,0.481,-0.148,0.45,-0.148,0.45).addAction("bezierCurveTo",-0.147,0.451,-0.152,0.496,-0.159,0.549).addAction("bezierCurveTo",-0.166,0.603,-0.173,0.648,-0.175,0.649).addAction("bezierCurveTo",-0.177,0.651,-0.233,0.699,-0.299,0.756).addAction("bezierCurveTo",-0.366,0.813,-0.422,0.864,-0.425,0.869).addAction("bezierCurveTo",-0.427,0.875,-0.43,0.882,-0.43,0.886).addAction("bezierCurveTo",-0.43,0.89,-0.423,0.9,-0.415,0.908).addAction("bezierCurveTo",-0.403,0.92,-0.397,0.922,-0.386,0.92).addAction("bezierCurveTo",-0.378,0.919,-0.331,0.894,-0.282,0.864).addAction("bezierCurveTo",-0.233,0.834,-0.193,0.811,-0.192,0.812).addAction("bezierCurveTo",-0.192,0.812,-0.197,0.853,-0.203,0.901).addAction("bezierCurveTo",-0.209,0.949,-0.215,0.998,-0.215,1.01).addAction("bezierCurveTo",-0.215,1.025,-0.212,1.034,-0.203,1.045).addAction("bezierCurveTo",-0.196,1.053,-0.184,1.061,-0.177,1.062).addAction("bezierCurveTo",-0.17,1.064,-0.155,1.062,-0.145,1.057).addAction("bezierCurveTo",-0.135,1.053,-0.124,1.045,-0.121,1.039).addAction("bezierCurveTo",-0.118,1.033,-0.107,0.984,-0.097,0.93).addAction("bezierCurveTo",-0.087,0.876,-0.077,0.832,-0.077,0.831).addAction("bezierCurveTo",-0.076,0.831,-0.055,0.855,-0.029,0.885).addAction("bezierCurveTo",-0.004,0.915,0.029,0.952,0.043,0.968).addAction("bezierCurveTo",0.065,0.992,0.071,0.996,0.085,0.996).addAction("bezierCurveTo",0.096,0.996,0.106,0.992,0.112,0.986).addAction("bezierCurveTo",0.118,0.98,0.122,0.97,0.122,0.961).addAction("bezierCurveTo",0.122,0.949,0.1,0.909,0.039,0.808).addAction("bezierCurveTo",-0.007,0.733,-0.044,0.667,-0.044,0.662).addAction("bezierCurveTo",-0.044,0.656,-0.036,0.612,-0.027,0.564).addAction("bezierCurveTo",-0.017,0.516,-0.009,0.476,-0.008,0.475).addAction("bezierCurveTo",-0.008,0.474,0.032,0.519,0.079,0.574).addAction("bezierCurveTo",0.127,0.629,0.172,0.677,0.179,0.682).addAction("bezierCurveTo",0.189,0.688,0.198,0.689,0.212,0.687).addAction("bezierCurveTo",0.223,0.685,0.236,0.68,0.24,0.675).addAction("bezierCurveTo",0.245,0.67,0.25,0.66,0.252,0.652).addAction("bezierCurveTo",0.253,0.644,0.252,0.631,0.249,0.623).addAction("bezierCurveTo",0.246,0.615,0.196,0.531,0.139,0.437).addAction("bezierCurveTo",0.081,0.343,0.034,0.262,0.034,0.256).addAction("bezierCurveTo",0.034,0.251,0.04,0.218,0.047,0.183).addAction("bezierCurveTo",0.053,0.148,0.059,0.119,0.06,0.119).addAction("bezierCurveTo",0.061,0.119,0.091,0.132,0.127,0.15).addAction("lineTo",0.193,0.181).addAction("bezierCurveTo",0.333,0.52,0.355,0.567,0.366,0.577).addAction("bezierCurveTo",0.376,0.586,0.386,0.591,0.397,0.591).addAction("bezierCurveTo",0.406,0.591,0.419,0.585,0.428,0.578).addAction("bezierCurveTo",0.443,0.567,0.444,0.564,0.444,0.541).addAction("bezierCurveTo",0.444,0.527,0.431,0.461,0.415,0.396).addAction("bezierCurveTo",0.4,0.33,0.388,0.275,0.389,0.275).addAction("bezierCurveTo",0.39,0.274,0.429,0.291,0.475,0.313).addAction("bezierCurveTo",0.521,0.334,0.562,0.355,0.565,0.358).addAction("bezierCurveTo",0.568,0.361,0.598,0.43,0.632,0.51).addAction("bezierCurveTo",0.666,0.591,0.696,0.659,0.699,0.663).addAction("bezierCurveTo",0.703,0.666,0.712,0.67,0.72,0.672).addAction("bezierCurveTo",0.731,0.674,0.739,0.672,0.748,0.664).addAction("bezierCurveTo",0.758,0.657,0.762,0.65,0.762,0.637).addAction("bezierCurveTo",0.762,0.628,0.752,0.578,0.739,0.526).addAction("bezierCurveTo",0.727,0.474,0.718,0.431,0.72,0.43).addAction("bezierCurveTo",0.721,0.428,0.762,0.446,0.809,0.468).addAction("bezierCurveTo",0.857,0.491,0.904,0.51,0.913,0.512).addAction("bezierCurveTo",0.927,0.514,0.933,0.511,0.946,0.5).addAction("bezierCurveTo",0.956,0.491,0.963,0.479,0.965,0.469).addAction("bezierCurveTo",0.968,0.456,0.966,0.448,0.959,0.437).addAction("bezierCurveTo",0.952,0.427,0.921,0.407,0.858,0.372).addAction("bezierCurveTo",0.808,0.345,0.767,0.321,0.768,0.32).addAction("bezierCurveTo",0.769,0.319,0.813,0.3,0.867,0.278).addAction("bezierCurveTo",0.92,0.255,0.968,0.232,0.973,0.227).addAction("bezierCurveTo",0.978,0.222,0.982,0.212,0.982,0.205).addAction("bezierCurveTo",0.982,0.198,0.979,0.188,0.975,0.183).addAction("bezierCurveTo",0.971,0.178,0.962,0.172,0.955,0.17).addAction("bezierCurveTo",0.946,0.167,0.897,0.177,0.787,0.203).addAction("bezierCurveTo",0.702,0.223,0.629,0.239,0.625,0.239).addAction("bezierCurveTo",0.621,0.239,0.581,0.219,0.537,0.195).addAction("bezierCurveTo",0.493,0.17,0.455,0.149,0.453,0.147).addAction("bezierCurveTo",0.451,0.146,0.506,0.12,0.575,0.092).addAction("bezierCurveTo",0.646,0.062,0.705,0.034,0.711,0.028).addAction("bezierCurveTo",0.717,0.022,0.723,0.011,0.724,0.004).addAction("bezierCurveTo",0.726,-0.004,0.725,-0.016,0.723,-0.024).addAction("bezierCurveTo",0.72,-0.033,0.712,-0.042,0.703,-0.046).addAction("bezierCurveTo",0.695,-0.05,0.682,-0.054,0.674,-0.054).addAction("bezierCurveTo",0.666,-0.054,0.571,-0.033,0.463,-0.007).addAction("bezierCurveTo",0.355,0.018,0.263,0.039,0.26,0.039).addAction("bezierCurveTo",0.257,0.039,0.229,0.025,0.198,0.009).addAction("bezierCurveTo",0.167,-0.008,0.142,-0.023,0.142,-0.024).addAction("bezierCurveTo",0.142,-0.026,0.163,-0.05,0.189,-0.077).addAction("lineTo",0.237,-0.128).addAction("bezierCurveTo",0.54,-0.153,0.636,-0.162,0.647,-0.163).addAction("bezierCurveTo",0.659,-0.165,0.671,-0.171,0.68,-0.179).addAction("bezierCurveTo",0.687,-0.187,0.695,-0.198,0.696,-0.204).addAction("bezierCurveTo",0.697,-0.21,0.695,-0.223,0.691,-0.232).addAction("bezierCurveTo",0.686,-0.243,0.678,-0.252,0.668,-0.256).addAction("bezierCurveTo",0.658,-0.26,0.599,-0.267,0.519,-0.274).addAction("lineTo",0.387,-0.286).addAction("bezierCurveTo",0.416,-0.32,0.447,-0.353,0.473,-0.381).addAction("lineTo",0.522,-0.432).addAction("bezierCurveTo",0.841,-0.458,0.853,-0.46,0.863,-0.47).addAction("bezierCurveTo",0.87,-0.477,0.874,-0.487,0.874,-0.496).addAction("bezierCurveTo",0.874,-0.504,0.87,-0.515,0.863,-0.521).addAction("bezierCurveTo",0.853,-0.532,0.843,-0.533,0.745,-0.542).addAction("bezierCurveTo",0.686,-0.547,0.636,-0.552,0.635,-0.551).addAction("bezierCurveTo",0.633,-0.551,0.66,-0.58,0.693,-0.615).addAction("bezierCurveTo",0.727,-0.65,0.76,-0.687,0.768,-0.697).addAction("bezierCurveTo",0.777,-0.709,0.782,-0.721,0.782,-0.732).addAction("bezierCurveTo",0.782,-0.744,0.778,-0.754,0.769,-0.763).addAction("bezierCurveTo",0.762,-0.77,0.75,-0.778,0.741,-0.779).addAction("bezierCurveTo",0.731,-0.781,0.72,-0.779,0.71,-0.775).addAction("bezierCurveTo",0.702,-0.77,0.664,-0.737,0.625,-0.701).addAction("bezierCurveTo",0.566,-0.646,0.554,-0.636,0.551,-0.643).addAction("bezierCurveTo",0.549,-0.648,0.544,-0.697,0.54,-0.752).addAction("bezierCurveTo",0.533,-0.843,0.531,-0.853,0.521,-0.863).addAction("bezierCurveTo",0.515,-0.87,0.504,-0.874,0.496,-0.874).addAction("bezierCurveTo",0.486,-0.874,0.477,-0.87,0.469,-0.861).addAction("bezierCurveTo",0.457,-0.849,0.456,-0.844,0.443,-0.683).addAction("lineTo",0.43,-0.518).addAction("bezierCurveTo",0.367,-0.459,0.335,-0.429,0.319,-0.413).addAction("bezierCurveTo",0.302,-0.396,0.287,-0.384,0.286,-0.386).addAction("bezierCurveTo",0.285,-0.387,0.28,-0.449,0.274,-0.522).addAction("bezierCurveTo",0.265,-0.626,0.261,-0.66,0.254,-0.671).addAction("bezierCurveTo",0.25,-0.679,0.238,-0.689,0.229,-0.693).addAction("bezierCurveTo",0.215,-0.698,0.21,-0.698,0.194,-0.691).addAction("bezierCurveTo",0.182,-0.686,0.173,-0.678,0.168,-0.668).addAction("bezierCurveTo",0.163,-0.657,0.156,-0.589,0.145,-0.444).addAction("lineTo",0.128,-0.237).addAction("bezierCurveTo",0.072,-0.183,0.049,-0.161,0.04,-0.154).addAction("lineTo",0.024,-0.142).addAction("bezierCurveTo",-0.012,-0.208,-0.029,-0.238,-0.035,-0.251).addAction("lineTo",-0.047,-0.276).addAction("bezierCurveTo",0.027,-0.582,0.048,-0.676,0.049,-0.682).addAction("bezierCurveTo",0.049,-0.688,0.046,-0.7,0.042,-0.709).addAction("bezierCurveTo",0.038,-0.718,0.029,-0.728,0.022,-0.731).addAction("bezierCurveTo",0.015,-0.735,0.005,-0.737,0,-0.737).addAction("bezierCurveTo",-0.005,-0.737,-0.016,-0.734,-0.024,-0.73).addAction("bezierCurveTo",-0.033,-0.725,-0.043,-0.714,-0.05,-0.699).addAction("bezierCurveTo",-0.057,-0.687,-0.081,-0.629,-0.105,-0.57).addAction("bezierCurveTo",-0.129,-0.512,-0.15,-0.464,-0.151,-0.464).addAction("bezierCurveTo",-0.153,-0.464,-0.175,-0.502,-0.2,-0.548).addAction("bezierCurveTo",-0.225,-0.594,-0.246,-0.636,-0.245,-0.64).addAction("bezierCurveTo",-0.245,-0.644,-0.23,-0.712,-0.211,-0.791).addAction("bezierCurveTo",-0.192,-0.87,-0.176,-0.941,-0.176,-0.947).addAction("bezierCurveTo",-0.175,-0.954,-0.175,-0.962,-0.175,-0.966).addAction("bezierCurveTo",-0.176,-0.969,-0.18,-0.976,-0.186,-0.981).addAction("bezierCurveTo",-0.191,-0.987,-0.202,-0.991,-0.212,-0.991).addAction("bezierCurveTo",-0.222,-0.991,-0.231,-0.987,-0.238,-0.98).addAction("lineTo",-0.238,-0.98).addAction("fill","#21853c").addAction("closePath")),
+    new MobConfig("Diver Ant", 100, 10, 25, 2.5).setAggressive(1).addDrop(petalIDOf("Bubble"), 2).addDrop(petalIDOf("Dead Leaf"), 2, 5).setDrawing(new Drawing().addAction("beginPath").addAction("circle", -1.25, 0, 0.75).addAction("closePath").addAction("fill", "#444444").addAction("stroke", "#333333", 0.4, 0).addAction("opacity", 0.33).addAction("beginPath").addAction("ellipse", -1.2, -0.7, 1.2, 0.6, 0.34906585039886591538473815369772).addAction("closePath").addAction("fill", "#ffffff").addAction("opacity", 1).addAction("opacity", 0.33).addAction("beginPath").addAction("ellipse", -1.2, 0.7, 1.2, 0.6, -0.34906585039886591538473815369772).addAction("closePath").addAction("fill", "#ffffff").addAction("opacity", 1).addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("fill", "#444444").addAction("stroke", "#333333", 0.4, 0).addAction("opacity", 0.2).addAction("beginPath").addAction("moveTo", 0.3, -1).addAction("bezierCurveTo", 0.28, -1.01, 0.28, 1.01, 0.3, 1).addAction("bezierCurveTo", 0.32, 0.99, 1, 0.85, 1.05, 0).addAction("bezierCurveTo", 1, -0.85, 0.32, -0.99, 0.3, -1).addAction("closePath").addAction("fill", "#ffffff").addAction("opacity", 1).addAction("beginPath").addAction("moveTo", 0.2, -1.05).addAction("bezierCurveTo", 0.18, -1.06, 0.18, 1.06, 0.2, 1.05).addAction("bezierCurveTo", 0.22, 1.04, 1, 0.9, 1.05, 0).addAction("bezierCurveTo", 1, -0.9, 0.22, -1.04, 0.2, -1.05).addAction("closePath").addAction("stroke", "#000046", 0.3, 0).addAction("beginPath").addAction("rect", 1.2, -0.4, 0.5, 0.8).addAction("closePath").addAction("fill", "#000096").addAction("stroke", "#000078", 0.2, 0).addAction("beginPath").addAction("rect", 1.15, 0.56, 0.6, 0.38).addAction("closePath").addAction("fill", "#dcdc00").addAction("stroke", "#aaaa00", 0.15, 0).addAction("beginPath").addAction("rect", 1.15, -0.94, 0.6, 0.38).addAction("closePath").addAction("fill", "#dcdc00").addAction("stroke", "#aaaa00", 0.15, 0)),
+    new MobConfig("Mecha Wasp", 60, 50, 25, 2.5).setAggressive(1).setProjectile({ petalIndex: petalIDOf("Mecha Missile"), cooldown: 45, health: 1, damage: 10, speed: 3, range: 240 }).addDrop(petalIDOf("Fragment"), 1, 5).addDrop(petalIDOf("Fragment"), 1, 5).addDrop(petalIDOf("Battery"), 0.25).addDrop(petalIDOf("Mecha Missile"), 1).addDrop(petalIDOf("Mecha Antennae"), .5, 2).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -1.35, -0.6).addAction("lineTo", -1.35, 0.6).addAction("lineTo", -2.75, 0).addAction("lineTo", -1.35, -0.6).addAction("closePath").addAction("fill", "#999999").addAction("stroke", "#7c7c7c", 0.15, 0).addAction("beginPath").addAction("ellipse", 0, 0, 1.6, 1, 0).addAction("closePath").addAction("fill", "#999999").addAction("beginPath").addAction("moveTo", 0.15, -0.94).addAction("bezierCurveTo", 0.14, -0.94, -0.05, -0.49, -0.05, 0).addAction("bezierCurveTo", -0.05, 0.49, 0.14, 0.95, 0.15, 0.91).addAction("bezierCurveTo", 0.15, 0.91, 0.7, 0.91, 0.7, 0.91).addAction("bezierCurveTo", 0.67, 0.95, 0.5, 0.49, 0.5, 0).addAction("bezierCurveTo", 0.5, -0.49, 0.68, -0.9, 0.7, -0.94).addAction("bezierCurveTo", 0.7, -0.94, 0.15, -0.94, 0.15, -0.94).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", -0.8, -0.94).addAction("bezierCurveTo", -0.81, -0.94, -1.04, -0.49, -1.04, 0).addAction("bezierCurveTo", -1.04, 0.49, -0.81, 0.95, -0.8, 0.91).addAction("bezierCurveTo", -0.8, 0.91, -0.13, 0.91, -0.13, 0.91).addAction("bezierCurveTo", -0.17, 0.95, -0.37, 0.49, -0.37, 0).addAction("bezierCurveTo", -0.37, -0.49, -0.15, -0.9, -0.13, -0.94).addAction("bezierCurveTo", -0.13, -0.94, -0.8, -0.94, -0.8, -0.94).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("ellipse", 0, 0, 1.6, 1, 0).addAction("closePath").addAction("stroke", "#7c7c7c", 0.25, 0).addAction("beginPath").addAction("moveTo", 1.1, 0.25).addAction("bezierCurveTo", 1.1, 0.25, 3.1, 1.15, 3.1, 1.15).addAction("bezierCurveTo", 3.08, 1.49, 3.23, 0.84, 2.7, 0.55).addAction("bezierCurveTo", 2.13, 0.22, 1.1, 0.26, 1.1, 0.25).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 1.1, -0.25).addAction("bezierCurveTo", 1.1, -0.25, 3.1, -1.15, 3.1, -1.15).addAction("bezierCurveTo", 3.08, -1.49, 3.23, -0.84, 2.7, -0.55).addAction("bezierCurveTo", 2.13, -0.22, 1.1, -0.26, 1.1, -0.25).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("circle", 0.75, -0.5, 0.15).addAction("closePath").addAction("fill", "#7c7c7c").addAction("beginPath").addAction("circle", 0.75, 0.5, 0.15).addAction("closePath").addAction("fill", "#7c7c7c").addAction("beginPath").addAction("circle", -1.2, 0.25, 0.15).addAction("closePath").addAction("fill", "#7c7c7c").addAction("beginPath").addAction("circle", -1.2, -0.25, 0.15).addAction("closePath").addAction("fill", "#7c7c7c").addAction("beginPath").addAction("circle", -2, 0, 0.15).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.05, 0).addAction("beginPath").addAction("circle", 3, 1, 0.15).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.05, 0).addAction("beginPath").addAction("circle", 3, -1, 0.15).addAction("closePath").addAction("fill", "#ff0000").addAction("stroke", "#af0000", 0.05, 0)),
+    new MobConfig("Silverfish", 50, 30, 35, 2.5).setAggressive(1).addDrop(petalIDOf("Dust"), 0.8).addDrop(petalIDOf("Clay"), 0.4).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.25, -1.54, -0.2, -1.5).addAction("bezierCurveTo", -0.15, -1.46, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.95, -1.49, 0.9, -1.5).addAction("bezierCurveTo", 0.85, -1.51, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 1.23, 1.38, 1.2, 1.4).addAction("bezierCurveTo", 1.17, 1.42, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -2.09, 0.18, -2.25, 0.8).addAction("bezierCurveTo", -2.16, 0.51, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -1.53, -0.95, -1.5, -1).addAction("bezierCurveTo", -1.47, -1.05, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -2.45, -0.13, -2.45, 0).addAction("bezierCurveTo", -2.45, 0.13, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.25, 1.54, -0.2, 1.5).addAction("bezierCurveTo", -0.15, 1.46, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -1.53, 0.95, -1.5, 1).addAction("bezierCurveTo", -1.47, 1.05, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -2.09, -0.18, -2.25, -0.8).addAction("bezierCurveTo", -2.16, -0.51, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", -1.8, 0).addAction("bezierCurveTo", -1.8, -0.7, -0.9, -0.8, 0, -1).addAction("bezierCurveTo", 0.45, -1, 1.8, -0.9, 1.8, 0).addAction("bezierCurveTo", 1.8, 0.9, 0.45, 1, 0, 1).addAction("bezierCurveTo", -0.9, 0.8, -1.8, 0.7, -1.8, 0).addAction("closePath").addAction("fill", "#444444").addAction("stroke", "#333333", 0.2, 0).addAction("beginPath").addAction("moveTo", 0.8, 0.5).addAction("bezierCurveTo", 0.7, 0, 0.7, 0, 0.8, -0.5).addAction("bezierCurveTo", 0.6, 0, 0.6, 0, 0.8, 0.5).addAction("closePath").addAction("stroke", "#333333", 0.2, 0).addAction("beginPath").addAction("moveTo", 0.1, 0.7).addAction("bezierCurveTo", 0.05, 0, 0.05, 0, 0.1, -0.7).addAction("bezierCurveTo", -0.05, 0, -0.05, 0, 0.1, 0.7).addAction("closePath").addAction("stroke", "#333333", 0.2, 0).addAction("beginPath").addAction("moveTo", -0.8, 0.45).addAction("bezierCurveTo", -0.7, 0, -0.7, 0, -0.8, -0.45).addAction("bezierCurveTo", -0.6, 0, -0.6, 0, -0.8, 0.45).addAction("closePath").addAction("fill", "#222222").addAction("stroke", "#333333", 0.2, 0).addAction("beginPath").addAction("moveTo", 1.1, -0.25).addAction("bezierCurveTo", 1.1, -0.25, 3.1, -1.15, 3.1, -1.15).addAction("bezierCurveTo", 3.08, -1.49, 3.23, -0.84, 2.7, -0.55).addAction("bezierCurveTo", 2.13, -0.22, 1.1, -0.26, 1.1, -0.25).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 1.1, 0.25).addAction("bezierCurveTo", 1.1, 0.25, 3.1, 1.15, 3.1, 1.15).addAction("bezierCurveTo", 3.08, 1.49, 3.23, 0.84, 2.7, 0.55).addAction("bezierCurveTo", 2.13, 0.22, 1.1, 0.26, 1.1, 0.25).addAction("closePath").addAction("fill", "#222222")),
+    new MobConfig("Garbage", 250, 3, 45, 0).addDrop(petalIDOf("Broccoli"), .5).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.39, 0.72).addAction("lineTo", 0.6, 0.79).addAction("lineTo", 1.2, 0.14).addAction("lineTo", 1.08, -0.57).addAction("lineTo", 0.62, -1.1).addAction("lineTo", 0, -1.14).addAction("lineTo", -0.6, -0.77).addAction("lineTo", -0.82, -0.26).addAction("lineTo", -0.85, 0.25).addAction("lineTo", -0.39, 0.72).addAction("closePath").addAction("fill", "#212121").addAction("stroke", "#191919", 0.25, 0).addAction("beginPath").addAction("moveTo", 0.1, -0.8).addAction("lineTo", -0.44, -1.34).addAction("lineTo", -0.33, -1.68).addAction("lineTo", -0.09, -1.44).addAction("lineTo", 0.08, -1.62).addAction("lineTo", 0.24, -1.42).addAction("lineTo", 0.49, -1.44).addAction("lineTo", 0.1, -0.8).addAction("closePath").addAction("fill", "#212121").addAction("stroke", "#191919", 0.25, 0).addAction("beginPath").addAction("moveTo", 0.11, -0.77).addAction("lineTo", -0.2, -0.4).addAction("lineTo", 0.11, -0.77).addAction("closePath").addAction("stroke", "#191919", 0.2, 0).addAction("beginPath").addAction("moveTo", 0.14, -0.77).addAction("lineTo", 0.14, -0.37).addAction("lineTo", 0.14, -0.77).addAction("closePath").addAction("stroke", "#191919", 0.2, 0).addAction("beginPath").addAction("moveTo", 0.19, -0.7).addAction("lineTo", 0.33, -0.57).addAction("lineTo", 0.19, -0.7).addAction("closePath").addAction("stroke", "#191919", 0.2, 0)),
+    new MobConfig("Mecha Spider",60,30,20,4).setAggressive(1).addDrop(petalIDOf("Electric Web"), .5).addDrop(petalIDOf("Battery"), .25).addDrop(petalIDOf("Fragment"), 1, 5).addDrop(petalIDOf("Fragment"), 1, 5).setProjectile({ petalIndex: petalIDOf("Electric_Web.projectile"), cooldown: 22.5 * 2.5, health: 1e15, damage: 0.1, speed: 0, range: 175, size: 1, runs: true, nullCollision: true }).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.58, 1.45, 0.6, 1.4).addAction("bezierCurveTo", 0.62, 1.35, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.25, 1.54, -0.2, 1.5).addAction("bezierCurveTo", -0.15, 1.46, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.84, 1.34, -0.9, 1.3).addAction("bezierCurveTo", -0.96, 1.26, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 1.25, 0.96, 1.2, 1).addAction("bezierCurveTo", 1.15, 1.04, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 1.25, -0.96, 1.2, -1).addAction("bezierCurveTo", 1.15, -1.04, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.58, -1.45, 0.6, -1.4).addAction("bezierCurveTo", 0.62, -1.35, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.25, -1.54, -0.2, -1.5).addAction("bezierCurveTo", -0.15, -1.46, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.84, -1.34, -0.9, -1.3).addAction("bezierCurveTo", -0.96, -1.26, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("circle", 0, 0, 0.8).addAction("closePath").addAction("fill", "#757575").addAction("stroke", "#555555", 0.2, 0).addAction("beginPath").addAction("circle", 0, 0, 0.25).addAction("closePath").addAction("fill", "#b40000").addAction("stroke", "#8c0000", 0.1, 0)),
+    new MobConfig("Assembler", 1000, 0, 30, 0).setAssembles(1).setPushability(0.01).setHealing(1000).setDrawing(new Drawing().addAction("beginPath").addAction("rect", -1, -1, 2, 2).addAction("closePath").addAction("fill", "#757575").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("rect", -0.4, -0.6, 0.8, 1.2).addAction("closePath").addAction("fill", "#757575").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("rect", -1.4, -0.6, 0.8, 1.2).addAction("closePath").addAction("fill", "#191919").addAction("stroke", "#141414", 0.1, 0).addAction("beginPath").addAction("rect", 0.6, -0.6, 0.8, 1.2).addAction("closePath").addAction("fill", "#191919").addAction("stroke", "#141414", 0.1, 0).addAction("beginPath").addAction("moveTo", -1.1, -0.6).addAction("lineTo", -1.1, -0.25).addAction("lineTo", -1.2, -0.1).addAction("lineTo", -1.2, 0.1).addAction("lineTo", -1.1, 0.25).addAction("lineTo", -1.1, 0.6).addAction("lineTo", -0.9, 0.6).addAction("lineTo", -0.9, 0.25).addAction("lineTo", -0.8, 0.1).addAction("lineTo", -0.8, -0.1).addAction("lineTo", -0.9, -0.25).addAction("lineTo", -0.9, -0.6).addAction("lineTo", -1.1, -0.6).addAction("closePath").addAction("stroke", "#141414", 0.1, 0).addAction("beginPath").addAction("moveTo", 1.1, -0.6).addAction("lineTo", 1.1, -0.25).addAction("lineTo", 1.2, -0.1).addAction("lineTo", 1.2, 0.1).addAction("lineTo", 1.1, 0.25).addAction("lineTo", 1.1, 0.6).addAction("lineTo", 0.9, 0.6).addAction("lineTo", 0.9, 0.25).addAction("lineTo", 0.8, 0.1).addAction("lineTo", 0.8, -0.1).addAction("lineTo", 0.9, -0.25).addAction("lineTo", 0.9, -0.6).addAction("lineTo", 1.1, -0.6).addAction("closePath").addAction("stroke", "#141414", 0.1, 0).addAction("beginPath").addAction("circle", -0.8, -0.8, 0.1).addAction("closePath").addAction("fill", "#b40000").addAction("stroke", "#820000", 0.06, 0).addAction("beginPath").addAction("circle", -0.5, -0.8, 0.1).addAction("closePath").addAction("fill", "#b40000").addAction("stroke", "#820000", 0.06, 0).addAction("beginPath").addAction("circle", 0.5, 0.8, 0.1).addAction("closePath").addAction("fill", "#00b400").addAction("stroke", "#007800", 0.06, 0).addAction("beginPath").addAction("circle", 0.8, 0.8, 0.1).addAction("closePath").addAction("fill", "#00b400").addAction("stroke", "#007800", 0.06, 0).addAction("beginPath").addAction("moveTo", 0.1, -0.6).addAction("lineTo", 0.1, -0.25).addAction("lineTo", 0.2, -0.1).addAction("lineTo", 0.2, 0.1).addAction("lineTo", 0.1, 0.25).addAction("lineTo", 0.1, 0.6).addAction("lineTo", -0.1, 0.6).addAction("lineTo", -0.1, 0.25).addAction("lineTo", -0.2, 0.1).addAction("lineTo", -0.2, -0.1).addAction("lineTo", -0.1, -0.25).addAction("lineTo", -0.1, -0.6).addAction("lineTo", 0.1, -0.6).addAction("closePath").addAction("stroke", "#444444", 0.1, 0)),
+    new MobConfig("Mecha Crab", 75, 15, 25, 3).setLaser(1).setStrafes(30, 15, 1.25).setAggressive(1).addDrop(petalIDOf("Magnet"), .3, 2).addDrop(petalIDOf("Laser"), .8).addDrop(petalIDOf("Battery"), .25).addDrop(petalIDOf("Fragment"), 1, 5).addDrop(petalIDOf("Fragment"), 1, 5).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.39, -1.71, 0.3, -1.7).addAction("bezierCurveTo", 0.21, -1.69, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.72, -1.52, -0.8, -1.4).addAction("bezierCurveTo", -0.88, -1.28, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.83, -1.49, 0.9, -1.5).addAction("bezierCurveTo", 0.97, -1.51, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.41, -1.79, -0.3, -1.8).addAction("bezierCurveTo", -0.19, -1.81, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 0.55, 1.65, 0.5, 1.7).addAction("bezierCurveTo", 0.45, 1.75, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.79, 1.35, -0.7, 1.4).addAction("bezierCurveTo", -0.61, 1.45, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, 1.13, 1.46, 1.2, 1.4).addAction("bezierCurveTo", 1.27, 1.34, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("moveTo", 0.67, 0.49).addAction("bezierCurveTo", 0.56, 0.31, 0.91, 0.66, 1.22, 0.78).addAction("bezierCurveTo", 1.54, 0.89, 1.84, 0.23, 1.62, 0.35).addAction("bezierCurveTo", 1.4, 0.45, 1.23, 0.44, 1.04, 0.3).addAction("bezierCurveTo", 0.86, 0.17, 0.79, 0.15, 0.79, 0.15).addAction("bezierCurveTo", 0.79, 0.15, 0.56, 0.31, 0.67, 0.49).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 0.67, -0.49).addAction("bezierCurveTo", 0.56, -0.31, 0.91, -0.66, 1.22, -0.78).addAction("bezierCurveTo", 1.54, -0.89, 1.84, -0.23, 1.62, -0.35).addAction("bezierCurveTo", 1.4, -0.45, 1.23, -0.44, 1.04, -0.3).addAction("bezierCurveTo", 0.86, -0.17, 0.79, -0.15, 0.79, -0.15).addAction("bezierCurveTo", 0.79, -0.15, 0.56, -0.31, 0.67, -0.49).addAction("closePath").addAction("fill", "#222222").addAction("beginPath").addAction("moveTo", 0, 0).addAction("bezierCurveTo", 0, 0, -0.16, 1.84, -0.2, 1.8).addAction("bezierCurveTo", -0.24, 1.76, 0, 0, 0, 0).addAction("closePath").addAction("stroke", "#222222", 0.25, 0).addAction("beginPath").addAction("ellipse", 0, 0, 0.9, 1.2, 0).addAction("closePath").addAction("fill", "#757575").addAction("stroke", "#555555", 0.23, 0).addAction("beginPath").addAction("moveTo", -0.2, -1.2).addAction("lineTo", -0.2, -0.5).addAction("lineTo", -0.4, -0.2).addAction("lineTo", -0.4, 0.2).addAction("lineTo", -0.2, 0.5).addAction("lineTo", -0.2, 1.2).addAction("lineTo", 0.2, 1.2).addAction("lineTo", 0.2, 0.5).addAction("lineTo", 0.4, 0.2).addAction("lineTo", 0.4, -0.2).addAction("lineTo", 0.2, -0.5).addAction("lineTo", 0.2, -1.2).addAction("lineTo", -0.2, -1.2).addAction("closePath").addAction("stroke", "#555555", 0.15, 0).addAction("beginPath").addAction("circle", -0.45, -0.6, 0.15).addAction("closePath").addAction("fill", "#c80000").addAction("stroke", "#960000", 0.1, 0).addAction("beginPath").addAction("circle", -0.45, 0.6, 0.15).addAction("closePath").addAction("fill", "#c80000").addAction("stroke", "#960000", 0.1, 0).addAction("opacity", 0.3).addAction("beginPath").addAction("rect", 0.5, -0.02, 3.5, 0.05).addAction("closePath").addAction("stroke", "#ff0000", 0.2, 0).addAction("opacity", 1).addAction("beginPath").addAction("circle", 0.45, 0, 0.15).addAction("closePath").addAction("fill", "#c80000").addAction("stroke", "#960000", 0.1, 0).addAction("beginPath").addAction("rect", -0.4, -0.2, 0.8, 0.4).addAction("closePath").addAction("fill", "#494949").addAction("stroke", "#373737", 0.1, 0)),
 ];
 
 // Flu: Wing, Faster, Third Eye
