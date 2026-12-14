@@ -59,7 +59,7 @@ export const petalConfigs = [
     new PetalConfig("Jelly",225,10,10).setDensity(20).setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
     new PetalConfig("Yggdrasil",1012.5, 1000000,0).setDeathDefying(.1, .1).setHuddles(1).setPhases(1).setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
     new PetalConfig("Glass",45,1e-15,22).setPhases(1).setDescription("A shard of glass that phases through enemies."),
-    new PetalConfig("Dandelion",22.5,8,8).setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3, 3], false).setSize(1.4).setLaunchable(.575, 35).setDescription("Dandelion."),
+    new PetalConfig("Dandelion",22.5 * 10,8,8 / 3).setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3, 3], false).setSize(1.4).setLaunchable(.575, 35).setDescription("Dandelion."),
     new PetalConfig("Sponge",22.5 * 2.5,1000000,0).setSize(4 / 3).setHuddles(1).setAbsorbsDamage(35, [67.5, 67.5, 67.5, 90, 90, 90, 112.5, 112.5, 112.5, 135, 157.5, 180]).setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
     new PetalConfig("Pearl",22.5 * 4,50,20).setSize(2).setPlaceDown(1).setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
     new PetalConfig("Shell",22.5*3.5,25,5).setSize(1.5).setShield(7).setHuddles(1).setDescription("A shell that provides extra protection through a shield."),
