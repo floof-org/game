@@ -230,7 +230,7 @@ export default class Router {
         switch (message[1]) {
             case "maze":
                 this.state.isTDM = true;
-                this.state.width = this.state.height = 32 * (256 + 64 + 64) * 16;
+                this.state.width = this.state.height = 32 * (256 + 64 + 64) * 4;
                 this.state.gamemode = GAMEMODES.MAZE;
                 this.state.mobsExpire = true;
                 this.state.teamCount = 0;
