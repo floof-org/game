@@ -1269,6 +1269,7 @@ export class Entity {
     }
 
     collideTerrain() {
+        if (!this._AABB) this._AABB = this.state.spatialHash.getAABB(this);
         const retrieved = this.state.terrainSpatialHash.retrieve(this);
 
         /** @type {Terrain[]} */
@@ -2507,6 +2508,7 @@ export class Mob extends Entity {
                     fly.define(mobConfigs[this.poopable.index], Math.min(7, Math.max(0, this.rarity - 1)));
                     fly.team = this.team;
                     fly.friendly = this.friendly;
+                    fly.poopParent = this;
                     this.poopable.children.add(fly);
                     this.poopable.spawned++;
                 }
@@ -2516,6 +2518,7 @@ export class Mob extends Entity {
             if (this.carriedGarbage && this.carriedGarbage.health.isDead) this.carriedGarbage = null;
             if (this.carriedGarbage) {
                 const garbage = this.carriedGarbage;
+                garbage.spawnTime = performance.now();
                 garbage.x = this.x;
                 garbage.y = this.y;
                 garbage.velocity.x = 0;
@@ -2534,7 +2537,7 @@ export class Mob extends Entity {
                 this.state.spatialHash.retrieve({
                     _AABB: { x1: this.x - 1500, y1: this.y - 1500, x2: this.x + 1500, y2: this.y + 1500 }
                 }).forEach(entity => {
-                    if (entity.type !== ENTITY_TYPES.MOB || entity.config?.name !== "Garbage" || entity.rarity !== this.rarity || entity.health.isDead || entity.carriedBy) return;
+                    if (entity.type !== ENTITY_TYPES.MOB || entity.config?.name !== "Garbage" || entity.rarity !== this.rarity || entity.health.isDead || (entity.carriedBy && !entity.carriedBy.health.isDead)) return;
                     const d = quickDiff(this, entity);
                     if (d < bestD) { bestD = d; best = entity; }
                 });
@@ -2589,6 +2592,11 @@ export class Mob extends Entity {
                 mob.target = this.parent.target;
                 mob.team = this.team;
                 mob.friendly = this.friendly;
+                if (this.poopParent?.poopable) {
+                    this.poopParent.poopable.children.delete(this);
+                    this.poopParent.poopable.children.add(mob);
+                    mob.poopParent = this.poopParent;
+                }
                 if (this.state.isWaves && !mob.friendly) {
                     this.state.aliveMobs.push(mob)
                 }
@@ -2637,7 +2645,7 @@ export class Mob extends Entity {
                     if (this.poopable.ticker >= this.poopable.interval) {
                         this.poopable.ticker = 0;
                         for (const child of this.poopable.children) if (child.health.isDead) this.poopable.children.delete(child);
-                        const poopCap = this.config.name === "Garbage" ? (this.rarity >= 7 ? 30 : 3) : 10;
+                        const poopCap = this.config.name === "Garbage" ? (this.rarity >= 7 ? 30 : 3) : (["Queen Ant", "Queen Fire Ant", "Termite Overmind"].includes(this.config.name) ? 10 : Infinity);
                         const poopCount = this.config.name === "Garbage" && this.rarity < 7 ? this.poopable.spawned : this.poopable.children.size;
                         if (poopCount < poopCap) {
                         const poop = new Mob(this.state, this);
@@ -2647,6 +2655,7 @@ export class Mob extends Entity {
                         poop.team = this.team;
                         poop.parent = this;
                         poop.friendly = this.friendly;
+                        poop.poopParent = this;
 
                         this.poopable.children.add(poop);
                         this.poopable.spawned++;
@@ -2975,6 +2984,14 @@ export class Mob extends Entity {
     }
 
     destroy() {
+        if (this.carriedGarbage) {
+            if (this.carriedGarbage.carriedBy === this) this.carriedGarbage.carriedBy = null;
+            this.carriedGarbage = null;
+        }
+        if (this.carriedBy) {
+            if (this.carriedBy.carriedGarbage === this) this.carriedBy.carriedGarbage = null;
+            this.carriedBy = null;
+        }
         if (this.deathEvent) {
             this.deathEvent();
         }

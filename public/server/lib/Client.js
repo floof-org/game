@@ -1786,7 +1786,7 @@ export default class Client {
                     let dropMult = 1;
                     let parts = args.slice(1);
                     if (parts.length && !isNaN(Number(parts[0]))) {
-                        rarity = Number(parts[0]);
+                        rarity = Math.max(0, Math.min(9, Math.floor(Number(parts[0]))));
                         parts = parts.slice(1);
                     }
                     const trailing = [];
