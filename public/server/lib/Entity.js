@@ -2532,7 +2532,7 @@ export class Mob extends Entity {
                 this.y += garbage.y - beforeY;
                 garbage.x = this.x;
                 garbage.y = this.y;
-            } else {
+            } else if ((this.silverfishSearchTick = (this.silverfishSearchTick ?? 0) + 1) % 25 === 0) {
                 let best = null;
                 let bestD = Infinity;
                 this.state.spatialHash.retrieve({

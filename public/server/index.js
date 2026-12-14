@@ -155,6 +155,7 @@ function getMobIndex(state) {
 // Game loop
 function tickRoom(room) {
     const state = room.state;
+    if (state.clients.size === 0) return;
     const startTime = performance.now();
 
     state.spatialHash.clear();
@@ -218,7 +219,7 @@ function tickRoom(room) {
             }
         } break;
         case GAMEMODES.MAZE:
-            state.maxMobs = 240;
+            state.maxMobs = 180;
             break;
     }
 
@@ -228,6 +229,7 @@ function tickRoom(room) {
         } else if (state.gamemode === GAMEMODES.MAZE) {
             let cfg = mobConfigs[getMobIndex(state)];
             const info = state.spawnNearPlayer(cfg);
+            if (Math.random() <= 0.25 + 0.75 * (info.tile?.score ?? 0)) {
             const zone = pickZoneMob(state, info.tile);
             if (zone) {
                 cfg = zone.cfg;
@@ -243,6 +245,7 @@ function tickRoom(room) {
                 else state.clients.forEach(c => c.systemMessage(applyArticle(tiers[info.rarity].name, true) + " " + cfg.name + " has spawned!", tiers[info.rarity].color));
             }
             broadcastRareSpawn(room, cfg, info.rarity);
+            }
         } else if (state.isLineMap) {
             const cfg = mobConfigs[getMobIndex(state)];
             const info = state.lineMapMobSpawn(cfg);
