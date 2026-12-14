@@ -551,6 +551,7 @@ export class Camera {
             }
         });
 
+        const retrievedIDs = new Set(retrieved.map(entity => entity.id));
         retrieved.forEach(/** @param {Entity} entity */ entity => {
             switch (entity.type) {
                 case ENTITY_TYPES.PLAYER: {
@@ -594,7 +595,7 @@ export class Camera {
         });
 
         this.playerCache.forEach(cache => {
-            if (!retrieved.has(cache.id)) {
+            if (!retrievedIDs.has(cache.id)) {
                 writer.setUint32(cache.id);
                 writer.setUint8(ENTITY_FLAGS.DIE);
                 this.playerCache.delete(cache.id);
@@ -607,7 +608,7 @@ export class Camera {
         writer.setUint32(0);
 
         this.petalCache.forEach(cache => {
-            if (!retrieved.has(cache.id)) {
+            if (!retrievedIDs.has(cache.id)) {
                 writer.setUint32(cache.id);
                 writer.setUint8(ENTITY_FLAGS.DIE);
                 this.petalCache.delete(cache.id);
@@ -620,7 +621,7 @@ export class Camera {
         writer.setUint32(0);
 
         this.mobCache.forEach(cache => {
-            if (!retrieved.has(cache.id)) {
+            if (!retrievedIDs.has(cache.id)) {
                 writer.setUint32(cache.id);
                 writer.setUint8(ENTITY_FLAGS.DIE);
                 this.mobCache.delete(cache.id);

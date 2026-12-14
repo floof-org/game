@@ -288,7 +288,7 @@ const state = {
                         x2: position.x + mobSize,
                         y2: position.y + mobSize
                     }
-                }).size;
+                }).length;
 
                 if (retrieved === 0) {
                     isGood = true;

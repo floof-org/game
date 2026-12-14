@@ -137,7 +137,7 @@ petalConfigs[petalIDOf("Yggdrasil")].tiers.forEach(tier => tier.deathDefying.dur
 
 export const mobConfigs = [
     new MobConfig("Ladybug",60,10,25,2.5).setNeutral(1).addDrop(petalIDOf("Light"), 1, 0, 25).addDrop(petalIDOf("Rose"), 1, 0, 25),
-    new MobConfig("Rock",75,10,27.5,0).addDrop(petalIDOf("Rock"), 1, 0, 15).addDrop(petalIDOf("Heavy"), 1, 2, 5).addDrop(petalIDOf("Moon"), .002, 6, 25),
+    new MobConfig("Rock",75,10,27.5,0).addDrop(petalIDOf("Rock"), 1, 0, 15).addDrop(petalIDOf("Heavy"), 1, 2, 5).addDrop(petalIDOf("Moon"), .013, 6, 25),
     new MobConfig("Bee",35,50,25,4).setMoveInSines(1).setNeutral(1).addDrop(petalIDOf("Stinger"), 1, 0, 25).addDrop(petalIDOf("Pollen"), 1, 1, 10).addDrop(petalIDOf("Honey"), 1, 2, 10),
     new MobConfig("Spider",60,15,20,4).setAggressive(1).setPoison(5, 3).setProjectile({ petalIndex: petalIDOf("Web") + 1, cooldown: 22.5 * 2.5, health: 1e15, damage: 0, speed: 0, range: 175, size: 1, runs: true, nullCollision: true }).addDrop(petalIDOf("Faster"), 1, 0, 25).addDrop(petalIDOf("Web"), 1, 1, 25).addDrop(petalIDOf("Third Eye"), 1, 5, 2),
     new MobConfig("Beetle",100,30,30,3).setAggressive(1).addDrop(petalIDOf("Beetle Egg"), 1, 0, 25).addDrop(petalIDOf("Lentil"), 1, 0, 10),

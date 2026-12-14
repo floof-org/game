@@ -926,7 +926,7 @@ export class Entity {
             _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range }
         });
 
-        const valid = retrieved.values().filter(entity => !(entity.parent.id === this.parent.id || entity.parent.team === this.parent.team || entity.type === ENTITY_TYPES.PETAL));
+        const valid = retrieved.filter(entity => !(entity.parent.id === this.parent.id || entity.parent.team === this.parent.team || entity.type === ENTITY_TYPES.PETAL));
         if (valid.length === 0) return null;
         if (random) return valid[Math.floor(Math.random() * valid.length)];
 
@@ -2990,7 +2990,9 @@ export class Mob extends Entity {
             const aggroRadius = this.size * 12 + 50;
             let lure = null;
             let lureDist = Infinity;
-            this.state.spatialHash.retrieve({
+            let hasLure = false;
+            for (const c of this.state.clients.values()) if (c.slots?.some(slot => slot?.config?.name === "Honey" || slot?.config?.name === "Lightbulb")) { hasLure = true; break; }
+            if (hasLure) this.state.spatialHash.retrieve({
                 _AABB: { x1: this.x - aggroRadius * 6, y1: this.y - aggroRadius * 6, x2: this.x + aggroRadius * 6, y2: this.y + aggroRadius * 6 }
             }).forEach(entity => {
                 if (entity.type !== ENTITY_TYPES.PETAL || entity.health.isDead || entity.parent.team === this.team) {

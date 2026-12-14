@@ -51,7 +51,8 @@ export default class SpatialHashGrid {
     }
 
     retrieve(object) {
-        const result = new Map();
+        const result = [];
+        const seen = new Set();
         const startX = object._AABB.x1 >> shiftA;
         const startY = object._AABB.y1 >> shiftA;
         const endX = object._AABB.x2 >> shiftA;
@@ -67,8 +68,9 @@ export default class SpatialHashGrid {
 
                 const cell = this.grid.get(key);
                 for (let i = 0; i < cell.length; i++) {
-                    if (!result.has(cell[i].id) && this.hitDetection(object, cell[i])) {
-                        result.set(cell[i].id, cell[i]);
+                    if (!seen.has(cell[i].id) && this.hitDetection(object, cell[i])) {
+                        seen.add(cell[i].id);
+                        result.push(cell[i]);
                     }
                 }
             }
