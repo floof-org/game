@@ -2043,7 +2043,7 @@ export default class Client {
                 writer.setFloat32(data.width);
                 writer.setFloat32(data.height);
                 writer.setUint8(data.isRadial ? 1 : 0);
-                writer.setUint8(data.biome);
+                writer.setUint8(data.biome === 10 ? 0 : data.biome);
                 break;
             case CLIENT_BOUND.JSON_MESSAGE: // JSON message packet
                 writer.setStringUTF8(JSON.stringify(data));
