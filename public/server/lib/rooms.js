@@ -206,8 +206,8 @@ export function createMazeRoom(options = {}) {
     return createRoom({
         gamemode: GAMEMODES.MAZE,
         isTDM: true,
-        width: 32 * (256 + 64 + 64) * 4,
-        height: 32 * (256 + 64 + 64) * 4,
+        width: 32 * (256 + 64 + 64) * 2,
+        height: 32 * (256 + 64 + 64) * 2,
         mobsExpire: true,
         teamCount: 0,
         announceRarity: 7,

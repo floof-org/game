@@ -47,7 +47,7 @@ export const petalConfigs = [
     new PetalConfig("Fire Spellbook",28.125,15,5).setSize(1.2).setPentagramAbility(90, 150, 10, { damage: 5, duration: 5 }, { multiplier: .5, duration: 5 }).setHuddles(1).setDescription("A tome of ancient spells. It's said to be able to focus the power of a fallen Demon."),
     new PetalConfig("Deity",0,50,50).setSize(1.15).setMulti(3, true).setHealSpit(10, 1e3, 5).setConstantHeal(1e3).setExtraHealth(1e4).setEnemySpeedMultiplier(.1, 10).setDamageReduction(.2).setExtraRadians(.01).setExtraRange(1.05).setExtraVision(5).setPoison(5, 10).setSpeedMultiplier(1.05).setWingMovement(1).setLightning([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10], 512, 128).setDescription("A petal that channels the power of all that came before."),
     new PetalConfig("Lightning",22.5,1e-15,5).setLightning([3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9], 256, 12).setDescription("Shockingly shocking!"),
-    new PetalConfig("Powder",4 * 22.5,25,0).setSize(1.65).setSpeedMultiplier(1.25).setHuddles(1).setDescription("This special cocaine will make you go fast!"),
+    new PetalConfig("Powder",4 * 22.5,25,0).setSize(1.65).setSpeedMultiplier(1.1).setHuddles(1).setDescription("This special cocaine will make you go fast!"),
     new PetalConfig("Ant Egg", 22.5 * 60, 100000000000, 0)
         .setSize(1.1)
         .setMulti(4, false)
