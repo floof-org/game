@@ -47,7 +47,7 @@ export const petalConfigs = [
     new PetalConfig("Fire Spellbook",28.125,15,5).setSize(1.2).setPentagramAbility(90, 150, 10, { damage: 5, duration: 5 }, { multiplier: .5, duration: 5 }).setHuddles(1).setDescription("A tome of ancient spells. It's said to be able to focus the power of a fallen Demon."),
     new PetalConfig("Deity",0,50,50).setSize(1.15).setMulti(3, true).setHealSpit(10, 1e3, 5).setConstantHeal(1e3).setExtraHealth(1e4).setEnemySpeedMultiplier(.1, 10).setDamageReduction(.2).setExtraRadians(.01).setExtraRange(1.05).setExtraVision(5).setPoison(5, 10).setSpeedMultiplier(1.05).setWingMovement(1).setLightning([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10], 512, 128).setDescription("A petal that channels the power of all that came before."),
     new PetalConfig("Lightning",22.5,1e-15,5).setLightning([3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9], 256, 12).setDescription("Shockingly shocking!"),
-    new PetalConfig("Powder",5 * 22.5,25,0).setSize(1.65).setSpeedMultiplier(1.03).setHuddles(1).setDescription("This special cocaine will make you go fast!"),
+    new PetalConfig("Powder",4 * 22.5,25,0).setSize(1.65).setSpeedMultiplier(1.25).setHuddles(1).setDescription("This special cocaine will make you go fast!"),
     new PetalConfig("Ant Egg", 22.5 * 60, 100000000000, 0)
         .setSize(1.1)
         .setMulti(4, false)
@@ -58,7 +58,7 @@ export const petalConfigs = [
     new PetalConfig("Amulet",0,0,0).setMulti(0, false).setWearable(WEARABLES.AMULET).setDamageReflection(.175, .275).setDescription("What an oddity! It's said to reflect a portion of incoming conventional damage. Does not stack."),
     new PetalConfig("Jelly",225,10,10).setDensity(20).setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
     new PetalConfig("Yggdrasil",1012.5, 1000000,0).setDeathDefying(.1, .1).setHuddles(1).setPhases(1).setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
-    new PetalConfig("Glass",45,1e-15,0.1).setPhases(1).setDescription("A shard of glass that phases through enemies."),
+    new PetalConfig("Glass",45,1e-15,22).setPhases(1).setDescription("A shard of glass that phases through enemies."),
     new PetalConfig("Dandelion",22.5,8,8).setMulti([1, 1, 1, 1, 1, 2, 3, 3, 3, 3], false).setSize(1.4).setLaunchable(.575, 35).setDescription("Dandelion."),
     new PetalConfig("Sponge",22.5 * 2.5,1000000,0).setSize(4 / 3).setHuddles(1).setAbsorbsDamage(35, [67.5, 67.5, 67.5, 90, 90, 90, 112.5, 112.5, 112.5, 135, 157.5, 180]).setDescription("It absorbs conventional damage done to your flower. If incoming damage is too great, you will suffer all of the damage the sponge has contained at once."),
     new PetalConfig("Pearl",22.5 * 4,50,20).setSize(2).setPlaceDown(1).setDescription("A pearl that can be placed on the ground. You can call it back to you at any time."),
@@ -314,6 +314,11 @@ mobConfigs[mobIDOf("Termite Egg")].setHatchables([{
 mobConfigs[mobIDOf("Termite Overmind Egg")].setHatchables({
     index: mobIDOf("Soldier Termite"),
     time: 22.5 * 2
+});
+
+mobConfigs[mobIDOf("Garbage")].setPoopable({
+    index: mobIDOf("Fly"),
+    interval: 22.5 * 4
 });
 
 mobConfigs[mobIDOf("Termite Overmind")].setPoopable({
