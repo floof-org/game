@@ -146,8 +146,6 @@ function applyBiome(s, int) {
             [mobIDOf("Mecha Wasp")]: 6,
             [mobIDOf("Mecha Spider")]: 6,
             [mobIDOf("Mecha Crab")]: 5,
-            [mobIDOf("Silverfish")]: 5,
-            [mobIDOf("Garbage")]: 4,
             [mobIDOf("Assembler")]: 2
         }),
     }[int];

@@ -474,7 +474,7 @@ export class PetalSlot {
                     }
 
                     const attraction = this.player.petalAttraction ?? 10;
-                    if (attraction > 0 && !this.config.launchable && this.config.shootsOut === -1 && !this.config.splits && !this.config.wearable && !this.config.huddles && this.config.tiers[this.rarity].damage > 0) {
+                    if (attraction > 0 && this.config.name !== "Honey" && this.config.name !== "Lightbulb" && !this.config.launchable && this.config.shootsOut === -1 && !this.config.splits && !this.config.wearable && !this.config.huddles && this.config.tiers[this.rarity].damage > 0) {
                         let nearest = null;
                         let nearestDist = Infinity;
                         this.state.spatialHash.retrieve({
@@ -2520,8 +2520,9 @@ export class Mob extends Entity {
             if (this.carriedGarbage) {
                 const garbage = this.carriedGarbage;
                 garbage.spawnTime = performance.now();
-                garbage.x = this.x;
-                garbage.y = this.y;
+                const carryDist = this.size + garbage.size + 10;
+                garbage.x = this.x + Math.cos(this.facing) * carryDist;
+                garbage.y = this.y + Math.sin(this.facing) * carryDist;
                 garbage.velocity.x = 0;
                 garbage.velocity.y = 0;
                 const beforeX = garbage.x;
@@ -2530,8 +2531,8 @@ export class Mob extends Entity {
                 garbage.collideTerrain();
                 this.x += garbage.x - beforeX;
                 this.y += garbage.y - beforeY;
-                garbage.x = this.x;
-                garbage.y = this.y;
+                garbage.x = this.x + Math.cos(this.facing) * carryDist;
+                garbage.y = this.y + Math.sin(this.facing) * carryDist;
             } else if ((this.silverfishSearchTick = (this.silverfishSearchTick ?? 0) + 1) % 25 === 0) {
                 let best = null;
                 let bestD = Infinity;
@@ -2936,7 +2937,7 @@ export class Mob extends Entity {
             });
             this.target = best;
         }
-        if (!this.friendly && !this.head && (this.targetTick <= 0 || this.target === null || this.target.health.isDead)) {
+        if (!this.friendly && !this.head && (this.targetTick <= 0 || this.target === null || this.target.health.isDead || (this.lureTick = (this.lureTick ?? 0) + 1) % 10 === 0)) {
             this.targetTick = 25 + Math.random() * 100 | 0;
             const aggroRadius = this.size * 12 + 50;
             let lure = null;

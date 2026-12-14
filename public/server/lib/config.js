@@ -24,7 +24,7 @@ export const petalConfigs = [
     new PetalConfig("Rose",22.5 * 3.5,5,5).setHealing(8.62).setHuddles(1).setDescription("Not great at combat, but it's healing properties are amazing."),
     new PetalConfig("Yin Yang",22.5 * 2,10,10).setYinYang(1).setDescription("The mysterious petal of balance."),
     new PetalConfig("Pollen",22.5 * 2,5,38).setSize(.6).setLaunchable(0, 75).setMulti([1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 4, 5], false, true).setDescription("It makes you sneeze. Don't drop it!"),
-    new PetalConfig("Honey",5 * 22.5,1,1).setSize(1.1).setEnemySpeedMultiplier(.45, 5).setDescription("It's sticky and will slow your enemies down."),
+    new PetalConfig("Honey",5 * 22.5,1,1).setSize(1.1).setLaunchable(1, 225).setEnemySpeedMultiplier(.45, 5).setDescription("It's sticky and will slow your enemies down."),
     new PetalConfig("Iris",22.5 * 4,5,5).setSize(.8).setPoison(70 / 3, 3).setDescription("Packs an unexpected punch in its secret weapon: poison."),
     new PetalConfig("Web",3 * 22.5,1000000,0).setDescription("Sticky!"),
     new PetalConfig("Web.projectile",2250,1e5,0).setSize(30).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1).setDescription("[object null object]"),
@@ -90,7 +90,7 @@ export const petalConfigs = [
         .setHuddles(1)
         .setDescription(["Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 900 HP and 10 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 2,700 HP and 30 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 8,100 HP and 90 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 24,300 HP and 270 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 72,900 HP and 810 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 218,700 HP and 2,430 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 656,100 HP and 7,290 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 1,968,300 HP and 21,870 damage.", "Hey wait a minute... This isn't a Beetle Egg! Summons Hornets with 5,904,900 HP and 65,610 damage."]),
     new PetalConfig("Candy",22.5,5,5).setSize(.9).setMulti(5, true).setDescription("Ooh, tasty!"),
-    new PetalConfig("Claw",45,.25,8).setExtraDamage(.75, 1, 7.5).setDescription("Sharp against the strong, weak against the weak."),
+    new PetalConfig("Claw",45,.25,16).setExtraDamage(.5, 1, 15).setDescription("Sharp against the strong, weak against the weak."),
     new PetalConfig("Bullet.projectile",1e3,12,2).setDescription("[object null object]"),
     new PetalConfig("Square Egg", 22.5 * 30, 50, 1)
         .setSize(1.2)

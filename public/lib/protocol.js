@@ -731,7 +731,7 @@ export class MobConfig {
         return this;
     }
 
-    addDrop(index, chance = 1, minRarity = 0, dropConstant = 0.25) {
+    addDrop(index, chance = 1, minRarity = 0, dropConstant = 25) {
         if (index < 0 || index > 255) {
             throw new Error("Invalid drop index");
         }
