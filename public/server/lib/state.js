@@ -119,7 +119,7 @@ const state = {
                 const y = y1 + (y2 - y1) * i / steps;
                 let blocked = false;
                 state.terrainSpatialHash.retrieve({
-                    _AABB: { x1: x - 1, y1: y - 1, x2: x + 1, y2: y + 1 }
+                    _AABB: { x1: x - state.width / state.terrainGridWidth / 2 - 1, y1: y - state.width / state.terrainGridWidth / 2 - 1, x2: x + state.width / state.terrainGridWidth / 2 + 1, y2: y + state.width / state.terrainGridWidth / 2 + 1 }
                 }).forEach(terrain => {
                     if (terrain.polygon.circleIntersects(x, y, 1)) blocked = true;
                 });
@@ -448,7 +448,7 @@ const state = {
             state.terrainSpatialHash.clear();
             SpatialHashGrid.configure(state.width, state.height);
             state.terrain.forEach(terrain => {
-                terrain._AABB = terrain.polygon._AABB;
+                terrain._AABB = { x1: terrain.x, y1: terrain.y, x2: terrain.x, y2: terrain.y };
                 state.terrainSpatialHash.insert(terrain);
             });
         },

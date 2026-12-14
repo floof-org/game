@@ -1270,7 +1270,8 @@ export class Entity {
 
     collideTerrain() {
         if (!this._AABB) this._AABB = this.state.spatialHash.getAABB(this);
-        const retrieved = this.state.terrainSpatialHash.retrieve(this);
+        const terrainPad = this.state.width / (this.state.terrainGridWidth || 128) / 2;
+        const retrieved = this.state.terrainSpatialHash.retrieve({ _AABB: { x1: this._AABB.x1 - terrainPad, y1: this._AABB.y1 - terrainPad, x2: this._AABB.x2 + terrainPad, y2: this._AABB.y2 + terrainPad } });
 
         /** @type {Terrain[]} */
         const collisionResponses = [];
