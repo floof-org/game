@@ -227,7 +227,7 @@ const state = {
                 while (v === 0) v = Math.random();
                 const gauss = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
                 let r = Math.round(mean + gauss * sd);
-                r = Math.max(0, Math.min(state.mapData.maxRarity ?? 8, r));
+                r = Math.max(0, Math.min(7, r));
                 if (r === 6 && Math.random() > 0.97) r++;
                 if (r === 7 && Math.random() > 0.92) r++;
                 if (r === 8 && Math.random() < 0.05) r++;
