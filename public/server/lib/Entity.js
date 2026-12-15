@@ -2666,6 +2666,36 @@ export class Mob extends Entity {
 
         if (this.stunTimer > 0) { this.stunTimer--; this.velocity.x = 0; this.velocity.y = 0; }
 
+        if (this.rarity >= 9 && !this.friendly && !this.health.isDead) {
+            this.specialTimer = (this.specialTimer ?? 22.5 * (5 + Math.random() * 5)) - 1;
+            if (this.specialBurst > 0) {
+                this.specialBurst--;
+                const child = new Mob(this.state, this);
+                child.define(this.config, Math.max(0, this.rarity - 2));
+                child.x = this.x + (Math.random() - .5) * this.size * 2;
+                child.y = this.y + (Math.random() - .5) * this.size * 2;
+                child.team = this.team;
+            }
+            if (this.specialDash > 0) {
+                this.specialDash--;
+                this.pushability = 0;
+                if (this.target) { const a = Math.atan2(this.target.y - this.y, this.target.x - this.x); this.velocity.x += Math.cos(a) * 2; this.velocity.y += Math.sin(a) * 2; }
+                if (this.specialDash === 0) this.pushability = this.config.pushability * 1 / 25;
+            }
+            if (this.specialExpand > 0) {
+                this.specialExpand--;
+                this.size = this.baseSize * (this.specialExpand > 11 ? 2 - (this.specialExpand - 11) / 11 : 1 + this.specialExpand / 11);
+                if (this.specialExpand === 0) this.size = this.baseSize;
+            }
+            if (this.specialTimer <= 0) {
+                this.specialTimer = 22.5 * (8 + Math.random() * 4);
+                this.baseSize ??= this.size;
+                if (this.config.speed === 0) this.specialBurst = 22;
+                else if (this.index % 2 === 0) this.specialDash = 56;
+                else this.specialExpand = 22;
+            }
+        }
+
         if (this.config.assembles && !this.friendly) {
             this.assembleTimer = (this.assembleTimer ?? 22.5 * 10) - 1;
             if (this.assembleTimer <= 0) {
