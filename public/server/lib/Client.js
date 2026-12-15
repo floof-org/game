@@ -1050,6 +1050,7 @@ export default class Client {
                 this.body.health.set(this.healthAdjustement);
                 this.body.damage = this.bodyDamageAdjustment;
                 this.addXP(0)
+                this.enforceSingleYggdrasil();
 
                 this.body.initSlots(this.slots.length);
                 for (let i = 0; i < this.slots.length; i++) {
@@ -1232,7 +1233,7 @@ export default class Client {
 
                         this.slots[moverIndex].id = moveeIndex;
                         this.slots[moverIndex].rarity = moveeRarity;
-                        this.body.setSlot(moverIndex, this.slots[moverIndex].id, this.slots[moverIndex].rarity);
+                        this.syncBodySlot(moverIndex);
 
                         this.inventory[tiers[moveeRarity].name][moveeIndex]--;
                         break;
@@ -1391,7 +1392,7 @@ export default class Client {
                         client.slots[slotID] = { id: index, rarity };
 
                         if (client.body) {
-                            client.body.setSlot(slotID, index, rarity);
+                            client.syncBodySlot(slotID);
                         }
 
                         this.talk(CLIENT_BOUND.JSON_MESSAGE, {
@@ -2167,25 +2168,33 @@ export default class Client {
         this.state.router.postMessage(new Uint8Array([ROUTER_PACKET_TYPES.CLOSE_CLIENT, this.id]));
     }
 
+    enforceSingleYggdrasil() {
+        for (let i = 0; i < this.slots.length; i++) if (!this.slots[i]) this.slots[i] = { id: 0, rarity: 0 };
+        let seen = false;
+        for (let i = 0; i < this.slots.length; i++) {
+            const slot = this.slots[i];
+            if (!slot || petalConfigs[slot.id]?.name !== "Yggdrasil") continue;
+            if (!seen) {
+                seen = true;
+                continue;
+            }
+            const rarityName = tiers[slot.rarity].name;
+            if (!this.inventory[rarityName]) this.inventory[rarityName] = {};
+            this.inventory[rarityName][slot.id] = (this.inventory[rarityName][slot.id] ?? 0) + 1;
+            this.slots[i] = { id: 0, rarity: 0 };
+        }
+    }
+
     syncBodySlot(i) {
         if (!this.body) {
             return;
         }
 
-        let slot = this.slots[i];
-
-        if (slot && petalConfigs[slot.id]?.name === "Yggdrasil" && this.slots.some((other, j) => j !== i && other && petalConfigs[other.id]?.name === "Yggdrasil")) {
-            const rarityName = tiers[slot.rarity].name;
-            if (!this.inventory[rarityName][slot.id]) this.inventory[rarityName][slot.id] = 0;
-            this.inventory[rarityName][slot.id]++;
-            this.slots[i] = null;
-            slot = null;
-        }
-
-        if (slot) {
-            this.body.setSlot(i, slot.id, slot.rarity);
-        } else {
-            this.body.clearSlot(i);
+        this.enforceSingleYggdrasil();
+        for (let j = 0; j < this.slots.length; j++) {
+            const slot = this.slots[j];
+            if (slot && (j === i || this.body.petalSlots[j]?.config?.id !== slot.id || this.body.petalSlots[j]?.rarity !== slot.rarity)) this.body.setSlot(j, slot.id, slot.rarity);
+            else this.body.clearSlot(j);
         }
     }
 
@@ -2201,6 +2210,7 @@ export default class Client {
         }
 
         if (this.body !== null) {
+            if (this.slots.filter(slot => slot && petalConfigs[slot.id]?.name === "Yggdrasil").length > 1) this.syncBodySlot(0);
             this.camera.x = this.body.x;
             this.camera.y = this.body.y;
             this.camera.fov = 1256 + this.body.extraVision;
@@ -2341,7 +2351,7 @@ export default class Client {
                 for (const cell of cells) {
                     terrainWriter.setUint32(cell.x);
                     terrainWriter.setUint32(cell.y);
-                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 9);
+                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 10);
                 }
 
                 this.state.router.postMessage(terrainWriter.build());
