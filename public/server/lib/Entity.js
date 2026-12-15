@@ -274,7 +274,8 @@ export class PetalSlot {
     }
 
     update(nSpots, i, orbitRatio) {
-        let orbit = this.player.size + 52.5 * (this.config.huddles ? .65 : orbitRatio);
+        const moonPetal = this.config.name !== "Moon" ? this.player.moonPetal : null;
+        let orbit = (moonPetal ? moonPetal.size + 52.5 : this.player.size) + 52.5 * (this.config.huddles ? .65 : orbitRatio) - (moonPetal ? 52.5 : 0);
 
         if (this.config.wingMovement === true && this.player.attack) {
             orbit += (1 + Math.sin(performance.now() / 125 + this.index)) * (this.player.size * 4);
@@ -480,7 +481,7 @@ export class PetalSlot {
                         gy = yy + Math.sin(ang2) * k;
                     } else {
                         const ang = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
-                        const moon = this.config.name !== "Moon" ? this.player.petalSlots.flatMap(slot => slot.petals).find(p => p?.config?.name === "Moon" && !p.health.isDead) : null;
+                        const moon = this.config.name !== "Moon" ? this.player.moonPetal : null;
                         gx = (moon?.x ?? this.player.x) + Math.cos(ang) * orbit;
                         gy = (moon?.y ?? this.player.y) + Math.sin(ang) * orbit;
                     }
@@ -1878,6 +1879,8 @@ export class Player extends Entity {
             spin = 0;
         }
 
+        const moon = this.moonPetal = this.petalSlots.flatMap(slot => slot.petals).find(p => p?.config?.name === "Moon" && !p.health.isDead) ?? null;
+        if (moon) { this.x = moon.x; this.y = moon.y; }
         this.petalRotation += .125 * spin;
         this.extraPickupRange = 0;
 
