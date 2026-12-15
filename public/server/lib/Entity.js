@@ -46,6 +46,14 @@ function findClearSpawn(state, fromX, fromY, size) {
     }
     return null;
 }
+function laserWallDistance(state, x, y, angle, range) {
+    if (!state.mapCellLookup) return range;
+    for (let dist = 48; dist < range; dist += 48) {
+        const cell = state.mapDataAt(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist);
+        if (!cell || cell.type === 0) return dist;
+    }
+    return range;
+}
 const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
@@ -511,6 +519,14 @@ export class PetalSlot {
                     const dy = gy - petal.y;
                     petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
                     petal.moveAngle = Math.atan2(dy, dx);
+                    if (this.config.name === "Mecha Antennae") {
+                        petal.x = this.player.x;
+                        petal.y = this.player.y;
+                        petal.facing = 0;
+                        petal.moveStrength = 0;
+                        petal.velocity.x = 0;
+                        petal.velocity.y = 0;
+                    }
                 }
 
                 if (this.config.launchable && !petal.launched) {
@@ -522,7 +538,18 @@ export class PetalSlot {
                         petal.launched = true;
                         petal.speed *= this.config.launchedSpeed;
                         petal.range = this.config.launchedRange;
-                        const [ang, targ] = petal.findTargetAngleWithinRadianArc(petal.facing, Math.PI * 2 / (7.5 - (.4 * this.rarity)));
+                        let [ang, targ] = petal.findTargetAngleWithinRadianArc(petal.facing, Math.PI * 2 / (7.5 - (.4 * this.rarity)));
+                        if (this.config.name === "Mecha Missile" && this.player.petalSlots.some(slot => slot.config?.name === "Mecha Antennae")) {
+                            let best = null;
+                            let bestD = Infinity;
+                            this.state.spatialHash.retrieve({ _AABB: { x1: petal.x - 2000, y1: petal.y - 2000, x2: petal.x + 2000, y2: petal.y + 2000 } }).forEach(entity => {
+                                if ((entity.type !== ENTITY_TYPES.MOB && entity.type !== ENTITY_TYPES.PLAYER) || entity.health.isDead || entity.friendly || entity.team === this.player.team) return;
+                                const d = quickDiff(petal, entity);
+                                if (d < bestD) { bestD = d; best = entity; }
+                            });
+                            if (best) ang = Math.atan2(best.y - petal.y, best.x - petal.x);
+                            targ = null;
+                        }
                         petal.launchedAt = targ;
                         petal.moveAngle = ang;
                         petal.facing = petal.moveAngle;
@@ -572,7 +599,7 @@ export class PetalSlot {
                 }
 
                 if (this.config.name === "Laser" && petal && !petal.health.isDead) {
-                    const laserRange = 50 * 12;
+                    const laserRange = laserWallDistance(this.state, petal.x, petal.y, petal.facing, 50 * 12);
                     const laserAngle = petal.facing;
                     this.state.spatialHash.retrieve({ _AABB: { x1: petal.x - laserRange, y1: petal.y - laserRange, x2: petal.x + laserRange, y2: petal.y + laserRange } }).forEach(entity => {
                         if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.friendly || entity.team === this.player.team) return;
@@ -580,20 +607,16 @@ export class PetalSlot {
                         const dy = entity.y - petal.y;
                         const along = dx * Math.cos(laserAngle) + dy * Math.sin(laserAngle);
                         const perp = Math.abs(-dx * Math.sin(laserAngle) + dy * Math.cos(laserAngle));
-                        if (along > 0 && along < laserRange && perp < 20 + entity.size) entity.health.damage(petal.damage / 22.5);
+                        if (along > 0 && along < laserRange && perp < 20 + entity.size) {
+                            const dealt = entity.health.damage(petal.damage / 22.5);
+                            const credited = entity.parent && entity.config?.name === "Leech" ? entity.parent : entity;
+                            credited.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
+                            credited.damagedBy[this.player.id][0] += dealt;
+                            if (entity.neutral) entity.target = this.player;
+                        }
                     });
                 }
 
-                if (this.config.name === "Mecha Missile" && petal?.launched && this.player.petalSlots.some(slot => slot.config?.name === "Mecha Antennae")) {
-                    let best = null;
-                    let bestD = Infinity;
-                    this.state.spatialHash.retrieve({ _AABB: { x1: petal.x - 1200, y1: petal.y - 1200, x2: petal.x + 1200, y2: petal.y + 1200 } }).forEach(entity => {
-                        if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.friendly || entity.team === this.player.team) return;
-                        const d = quickDiff(petal, entity);
-                        if (d < bestD) { bestD = d; best = entity; }
-                    });
-                    if (best) petal.moveAngle = petal.facing = Math.atan2(best.y - petal.y, best.x - petal.x);
-                }
 
                 if (this.config.name === "Stick") {
                     this.stickTimer = (this.stickTimer ?? 0) + 1;
@@ -1032,9 +1055,13 @@ export class Entity {
 
                     if (this.config?.name === "Bur" && other.type === ENTITY_TYPES.MOB) { other.armorDebuff = 5 * Math.pow(3, this.rarity); other.armorDebuffTimer = 22.5 * 3; }
                     if (other.config?.name === "Bur" && this.type === ENTITY_TYPES.MOB) { this.armorDebuff = 5 * Math.pow(3, other.rarity); this.armorDebuffTimer = 22.5 * 3; }
+                    if (other.config?.evades && this.config?.name !== "Mjolnir" && Math.random() < other.config.evades) thisDamageDone = 0;
+                    if (this.config?.evades && other.config?.name !== "Mjolnir" && Math.random() < this.config.evades) otherDamageDone = 0;
                     thisDamageDone = thisDamageDone - Math.max(0, other.armor - (other.armorDebuffTimer > 0 ? other.armorDebuff ?? 0 : 0))
                     otherDamageDone = otherDamageDone - Math.max(0, this.armor - (this.armorDebuffTimer > 0 ? this.armorDebuff ?? 0 : 0))
                     if (this.phases) otherDamageDone = 0;
+                    if (this.config?.name === "Mjolnir" && otherDamageDone <= this.health.current) otherDamageDone = 0;
+                    if (other.config?.name === "Mjolnir" && thisDamageDone <= other.health.current) thisDamageDone = 0;
                     if (other.phases) thisDamageDone = 0;
 
                     if (this.type === ENTITY_TYPES.PETAL && this.parent?.type === ENTITY_TYPES.PLAYER) {
@@ -1096,6 +1123,20 @@ export class Entity {
                             }
                         }
                     }
+
+                    const shareDamage = (mob, amount) => {
+                        if (!mob.config?.sharesDamage || amount <= 0) return amount;
+                        const nearby = [];
+                        mob.state.spatialHash.retrieve({ _AABB: { x1: mob.x - 600, y1: mob.y - 600, x2: mob.x + 600, y2: mob.y + 600 } }).forEach(entity => {
+                            if (entity !== mob && entity.type === ENTITY_TYPES.MOB && entity.config?.sharesDamage && entity.team === mob.team && !entity.health.isDead) nearby.push(entity);
+                        });
+                        if (nearby.length === 0) return amount;
+                        const share = amount / (nearby.length + 1);
+                        nearby.forEach(entity => entity.health.damage(share));
+                        return share;
+                    };
+                    thisDamageDone = shareDamage(other, thisDamageDone);
+                    otherDamageDone = shareDamage(this, otherDamageDone);
 
                     const petalHits = (this.type === ENTITY_TYPES.PETAL || other.type === ENTITY_TYPES.PETAL) ? 10 : 1;
                     let thisDealtTotal = 0,
@@ -1814,7 +1855,7 @@ export class Player extends Entity {
         this.extraPickupRange = 0;
 
         const ratio = (1 + this.attack * .5 - this.defend * .4) * (1 + range * this.attack);
-        this.petalAttraction = 10 + this.petalSlots.reduce((acc, slot) => acc + (slot.config.tiers[slot.rarity].attraction ?? 0), 0);
+        this.petalAttraction = 10 + this.petalSlots.reduce((acc, slot) => acc + (slot.config.extraAttraction ?? 0) * (slot.rarity + 1), 0);
         this.petalSlots.forEach(slot => {
             i = slot.update(nSpots, i, ratio);
 
@@ -2590,9 +2631,22 @@ export class Mob extends Entity {
             }
         }
 
+        if (this.config.assembles && !this.friendly) {
+            this.assembleTimer = (this.assembleTimer ?? 22.5 * 10) - 1;
+            if (this.assembleTimer <= 0) {
+                this.assembleTimer = 22.5 * 10;
+                const assembled = ["Mecha Wasp", "Mecha Spider", "Mecha Crab"];
+                const mob = new Mob(this.state);
+                mob.define(mobConfigs.find(m => m.name === assembled[Math.floor(Math.random() * assembled.length)]), this.rarity);
+                mob.x = this.x + (Math.random() - .5) * 200;
+                mob.y = this.y + (Math.random() - .5) * 200;
+                mob.team = this.team;
+            }
+        }
+
         if (this.config.name === "Mecha Crab" && this.target?.health.ratio > 0) {
             const laserAngle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
-            const laserRange = 600;
+            const laserRange = laserWallDistance(this.state, this.x, this.y, laserAngle, 600);
             this.state.spatialHash.retrieve({ _AABB: { x1: this.x - laserRange, y1: this.y - laserRange, x2: this.x + laserRange, y2: this.y + laserRange } }).forEach(entity => {
                 if ((entity.type !== ENTITY_TYPES.PLAYER && entity.type !== ENTITY_TYPES.PETAL) || entity.health.isDead || entity.team === this.team) return;
                 const dx = entity.x - this.x;
@@ -2947,7 +3001,7 @@ export class Mob extends Entity {
                     petal.range = this.projectile.range;
                     petal.spinSpeed = 0;
                     petal.nullCollision = this.projectile.nullCollision;
-                    petal.facing = petal.moveAngle = this.facing;
+                    petal.facing = petal.moveAngle = this.config.name === "Mecha Wasp" && this.target ? Math.atan2(this.target.y - petal.y, this.target.x - petal.x) : this.facing;
                     
                     if (this.config.name === "Tank") {
                         petal.x += Math.cos(this.facing) * (this.size) * 1.25;
