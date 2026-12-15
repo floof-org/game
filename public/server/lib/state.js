@@ -231,6 +231,7 @@ const state = {
                 if (r === 6 && Math.random() > 0.985) r++;
                 if (r === 7 && Math.random() > 0.92) r++;
                 if (r === 8 && Math.random() < 0.05) r++;
+                if (r === 9 && Math.random() < 0.2) r++;
                 return r;
             };
 

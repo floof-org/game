@@ -289,6 +289,7 @@ function tickRoom(room) {
         let rarity = 7;
         if (Math.random() < 1 / 50) rarity = 8;
         if (rarity === 8 && Math.random() < 0.05) rarity = 9;
+        if (rarity === 9 && Math.random() < 0.2) rarity = 10;
         const mob = new Mob(state, pos);
         mob.define(cfg, rarity);
         if (rarity >= state.announceRarity && state.announceRarity > -1) {

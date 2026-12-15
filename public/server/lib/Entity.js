@@ -54,7 +54,7 @@ function laserWallDistance(state, x, y, angle, range) {
     }
     return range;
 }
-const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000];
+const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000, 14000000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
 };
@@ -154,7 +154,7 @@ export class PetalSlot {
     reloadMult() {
         const c = this.player?.client;
         if (!c) return 1;
-        return (c.reloadMult ?? 1) * (c.useTimeMult ?? 1);
+        return (c.reloadMult ?? 1) * (c.useTimeMult ?? 1) * (this.config?.name === "Yggdrasil" ? Math.pow(0.9, this.rarity) : 1);
     }
 
     useTimeRate() {
@@ -285,6 +285,10 @@ export class PetalSlot {
             if (petal) {
                 if (this.config.tiers[this.rarity].constantHeal !== 0 && this.player.health.ratio <= this.config.healWhenUnder && this.player.health.ratio > 0 && (!this.config.healsInDefense || (!this.player.attack && this.player.defend))) {
                     this.player.health.health = Math.min(this.player.health.maxHealth, this.player.health.health + this.config.tiers[this.rarity].constantHeal);
+                    if (this.config.name === "Totem" && this.player.client?.totemStacks) {
+                        this.player.client.totemStacks = this.player.client.totemStacks.filter(t => performance.now() - t < 10000);
+                        this.player.health.health = Math.min(this.player.health.maxHealth, this.player.health.health + this.config.tiers[this.rarity].constantHeal * this.player.client.totemStacks.length);
+                    }
                 }
 
                 if (this.config.healSpit) {
@@ -482,7 +486,7 @@ export class PetalSlot {
                     }
 
                     const attraction = this.player.petalAttraction ?? 10;
-                    if (attraction > 0 && this.config.name !== "Honey" && this.config.name !== "Lightbulb" && !this.config.launchable && this.config.shootsOut === -1 && !this.config.splits && !this.config.wearable && !this.config.huddles && this.config.tiers[this.rarity].damage > 0) {
+                    if (attraction > 0 && this.config.name !== "Honey" && this.config.name !== "Lightbulb" && !this.config.launchable && this.config.shootsOut === -1 && !this.config.splits && !this.config.wearable && !this.config.huddles && (this.config.tiers[this.rarity].damage > 0 || this.config.name === "Mjolnir")) {
                         let nearest = null;
                         let nearestDist = Infinity;
                         this.state.spatialHash.retrieve({
@@ -1095,8 +1099,6 @@ export class Entity {
                         otherDamageDone += other.damage * other.extraDamage.multiplier;
                     }
 
-                    if (this.config?.name === "Mjolnir" && otherDamageDone * (other.type === ENTITY_TYPES.PETAL ? 10 * other.health.ratio : 1) <= this.health.health) otherDamageDone = 0;
-                    if (other.config?.name === "Mjolnir" && thisDamageDone * (this.type === ENTITY_TYPES.PETAL ? 10 * this.health.ratio : 1) <= other.health.health) thisDamageDone = 0;
 
                     const thisHitCooldown = this.config?.tiers?.[this.rarity]?.hitCooldown ? this.config.tiers[this.rarity].hitCooldown * (this.parent?.client?.useTimeMult ?? 1) : undefined;
                     if (thisHitCooldown && thisDamageDone > 0) {
@@ -1279,7 +1281,7 @@ export class Entity {
                         this.petalSlots.forEach((slot => {
                             slot.petals.forEach((petal => {
                                 if (petal?.lightning?.lightningOnParentHit) {
-                                    new Lightning(this.state, this).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
+                                    new Lightning(this.state, this).define(petal.config?.name === "Mjolnir" ? petal.lightning.damage : petal.lightning.damage * 3, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
                                     petal.lightning.chargesLeft--;
                                     petal.health.health = petal.health.maxHealth / petal.lightning.charges * petal.lightning.chargesLeft
                                 }
@@ -1288,7 +1290,7 @@ export class Entity {
                     }
 
                     if (this.type === ENTITY_TYPES.PETAL && this.lightning !== null && this.lightning.chargesLeft > 0 && !this.lightning.lightningOnParentHit) {
-                        new Lightning(this.state, this.parent).define(this.lightning.damage, this.lightning.range, this.lightning.bounces).bounce();
+                        new Lightning(this.state, this.parent).define(this.config?.name === "Mjolnir" ? this.lightning.damage : this.lightning.damage * 3, this.lightning.range, this.lightning.bounces).bounce();
 
                         if (this.lightning.charges > 1) {
                             this.lightning.chargesLeft--;
@@ -1300,7 +1302,7 @@ export class Entity {
                         other.petalSlots.forEach((slot => {
                             slot.petals.forEach((petal => {
                                 if (petal?.lightning?.lightningOnParentHit) {
-                                    new Lightning(this.state, other).define(petal.lightning.damage, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
+                                    new Lightning(this.state, other).define(petal.config?.name === "Mjolnir" ? petal.lightning.damage : petal.lightning.damage * 3, petal.lightning.range, petal.lightning.bounces, petal.rarity).bounce();
                                     petal.lightning.chargesLeft--;
                                     petal.health.health = petal.health.maxHealth / petal.lightning.charges * petal.lightning.chargesLeft
                                 }
@@ -1309,7 +1311,7 @@ export class Entity {
                     }
 
                     if (other.type === ENTITY_TYPES.PETAL && other.lightning !== null && other.lightning.chargesLeft > 0 && !other.lightning.lightningOnParentHit) {
-                        new Lightning(this.state, other.parent).define(other.lightning.damage, other.lightning.range, other.lightning.bounces).bounce();
+                        new Lightning(this.state, other.parent).define(other.config?.name === "Mjolnir" ? other.lightning.damage : other.lightning.damage * 3, other.lightning.range, other.lightning.bounces).bounce();
 
                         if (other.lightning.charges > 1) {
                             other.lightning.chargesLeft--;
@@ -1353,6 +1355,14 @@ export class Entity {
             
                 other.velocity.x -= Math.cos(angle) * strength * other.pushability * this.density * mySizeRatio * otherKnockback;
                 other.velocity.y -= Math.sin(angle) * strength * other.pushability * this.density * mySizeRatio * otherKnockback;
+                const pushPetal = this.type === ENTITY_TYPES.PETAL && (this.config?.name === "Heavy" || this.config?.name === "Jelly") && other.type === ENTITY_TYPES.MOB ? this : other.type === ENTITY_TYPES.PETAL && (other.config?.name === "Heavy" || other.config?.name === "Jelly") && this.type === ENTITY_TYPES.MOB ? other : null;
+                if (pushPetal?.parent) {
+                    const mob = pushPetal === this ? other : this;
+                    const awayAngle = Math.atan2(mob.y - pushPetal.parent.y, mob.x - pushPetal.parent.x);
+                    const awayStrength = strength * mob.pushability * pushPetal.density;
+                    mob.velocity.x += Math.cos(awayAngle) * awayStrength;
+                    mob.velocity.y += Math.sin(awayAngle) * awayStrength;
+                }
             }
         });
     }
@@ -2578,6 +2588,7 @@ export class Mob extends Entity {
             garbage.carriedBy = this;
             garbage.team = this.team;
             this.carriedGarbage = garbage;
+            if (this.rarity >= 7) this.state.onRareSpawn?.(garbage.config, this.rarity);
         }
     }
 
@@ -2645,6 +2656,8 @@ export class Mob extends Entity {
                 }
             }
         }
+
+        if (this.stunTimer > 0) { this.stunTimer--; this.velocity.x = 0; this.velocity.y = 0; }
 
         if (this.config.assembles && !this.friendly) {
             this.assembleTimer = (this.assembleTimer ?? 22.5 * 10) - 1;
@@ -3130,6 +3143,18 @@ export class Mob extends Entity {
         }
 
         const topDamagers = this.getTopDamagers(999, ENTITY_TYPES.PLAYER);
+        const lootThreshold = this.rarity >= 7 ? 0.03 : 0.12;
+        const eligibleIDs = new Set(topDamagers.filter(d => d.clientID > 0 && d.damage / this.health.maxHealth >= lootThreshold).map(d => d.clientID));
+        this.state.squads?.forEach(squad => {
+            if (squad.members.some(member => eligibleIDs.has(member.id))) {
+                squad.members.forEach(member => {
+                    if (!eligibleIDs.has(member.id) && this.state.clients.has(member.id)) {
+                        eligibleIDs.add(member.id);
+                        topDamagers.push({ damage: this.health.maxHealth * lootThreshold, type: ENTITY_TYPES.PLAYER, name: member.username, clientID: member.id });
+                    }
+                });
+            }
+        });
         let killText = '';
         topDamagers.forEach(damager => {
             if (damager.clientID > 0) {
@@ -3141,11 +3166,15 @@ export class Mob extends Entity {
 
                     if (!this.friendly) {
                         client.recordMobKill(this.index, this.rarity);
+                        if (client.slots?.some(slot => slot && petalConfigs[slot.id]?.name === "Totem")) {
+                            client.totemStacks = (client.totemStacks ?? []).filter(t => performance.now() - t < 10000);
+                            client.totemStacks.push(performance.now());
+                        }
                     }
 
                     {
                         const rolled = new Map();
-                        const baseRolls = (this.rarity === 9 ? 250 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
+                        const baseRolls = (this.rarity === 10 ? 500 : this.rarity === 9 ? 250 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
                         const rolls = Math.floor(baseRolls) + (Math.random() < baseRolls % 1 ? 1 : 0);
                         const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
@@ -3154,7 +3183,7 @@ export class Mob extends Entity {
                                     continue;
                                 }
 
-                                const rarity = this.rarity === 9 ? (Math.random() < 0.005 * ((drop.dropConstant ?? 25) / 25) ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
+                                const rarity = this.rarity === 10 ? (Math.random() < 0.001 ? 8 : Math.random() < 0.049 / 0.999 ? 7 : 6) : this.rarity === 9 ? (Math.random() < 0.005 * ((drop.dropConstant ?? 25) / 25) ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
                                 if (rarity < 0 || rarity < drop.minRarity) {
                                     continue;
                                 }
@@ -3440,6 +3469,11 @@ export class Lightning {
                 }
 
                 ent.health.damage(this.damage);
+                if (ent.type === ENTITY_TYPES.MOB) {
+                    const now = performance.now();
+                    ent.stunHistory = (ent.stunHistory ?? []).filter(t => now - t < 3 * (1000 / 22.5));
+                    if (ent.stunHistory.length < 2) { ent.stunHistory.push(now); ent.stunTimer = 1; }
+                }
 
                 if (ent.parent && ent.config?.name === "Leech") {
                     ent.parent.damagedBy[this.parent.id] ??= [0, this.parent.type, this.parent.type === ENTITY_TYPES.PLAYER ? this.parent.name : this.parent.index, this.parent.type === ENTITY_TYPES.PLAYER && this.parent.client ? this.parent.client.id : null];

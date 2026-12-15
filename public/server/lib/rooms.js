@@ -37,6 +37,7 @@ export function createRoom(options = {}) {
     state.router = room.router;
     if (postMessageHandler) room.router.postMessage = postMessageHandler;
     room.tick = setInterval(() => { if (tickRoom) tickRoom(room); }, 1000 / 22.5);
+    state.onRareSpawn = (cfg, rarity) => broadcastRareSpawn(room, cfg, rarity);
     rooms.set(room.id, room);
     console.log(`Room ${room.id} (${room.name}) created`);
     return room;

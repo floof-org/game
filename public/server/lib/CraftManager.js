@@ -18,7 +18,9 @@ class CraftManager {
         if (rarity === 7) {
             return 0.08;
         } else if (rarity === 8) {
-            return 0.32;
+            return 0.10;
+        } else if (rarity === 9) {
+            return 0.33;
         } else if (rarity < tiers.length - 1) {
             return Math.pow(2, (7 - rarity))/200
         } else {

@@ -28,12 +28,15 @@ export const tiers = [{
 }, {
     name: "Ethereal",
     color: "#FFF0DC"
+}, {
+    name: "Primordial",
+    color: "#CC5500"
 }];
 
 export class PetalTier {
-    static HEALTH_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683];
-    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683];
-    static HEAL_SCALE = [1, 3, 9, 27, 81, 243, 420.89, 729, 1262.67, 2187];
+    static HEALTH_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683, 59049];
+    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683, 59049];
+    static HEAL_SCALE = [1, 3, 9, 27, 81, 243, 420.89, 729, 1262.67, 2187, 3787];
 
     constructor(tier, health, damage) {
         this.health = health * PetalTier.HEALTH_SCALE[tier];
@@ -89,8 +92,8 @@ export class PetalTier {
 }
 
 export class MobTier {
-    static HEALTH_SCALE = [1, 3.75, 13.5, 54, 324, 3159, 145800, 4374000, 65610000, 984150000];
-    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683];
+    static HEALTH_SCALE = [1, 3.75, 13.5, 54, 324, 3159, 145800, 4374000, 65610000, 984150000, 14762250000];
+    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683, 59049];
     static SIZE_SCALE = 1.235;
 
     constructor(tier, health, damage, size) {
