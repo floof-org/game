@@ -2698,7 +2698,7 @@ export class Mob extends Entity {
             const fighting = Date.now() - this.health.lastDamaged <= 10000 || (this.head && !this.head.health.isDead && Date.now() - this.head.health.lastDamaged <= 10000);
             if (fighting) this.spawnTime = performance.now();
             const aliveMs = performance.now() - (this.spawnTime ?? this.lastSeen);
-            if (this.rarity >= 7) {
+            if (this.rarity >= 8) {
                 if (aliveMs > 7200000) {
                     this.damagedBy = []
                     this.destroy();
