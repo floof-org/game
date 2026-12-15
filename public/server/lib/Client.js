@@ -2193,8 +2193,8 @@ export default class Client {
         this.enforceSingleYggdrasil();
         for (let j = 0; j < this.slots.length; j++) {
             const slot = this.slots[j];
-            if (slot && (j === i || this.body.petalSlots[j]?.config?.id !== slot.id || this.body.petalSlots[j]?.rarity !== slot.rarity)) this.body.setSlot(j, slot.id, slot.rarity);
-            else this.body.clearSlot(j);
+            if (!slot) this.body.clearSlot(j);
+            else if (j === i || this.body.petalSlots[j]?.config?.id !== slot.id || this.body.petalSlots[j]?.rarity !== slot.rarity) this.body.setSlot(j, slot.id, slot.rarity);
         }
     }
 

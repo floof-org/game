@@ -177,7 +177,7 @@ export class PetalSlot {
     /** @param {PetalConfig} configType */
     define(configType, rarityID = 0) {
         this.config = configType;
-        const duplicatorLevel = this.player?.client?.skills?.duplicator ?? 0;
+        const duplicatorLevel = this.config.name === "Mecha Antennae" ? 0 : this.player?.client?.skills?.duplicator ?? 0;
         this.amount = this.config.tiers[rarityID].count + (this.config.tiers[rarityID].count >= 2 ? duplicatorLevel : 0) + (this.config.name === "Stick" ? (this.index <= 2 && duplicatorLevel >= 3 ? 1 : 0) : (this.index < duplicatorLevel - 2 && this.index <= 2 ? 1 : 0));
         this.clumps = this.config.tiers[rarityID].clumps && this.amount > 1;
         this.petals = new Array(this.amount).fill(null);
