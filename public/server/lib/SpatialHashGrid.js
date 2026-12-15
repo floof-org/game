@@ -1,4 +1,4 @@
-const shiftA = 6; // cell size = 2^6 (a design choice)
+const shiftA = 7; // cell size = 2^6 (a design choice)
 // Cell coords are packed into a single numeric key with an offset so that negative
 // coordinates cannot collide (the old `x | (y << 6)` mapping merged distinct cells,
 // which made lookups degrade badly on large maps). Supports cell coords in

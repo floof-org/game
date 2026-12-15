@@ -1050,7 +1050,8 @@ export class Entity {
             const dy = this.y - other.y;
             const distSqr = dx * dx + dy * dy;
 
-            if (distSqr === 0 || this.size + other.size < Math.sqrt(distSqr)) {
+            const combined = this.size + other.size;
+            if (distSqr === 0 || combined * combined < distSqr) {
                 return;
             }
 
@@ -1373,7 +1374,7 @@ export class Entity {
 
     collideTerrain() {
         if (!this._AABB) this._AABB = this.state.spatialHash.getAABB(this);
-        const terrainPad = this.state.width / (this.state.terrainGridWidth || 128) / 2;
+        const terrainPad = this.state.terrainPad ??= this.state.width / (this.state.terrainGridWidth || 128) / 2;
         const retrieved = this.state.terrainSpatialHash.retrieve({ _AABB: { x1: this._AABB.x1 - terrainPad, y1: this._AABB.y1 - terrainPad, x2: this._AABB.x2 + terrainPad, y2: this._AABB.y2 + terrainPad } });
 
         /** @type {Terrain[]} */
