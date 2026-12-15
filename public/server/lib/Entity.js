@@ -3078,7 +3078,7 @@ export class Mob extends Entity {
             let lure = null;
             let lureDist = Infinity;
             let hasLure = false;
-            for (const c of this.state.clients.values()) if (c.slots?.some(slot => slot?.config?.name === "Honey" || slot?.config?.name === "Lightbulb")) { hasLure = true; break; }
+            for (const c of this.state.clients.values()) if (c.slots?.some(slot => slot && (petalConfigs[slot.id]?.name === "Honey" || petalConfigs[slot.id]?.name === "Lightbulb"))) { hasLure = true; break; }
             if (hasLure) this.state.spatialHash.retrieve({
                 _AABB: { x1: this.x - aggroRadius * 6, y1: this.y - aggroRadius * 6, x2: this.x + aggroRadius * 6, y2: this.y + aggroRadius * 6 }
             }).forEach(entity => {

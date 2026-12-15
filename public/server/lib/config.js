@@ -12,7 +12,7 @@ export const petalConfigs = [
     new PetalConfig("Rock",67.5,30,22).setSize(1.3).setDescription("It's a rock, not much to say about it."),
     new PetalConfig("Cactus",22.5,15,7).setSize(1.25).setExtraHealth(30).setHuddles(1).setDescription("A petal that gives you extra health. Pretty magical if you ask me."),
     new PetalConfig("Leaf",40.5,12,16).setSize(1.2).setConstantHeal(17.25).setDescription("A petal that heals you over time by the power of photosynthesis."),
-    new PetalConfig("Wing",67.5,10,20).setSize(1.3).setWingMovement(true).setDescription("It comes and it goes."),
+    new PetalConfig("Wing",67.5,20,40).setSize(1.3).setWingMovement(true).setDescription("It comes and it goes."),
     new PetalConfig("Bone",56.25,10,14).setSize(1.6).setArmor(10 / 3).setDescription("Sturdy. Looses 1/2 of its armor per hit."),
     new PetalConfig("Dirt",56.25,10,10).setSize(1.3).setExtraHealth(50).setSpeedMultiplier(.925).setExtraSize(2.5).setHuddles(1).setDescription("The extra soil gives your flower more mass, but it does slow you down a bit..."),
     new PetalConfig("Magnolia",33.75,8,8).setConstantHeal(15).setExtraHealth(20).setSize(1.5).setDescription("A purely magical petal that heals you over time while simultaneously making you tougher."),
