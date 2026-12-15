@@ -1880,7 +1880,6 @@ export class Player extends Entity {
         }
 
         const moon = this.moonPetal = this.petalSlots.flatMap(slot => slot.petals).find(p => p?.config?.name === "Moon" && !p.health.isDead) ?? null;
-        if (moon) { this.x = moon.x; this.y = moon.y; }
         this.petalRotation += .125 * spin;
         this.extraPickupRange = 0;
 
@@ -2613,7 +2612,7 @@ export class Mob extends Entity {
                 const count = this.rarity >= 7 ? this.poopable.children.size : this.poopable.spawned;
                 if (count < cap) {
                     const fly = new Mob(this.state, this);
-                    fly.define(mobConfigs[this.poopable.index], Math.min(7, Math.max(0, this.rarity - 1)));
+                    fly.define(mobConfigs[this.poopable.index], this.rarity >= 7 ? this.rarity - 1 : this.rarity);
                     fly.team = this.team;
                     fly.friendly = this.friendly;
                     fly.poopParent = this;
