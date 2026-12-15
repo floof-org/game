@@ -2681,7 +2681,7 @@ export class Mob extends Entity {
                 this.pushability = 0;
                 if (this.target) { const a = Math.atan2(this.target.y - this.y, this.target.x - this.x); this.velocity.x = Math.cos(a) * this.speed * 10; this.velocity.y = Math.sin(a) * this.speed * 10; }
                 this.baseSize ??= this.size;
-                this.size = this.baseSize * (0.5 + 0.5 * Math.abs(this.specialDash / 56 - 0.5) * 2);
+                this.size = this.baseSize * (0.1 + 0.9 * Math.abs(this.specialDash / 56 - 0.5) * 2);
                 if (this.specialDash === 0) { this.pushability = this.config.pushability * 1 / 25; this.size = this.baseSize; }
             }
             if (this.specialExpand > 0) {
