@@ -524,7 +524,7 @@ export class PetalSlot {
                     const dy = gy - petal.y;
                     petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
                     petal.moveAngle = Math.atan2(dy, dx);
-                    if (this.config.name === "Wax") { petal.moveStrength = 0; petal.moveAngle = 0; petal.spinSpeed = 0; }
+                    if (this.config.name === "Wax") { petal.moveStrength = 0; petal.moveAngle = 0; petal.spinSpeed = 0; petal.pushability = 0; }
                     if (this.config.name === "Moon") petal.size = [2, 5, 8, 11, 14, 16, 19, 22, 22, 22, 22][this.rarity] * 7.5;
                     if (this.config.name === "Wax") petal.size = [2, 4, 6, 8, 10, 12, 14, 16, 18, 18, 18][this.rarity] * 7.5;
                     if (this.config.name === "Mecha Antennae") {
