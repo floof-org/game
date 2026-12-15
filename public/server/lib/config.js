@@ -129,6 +129,7 @@ export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
 
 // After references are set
 petalConfigs[petalIDOf("Web")].setShootOut(petalIDOf("web.player.launched"));
+petalConfigs[petalIDOf("Electric Web")].setShootOut(petalIDOf("Electric_Web.projectile"));
 petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Broccoli")].setSplits(petalIDOf("Broccoli.projecile"), 3);

@@ -232,7 +232,7 @@ export default class Router {
                 this.state.gamemode = GAMEMODES.MAZE;
                 this.state.mobsExpire = true;
                 this.state.teamCount = 0;
-                this.state.announceRarity = 7;
+                this.state.announceRarity = 9;
 
                 // setTimeout(() => {
                 //     state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
