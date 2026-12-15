@@ -83,7 +83,7 @@ function prettyRoomName(name) {
     return name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
 }
 export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
-    if (rarity < 7) return;
+    if (rarity < 9) return;
     let displayRoom = spawnRoom;
     if (spawnRoom.isHoleRoom && spawnRoom.holeMob) {
         displayRoom = [...rooms.values()].find(r => r.state === spawnRoom.holeMob.state) ?? getMainRoom();
@@ -132,8 +132,8 @@ export async function broadcastRareSpawn(spawnRoom, cfg, rarity) {
         } catch {}
     }
 }
-export const craftAnnounceRarity = 5;
-export const pickupAnnounceRarity = 6;
+export const craftAnnounceRarity = 7;
+export const pickupAnnounceRarity = 7;
 export async function broadcastPetalEvent(username, petalName, rarity, action, count = 1) {
     if (!username) return;
     const tier = tiers[rarity];
@@ -211,7 +211,7 @@ export function createMazeRoom(options = {}) {
         height: 32 * (256 + 64 + 64) * 2,
         mobsExpire: true,
         teamCount: 0,
-        announceRarity: 7,
+        announceRarity: 9,
         ...options,
     });
 }

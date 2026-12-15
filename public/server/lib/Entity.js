@@ -2593,7 +2593,7 @@ export class Mob extends Entity {
             garbage.carriedBy = this;
             garbage.team = this.team;
             this.carriedGarbage = garbage;
-            if (this.rarity >= 7) this.state.onRareSpawn?.(garbage.config, this.rarity);
+            if (this.rarity >= 9) this.state.onRareSpawn?.(garbage.config, this.rarity);
         }
     }
 
@@ -2790,7 +2790,7 @@ export class Mob extends Entity {
                         const poop = new Mob(this.state, this);
                         poop.x -= Math.cos(this.facing) * this.size * 2;
                         poop.y -= Math.sin(this.facing) * this.size * 2;
-                        poop.define(mobConfigs[this.poopable.index], Math.min(7, Math.max(0, this.rarity - 1)));
+                        poop.define(mobConfigs[this.poopable.index], this.config.name === "Garbage" ? (this.rarity >= 7 ? this.rarity - 1 : this.rarity) : Math.min(7, Math.max(0, this.rarity - 1)));
                         poop.team = this.team;
                         poop.parent = this;
                         poop.friendly = this.friendly;

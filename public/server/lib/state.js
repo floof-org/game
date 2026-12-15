@@ -26,7 +26,7 @@ const state = {
         isLineMap: false,
         biome: 0,
 
-        announceRarity: 7,
+        announceRarity: 9,
 
         gamemode: GAMEMODES.FFA,
         useCraftingProtocol: false,
@@ -220,7 +220,7 @@ const state = {
             const rollRarityAt = (x, y) => {
                 const cell = state.mapDataAt(x, y);
                 const score = (cell?.score ?? 0) * 70;
-                const mean = score / 70 * 6;
+                const mean = Math.pow(score / 70, 1.5) * 7;
                 const sd = 0.6 - 0.3 * (score / 70);
                 let u = 0, v = 0;
                 while (u === 0) u = Math.random();
