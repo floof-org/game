@@ -108,7 +108,7 @@ export const petalConfigs = [
     new PetalConfig("Moon", 2250, 150000, 0.1).setSize(2).setDescription("Where did you even get this?").setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", 0.47, -0.28, 0.4).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.12, -0.7, 0.25).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.47, -0.15, 0.2).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", 0.4, 0.5, 0.3).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0).addAction("beginPath").addAction("circle", -0.64, 0.29, 0.2).addAction("closePath").addAction("fill", "#666666").addAction("stroke", "#555555", 0.1, 0)),
     new PetalConfig("Wax", 30 * 22.5, 10000, 0).setDescription("Don't ask where this came from.").setSize(2).setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 6, 1, 0).addAction("closePath").addAction("fill", "#f7cf2f").addAction("stroke", "#c8a826", 0.25, 0)),
     new PetalConfig("Golden Leaf", 22.5 * 1.8, 12, 16).setExtraReload(5, 2.5).setDescription(Array.from({ length: 11 }, (_, i) => `Increases petal reload speed. Petal Reload Speed: -${2.5 + (2.5 * (i))}%`)).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -2.1, 1.8).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -1.2, 0.9).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -2.1, 1.8).addAction("closePath").addAction("stroke", "#a0a000", 0.3, 0).addAction("beginPath").addAction("moveTo", -1.5, 1.5).addAction("bezierCurveTo", -1.58, 1.49, -0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, -0.9, -0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, -0.9, 1.53, -1.56, 1.5, -1.5).addAction("bezierCurveTo", 1.53, -1.56, 0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, 0.9, 0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, 0.9, -1.58, 1.49, -1.5, 1.5).addAction("closePath").addAction("fill", "#c8c800").addAction("stroke", "#a0a000", 0.3, 0).addAction("beginPath").addAction("moveTo", 0.9, -0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, -0.9, 0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, 0.9, -0.9).addAction("closePath").addAction("stroke", "#a0a000", 0.3, 0)),
-    new PetalConfig("Bur", 2 * 22.5, 10, 3).setArmorDebuff(5).setDescription(Array.from({ length: 11 }, (_, i) => `Decreases mob armor for 3 seconds. Armor Debuff: -${5 * Math.pow(3, i)}`)).setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 16, 1, 0.8, 0).addAction("closePath").addAction("fill", "#aa0000").addAction("stroke", "#780000", 0.15, 0)),
+    new PetalConfig("Bur", 2 * 22.5, 10, 3).setArmorDebuff(5).setDescription(Array.from({ length: 11 }, (_, i) => `Decreases mob armor for 3 seconds. Armor Debuff: -${5 * PetalTier.HEALTH_SCALE[i]}`)).setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 16, 1, 0.8, 0).addAction("closePath").addAction("fill", "#aa0000").addAction("stroke", "#780000", 0.15, 0)),
     new PetalConfig("Dead Leaf", 22.5 * 1.8, 12, 16).setExtraReload(-5, 0).setExtraHealthBoost(-60, 15).setDescription(Array.from({ length: 11 }, (_, i) => `Increases petal health while decreasing petal reload speed. Petal Reload Speed: +5%. Petal Extra Health: +${-60 + (15 * (i))}%`)).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -2.1, 1.8).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -1.2, 0.9).addAction("bezierCurveTo", -1.5, 1.5, -1.5, 1.5, -2.1, 1.8).addAction("closePath").addAction("stroke", "#444444", 0.3, 0).addAction("beginPath").addAction("moveTo", -1.5, 1.5).addAction("bezierCurveTo", -1.58, 1.49, -0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, -0.9, -0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, -0.9, 1.53, -1.56, 1.5, -1.5).addAction("bezierCurveTo", 1.53, -1.56, 0.9, -1.5, 1.5, -1.5).addAction("bezierCurveTo", 1.5, 0.9, 0.9, 1.5, -1.5, 1.5).addAction("bezierCurveTo", -1.5, 0.9, -1.58, 1.49, -1.5, 1.5).addAction("closePath").addAction("fill", "#555555").addAction("stroke", "#444444", 0.3, 0).addAction("beginPath").addAction("moveTo", 0.9, -0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, -0.9, 0.9).addAction("bezierCurveTo", -0.3, -0.3, -0.3, -0.3, 0.9, -0.9).addAction("closePath").addAction("stroke", "#444444", 0.3, 0)),
     new PetalConfig("Mjolnir", 22.5 * 8, 50, 0).setDescription("Only the most powerful hammer in the universe.").setLightning(1, 384, 150, 1, false).setSize(1.8).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.37, 0.45).addAction("lineTo", 0.38, 0.45).addAction("lineTo", 0.22, 2.4).addAction("lineTo", -0.22, 2.4).addAction("lineTo", -0.37, 0.45).addAction("closePath").addAction("fill", "#825a00").addAction("stroke", "#825000", 0.25, 0).addAction("beginPath").addAction("rect", -1.12, -0.52, 2.25, 1.05).addAction("closePath").addAction("fill", "#5a5a5a").addAction("stroke", "#464646", 0.25, 0).addAction("beginPath").addAction("dipPolygon", 16, 0.3, 0.6, 0).addAction("closePath").addAction("fill", "#00aaaa").addAction("stroke", "#007878", 0.05, 0)),
     new PetalConfig("Fragment", 22.5 * 8, 1, 1).setDescription("Perhaps this could be used to forge something great?").setIcon(0.8, [1, 1, 1, 1, 1, 1, 2, 3, 3, 3], "Fragment", 0).setMulti([1, 1, 1, 1, 1, 1, 2, 3, 3, 3], true, true).setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.31, 0.95).addAction("lineTo", -0.98, -0.21).addAction("lineTo", 0.67, -0.74).addAction("lineTo", 0.31, 0.95).addAction("closePath").addAction("fill", "#999999").addAction("stroke", "#7c7c7c", 0.25, 0)),
@@ -228,18 +228,18 @@ export const mobConfigs = [
 
 export const mobIDOf = name => mobConfigs.findIndex(m => m.name === name);
 
-petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.1);
-petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4);
-petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.1);
-petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 5);
-petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3);
-petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5);
-petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
-petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
-petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2);
-petalConfigs[petalIDOf("Stick")].tiers.forEach((tier, i) => { tier.summonHealth = 1500 * Math.pow(3, i); tier.summonDamage = 15 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Beetle Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 4050 * Math.pow(3, i); tier.summonDamage = 5 * Math.pow(3, i); });
-petalConfigs[petalIDOf("Ant Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 1125 * Math.pow(3, i); tier.summonDamage = 6 * Math.pow(3, i); });
+petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 0.1);
+petalConfigs[petalIDOf("Stick")].setSpawnable(mobIDOf("Sandstorm"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 4);
+petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 0.1);
+petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5);
+petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 3);
+petalConfigs[petalIDOf("Hornet Egg")].setSpawnable(mobIDOf("Hornet"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 5);
+petalConfigs[petalIDOf("Square Egg")].setSpawnable(mobIDOf("Square"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2);
+petalConfigs[petalIDOf("Triangle Egg")].setSpawnable(mobIDOf("Triangle"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2);
+petalConfigs[petalIDOf("Pentagon Egg")].setSpawnable(mobIDOf("Pentagon"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 2);
+petalConfigs[petalIDOf("Stick")].tiers.forEach((tier, i) => { tier.summonHealth = 1500 * PetalTier.HEALTH_SCALE[i]; tier.summonDamage = 15 * PetalTier.HEALTH_SCALE[i]; });
+petalConfigs[petalIDOf("Beetle Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 4050 * PetalTier.HEALTH_SCALE[i]; tier.summonDamage = 5 * PetalTier.HEALTH_SCALE[i]; });
+petalConfigs[petalIDOf("Ant Egg")].tiers.forEach((tier, i) => { tier.summonHealth = 1125 * PetalTier.HEALTH_SCALE[i]; tier.summonDamage = 6 * PetalTier.HEALTH_SCALE[i]; });
 
 for (const mob of mobConfigs) {
     mob.tiers[6].health *= .66;
@@ -247,6 +247,7 @@ for (const mob of mobConfigs) {
     mob.tiers[8].health *= .46;
     mob.tiers[9].health *= .46;
     mob.tiers[10].health *= .46;
+    mob.tiers[11].health *= .46;
 }
 
 for (const petal of petalConfigs) {

@@ -54,7 +54,7 @@ function laserWallDistance(state, x, y, angle, range) {
     }
     return range;
 }
-const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000, 14000000000];
+const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000, 14000000000, 140000000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
 };
@@ -2083,7 +2083,8 @@ export class AIPlayer extends Player {
 
         for (let i = 0; i < this.petalSlots.length; i++) {
             const pRarity = Math.max(0, rarity - Math.random() * 2 | 0);
-            const petalID = randomPossiblePetal(rarity);
+            let petalID = randomPossiblePetal(rarity);
+            while (petalID === petalIDOf("Yggdrasil") && this.client.slots.some(slot => slot?.id === petalID)) petalID = randomPossiblePetal(rarity);
             this.client.slots[i] = { id: petalID, rarity: pRarity };
             this.petalSlots[i].define(petalConfigs[petalID], pRarity);
         }
@@ -3180,7 +3181,7 @@ export class Mob extends Entity {
 
                     {
                         const rolled = new Map();
-                        const baseRolls = (this.rarity === 10 ? 500 : this.rarity === 9 ? 250 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
+                        const baseRolls = (this.rarity === 11 ? 750 : this.rarity === 10 ? 500 : this.rarity === 9 ? 250 : this.rarity === 8 ? 15 : this.rarity === 7 ? 2 : 1) * (this.dropMult ?? 1);
                         const rolls = Math.floor(baseRolls) + (Math.random() < baseRolls % 1 ? 1 : 0);
                         const dropMult = this.rarity === 8 ? 2.25 : this.rarity >= 6 ? 1.5 : 1;
                         for (const drop of mobConfigs[this.index].drops) {
@@ -3189,7 +3190,7 @@ export class Mob extends Entity {
                                     continue;
                                 }
 
-                                const rarity = this.rarity === 10 ? (Math.random() < 0.001 ? 8 : Math.random() < 0.049 / 0.999 ? 7 : 6) : this.rarity === 9 ? (Math.random() < 0.005 * ((drop.dropConstant ?? 25) / 25) ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
+                                const rarity = this.rarity === 11 ? (Math.random() < 0.001 ? 9 : Math.random() < 0.039 / 0.999 ? 8 : 7) : this.rarity === 10 ? (Math.random() < 0.001 ? 8 : Math.random() < 0.049 / 0.999 ? 7 : 6) : this.rarity === 9 ? (Math.random() < 0.005 * ((drop.dropConstant ?? 25) / 25) ? 7 : 6) : getDropRarity(this.rarity, (drop.dropConstant ?? 25) * dropMult);
                                 if (rarity < 0 || rarity < drop.minRarity) {
                                     continue;
                                 }
