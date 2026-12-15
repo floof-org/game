@@ -219,11 +219,11 @@ function tickRoom(room) {
             }
         } break;
         case GAMEMODES.MAZE:
-            state.maxMobs = 180;
+            state.maxMobs = 240;
             break;
     }
 
-    if (!state.isWaves && !state.isHoleRoom && state.livingMobCount < state.maxMobs && Math.random() > .8) {
+    if (!state.isWaves && !state.isHoleRoom && state.livingMobCount < state.maxMobs && Math.random() > .6) {
         if (state.gamemode === GAMEMODES.MMO) {
             // No mob spawning in MMO mode until we have proper PvE zones
         } else if (state.gamemode === GAMEMODES.MAZE) {

@@ -38,6 +38,9 @@ class CraftManager {
         const petalName = petalConfigs[petalId].name;
 
         // Make sure the client's petal amount is defined
+        client.inventory[rarityName] ??= {};
+        client.craftAttempts[rarityName] ??= {};
+        if (nextRarityName) { client.inventory[nextRarityName] ??= {}; client.craftAttempts[nextRarityName] ??= {}; }
         client.inventory[rarityName][petalId] ??= 0;
 
         if (petalName === "Basic") {

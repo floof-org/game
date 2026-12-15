@@ -1015,6 +1015,10 @@ export default class Client {
                 } else {
                     loadClient(this);
                 }
+                tiers.forEach(tier => {
+                    this.inventory[tier.name] ??= {};
+                    this.craftAttempts[tier.name] ??= {};
+                });
                 this.state.playerCount++;
                 
                 if (this.state.useCraftingProtocol) {
@@ -1761,8 +1765,8 @@ export default class Client {
     if (!targetName || isNaN(rarity) || !petalName) {
         return this.systemMessage("Usage: /give [username] [rarity] [petal] [amount]", "#ffaa00");
     }
-    if (rarity < 0 || rarity > 9 || !tiers[rarity]) {
-        return this.systemMessage("Rarity must be 0-9.", "#ff5555");
+    if (rarity < 0 || rarity > tiers.length - 1 || !tiers[rarity]) {
+        return this.systemMessage(`Rarity must be 0-${tiers.length - 1}.`, "#ff5555");
     }
     const petalId = petalConfigs.findIndex(p => p.name.toLowerCase() === petalName.toLowerCase());
     if (petalId === -1) {
@@ -1794,7 +1798,7 @@ export default class Client {
                     let dropMult = 1;
                     let parts = args.slice(1);
                     if (parts.length && !isNaN(Number(parts[0]))) {
-                        rarity = Math.max(0, Math.min(9, Math.floor(Number(parts[0]))));
+                        rarity = Math.max(0, Math.min(tiers.length - 1, Math.floor(Number(parts[0]))));
                         parts = parts.slice(1);
                     }
                     const trailing = [];
@@ -2168,7 +2172,15 @@ export default class Client {
             return;
         }
 
-        const slot = this.slots[i];
+        let slot = this.slots[i];
+
+        if (slot && petalConfigs[slot.id]?.name === "Yggdrasil" && this.slots.some((other, j) => j !== i && other && petalConfigs[other.id]?.name === "Yggdrasil")) {
+            const rarityName = tiers[slot.rarity].name;
+            if (!this.inventory[rarityName][slot.id]) this.inventory[rarityName][slot.id] = 0;
+            this.inventory[rarityName][slot.id]++;
+            this.slots[i] = null;
+            slot = null;
+        }
 
         if (slot) {
             this.body.setSlot(i, slot.id, slot.rarity);

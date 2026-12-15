@@ -480,9 +480,9 @@ export class PetalSlot {
                         gy = yy + Math.sin(ang2) * k;
                     } else {
                         const ang = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
-
-                        gx = this.player.x + Math.cos(ang) * orbit;
-                        gy = this.player.y + Math.sin(ang) * orbit;
+                        const moon = this.config.name !== "Moon" ? this.player.petalSlots.flatMap(slot => slot.petals).find(p => p?.config?.name === "Moon" && !p.health.isDead) : null;
+                        gx = (moon?.x ?? this.player.x) + Math.cos(ang) * orbit;
+                        gy = (moon?.y ?? this.player.y) + Math.sin(ang) * orbit;
                     }
 
                     const attraction = this.player.petalAttraction ?? 10;
@@ -523,6 +523,9 @@ export class PetalSlot {
                     const dy = gy - petal.y;
                     petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
                     petal.moveAngle = Math.atan2(dy, dx);
+                    if (this.config.name === "Wax") { petal.moveStrength = 0; petal.moveAngle = 0; petal.spinSpeed = 0; }
+                    if (this.config.name === "Moon") petal.size = [2, 5, 8, 11, 14, 16, 19, 22, 22, 22, 22][this.rarity] * 7.5;
+                    if (this.config.name === "Wax") petal.size = [2, 4, 6, 8, 10, 12, 14, 16, 18, 18, 18][this.rarity] * 7.5;
                     if (this.config.name === "Mecha Antennae") {
                         petal.x = this.player.x;
                         petal.y = this.player.y;
@@ -2265,7 +2268,7 @@ export class Mob extends Entity {
         this.health.set(tier.health * (isEgg ? devEggCheats.hp : 1));
         this.damage = tier.damage * (isEgg ? devEggCheats.damage : 1);
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
-        this.speed = config.speed * (rarity === 9 ? 1.2 : 1);
+        this.speed = config.speed * (rarity >= 9 ? 1.2 : 1);
         this.index = config.id;
         this.rarity = rarity;
         this.aggressive = config.aggressive;
@@ -2568,7 +2571,7 @@ export class Mob extends Entity {
             direction: 0
         }
 
-        this.pushability = config.pushability * (rarity === 9 ? 1 / 25 : 1)
+        this.pushability = config.pushability * (rarity >= 9 ? 1 / 25 : 1)
 
         if (positionInWall(this.state, this.x, this.y, this.size)) {
             const anchor = this.parent && this.parent !== this && typeof this.parent.x === "number" ? this.parent : this;
