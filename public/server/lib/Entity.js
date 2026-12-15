@@ -994,7 +994,7 @@ export class Entity {
             this.health.damage(damage);
         }
 
-        if (this.speedDebuff.timer > 0) {
+        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0)) {
             this.velocity.multiply(this.speedDebuff.multiplier);
             this.speedDebuff.timer--;
         }
@@ -1002,7 +1002,7 @@ export class Entity {
         this.x += this.velocity.x;
         this.y += this.velocity.y;
 
-        if (this.speedDebuff.timer > 0) {
+        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0)) {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
 
