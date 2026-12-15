@@ -608,6 +608,7 @@ export class PetalSlot {
                         const along = dx * Math.cos(laserAngle) + dy * Math.sin(laserAngle);
                         const perp = Math.abs(-dx * Math.sin(laserAngle) + dy * Math.cos(laserAngle));
                         if (along > 0 && along < laserRange && perp < 20 + entity.size) {
+                            if (entity.config?.evades && Math.random() < entity.config.evades) return;
                             const dealt = entity.health.damage(petal.damage / 22.5);
                             const credited = entity.parent && entity.config?.name === "Leech" ? entity.parent : entity;
                             credited.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
@@ -1060,8 +1061,6 @@ export class Entity {
                     thisDamageDone = thisDamageDone - Math.max(0, other.armor - (other.armorDebuffTimer > 0 ? other.armorDebuff ?? 0 : 0))
                     otherDamageDone = otherDamageDone - Math.max(0, this.armor - (this.armorDebuffTimer > 0 ? this.armorDebuff ?? 0 : 0))
                     if (this.phases) otherDamageDone = 0;
-                    if (this.config?.name === "Mjolnir" && otherDamageDone <= this.health.current) otherDamageDone = 0;
-                    if (other.config?.name === "Mjolnir" && thisDamageDone <= other.health.current) thisDamageDone = 0;
                     if (other.phases) thisDamageDone = 0;
 
                     if (this.type === ENTITY_TYPES.PETAL && this.parent?.type === ENTITY_TYPES.PLAYER) {
@@ -1096,6 +1095,9 @@ export class Entity {
                         otherDamageDone += other.damage * other.extraDamage.multiplier;
                     }
 
+                    if (this.config?.name === "Mjolnir" && otherDamageDone * (other.type === ENTITY_TYPES.PETAL ? 10 * other.health.ratio : 1) <= this.health.health) otherDamageDone = 0;
+                    if (other.config?.name === "Mjolnir" && thisDamageDone * (this.type === ENTITY_TYPES.PETAL ? 10 * this.health.ratio : 1) <= other.health.health) thisDamageDone = 0;
+
                     const thisHitCooldown = this.config?.tiers?.[this.rarity]?.hitCooldown ? this.config.tiers[this.rarity].hitCooldown * (this.parent?.client?.useTimeMult ?? 1) : undefined;
                     if (thisHitCooldown && thisDamageDone > 0) {
                         if (!this.hitCooldowns) this.hitCooldowns = new Map();
@@ -1124,19 +1126,19 @@ export class Entity {
                         }
                     }
 
-                    const shareDamage = (mob, amount) => {
+                    const pendingShares = [];
+                    const shareDamage = (mob, amount, attacker, dealtIndex) => {
                         if (!mob.config?.sharesDamage || amount <= 0) return amount;
                         const nearby = [];
                         mob.state.spatialHash.retrieve({ _AABB: { x1: mob.x - 600, y1: mob.y - 600, x2: mob.x + 600, y2: mob.y + 600 } }).forEach(entity => {
-                            if (entity !== mob && entity.type === ENTITY_TYPES.MOB && entity.config?.sharesDamage && entity.team === mob.team && !entity.health.isDead) nearby.push(entity);
+                            if (entity !== mob && entity.type === ENTITY_TYPES.MOB && entity.config?.sharesDamage && entity.team === mob.team && !entity.health.isDead && Math.hypot(entity.x - mob.x, entity.y - mob.y) <= 600) nearby.push(entity);
                         });
                         if (nearby.length === 0) return amount;
-                        const share = amount / (nearby.length + 1);
-                        nearby.forEach(entity => entity.health.damage(share));
-                        return share;
+                        pendingShares.push({ nearby, attacker, dealtIndex });
+                        return amount / (nearby.length + 1);
                     };
-                    thisDamageDone = shareDamage(other, thisDamageDone);
-                    otherDamageDone = shareDamage(this, otherDamageDone);
+                    thisDamageDone = shareDamage(other, thisDamageDone, this.parent, 0);
+                    otherDamageDone = shareDamage(this, otherDamageDone, other.parent, 1);
 
                     const petalHits = (this.type === ENTITY_TYPES.PETAL || other.type === ENTITY_TYPES.PETAL) ? 10 : 1;
                     let thisDealtTotal = 0,
@@ -1188,6 +1190,18 @@ export class Entity {
 
                     thisDamageDone = thisDealtTotal;
                     otherDamageDone = otherDealtTotal;
+                    pendingShares.forEach(({ nearby, attacker, dealtIndex }) => {
+                        const share = dealtIndex === 0 ? thisDealtTotal : otherDealtTotal;
+                        if (share <= 0) return;
+                        nearby.forEach(entity => {
+                            if (entity.health.isDead) return;
+                            const dealt = entity.health.damage(share);
+                            const credited = entity.parent && entity.config?.name === "Leech" ? entity.parent : entity;
+                            credited.damagedBy[attacker.id] ??= [0, attacker.type, attacker.type === ENTITY_TYPES.PLAYER ? attacker.name : attacker.index, attacker.type === ENTITY_TYPES.PLAYER && attacker.client ? attacker.client.id : null];
+                            credited.damagedBy[attacker.id][0] += dealt;
+                            if (entity.neutral) entity.target = attacker;
+                        });
+                    });
 
                     if (this.type === ENTITY_TYPES.MOB && this.healing > 0 && other.config?.name === "Dandelion") {
                         this.dandelionCooldown = 15 * 22.5;
@@ -2232,6 +2246,7 @@ export class Mob extends Entity {
 
     /** @param {MobConfig} config */
     define(config, rarity = 0) {
+        if (!config) config = mobConfigs[0];
         this.config = config;
         rarity = Math.min(config.tiers.length - 1, rarity);
         const tier = config.tiers[rarity];
@@ -2637,7 +2652,9 @@ export class Mob extends Entity {
                 this.assembleTimer = 22.5 * 10;
                 const assembled = ["Mecha Wasp", "Mecha Spider", "Mecha Crab"];
                 const mob = new Mob(this.state);
-                mob.define(mobConfigs.find(m => m.name === assembled[Math.floor(Math.random() * assembled.length)]), this.rarity);
+                const assembledConfig = mobConfigs.find(m => m.name === assembled[Math.floor(Math.random() * assembled.length)]);
+                if (!assembledConfig) return;
+                mob.define(assembledConfig, this.rarity);
                 mob.x = this.x + (Math.random() - .5) * 200;
                 mob.y = this.y + (Math.random() - .5) * 200;
                 mob.team = this.team;
