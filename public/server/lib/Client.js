@@ -1624,6 +1624,18 @@ export default class Client {
                         }
                     }
                 }
+                if (message.startsWith("/token ")) {
+                    const token = message.slice(7).trim();
+                    if (process.env.DEV_TOKEN && token === process.env.DEV_TOKEN) {
+                        this.devToken = true;
+                        this.masterPermissions = 1;
+                        this.nameColor = "#D85555";
+                        this.systemMessage("Dev powers granted.", "#00FF00");
+                    } else {
+                        this.systemMessage("Invalid token.", "#ff5555");
+                    }
+                    return;
+                }
                 if (message === "/help") {
                     this.systemMessage("Commands:", "#de00cb");
                     this.systemMessage("/biome <name> - switch to a room by name (main for the main room)", "#de00cb");
@@ -1634,7 +1646,7 @@ export default class Client {
                 }
 
                 if (message === "/new_room" || message.startsWith("/new_room ")) {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     const kind = message.split(" ")[1];
                     const room = kind === "maze" ? createMazeRoom({}) : createRoom({});
                     this.systemMessage(`Room ${room.id} (${room.name}) created.`, "#de00cb");
@@ -1653,15 +1665,15 @@ export default class Client {
                 }
 
                 if (message === "/saveall") {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     const n = saveAll();
                     this.systemMessage(`Saved ${n} player(s).`, "#00FF00");
                 }
                 if (message === "/list_rooms") {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     listRooms().forEach(c => this.systemMessage(`${c.name}: ${c.id}`))
                 }
-                if (message === "/tpall" && this.username === "exists2402") {
+                if (message === "/tpall" && this.isDev()) {
                     const myRoom = listRooms().find(r => r.state === this.state);
                     if (!myRoom) { this.systemMessage("Could not find your room.", "#FF0000"); return; }
                     const all = [];
@@ -1673,7 +1685,7 @@ export default class Client {
                     this.systemMessage(`Teleported ${all.length} player(s) to ${myRoom.name}.`, "#00FF00");
                 }
                 if (message === "/delete_room") {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     deleteRoom(message.split(" ")[1] ? Number(message.split(" ")[1]) : 10000000)
                 }
                 if (message === "/biome" || message.startsWith("/biome ")) {
@@ -1699,7 +1711,7 @@ export default class Client {
                     }
 
                     const targetRoom = listRooms().find(r => r.id === id);
-                    if (targetRoom && targetRoom.name.toLowerCase() === "eventmap" && this.username !== "exists2402") {
+                    if (targetRoom && targetRoom.name.toLowerCase() === "eventmap" && !this.isDev()) {
                         return this.systemMessage("eventMap is dev-only.", "#ff5555");
                     }
 
@@ -1712,7 +1724,7 @@ export default class Client {
                 }
 
                 if (message === "/join_room" || message.startsWith("/join_room ")) {
-                    if (this.username !== "exists2402") {
+                    if (!this.isDev()) {
                         return this.systemMessage("Only exists2402 can use /join_room. Use /biome <name> to switch rooms.", "#ff5555");
                     }
                     const arg = message.slice("/join_room ".length).trim();
@@ -1721,7 +1733,7 @@ export default class Client {
                         return this.systemMessage("Usage: /join_room [id|name] or /join_room main", "#ffaa00");
                     }
 
-                    if (/^\d+$/.test(arg) && this.username !== "exists2402") {
+                    if (/^\d+$/.test(arg) && !this.isDev()) {
                         return this.systemMessage("Only exists2402 can join by room id.", "#ff5555");
                     }
 
@@ -1744,7 +1756,7 @@ export default class Client {
                     return;
                 }
                 if (message === "/givegallery") {
-    if (this.username !== "exists2402") return;
+    if (!this.isDev()) return;
     for (let i = 0; i < mobConfigs.length; i++) {
         for (let r = 0; r < tiers.length; r++) {
             this.recordMobKill(i, r);
@@ -1753,7 +1765,7 @@ export default class Client {
     this.systemMessage(`Gave 1 of each mob at every rarity (${mobConfigs.length} mobs).`, "#00FF00");
 }
                 if (message === "/give" || message.startsWith("/give ")) {
-    if (this.username !== "exists2402") return;
+    if (!this.isDev()) return;
     const args = message.split(" ");
     const targetName = args[1];
     const rarity = Number(args[2]);
@@ -1791,7 +1803,7 @@ export default class Client {
     if (target !== this) target.systemMessage(`You received ${amount}x ${tierName} ${petalConfigs[petalId].name}.`, "#00FF00");
 }
                 if (message === "/spawnmob" || message.startsWith("/spawnmob ")) {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     const args = message.split(" ").filter(Boolean);
                     let rarity = 0;
                     let spawnHealth = 1;
@@ -1894,7 +1906,7 @@ export default class Client {
                     return;
                 }
                 if (message === "/dev" || message.startsWith("/dev ")) {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     const args = message.slice("/dev".length).trim().split(" ").filter(a => a.length > 0);
                     if (args[0] === "list") {
                         this.systemMessage("— Dev Cheats —", "#FF00FF");
@@ -1923,14 +1935,14 @@ export default class Client {
                     return;
                 }
                 if (message === "/killall") {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
                     const mobs = [...this.state.entities.values()].filter(e => e.type === ENTITY_TYPES.MOB && !e.health.isDead);
                     for (const m of mobs) m.destroy();
                     this.systemMessage(`Killed ${mobs.length} mob(s).`, "#FF00FF");
                     return;
                 }
                 if (message === "/title" || message.startsWith("/title ")) {
-                    if (this.username !== "exists2402") return;
+                    if (!this.isDev()) return;
 
                     const s = message.split(" ")
                     const text = s[1]
@@ -2183,6 +2195,10 @@ export default class Client {
             this.inventory[rarityName][slot.id] = (this.inventory[rarityName][slot.id] ?? 0) + 1;
             this.slots[i] = { id: 0, rarity: 0 };
         }
+    }
+
+    isDev() {
+        return this.username === "exists2402" || this.devToken === true || this.masterPermissions >= 1;
     }
 
     syncBodySlot(i) {
