@@ -1711,7 +1711,7 @@ export default class Client {
                     }
 
                     const targetRoom = listRooms().find(r => r.id === id);
-                    if (targetRoom && targetRoom.name.toLowerCase() === "eventmap" && !this.isDev()) {
+                    if (targetRoom && (targetRoom.name.toLowerCase() === "eventmap" || targetRoom.id > 7) && !this.isDev()) {
                         return this.systemMessage("eventMap is dev-only.", "#ff5555");
                     }
 
