@@ -2713,6 +2713,18 @@ export class Mob extends Entity {
                     }
                 }
             }
+            if (this.specialOrbit > 0 && this.target) {
+                this.specialOrbit--;
+                const a = performance.now() / 150 + (this.orbitDir ?? 1);
+                this.x = this.target.x + Math.cos(a) * this.size * 6;
+                this.y = this.target.y + Math.sin(a) * this.size * 6;
+            }
+            if (this.specialZigzag > 0) {
+                this.specialZigzag--;
+                const a = Math.atan2(this.velocity.y, this.velocity.x) + Math.sin(performance.now() / 80) * 1.2;
+                this.velocity.x = Math.cos(a) * this.speed * 6;
+                this.velocity.y = Math.sin(a) * this.speed * 6;
+            }
             this.specialTimer = (this.specialTimer ?? 22.5 * (5 + Math.random() * 5)) - 1;
             if (this.specialBurst > 0) {
                 this.specialBurst--;
@@ -2772,10 +2784,10 @@ export class Mob extends Entity {
                 else if (ph && name === "Starfish") near(600, e => e.health.damage(this.damage * 2));
                 else if (ph && name === "Leech") near(600, e => { e.poison.damage = this.damage / 5; e.poison.timer = 157; e.speedDebuff.multiplier = 0.6; e.speedDebuff.timer = 157; });
                 else if (ph && name === "Maggot") { this.phases = true; setTimeout(() => this.phases = false, 3000); this.specialDash = 56; }
-                else if (ph && name === "Roach") this.specialDash = 56;
+                else if (ph && name === "Roach") this.specialZigzag = 90;
                 else if (ph && name === "Silverfish") near(700, e => { e.speedDebuff.multiplier = 0.3; e.speedDebuff.timer = 90; });
-                else if (ph && name === "Firefly") near(900, e => { e.stunTimer = 45; });
-                else if (ph && name === "Moth") near(700, e => { e.speedDebuff.multiplier = 0.4; e.speedDebuff.timer = 90; e.poison.damage = this.damage / 10; e.poison.timer = 90; });
+                else if (ph && name === "Firefly") { this.specialOrbit = 90; near(900, e => { e.stunTimer = 45; }); }
+                else if (ph && name === "Moth") { this.specialZigzag = 90; near(700, e => { e.speedDebuff.multiplier = 0.4; e.speedDebuff.timer = 90; e.poison.damage = this.damage / 10; e.poison.timer = 90; }); }
                 else if (ph && name === "Sandstorm") { this.specialExpand = this.specialExpandTotal = 67; near(800, e => e.health.damage(this.damage * 2)); }
                 else if (ph && name === "Scorpion") near(700, e => { e.stunTimer = 33; e.poison.damage = this.damage / 5; e.poison.timer = 112; });
                 else if (ph && name === "Mantis") this.specialDash = 56;
