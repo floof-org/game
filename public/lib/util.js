@@ -308,7 +308,7 @@ export const options = {
     mouseMovement: false,
     hideEntityUI: false,
     disableTiledBackground: false,
-    fancyGraphics: false,
+    fancyGraphics: true,
     showHitboxes: false,
     showDamageNumbers: true,
     cacheMobAssets: false,
