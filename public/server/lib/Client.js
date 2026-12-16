@@ -2351,7 +2351,7 @@ export default class Client {
                 for (const cell of cells) {
                     terrainWriter.setUint32(cell.x);
                     terrainWriter.setUint32(cell.y);
-                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / 10);
+                    terrainWriter.setFloat32((cell.score ?? 0) * mapMaxRarity / (tiers.length - 1));
                 }
 
                 this.state.router.postMessage(terrainWriter.build());

@@ -290,6 +290,7 @@ function tickRoom(room) {
         if (Math.random() < 1 / 50) rarity = 8;
         if (rarity === 8 && Math.random() < 0.05) rarity = 9;
         if (rarity === 9 && Math.random() < 0.2) rarity = 10;
+        if (rarity === 10 && Math.random() < 0.2) rarity = 11;
         const mob = new Mob(state, pos);
         mob.define(cfg, rarity);
         if (rarity >= state.announceRarity && state.announceRarity > -1) {
@@ -894,7 +895,7 @@ class ModdingAPI {
 
                 client.slots[args[1]].id = args[2];
                 client.slots[args[1]].rarity = args[3];
-                client.body.setSlot(args[1], args[2], args[3]);
+                client.syncBodySlot(args[1]);
 
                 this.floofModdingResponse(jobID, true, "Slot set successfully", {
                     clientID: client.id,
