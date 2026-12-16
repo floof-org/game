@@ -231,7 +231,7 @@ export const petalConfigs = [
         .setSize(1.25)
         .setHuddles(1)
         .setPullBurst(750, [12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99])
-        .setDescription("A bundle of sticks... I wonder what'll happen if you spin them around in the desert..."),
+        .setDescription("A bundle of sticks... I wonder what'll happen if you spin them around..."),
     new PetalConfig("Scorpion Missile.projectile", 2250, 0.0001, 0.0000005)
         .setPoison(0.0001, 5)
         .setIsProjectile()
@@ -1108,7 +1108,7 @@ export const petalConfigs = [
             .addAction("closePath")
             .addAction("fill", "#d39667"))
         .setDescription("Sharp. Deals x15 more damage to mobs below 50% health."),
-    new PetalConfig("Icicle", 32.5, 7.9, 60.5, 20.5).setIcon(1, 1, "Icicle", -45).setLaunchable(.3, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
+    new PetalConfig("Icicle", 22.5 * 1.2, 7.9, 60.5, 20.5).setIcon(1, 1, "Icicle", -45).setLaunchable(.3, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#8ad8fc", 30).addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#7ec9e0", .6, 0)
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("You can actually shoot this one and now with an extra ingredient: Freeze Power!"),
@@ -1116,25 +1116,61 @@ export const petalConfigs = [
         .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#8ad8fc", 30).addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#7ec9e0", .6, 0)
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("[object null object]"),
-    new PetalConfig("Sleet", 32.5, 7.9, 60.5, 20.5).setSize(1.6)
+    new PetalConfig("Sleet", 22.5 * 0.8, 7.9, 60.5, 20.5).setSize(1.6)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.075).addAction("lineTo", 0.7, -0.35).addAction("lineTo", 0.55, 0.475).addAction("lineTo", 0, 1.075).addAction("lineTo", -0.55, 0.475).addAction("lineTo", -0.7, -0.35).addAction("lineTo", 0, -1.075).addAction("fill", "#a9d7e6").addAction("stroke", "#89c1d8", 0.25, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -0.275).addAction("lineTo", 0.275, 0).addAction("lineTo", 0, 0.275).addAction("lineTo", -0.275, 0).addAction("lineTo", 0, -0.275).addAction("fill", "#e5f1f7").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
-        .setDescription("[placeholder]"),
-    new PetalConfig("Snow", 32.5, 7.9, 60.5, 20.5).setSize(1.2)
+        .setDescription("A lightweight ice shard that deals modest damage and builds up Freeze."),
+    new PetalConfig("Snow", 22.5 * 4, 7.9, 60.5, 20.5).setSize(1.2)
+        .setDensity(2.5)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", 0, -1.075).addAction("bezierCurveTo", 0.3, -1.125, 0.5, -0.925, 0.7, -0.775).addAction("bezierCurveTo", 1.025, -0.625, 1.1, -0.275, 1.025, 0).addAction("bezierCurveTo", 1.15, 0.325, 0.85, 0.7, 0.625, 0.8).addAction("bezierCurveTo", 0.45, 1.1, 0.1, 1.15, -0.175, 1.025).addAction("bezierCurveTo", -0.525, 1.15, -0.85, 0.85, -0.85, 0.6).addAction("bezierCurveTo", -1.125, 0.375, -1.1, -0.025, -0.975, -0.275).addAction("bezierCurveTo", -1.025, -0.625, -0.65, -0.925, -0.35, -0.875).addAction("bezierCurveTo", -0.225, -1.025, -0.125, -1.075, 0, -1.075).addAction("lineTo", 0, -1.075).addAction("fill", "#eefbff").addAction("stroke", "#b1cdd8", 0.1, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.65, -0.4).addAction("bezierCurveTo", -0.525, -0.75, -0.175, -0.875, 0.1, -0.825).addAction("bezierCurveTo", -0.175, -0.675, -0.325, -0.45, -0.4, -0.175).addAction("bezierCurveTo", -0.525, -0.15, -0.625, -0.25, -0.65, -0.4).addAction("lineTo", -0.65, -0.4).addAction("fill", "#FFFFFF").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
-        .setDescription("[placeholder]"),
-    new PetalConfig("Purple Saxifrage", 32.5, 7.9, 60.5, 260.5).setSize(1.2)
+        .setDescription("A dense snowball that hits hard but takes longer to recharge."),
+    new PetalConfig("Purple Saxifrage", 22.5 * 0.6, 7.9, 60.5, 260.5).setSize(1.2)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("blur", "#a200ff", 25).addAction("opacity", .4).addAction("dipPolygon", 5, 1, -1, -4).addAction("fill", "#ce52ff").addAction("beginPath").addAction("blur", "#c79cff", 25).addAction("opacity", .75).addAction("dipPolygon", 5, 0.55, -1, -4).addAction("fill", "#b575ff").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
-        .setDescription("[placeholder]"),
-    new PetalConfig("Hail", 32.5, 7.9, 60.5, 260.5).setSize(2.0).setDown(1).setTurretAbility("Icicle", 1, 22.5 * 2)
+        .setDescription("Rapidly builds up Freeze, making it especially effective at slowing enemies down."),
+    new PetalConfig("Hail", 22.5 * 4.6, 7.9, 60.5, 260.5).setSize(2.0).setDown(1).setTurretAbility("Icicle", 1, 22.5 * 2)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("blur", "#00d9ff", 25).addAction("moveTo", 0, -1.025).addAction("bezierCurveTo", -0.3, -1.025, -0.3, -0.675, -0.575, -0.575).addAction("bezierCurveTo", -0.675, -0.3, -1.025, -0.3, -1.025, 0).addAction("bezierCurveTo", -1.025, 0.3, -0.675, 0.3, -0.575, 0.575).addAction("bezierCurveTo", -0.3, 0.675, -0.3, 1.025, 0, 1.025).addAction("bezierCurveTo", 0.3, 1.025, 0.3, 0.675, 0.575, 0.575).addAction("bezierCurveTo", 0.675, 0.3, 1.025, 0.3, 1.025, 0).addAction("bezierCurveTo", 1.025, -0.3, 0.675, -0.3, 0.575, -0.575).addAction("bezierCurveTo", 0.3, -0.675, 0.3, -1.025, 0, -1.025).addAction("lineTo", 0, -1.025).addAction("fill", "#858B91").addAction("stroke", "#555D65", 0.1, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -0.375).addAction("lineTo", 0.375, 0).addAction("lineTo", 0, 0.375).addAction("lineTo", -0.375, 0).addAction("lineTo", 0, -0.375).addAction("fill", "#BDE8F5").addAction("stroke", "#579CB7", 0.07500000000000001, 0).addAction("closePath")
         ).addCustomStat("#f1deab", "Shoot Interval", "2s")
-        .setDescription("A turret, once placed down, starts shooting Icicles at nearby enemies."),
+        .setDescription("A stationary turret that automatically fires Icicles at nearby enemies."),
+    new PetalConfig("Ice Crystal", 22.5 * 1.75, 7.9, 60.5, 140.5).setSize(1.8)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", 0, -1.15).addAction("lineTo", 0.725, -0.625).addAction("lineTo", 1.025, 0.175).addAction("lineTo", 0.45, 1.025).addAction("lineTo", -0.45, 1.025).addAction("lineTo", -1.025, 0.175).addAction("lineTo", -0.725, -0.625).addAction("closePath").addAction("fill", "#beeafa").addAction("stroke", "#9cd2e5", 0.2, 0)
+            .addAction("beginPath").addAction("moveTo", 0, -0.3).addAction("lineTo", 0.28, 0).addAction("lineTo", 0, 0.4).addAction("lineTo", -0.28, 0).addAction("closePath").addAction("fill", "#DDF7FF")
+            .addAction("beginPath").addAction("moveTo", 0, -0.3).addAction("lineTo", 0.28, 0).addAction("lineTo", 0, 0.4).addAction("lineTo", -0.28, 0).addAction("closePath").addAction("stroke", "#63B7D5", 0.055, 0)
+            .addAction("beginPath").addAction("moveTo", 0, -0.12).addAction("lineTo", 0.1, 0).addAction("lineTo", 0, 0.15).addAction("lineTo", -0.1, 0).addAction("closePath").addAction("fill", "#80CBE5")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("Splits into 8 smaller crystals, spreading its Freeze effect across multiple hits."),
+    new PetalConfig("crystal.projectile", 22.5 * 1.75, 7.9, 60.5, 52.1).setSize(1.8)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", 0, -1.15).addAction("lineTo", 0.725, -0.625).addAction("lineTo", 1.025, 0.175).addAction("lineTo", 0.45, 1.025).addAction("lineTo", -0.45, 1.025).addAction("lineTo", -1.025, 0.175).addAction("lineTo", -0.725, -0.625).addAction("closePath").addAction("fill", "#beeafa").addAction("stroke", "#9cd2e5", 0.2, 0)
+            .addAction("beginPath").addAction("moveTo", 0, -0.3).addAction("lineTo", 0.28, 0).addAction("lineTo", 0, 0.4).addAction("lineTo", -0.28, 0).addAction("closePath").addAction("fill", "#DDF7FF")
+            .addAction("beginPath").addAction("moveTo", 0, -0.3).addAction("lineTo", 0.28, 0).addAction("lineTo", 0, 0.4).addAction("lineTo", -0.28, 0).addAction("closePath").addAction("stroke", "#63B7D5", 0.055, 0)
+            .addAction("beginPath").addAction("moveTo", 0, -0.12).addAction("lineTo", 0.1, 0).addAction("lineTo", 0, 0.15).addAction("lineTo", -0.1, 0).addAction("closePath").addAction("fill", "#80CBE5")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[object null object]"),
+    new PetalConfig("Torch", 22.5 * 1.75, 7.9, 60.5, -140.5).setSize(1.7)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", -0.22, 0.22).addAction("lineTo", 0.22, 0.22).addAction("lineTo", 0.165, 1.32).addAction("quadraticCurveTo", 0, 1.485, -0.165, 1.32).addAction("lineTo", -0.22, 0.22).addAction("fill", "#98603b").addAction("stroke", "#65412d", 0.11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0.687).addAction("bezierCurveTo", -0.33, 0.412, -0.687, 0.11, -0.522, -0.33).addAction("bezierCurveTo", -0.44, -0.605, -0.192, -0.797, -0.22, -1.182).addAction("bezierCurveTo", 0.192, -0.935, 0.33, -0.66, 0.275, -0.44).addAction("bezierCurveTo", 0.605, -0.742, 0.66, -0.22, 0.55, 0.082).addAction("bezierCurveTo", 0.467, 0.44, 0.247, 0.632, 0, 0.687).addAction("lineTo", 0, 0.687).addAction("fill", "#ffad42").addAction("stroke", "#c87532", 0.11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0.467).addAction("bezierCurveTo", -0.22, 0.22, -0.275, 0, -0.11, -0.275).addAction("bezierCurveTo", -0.055, -0.385, 0.027, -0.522, 0, -0.66).addAction("bezierCurveTo", 0.33, -0.385, 0.385, -0.11, 0.275, 0.165).addAction("bezierCurveTo", 0.22, 0.33, 0.11, 0.44, 0, 0.467).addAction("lineTo", 0, 0.467).addAction("fill", "#ffe58a").addAction("closePath")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("A burning flame that damages enemies and reduces their Freeze buildup."),
+    new PetalConfig("Twig", 22.5 * 4.25, 7.9, 60.5).setSize(1.4)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", -1.1, 0.687).addAction("lineTo", -0.88, 0.385).addAction("lineTo", -0.77, 0.467).addAction("lineTo", -0.605, 0.275).addAction("lineTo", -0.825, -0.192).addAction("lineTo", -0.605, -0.33).addAction("lineTo", -0.33, 0.082).addAction("lineTo", -0.137, -0.055).addAction("lineTo", 0.055, -0.22).addAction("lineTo", -0.027, -0.77).addAction("lineTo", 0.247, -0.825).addAction("lineTo", 0.412, -0.357).addAction("lineTo", 0.605, -0.495).addAction("lineTo", 0.935, -0.715).addAction("lineTo", 1.1, -0.467).addAction("lineTo", 0.77, -0.247).addAction("lineTo", 0.55, -0.082).addAction("lineTo", 0.88, 0.027).addAction("lineTo", 0.797, 0.275).addAction("lineTo", 0.357, 0.137).addAction("lineTo", 0.137, 0.302).addAction("lineTo", -0.055, 0.44).addAction("lineTo", -0.467, 0.935).addAction("lineTo", -1.1, 0.687).addAction("fill", "#a87543").addAction("stroke", "#70472d", 0.1375, 0).addAction("closePath")
+        ).setDescription("A bundle of sticks... I wonder what'll happen if you spin them around..."),
+    new PetalConfig("Amulet of Ice", 15, 95, 1.1, 100).setIcon(1, 1, "Amulet", 0).setSize(1.55).setDescription("A rare relic infused with the power of ice. An aura emanates from the player once it is equipped which deals massive Freeze to mobs. It converts sandstorm summons into blizzards. Does not stack. For more info type /info [rarity] amuletofice.")
+        .setDrawing(new Drawing().addAction("rotate", 45).addAction("beginPath").addAction("polygon", 3, 1.1, 0).addAction("paint", "#f4c952", .3, .2).addAction("closePath").addAction("beginPath").addAction("polygon", 3, .4, 0).addAction("paint", "#75d7f5", .1, .2).addAction("closePath")
+        ),
+    new PetalConfig("ice.aura", 15, 9000, [520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 5200, 1200], 100).setSize(0.25).setDescription("[object null object]")
+        .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#6edbfc", .1, .2).addAction("opacity", 1).addAction("closePath")
+        ),
+    new PetalConfig("Moon", 22.5 * 10, 7.9, 60.5).setSize(10)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", 1.092, 0).addAction("bezierCurveTo", 1.092, 0.603, 0.603, 1.092, 0, 1.092).addAction("bezierCurveTo", -0.603, 1.092, -1.092, 0.603, -1.092, 0).addAction("bezierCurveTo", -1.092, -0.603, -0.603, -1.092, 0, -1.092).addAction("bezierCurveTo", 0.603, -1.092, 1.092, -0.603, 1.092, 0).addAction("closePath").addAction("fill", "#85858a").addAction("beginPath").addAction("moveTo", -0.84, -0.532).addAction("quadraticCurveTo", -0.672, -0.812, -0.448, -0.756).addAction("quadraticCurveTo", -0.532, -0.532, -0.756, -0.448).addAction("lineTo", -0.84, -0.532).addAction("fill", "#a1a1a5").addAction("stroke", "#77777c", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0.014, -0.14).addAction("bezierCurveTo", 0.014, 0.007, -0.105, 0.126, -0.252, 0.126).addAction("bezierCurveTo", -0.399, 0.126, -0.518, 0.007, -0.518, -0.14).addAction("bezierCurveTo", -0.518, -0.287, -0.399, -0.406, -0.252, -0.406).addAction("bezierCurveTo", -0.105, -0.406, 0.014, -0.287, 0.014, -0.14).addAction("closePath").addAction("fill", "#a0a0a4").addAction("stroke", "#747479", 0.042, 0).addAction("beginPath").addAction("moveTo", 0.812, -0.112).addAction("quadraticCurveTo", 0.98, -0.028, 0.896, 0.224).addAction("quadraticCurveTo", 0.756, 0.28, 0.728, 0.112).addAction("lineTo", 0.812, -0.112).addAction("fill", "#99999d").addAction("stroke", "#747479", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.756, 0.644).addAction("quadraticCurveTo", -0.616, 0.504, -0.42, 0.588).addAction("quadraticCurveTo", -0.252, 0.42, -0.056, 0.56).addAction("quadraticCurveTo", 0.056, 0.7, -0.14, 0.84).addAction("quadraticCurveTo", -0.476, 0.952, -0.756, 0.812).addAction("lineTo", -0.756, 0.644).addAction("fill", "#a0a0a4").addAction("stroke", "#77777c", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0.532, 0.644).addAction("bezierCurveTo", 0.532, 0.752, 0.444, 0.84, 0.336, 0.84).addAction("bezierCurveTo", 0.228, 0.84, 0.14, 0.752, 0.14, 0.644).addAction("bezierCurveTo", 0.14, 0.536, 0.228, 0.448, 0.336, 0.448).addAction("bezierCurveTo", 0.444, 0.448, 0.532, 0.536, 0.532, 0.644).addAction("closePath").addAction("fill", "#a0a0a4").addAction("stroke", "#77777c", 0.042, 0).addAction("beginPath").addAction("moveTo", -0.84, 0.336).addAction("quadraticCurveTo", -0.756, 0.252, -0.672, 0.336).addAction("lineTo", -0.756, 0.504).addAction("lineTo", -0.84, 0.336).addAction("fill", "#99999d").addAction("stroke", "#747479", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 1.092, 0).addAction("bezierCurveTo", 1.092, 0.603, 0.603, 1.092, 0, 1.092).addAction("bezierCurveTo", -0.603, 1.092, -1.092, 0.603, -1.092, 0).addAction("bezierCurveTo", -1.092, -0.603, -0.603, -1.092, 0, -1.092).addAction("bezierCurveTo", 0.603, -1.092, 1.092, -0.603, 1.092, 0).addAction("closePath").addAction("stroke", "#59595e", 0.07, 0)
+        ).setDescription("Hodid you even get this?"),
 ];
 
 // Salt shows its per-tier body damage bonus in the petal description.
@@ -1196,6 +1232,7 @@ petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Pomegranate")].setSplits(petalIDOf("projectile.pomegranate"), 4);
 petalConfigs[petalIDOf("Fiberglass")].setSplits(petalIDOf("Fiberglass.projectile"), 8);
+petalConfigs[petalIDOf("Ice Crystal")].setSplits(petalIDOf("crystal.projectile"), 8);
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 25, 10, 25, 2.5)
@@ -1227,9 +1264,7 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Faster"))
         .addDrop(petalIDOf("Web"), .5)
         .addDrop(petalIDOf("Third Eye"), .025, 5),
-    new MobConfig("Beetle", 30, 10, 30, 3, 10, 20, 20)
-        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
-        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+    new MobConfig("Beetle", 30, 10, 30, 3, 10)
         .setAggressive(1)
         .addDrop(petalIDOf("Iris"))
         .addDrop(petalIDOf("Pincer"), .8)
@@ -1689,14 +1724,35 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Pentagon Egg"), .01),
     new MobConfig("Oracle", 1000, 100, 25, 0),
     new MobConfig("Assembler", 1000, 100, 20, 0),
-    new MobConfig("Winter Baby Ant", 10, 5, 15, 2),
-    new MobConfig("Winter Worker Ant", 15, 5, 15, 3.25),
-    new MobConfig("Winter Soldier Ant", 25, 5, 15, 3.5),
-    new MobConfig("Winter Queen Ant", 100, 5, 25, 3.5),
-    new MobConfig("Winter Ant Replete", 50, 5, 15, 2),
-    new MobConfig("Winter Ant Egg", 20, 2, 15, 0),
-    new MobConfig("Winter Queen Ant Egg", 20, 1, 15, 0),
-    new MobConfig("Winter Ant Burrow", 100, 1, 25, 0),
+    new MobConfig("Winter Baby Ant", 10, 5, 15, 2, 10, 10, 18)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
+    new MobConfig("Winter Worker Ant", 15, 5, 15, 3.25, 10, 11, 12.5)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setNeutral(1),
+    new MobConfig("Winter Soldier Ant", 25, 5, 15, 3.5, 10, 12, 8)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setAggressive(1),
+    new MobConfig("Winter Queen Ant", 100, 5, 25, 3.5, 10, 28, 3)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setAggressive(1),
+    new MobConfig("Winter Ant Replete", 50, 5, 15, 2, 10, 35, 8)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setAggressive(1),
+    new MobConfig("Winter Ant Egg", 20, 2, 15, 0, 10, 10, 10)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
+    new MobConfig("Winter Queen Ant Egg", 20, 1, 15, 0, 10, 10, 10)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
+    new MobConfig("Winter Ant Burrow", 100, 1, 25, 0, 2, 10, 25)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setPushability(0),
     new MobConfig("Sandstone", 75, 5, 32, 0, 15)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, .3, 0).addAction("paint", "#d4be94", .225, .2).addAction("beginPath").addAction("dipPolygon", 8, .6, .3, 0).addAction("fill", "#dbc9a6").addAction("beginPath").addAction("dipPolygon", 8, .4, .3, 0).addAction("fill", "#d4be94")
         )
@@ -1907,7 +1963,7 @@ export const mobConfigs = [
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
         ),
     new MobConfig("Blizzard (Summon)", 135, 45, 35, 3, 40).setSandstormMovement(1)
-        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#fce803", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#e3d642", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#c9bf47", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#999243", .3, 0)
         ),
     new MobConfig("Glacier", 135, 45, 35, 0, 40)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.95, -0.325).addAction("lineTo", -0.75, -0.675).addAction("lineTo", -0.4, -0.925).addAction("lineTo", -0.05, -1.025).addAction("lineTo", 0.3, -0.9).addAction("lineTo", 0.65, -0.775).addAction("lineTo", 0.925, -0.425).addAction("lineTo", 1.05, -0.05).addAction("lineTo", 0.95, 0.35).addAction("lineTo", 0.75, 0.7).addAction("lineTo", 0.375, 0.95).addAction("lineTo", -0.025, 1.05).addAction("lineTo", -0.4, 0.925).addAction("lineTo", -0.775, 0.7).addAction("lineTo", -1, 0.325).addAction("lineTo", -1.075, -0.025).addAction("lineTo", -0.95, -0.325).addAction("fill", "#cbe7ec").addAction("stroke", "#add6dd", 0.1, 0).addAction("closePath")
@@ -1962,6 +2018,12 @@ export const mobConfigs = [
             .addAction("fill", "#FFFFFF")
             .addAction("closePath")
         ),
+    new MobConfig("Ice Cube", 135, 45, 35, 0, 40)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5cb3ce").addAction("stroke", "#4594b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#ccedfc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92d1e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5cb3ce").addAction("closePath")
+        ),
+    new MobConfig("Cryogen", 135, 45, 35, 0, 40)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5c97ce").addAction("stroke", "#4587b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#bddafc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92c3e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5c91ce").addAction("closePath")
+        ),
 ];
 
 for (const config of mobConfigs) {
@@ -1998,8 +2060,10 @@ mobConfigs[mobIDOf("Queen Fire Ant")].antShiny = fireAntShinyRule;
 // The queen only ever produces six eggs (each hatching one shiny-rolled soldier), then
 // stops. maxPoops is a server-only cap consulted by the poop loop in Entity.js.
 mobConfigs[mobIDOf("Queen Fire Ant")].maxPoops = 6;
+mobConfigs[mobIDOf("Winter Queen Ant")].maxPoops = 6;
 
 petalConfigs[petalIDOf("Beetle Egg")].setSpawnable(mobIDOf("Beetle"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29], 4, 1, 6);
+petalConfigs[petalIDOf("Twig")].setSpawnable(mobIDOf("Sandstorm"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29], 4, 1, 6);
 petalConfigs[petalIDOf("Ant Egg")].setSpawnable(mobIDOf("Soldier Ant"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29], 4, 1, 6);
 petalConfigs[petalIDOf("Branch")].setSpawnable(mobIDOf("Wilt") + 1, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29], 5, 1, 6);
 petalConfigs[petalIDOf("Leech Egg")].setSpawnable(mobIDOf("Leech"), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 29, 29], 3, 1, 6);

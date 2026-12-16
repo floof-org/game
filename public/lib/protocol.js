@@ -133,7 +133,7 @@ export const tiers = [{
         particledotcolor: "rgba(255,255,255,0.95)",
         particleshadowcolor: "rgba(0,0,0,0.35)"
     }
-}, {
+/*}, {
     name: "Hyper",
     color: "#46e0b7",
     gradient_3: {
@@ -471,7 +471,7 @@ export const tiers = [{
         particleglowcolor: "rgba(255,255,255,0.25)",
         particledotcolor: "rgba(255,255,255,0.95)",
         particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
+    }*/
 }];
 
 export const RARITY_SIZE_MULTIPLIERS = [
@@ -1587,15 +1587,15 @@ export class PetalConfig {
         return this;
     }
 
-setTurretAbility(petalName, speed = 12, shootInterval) {
-    this.turretAbility = {
-        petalName,
-        speed,
-        shootInterval
-    };
+    setTurretAbility(petalName, speed = 12, shootInterval) {
+        this.turretAbility = {
+            petalName,
+            speed,
+            shootInterval
+        };
 
-    return this;
-}
+        return this;
+    }
 }
 
 export class MobDrop {

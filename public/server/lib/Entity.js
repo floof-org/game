@@ -667,6 +667,43 @@ export class PetalSlot {
                 };
             }
         }
+
+        if (configType.name === "Amulet of Ice" && !this.player._iceAura) {
+            const auraIndex = petalIDOf("ice.aura");
+            if (auraIndex >= 0) {
+                const aura = new Petal(this.player, -1, -1);
+                aura.isAura = true;
+                aura.define(petalConfigs[auraIndex], this.rarity);
+                aura.parent = this.player;
+                aura.team = this.player.team;
+                aura.friendly = true;
+                aura.nullCollision = true;
+                aura._invencibility = true;
+                aura.pushability = 0;
+                aura.launched = false;
+                aura.range = 999999;
+                aura.speed = 0;
+                aura.spinSpeed = 0;
+                this.player._iceAura = aura;
+                const oldUpdate = aura.update.bind(aura);
+                const player = this.player;
+                const slotRarity = this.rarity;
+                aura.update = () => {
+                    const sizes = globalThis.PETAL_RARITY_SIZES;
+                    aura.size = sizes[slotRarity] ?? sizes[sizes.length - 1];
+                    aura.x = player.x;
+                    aura.y = player.y;
+                    aura.velocity.x = player.velocity.x;
+                    aura.velocity.y = player.velocity.y;
+                    aura.facing = player.facing;
+                    if (player.health?.isDead) {
+                        aura.destroy();
+                        return;
+                    }
+                    oldUpdate();
+                };
+            }
+        }
     }
 
     destroy() {
@@ -677,6 +714,11 @@ export class PetalSlot {
         if (this.config?.name === "Amulet of Fire" && this.player._fireAura) {
             this.player._fireAura.destroy();
             this.player._fireAura = null;
+        }
+
+        if (this.config?.name === "Amulet of Ice" && this.player._iceAura) {
+            this.player._iceAura.destroy();
+            this.player._iceAura = null;
         }
 
         this.petals.forEach(petal => petal?.destroy());
@@ -749,11 +791,19 @@ export class PetalSlot {
     }
 
     get radianSlots() {
-        return this.clumps ? 1 : this.amount;
+        return this.config?.name === "Moon" ? 0 : this.clumps ? 1 : this.amount;
     }
 
     update(nSpots, i, orbitRatio) {
-        let orbit = this.player.size + 52.5 * (this.config.huddles ? .65 : orbitRatio);
+        const moonPetal = this.config.name !== "Moon" && !this.config.wearable
+            ? this.player.moonPetal
+            : null;
+
+        const moonOrbitOffset = 35;
+
+        let orbit = moonPetal
+            ? moonPetal.size + 52.5 * (this.config.huddles ? .65 : orbitRatio) + moonOrbitOffset
+            : this.player.size + 52.5 * (this.config.huddles ? .65 : orbitRatio);
 
         if (this.player.hide) {
             this.petals.forEach(petal => petal?.destroy());
@@ -947,34 +997,45 @@ export class PetalSlot {
                 }
 
                 if (!petal.launched) {
-                    let gx = 0, gy = 0;
-                    if (this.clumps) {
-                        // Clump center
-                        const ang = i / nSpots * Math.PI * 2 + this.player.petalRotation;
-                        const xx = this.player.x + Math.cos(ang) * orbit;
-                        const yy = this.player.y + Math.sin(ang) * orbit;
+                    if (this.config.name === "Moon") {
+                        // Moon inherits a small amount of the player's movement,
+                        // but never attempts to return to the player's position.
+                        petal.moveStrength = 0;
+                        petal.velocity.x += this.player.velocity.x * 0.1;
+                        petal.velocity.y += this.player.velocity.y * 0.1;
+                    } else {
+                        let gx = 0, gy = 0;
 
-                        // Clump orbit
-                        const ang2 = j / this.amount * Math.PI * 2 - this.player.petalRotation;
-                        let k = petal.size * 2.5;
+                        const centerX = moonPetal?.x ?? this.player.x;
+                        const centerY = moonPetal?.y ?? this.player.y;
 
-                        if (this.config.wingMovement === 2) {
-                            k *= 1 + Math.sin(performance.now() / 125 + petal.id * 5) * 4;
+                        if (this.clumps) {
+                            const ang = i / nSpots * Math.PI * 2 + this.player.petalRotation;
+                            const xx = centerX + Math.cos(ang) * orbit;
+                            const yy = centerY + Math.sin(ang) * orbit;
+
+                            const ang2 = j / this.amount * Math.PI * 2 - this.player.petalRotation;
+                            let k = petal.size * 2.5;
+
+                            if (this.config.wingMovement === 2) {
+                                k *= 1 + Math.sin(performance.now() / 125 + petal.id * 5) * 4;
+                            }
+
+                            gx = xx + Math.cos(ang2) * k;
+                            gy = yy + Math.sin(ang2) * k;
+                        } else {
+                            const ang = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
+
+                            gx = centerX + Math.cos(ang) * orbit;
+                            gy = centerY + Math.sin(ang) * orbit;
                         }
 
-                        gx = xx + Math.cos(ang2) * k;
-                        gy = yy + Math.sin(ang2) * k;
-                    } else {
-                        const ang = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
+                        const dx = gx - petal.x;
+                        const dy = gy - petal.y;
 
-                        gx = this.player.x + Math.cos(ang) * orbit;
-                        gy = this.player.y + Math.sin(ang) * orbit;
+                        petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
+                        petal.moveAngle = Math.atan2(dy, dx);
                     }
-
-                    const dx = gx - petal.x;
-                    const dy = gy - petal.y;
-                    petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
-                    petal.moveAngle = Math.atan2(dy, dx);
                 }
 
                 if (this.config.launchable && !petal.launched) {
@@ -1058,12 +1119,28 @@ export class PetalSlot {
                         const spawnRarity = spawnable.rarity;
 
                         const fireAmuletIndex = petalIDOf("Amulet of Fire");
+                        const iceAmuletIndex = petalIDOf("Amulet of Ice");
 
-                        if (this.player.client?.slots?.some(slot => slot?.id === fireAmuletIndex)) {
+                        let equippedAmulet = -1;
+
+                        for (const slot of this.player.client?.slots ?? []) {
+                            if (slot?.id === fireAmuletIndex || slot?.id === iceAmuletIndex) {
+                                equippedAmulet = slot.id;
+                                break;
+                            }
+                        }
+
+                        if (equippedAmulet === fireAmuletIndex && spawnConfig.name === "Sandstorm") {
                             const firestormIndex = mobIDOf("Firestorm (Summon)");
 
-                            if (firestormIndex >= 0 && spawnConfig.name === "Sandstorm") {
+                            if (firestormIndex >= 0) {
                                 spawnConfig = mobConfigs[firestormIndex];
+                            }
+                        } else if (equippedAmulet === iceAmuletIndex && spawnConfig.name === "Sandstorm") {
+                            const blizzardIndex = mobIDOf("Blizzard (Summon)");
+
+                            if (blizzardIndex >= 0) {
+                                spawnConfig = mobConfigs[blizzardIndex];
                             }
                         }
 
@@ -1107,7 +1184,7 @@ export class PetalSlot {
             }
         }
 
-        return this.clumps ? i + 1 : i + this.amount;
+        return this.config.name === "Moon" ? i : this.clumps ? i + 1 : i + this.amount;
     }
 
     get gui() {
@@ -1620,8 +1697,10 @@ export class Entity {
                 const isInvincible = ent => !!ent?._invencibility;
 
                 // Fire auras damage through nullCollision, as in WhiteHole.js.
-                const isFireAura = ent => ent.type === ENTITY_TYPES.PETAL && ent.config?.name === "fire.aura";
-                if ((!this.nullCollision && !other.nullCollision) || isFireAura(this) || isFireAura(other)) {
+                const isAura = ent =>
+                    ent.type === ENTITY_TYPES.PETAL &&
+                    ["fire.aura", "ice.aura"].includes(ent.config?.name);
+                if ((!this.nullCollision && !other.nullCollision) || isAura(this) || isAura(other)) {
                     let otherDamageDone = 0,
                         thisDamageDone = 0;
 
@@ -2973,13 +3052,24 @@ export class Petal extends Entity {
                     let nearestDist = Infinity;
 
                     for (const entity of state.entities.values()) {
+                        const targetType = this._enemy
+                            ? ENTITY_TYPES.PLAYER
+                            : ENTITY_TYPES.MOB;
+
                         if (
-                            entity.type !== ENTITY_TYPES.MOB ||
+                            entity.type !== targetType ||
                             entity.health.isDead ||
-                            entity.parent.id === this.parent.id ||
-                            entity.parent.team === this.parent.team ||
                             entity.hide
                         ) continue;
+
+                        if (this._enemy) {
+                            if (entity.team === this.team) continue;
+                        } else {
+                            if (
+                                entity.parent?.id === this.parent.id ||
+                                entity.parent?.team === this.parent.team
+                            ) continue;
+                        }
 
                         const dist = quickDiff(this, entity);
 
@@ -3155,6 +3245,7 @@ export class Player extends Entity {
         this.hide = false;
 
         this.petalRotation = 0;
+        this.moonPetal = null;
         // Per-tick petal spin speed. Faster petals raise it through extraRadians
         // and Shiny Wing converts it into bonus damage, as in WhiteHole.js.
         this.rotationSpeed = 0.125;
@@ -3345,6 +3436,19 @@ export class Player extends Entity {
         this.extraPickupRange = 0;
 
         const ratio = (1 + this.attack * .5 - this.defend * .4) * (1 + range * this.attack);
+
+        this.moonPetal = null;
+
+        for (const slot of this.petalSlots) {
+            if (slot.config?.name !== "Moon") continue;
+
+            this.moonPetal = slot.petals.find(
+                petal => petal && !petal.health.isDead && !petal.launched
+            ) ?? null;
+
+            if (this.moonPetal) break;
+        }
+
         this.petalSlots.forEach(slot => {
             i = slot.update(nSpots, i, ratio);
 
@@ -4163,6 +4267,64 @@ export class Mob extends Entity {
         if (this.summonExpireAt && performance.now() >= this.summonExpireAt) {
             this.destroy();
             return;
+        }
+
+        // Cryogen orbiting Hail turrets
+        if (this.config?.name === "Cryogen" && !this._cryogenHails) {
+            const hailIndex = petalIDOf("Hail");
+            const hailConfig = petalConfigs[hailIndex];
+
+            if (hailIndex >= 0 && hailConfig) {
+                this._cryogenHails = [];
+
+                for (let i = 0; i < 8; i++) {
+                    const hail = new Petal(this, -1, -1);
+
+                    hail.define(hailConfig, this.rarity);
+
+                    if (hail.config.turretAbility) {
+                        hail.config.turretAbility.petalName = "icicle.projectile";
+                    }
+
+                    hail.parent = this;
+                    hail.team = this.team;
+                    hail.friendly = this.friendly;
+
+                    hail._enemy = true;
+                    hail.stayDown = true;
+                    hail.placedDown = true;
+
+                    hail.cryogenIndex = i;
+
+                    this._cryogenHails.push(hail);
+
+                    const originalUpdate = hail.update.bind(hail);
+
+                    hail.update = () => {
+                        if (this.health.isDead) {
+                            hail.destroy();
+                            return;
+                        }
+
+                        const angle = performance.now() / 1800
+                            + hail.cryogenIndex * Math.PI / 4;
+
+                        const orbitDistance = this.size + 52.5;
+
+                        hail.x = this.x + Math.cos(angle) * orbitDistance;
+                        hail.y = this.y + Math.sin(angle) * orbitDistance;
+
+                        hail.team = this.team;
+                        hail.friendly = this.friendly;
+
+                        hail.velocity.x = 0;
+                        hail.velocity.y = 0;
+
+
+                        originalUpdate();
+                    };
+                }
+            }
         }
 
         // Lilypad aura migrated from WhiteHole.js: every Lilypad (Summon)

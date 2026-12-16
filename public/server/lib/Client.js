@@ -20,6 +20,10 @@ if (typeof Bun !== "undefined") {
     accounts = (await import(/* webpackIgnore: true */ "./lib/Accounts.js")).default;
 }
 
+const ALLOWED_USERNAMES = [
+    "whiteholereal_777", "shiny_frog2020"
+];
+
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
     blockList.push(...txt.replaceAll("\r", "").split("\n").map(e => e.trim()));
@@ -53,7 +57,7 @@ const getDropTablesJSON = () => {
     return dropTables ? JSON.stringify(dropTables) : null;
 };
 
-const RARITY_ORDER = tiers.map(tier => tier.name);
+const RARITY_ORDER = globalThis.RARITY_ORDER;
 
 // Converts legacy object-form craft pity data into per-petal arrays.
 // Dropped during the WhiteHole migration while two call sites remained,
@@ -1313,6 +1317,13 @@ export default class Client {
 
                 this.username = reader.getStringUTF8();
                 this.discordName = this.username;
+
+                if (!ALLOWED_USERNAMES.some(
+                    username => username.toLowerCase() === this.username.toLowerCase()
+                )) {
+                    this.kick("You are not allowed to access this lobby.");
+                    return;
+                }
 
                 if (accounts) {
                     const banLeft = accounts.banRemaining(this.userId);
@@ -3718,7 +3729,7 @@ export default class Client {
                 omega: 0.4,
                 eternal: 0.3,
                 unique: 0.2,
-                hyper: 0.1,
+                /*hyper: 0.1,
                 galaxium: 0.09,
                 millom: 0.08,
                 fictional: 0.07,
@@ -3735,7 +3746,7 @@ export default class Client {
                 improbable: 0.0006,
                 izolational: 0.0005,
                 chronodynamic: 0.0001,
-                multiversal: 0.00001
+                multiversal: 0.00001*/
             };
 
             const pityIncrements = {
@@ -3750,7 +3761,7 @@ export default class Client {
                 omega: 0.013,
                 eternal: 0.01,
                 unique: 0.008,
-                hyper: 0.0072,
+                /*hyper: 0.0072,
                 galaxium: 0.0065,
                 millom: 0.0057,
                 fictional: 0.005,
@@ -3767,7 +3778,7 @@ export default class Client {
                 improbable: 0.0002,
                 izolational: 0.00013,
                 chronodynamic: 0.0001,
-                multiversal: 0.00004
+                multiversal: 0.00004*/
             };
 
             const AttemptsForBigPityIncrements = {
@@ -3782,7 +3793,7 @@ export default class Client {
                 omega: 150,
                 eternal: 200,
                 unique: 250,
-                hyper: 275,
+                /*hyper: 275,
                 galaxium: 300,
                 millom: 350,
                 fictional: 400,
@@ -3799,7 +3810,7 @@ export default class Client {
                 improbable: 10000,
                 izolational: 15000,
                 chronodynamic: 20000,
-                multiversal: 50000
+                multiversal: 50000*/
             };
 
             const rarityOrder = Object.keys(craftChances);
@@ -4006,19 +4017,7 @@ export default class Client {
                 return;
             }
 
-            const rarityOrder = [
-                "Common", "Uncommon", "Rare", "Epic",
-                "Legendary", "Mythic", "Ultra", "Super",
-                "Ancient", "Omega", "Eternal", "Unique",
-                "Hyper", "Galaxium", "Millom",
-                "Fictional", "Transcestrial", "Chaos",
-                "Absiorcadinary", "Absolute Fictional",
-                "Nullified", "Hyperfixation",
-                "Atlantical", "Alpha",
-                "Finalist", "Epsilation",
-                "Improbable", "Izolational",
-                "Chronodynamic", "Multiversal"
-            ];
+            const rarityOrder = globalThis.RARITY_ORDER;
 
             const normalize = str => str.toLowerCase().replace(/\s+/g, "");
 
@@ -4134,19 +4133,7 @@ export default class Client {
                 return;
             }
 
-            const rarityOrder = [
-                "Common", "Uncommon", "Rare", "Epic",
-                "Legendary", "Mythic", "Ultra", "Super",
-                "Ancient", "Omega", "Eternal", "Unique",
-                "Hyper", "Galaxium", "Millom",
-                "Fictional", "Transcestrial", "Chaos",
-                "Absiorcadinary", "Absolute Fictional",
-                "Nullified", "Hyperfixation",
-                "Atlantical", "Alpha",
-                "Finalist", "Epsilation",
-                "Improbable", "Izolational",
-                "Chronodynamic", "Multiversal"
-            ];
+            const rarityOrder = globalThis.RARITY_ORDER;
 
             const normalize = str => str.toLowerCase().replace(/\s+/g, "");
 
@@ -5040,7 +5027,7 @@ export default class Client {
                     omega: 0.4,
                     eternal: 0.3,
                     unique: 0.2,
-                    hyper: 0.1,
+                    /*hyper: 0.1,
                     galaxium: 0.09,
                     millom: 0.08,
                     fictional: 0.07,
@@ -5057,7 +5044,7 @@ export default class Client {
                     improbable: 0.0006,
                     izolational: 0.0005,
                     chronodynamic: 0.0001,
-                    multiversal: 0.00001
+                    multiversal: 0.00001*/
                 };
 
                 const pityIncrements = {
@@ -5072,7 +5059,7 @@ export default class Client {
                     omega: 0.013,
                     eternal: 0.01,
                     unique: 0.008,
-                    hyper: 0.0072,
+                    /*hyper: 0.0072,
                     galaxium: 0.0065,
                     millom: 0.0057,
                     fictional: 0.005,
@@ -5089,7 +5076,7 @@ export default class Client {
                     improbable: 0.0002,
                     izolational: 0.00013,
                     chronodynamic: 0.0001,
-                    multiversal: 0.00004
+                    multiversal: 0.00004*/
                 };
 
                 const AttemptsForBigPityIncrements = {
@@ -5104,7 +5091,7 @@ export default class Client {
                     omega: 150,
                     eternal: 200,
                     unique: 250,
-                    hyper: 275,
+                    /*hyper: 275,
                     galaxium: 300,
                     millom: 350,
                     fictional: 400,
@@ -5121,7 +5108,7 @@ export default class Client {
                     improbable: 10000,
                     izolational: 15000,
                     chronodynamic: 20000,
-                    multiversal: 50000
+                    multiversal: 50000*/
                 };
 
                 const rarityOrder = Object.keys(craftChances);
@@ -5654,7 +5641,7 @@ export default class Client {
                 rarityArg = shortcuts[rarityArg];
             }
 
-            const normalizedRarityOrder = RARITY_ORDER.map(r => normalizeName(r));
+            const normalizedRarityOrder = globalThis.RARITY_ORDER.map(r => normalizeName(r));
 
             let rarityIndex;
 
@@ -5664,7 +5651,7 @@ export default class Client {
                 rarityIndex = normalizedRarityOrder.indexOf(rarityArg);
             }
 
-            if (rarityIndex < 0 || rarityIndex >= RARITY_ORDER.length) {
+            if (rarityIndex < 0 || rarityIndex >= globalThis.RARITY_ORDER.length) {
                 this.systemMessage(`Invalid rarity: ${args[0]}`, "#DE1F1F");
                 return;
             }
@@ -5684,7 +5671,7 @@ export default class Client {
             }
 
             this.systemMessage(
-                `${RARITY_ORDER[rarityIndex]} ${mob.name}:`,
+                `${globalThis.RARITY_ORDER[rarityIndex]} ${mob.name}:`,
                 tiers[rarityIndex]?.color || "#FFFFFF"
             );
 
@@ -5694,7 +5681,7 @@ export default class Client {
                 this.systemMessage("----------------------------------------------", "#FFFFFF");
 
                 for (const entry of row.entries) {
-                    const itemRarity = RARITY_ORDER[entry.rarity] ?? `Tier ${entry.rarity}`;
+                    const itemRarity = globalThis.RARITY_ORDER[entry.rarity] ?? `Tier ${entry.rarity}`;
 
                     this.systemMessage(
                         `- ${itemRarity} ${getItemName(entry.index)}${formatAmount(entry.amount)} : ${formatPercent(entry.weight)}%`,
