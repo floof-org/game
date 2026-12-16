@@ -1130,6 +1130,11 @@ export const petalConfigs = [
             .addAction("beginPath").addAction("blur", "#a200ff", 25).addAction("opacity", .4).addAction("dipPolygon", 5, 1, -1, -4).addAction("fill", "#ce52ff").addAction("beginPath").addAction("blur", "#c79cff", 25).addAction("opacity", .75).addAction("dipPolygon", 5, 0.55, -1, -4).addAction("fill", "#b575ff").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("[placeholder]"),
+    new PetalConfig("Hail", 32.5, 7.9, 60.5, 260.5).setSize(2.0).setDown(1).setTurretAbility("Icicle", 1, 22.5 * 2)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("blur", "#00d9ff", 25).addAction("moveTo", 0, -1.025).addAction("bezierCurveTo", -0.3, -1.025, -0.3, -0.675, -0.575, -0.575).addAction("bezierCurveTo", -0.675, -0.3, -1.025, -0.3, -1.025, 0).addAction("bezierCurveTo", -1.025, 0.3, -0.675, 0.3, -0.575, 0.575).addAction("bezierCurveTo", -0.3, 0.675, -0.3, 1.025, 0, 1.025).addAction("bezierCurveTo", 0.3, 1.025, 0.3, 0.675, 0.575, 0.575).addAction("bezierCurveTo", 0.675, 0.3, 1.025, 0.3, 1.025, 0).addAction("bezierCurveTo", 1.025, -0.3, 0.675, -0.3, 0.575, -0.575).addAction("bezierCurveTo", 0.3, -0.675, 0.3, -1.025, 0, -1.025).addAction("lineTo", 0, -1.025).addAction("fill", "#858B91").addAction("stroke", "#555D65", 0.1, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -0.375).addAction("lineTo", 0.375, 0).addAction("lineTo", 0, 0.375).addAction("lineTo", -0.375, 0).addAction("lineTo", 0, -0.375).addAction("fill", "#BDE8F5").addAction("stroke", "#579CB7", 0.07500000000000001, 0).addAction("closePath")
+        ).addCustomStat("#f1deab", "Shoot Interval", "2s")
+        .setDescription("A turret, once placed down, starts shooting Icicles at nearby enemies."),
 ];
 
 // Salt shows its per-tier body damage bonus in the petal description.

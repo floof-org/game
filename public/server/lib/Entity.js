@@ -2599,6 +2599,7 @@ export class Petal extends Entity {
         this.placeDown = false;
         this.stayDown = false;
         this.placedDown = false;
+        this.turretCooldown = 0;
         this.rarity = 0;
         this.armor = 0;
 
@@ -2956,8 +2957,67 @@ export class Petal extends Entity {
         }
 
         if (this.stayDown && this.parent.attack) this.placedDown = true;
-        const shouldStayDetached = (this.placeDown && this.parent.attack) || this.placedDown;
+
+        const shouldStayDetached = this.placedDown || (this.placeDown && this.parent.attack);
+
         if (shouldStayDetached) {
+            const ability = this.config.turretAbility;
+
+            if (ability && this.stayDown && this.placedDown) {
+                this.turretCooldown++;
+
+                if (this.turretCooldown >= ability.shootInterval) {
+                    const range = 512;
+
+                    let target = null;
+                    let nearestDist = Infinity;
+
+                    for (const entity of state.entities.values()) {
+                        if (
+                            entity.type !== ENTITY_TYPES.MOB ||
+                            entity.health.isDead ||
+                            entity.parent.id === this.parent.id ||
+                            entity.parent.team === this.parent.team ||
+                            entity.hide
+                        ) continue;
+
+                        const dist = quickDiff(this, entity);
+
+                        if (dist <= range * range && dist < nearestDist) {
+                            nearestDist = dist;
+                            target = entity;
+                        }
+                    }
+
+                    if (target) {
+                        const conf = petalConfigs.find(p => p?.name === ability.petalName);
+
+                        if (conf) {
+                            const newPet = new Petal(this.parent, -1, -1);
+
+                            newPet.define(conf, this.rarity);
+
+                            newPet.x = this.x;
+                            newPet.y = this.y;
+                            newPet.launched = true;
+                            newPet.speed = ability.speed;
+                            newPet.moveStrength = 1;
+                            newPet.range = 200;
+                            newPet.ignoreWalls = conf.ignoreWalls;
+
+                            const angle = Math.atan2(target.y - this.y, target.x - this.x);
+
+                            newPet.facing = angle;
+                            newPet.moveAngle = angle;
+
+                            this.turretCooldown = 0;
+                        }
+                    } else {
+                        this.turretCooldown = ability.shootInterval;
+                    }
+                }
+            }
+
             return super.update();
         }
 

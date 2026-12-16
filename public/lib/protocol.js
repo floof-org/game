@@ -1586,6 +1586,16 @@ export class PetalConfig {
         this.currentCloverTier = null;
         return this;
     }
+
+setTurretAbility(petalName, speed = 12, shootInterval) {
+    this.turretAbility = {
+        petalName,
+        speed,
+        shootInterval
+    };
+
+    return this;
+}
 }
 
 export class MobDrop {
