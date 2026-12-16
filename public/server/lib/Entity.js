@@ -994,7 +994,7 @@ export class Entity {
             this.health.damage(damage);
         }
 
-        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0)) {
+        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0) && !(this.type === ENTITY_TYPES.MOB && this.rarity >= 9)) {
             this.velocity.multiply(this.speedDebuff.multiplier);
             this.speedDebuff.timer--;
         }
@@ -1002,7 +1002,7 @@ export class Entity {
         this.x += this.velocity.x;
         this.y += this.velocity.y;
 
-        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0)) {
+        if (this.speedDebuff.timer > 0 && !(this.specialDash > 0) && !(this.type === ENTITY_TYPES.MOB && this.rarity >= 9)) {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
 
@@ -2689,10 +2689,29 @@ export class Mob extends Entity {
         if (this.rarity >= 9 && !this.friendly && !this.health.isDead && this.config.name !== "Demon" && this.config.name !== "Tank") {
             if (this.specialWeb > 0) {
                 this.specialWeb--;
-                const a = performance.now() / 200;
-                this.velocity.x = Math.cos(a) * this.speed * 3;
-                this.velocity.y = Math.sin(a) * this.speed * 3;
-                this.state.spatialHash.retrieve({ _AABB: { x1: this.x - 900, y1: this.y - 900, x2: this.x + 900, y2: this.y + 900 } }).forEach(e => { if (!e.health.isDead && e.team !== this.team) { e.speedDebuff.multiplier = 0.15; e.speedDebuff.timer = 5; } });
+                const t = (90 - this.specialWeb) / 90;
+                const a = t * Math.PI * 4;
+                const c = this.webCenter ?? { x: this.x, y: this.y };
+                this.x = c.x + Math.cos(a) * this.size * 4;
+                this.y = c.y + Math.sin(a) * this.size * 4;
+                if (this.specialWeb === 0) {
+                    const idx = petalConfigs.findIndex(cfg => cfg.name === "Web.projectile");
+                    if (idx >= 0) {
+                        const web = new Petal(this, -1, -1);
+                        web.define(petalConfigs[idx], this.rarity);
+                        web.index = idx;
+                        web.x = c.x;
+                        web.y = c.y;
+                        web.size = this.size * 10;
+                        web.health.set(this.health.maxHealth * 0.1);
+                        web.damage = 0;
+                        web.speed = 0;
+                        web.launched = true;
+                        web.range = 225;
+                        web.spinSpeed = 0;
+                        web.team = this.team;
+                    }
+                }
             }
             this.specialTimer = (this.specialTimer ?? 22.5 * (5 + Math.random() * 5)) - 1;
             if (this.specialBurst > 0) {
@@ -2729,10 +2748,16 @@ export class Mob extends Entity {
                 const name = this.config.name;
                 const near = (range, fn) => this.state.spatialHash.retrieve({ _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range } }).forEach(e => { if (!e.health.isDead && e.team !== this.team) fn(e); });
                 const spawn = (cfgName, rarity, count) => { const cfg = mobConfigs.find(m => m.name === cfgName) ?? this.config; for (let i = 0; i < count && this.state.livingMobCount < (this.state.maxMobs ?? 180) * 2; i++) { const c = new Mob(this.state, this); c.define(cfg, Math.max(0, rarity)); c.burstChild = true; c.x = this.x + (Math.random() - .5) * this.size * 3; c.y = this.y + (Math.random() - .5) * this.size * 3; c.team = this.team; } };
-                const fireWave = (petalName, count, speed, damageMult) => { const idx = petalConfigs.findIndex(c => c.name === petalName); if (idx < 0) return; for (let i = 0; i < count; i++) { const petal = new Petal(this, -1, -1); petal.define(petalConfigs[idx], this.rarity); petal.index = idx; petal.size = this.size * 0.3; petal.health.set(1); petal.damage = this.damage * damageMult; petal.speed = speed; petal.launched = true; petal.range = 120; petal.spinSpeed = 0; petal.facing = petal.moveAngle = (i / count) * Math.PI * 2; } };
+                const fireWave = (petalName, count, speed, damageMult) => { const idx = petalConfigs.findIndex(c => c.name === petalName); if (idx < 0) return; for (let i = 0; i < count; i++) { const petal = new Petal(this, -1, -1); petal.define(petalConfigs[idx], this.rarity); petal.index = idx; petal.size = this.size * 0.3; petal.health.set(1); petal.damage = this.damage * damageMult * 3; petal.speed = speed * 1.5; petal.launched = true; petal.range = 200; petal.spinSpeed = 0; petal.x = this.x; petal.y = this.y; petal.facing = petal.moveAngle = (i / count) * Math.PI * 2; petal.velocity.x = Math.cos(petal.moveAngle) * speed; petal.velocity.y = Math.sin(petal.moveAngle) * speed; petal.team = this.team; } };
                 this.specialPhase = ((this.specialPhase ?? 0) + 1) % 3;
                 const ph = this.specialPhase === 2;
-                if (ph && name.includes("Ladybug")) { this.specialDash = 56; this.specialExpand = this.specialExpandTotal = 45; }
+                if (ph && (name.startsWith("Queen") || name === "Termite Overmind")) { this.specialDash = 56; near(900, e => { e.stunTimer = 33; e.health.damage(this.damage * 2); }); }
+                else if (ph && name.includes("Egg")) fireWave("Pea.projectile", 18, 9, 0.5);
+                else if (ph && name === "Diver Ant") { if (this.target) { this.x = this.target.x; this.y = this.target.y; near(600, e => e.health.damage(this.damage * 3)); } }
+                else if (ph && name === "Hell Spider") { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; near(700, e => { e.poison.damage = this.damage / 5; e.poison.timer = 112; }); }
+                else if (ph && name === "Mecha Spider") fireWave("Electric_Web.projectile", 12, 9, 0.5);
+                else if (ph && name === "Golden Leafbug") fireWave("projectile.grape", 14, 10, 0.6);
+                else if (ph && name.includes("Ladybug")) { this.specialDash = 56; this.specialExpand = this.specialExpandTotal = 45; }
                 else if (ph && name === "Bee") fireWave("Wasp Missile.projectile", 6, 9, 0.4);
                 else if (ph && name === "Bumblebee") near(700, e => { e.stunTimer = 22; e.health.damage(this.damage); });
                 else if (ph && name.includes("Yellowjacket")) fireWave("Wasp Missile.projectile", 10, 11, 0.5);
@@ -2789,12 +2814,19 @@ export class Mob extends Entity {
                 else if (this.specialAlt && (name.startsWith("Mecha") || name === "Assembler")) fireWave("Bullet.projectile", 16, 12, 0.5);
                 else if (this.specialAlt && (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell")) this.specialDash = 56;
                 else if (this.specialAlt && (name.includes("Leafbug") || name === "Shrub" || name === "Wilt" || name === "Cactus" || name === "Dandelion")) fireWave("Pea.projectile", 10, 8, 0.4);
+                else if (name.startsWith("Queen") || name === "Termite Overmind") near(1000, e => { e.stunTimer = 45; });
+                else if (name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 45; near(600, e => e.health.damage(this.damage * 2)); }
+                else if (name === "Spirit") { if (this.target) { this.x = this.target.x + (Math.random() - .5) * 300; this.y = this.target.y + (Math.random() - .5) * 300; this.phases = true; setTimeout(() => this.phases = false, 2000); } }
+                else if (name === "Diver Ant") this.specialDash = 56;
+                else if (name === "Hell Spider") { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; }
+                else if (name === "Mecha Spider") near(900, e => { if (e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.PETAL) e.health.damage(this.damage * 3); });
+                else if (name === "Golden Leafbug") this.specialDash = 56;
                 else if (name.includes("Ladybug")) this.specialDash = 56;
                 else if (name === "Fly" && !this.burstChild) this.specialBurst = 50;
                 else if (name.startsWith("Mecha") || name === "Assembler") near(900, e => { if (e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.PETAL) e.health.damage(this.damage * 2); });
                 else if ((name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound") && !name.includes("Egg")) { this.specialDash = 56; this.specialExpand = this.specialExpandTotal = 22; }
                 else if (name.includes("Centipede")) { this.specialDash = 56; this.specialExpand = this.specialExpandTotal = 22; }
-                else if (name.includes("Spider")) this.specialWeb = 90;
+                else if (name.includes("Spider")) { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; }
                 else if (name.includes("Hornet")) fireWave("Wasp Missile.projectile", 12, 9, 0.5);
                 else if (name.includes("Wasp")) fireWave("Wasp Missile.projectile", 8, 10, 0.5);
                 else if (name.includes("Bee") || name === "Bumblebee" || name.includes("Yellowjacket")) this.specialDash = 56;
