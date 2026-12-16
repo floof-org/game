@@ -2273,6 +2273,7 @@ export class Mob extends Entity {
         this.health.set(tier.health * (isEgg ? devEggCheats.hp : 1));
         this.damage = tier.damage * (isEgg ? devEggCheats.damage : 1);
         this.size = tier.size * (.98 + Math.random() * .04) * (config.sizeRand.min + Math.random() * config.sizeRand.max);
+        this.baseSize = this.size;
         this.speed = config.speed * (rarity >= 9 ? 1.2 : 1);
         this.index = config.id;
         this.rarity = rarity;
@@ -2723,6 +2724,14 @@ export class Mob extends Entity {
                 this.velocity.x = Math.cos(a) * this.speed * 7;
                 this.velocity.y = Math.sin(a) * this.speed * 7;
             }
+            if (this.specialEight > 0) {
+                this.specialEight--;
+                const et = (110 - this.specialEight) / 110 * Math.PI * 4;
+                const ec = this.eightCenter ?? { x: this.x, y: this.y };
+                const er = this.size * 6;
+                this.x = ec.x + Math.sin(et) * er;
+                this.y = ec.y + Math.sin(et) * Math.cos(et) * er;
+            }
             if (this.specialZigzag > 0) {
                 this.specialZigzag--;
                 const a = Math.atan2(this.velocity.y, this.velocity.x) + Math.sin(performance.now() / 80) * 1.2;
@@ -2759,6 +2768,8 @@ export class Mob extends Entity {
                         const diff = angleDiff(desired, petal.moveAngle);
                         petal.moveAngle += Math.max(-m.turn, Math.min(m.turn, diff));
                         petal.facing = petal.moveAngle;
+                        petal.velocity.x = Math.cos(petal.moveAngle) * m.speed;
+                        petal.velocity.y = Math.sin(petal.moveAngle) * m.speed;
                     }
                     return true;
                 });
@@ -2773,10 +2784,26 @@ export class Mob extends Entity {
             const queue = (delay, fn) => { (this.specialQueue ??= []).push({ delay, fn }); };
             const spiralWave = (petalName, count, speed, damageMult) => { const start = Math.random() * Math.PI * 2; const homing = petalName.includes("Missile") || petalName.includes("Bullet"); for (let i = 0; i < count; i++) queue(i * 2, () => fireOne(petalName, start + i * 0.55, speed, damageMult, homing ? "homing" : null, { delay: 20, turn: 0.04 })); };
             const doubleWave = (petalName, count, speed, damageMult) => { fireWave(petalName, count, speed, damageMult); queue(14, () => homingWave(petalName, count, speed * 1.2, damageMult, Math.PI / count)); queue(30, () => convergingRing(petalName, Math.ceil(count * 0.75), speed * 1.3, damageMult * 1.2)); queue(52, () => fanSpread(petalName, Math.ceil(count * 0.75), speed * 1.4, damageMult * 1.2)); };
+            const crossWave = (petalName, count, speed, damageMult) => { const base = this.target ? Math.atan2(this.target.y - this.y, this.target.x - this.x) : Math.random() * Math.PI * 2; for (let k = 0; k < 4; k++) for (let i = 0; i < count; i++) queue(i * 3, () => fireOne(petalName, base + k * Math.PI / 2 + (i - count / 2) * 0.06, speed, damageMult, "fan", { delay: 16, turn: 0.05 })); };
+            const rainWave = (petalName, count, speed, damageMult) => { const cx = this.target ? this.target.x : this.x; const cy = this.target ? this.target.y : this.y; for (let i = 0; i < count; i++) queue(i * 2, () => fireOne(petalName, Math.PI / 2 + (Math.random() - .5) * .5, speed, damageMult, "converge", { x: cx + (Math.random() - .5) * 1400, y: cy - 900 - Math.random() * 300, delay: 24, turn: 0.055 })); };
+            const pulseField = (range, mult, knock, pulses = 3) => { for (let i = 0; i < pulses; i++) queue(i * 28, () => slam(range + i * 120, mult, knock)); };
+            const figureEight = () => { this.specialEight = 110; this.eightCenter = { x: this.x, y: this.y }; };
             const slam = (range, mult, knock = 0) => { this.baseSize ??= this.size; this.specialExpand = this.specialExpandTotal = 22; (this.specialSlams ??= []).push({ delay: 11, range, mult, knock }); };
-            const chainDash = n => { this.specialDash = 56; this.specialChain = n - 1; };
+            const chainDash = n => { this.specialDash = 34; this.specialChain = n - 1; };
             if (this.specialSlams?.length) { this.specialSlams = this.specialSlams.filter(sl => { if (--sl.delay > 0) return true; near(sl.range, e => { e.health.damage(this.damage * sl.mult); if (sl.knock) { const a = Math.atan2(e.y - this.y, e.x - this.x); e.velocity.x += Math.cos(a) * sl.knock; e.velocity.y += Math.sin(a) * sl.knock; } }); return false; }); }
-            if (this.specialQueue?.length) { this.specialQueue = this.specialQueue.filter(q => --q.delay > 0 || (q.fn(), false)); }
+            if (this.specialQueue?.length) { const due = []; this.specialQueue = this.specialQueue.filter(q => --q.delay > 0 || (due.push(q.fn), false)); due.forEach(fn => fn()); }
+            const hpRatio = this.health.health / this.health.maxHealth;
+            const enrageStage = hpRatio < 0.33 ? 2 : hpRatio < 0.66 ? 1 : 0;
+            if (enrageStage > (this.specialEnrage ?? 0) && !this.config.name.includes("Hole") && !this.config.name.includes("Mound")) {
+                this.specialEnrage = enrageStage;
+                const ename = this.config.name;
+                if (ename.includes("Spider")) { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; }
+                else if (ename === "Fly" && !this.burstChild) this.specialBurst = 50;
+                else if (ename.includes("Hornet") || ename.includes("Wasp") || ename.includes("Bee") || ename.includes("Yellowjacket")) missileBarrage("Wasp Missile.projectile", 26, 10, 0.55);
+                else if (ename.startsWith("Mecha") || ename === "Assembler") missileBarrage("Bullet.projectile", 28, 12, 0.55);
+                else if (ename === "Scorpion" || ename.includes("Centipede")) missileBarrage("Scorpion Missile.projectile", 24, 9, 0.5);
+                else { pulseField(800, 2.2, 20, 3); queue(30, () => doubleWave("Pea.projectile", 26, 9, 0.45)); if (this.config.speed > 0) queue(90, () => chainDash(2)); }
+            }
             this.specialTimer = (this.specialTimer ?? 22.5 * (3 + Math.random() * 4)) - 1;
             if (this.specialBurst > 0) {
                 this.specialBurst--;
@@ -2793,10 +2820,10 @@ export class Mob extends Entity {
             if (this.specialDash > 0) {
                 this.specialDash--;
                 this.pushability = 0;
-                if (this.target) { const a = Math.atan2(this.target.y - this.y, this.target.x - this.x); this.velocity.x = Math.cos(a) * this.speed * 10; this.velocity.y = Math.sin(a) * this.speed * 10; }
+                if (this.target) { const a = Math.atan2(this.target.y - this.y, this.target.x - this.x); this.velocity.x = Math.cos(a) * this.speed * 6.5; this.velocity.y = Math.sin(a) * this.speed * 6.5; }
                 this.baseSize ??= this.size;
                 this.size = this.baseSize * (0.1 + 0.9 * Math.abs(this.specialDash / 56 - 0.5) * 2);
-                if (this.specialDash === 0) { this.pushability = 0; this.size = this.baseSize; slam(650, 1.5, 14); if (this.specialChain > 0) { this.specialChain--; this.specialDash = 56; } }
+                if (this.specialDash === 0) { this.pushability = 0; this.size = this.baseSize; slam(650, 1.5, 14); if (this.specialChain > 0) { this.specialChain--; this.specialDash = 34; } }
             }
             if (this.specialExpand > 0) {
                 this.specialExpand--;
@@ -2810,30 +2837,29 @@ export class Mob extends Entity {
                 this.specialTimer = 22.5 * (5 + Math.random() * 5);
                 this.baseSize ??= this.size;
                 const name = this.config.name;
-                const spawn = (cfgName, rarity, count) => { const cfg = mobConfigs.find(m => m.name === cfgName) ?? this.config; for (let i = 0; i < count && this.state.livingMobCount < (this.state.maxMobs ?? 180) * 2; i++) { const c = new Mob(this.state, this); c.define(cfg, Math.max(0, rarity)); c.burstChild = true; c.x = this.x + (Math.random() - .5) * this.size * 3; c.y = this.y + (Math.random() - .5) * this.size * 3; c.team = this.team; } };
                 this.specialPhase = ((this.specialPhase ?? 0) + 1) % 3;
                 const ph = this.specialPhase === 2;
                 if (ph && (name.startsWith("Queen") || name === "Termite Overmind")) { near(1100, e => { e.stunTimer = 33; }); queue(20, () => chainDash(2)); queue(140, () => slam(900, 2.5, 18)); }
                 else if (ph && name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => doubleWave("Pea.projectile", 29, 9, 0.5)); }
-                else if (ph && name === "Diver Ant") { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(3); queue(170, () => slam(750, 3, 18)); }
+                else if (ph && name === "Diver Ant") { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(2); queue(170, () => slam(750, 3, 18)); }
                 else if (ph && name === "Hell Spider") { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; near(700, e => { e.poison.damage = this.damage / 5; e.poison.timer = 112; }); }
                 else if (ph && name === "Mecha Spider") { homingWave("Electric_Web.projectile", 34, 9, 0.5); queue(55, () => convergingRing("Electric_Web.projectile", 26, 9, 0.5)); queue(110, () => slam(800, 2, 12)); }
                 else if (ph && name === "Golden Leafbug") { chainDash(2); queue(60, () => spiralWave("projectile.grape", 32, 10, 0.6)); }
-                else if (ph && name.includes("Ladybug")) { chainDash(3); this.specialExpand = this.specialExpandTotal = 45; }
+                else if (ph && name.includes("Ladybug")) { chainDash(2); this.specialExpand = this.specialExpandTotal = 45; }
                 else if (ph && name === "Bee") missileBarrage("Wasp Missile.projectile", 16, 9, 0.4);
                 else if (ph && name === "Bumblebee") { chainDash(2); queue(115, () => near(850, e => { e.stunTimer = 30; e.health.damage(this.damage * 2); })); }
                 else if (ph && name.includes("Yellowjacket")) { orbitingMissiles("Wasp Missile.projectile", 18, 11, 0.5); queue(70, () => fanSpread("Wasp Missile.projectile", 22, 11, 0.5)); }
                 else if (ph && name === "Rock") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => { slam(1000, 2.5, 24); doubleWave("Pea.projectile", 26, 8, 0.4); }); }
                 else if (ph && name === "Cactus") { spiralWave("Pea.projectile", 87, 8, 0.3); queue(60, () => convergingRing("Pea.projectile", 30, 8, 0.3)); }
                 else if (ph && name === "Dandelion") { for (let i = 0; i < 4; i++) queue(i * 30, () => near(1000, e => { e.speedDebuff.multiplier = 0.4; e.speedDebuff.timer = 60; })); spiralWave("Pea.projectile", 32, 7, 0.3); }
-                else if (ph && name === "Sponge") near(800, e => { const a = Math.atan2(this.y - e.y, this.x - e.x); e.velocity.x += Math.cos(a) * 18; e.velocity.y += Math.sin(a) * 18; });
-                else if (ph && name === "Bubble") near(700, e => { const a = Math.atan2(e.y - this.y, e.x - this.x); e.velocity.x += Math.cos(a) * 22; e.velocity.y += Math.sin(a) * 22; });
+                else if (ph && name === "Sponge") { pulseField(750, 1.8, -14, 3); queue(40, () => convergingRing("Electric_Web.projectile", 24, 7, 0.4)); }
+                else if (ph && name === "Bubble") { figureEight(); pulseField(800, 2, 24, 3); }
                 else if (ph && name === "Jellyfish") { convergingRing("Electric_Web.projectile", 24, 7, 0.4); queue(45, () => homingWave("Electric_Web.projectile", 20, 7, 0.4)); }
-                else if (ph && name === "Shell") near(700, e => { const a = Math.atan2(e.y - this.y, e.x - this.x); e.velocity.x += Math.cos(a) * 20; e.velocity.y += Math.sin(a) * 20; });
-                else if (ph && name === "Crab") near(600, e => { e.speedDebuff.multiplier = 0.2; e.speedDebuff.timer = 67; e.health.damage(this.damage * 2); });
-                else if (ph && name === "Starfish") near(600, e => e.health.damage(this.damage * 2));
+                else if (ph && name === "Shell") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => { slam(1000, 3, 28); crossWave("Pea.projectile", 12, 9, 0.45); }); }
+                else if (ph && name === "Crab") { chainDash(2); queue(115, () => { slam(850, 3, 20); near(700, e => { e.speedDebuff.multiplier = 0.15; e.speedDebuff.timer = 90; }); }); }
+                else if (ph && name === "Starfish") { figureEight(); pulseField(850, 2.4, 18, 4); }
                 else if (ph && name === "Leech") near(600, e => { e.poison.damage = this.damage / 5; e.poison.timer = 157; e.speedDebuff.multiplier = 0.6; e.speedDebuff.timer = 157; });
-                else if (ph && name === "Maggot") { this.phases = true; setTimeout(() => this.phases = false, 3000); this.specialDash = 56; }
+                else if (ph && name === "Maggot") { this.phases = true; setTimeout(() => this.phases = false, 3000); this.specialDash = 34; }
                 else if (ph && name === "Roach") this.specialZigzag = 90;
                 else if (ph && name === "Silverfish") near(700, e => { e.speedDebuff.multiplier = 0.3; e.speedDebuff.timer = 90; });
                 else if (ph && name === "Firefly") { this.specialOrbit = 135; for (let i = 0; i < 3; i++) queue(i * 45, () => near(950, e => { e.stunTimer = 30; e.health.damage(this.damage); })); }
@@ -2841,37 +2867,37 @@ export class Mob extends Entity {
                 else if (ph && name === "Sandstorm") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => { slam(1000, 2.5, 20); spiralWave("projectile.grape", 39, 8, 0.4); }); }
                 else if (ph && name === "Scorpion") near(700, e => { e.stunTimer = 33; e.poison.damage = this.damage / 5; e.poison.timer = 112; });
                 else if (ph && name === "Mantis") { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(2); queue(115, () => { slam(700, 3, 16); homingWave("Pea.projectile", 22, 10, 0.5); }); }
-                else if (ph && name === "Stickbug") { this.phases = true; setTimeout(() => this.phases = false, 2500); }
-                else if (ph && name.includes("Centipede")) { chainDash(3); queue(60, () => homingWave("Scorpion Missile.projectile", 28, 8, 0.4)); queue(110, () => convergingRing("Scorpion Missile.projectile", 22, 8, 0.4)); }
+                else if (ph && name === "Stickbug") { this.phases = true; setTimeout(() => this.phases = false, 2500); figureEight(); queue(112, () => { slam(800, 3.5, 20); crossWave("Pea.projectile", 12, 10, 0.5); }); }
+                else if (ph && name.includes("Centipede")) { chainDash(2); queue(60, () => homingWave("Scorpion Missile.projectile", 28, 8, 0.4)); queue(110, () => convergingRing("Scorpion Missile.projectile", 22, 8, 0.4)); }
                 else if (ph && (name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound") && !name.includes("Egg")) near(800, e => { e.poison.damage = this.damage / 10; e.poison.timer = 112; e.speedDebuff.multiplier = 0.5; e.speedDebuff.timer = 112; });
                 else if (ph && name.includes("Leafbug")) { chainDash(2); queue(60, () => fireWave("Pea.projectile", 23, 9, 0.4)); }
-                else if (ph && (name === "Shrub" || name === "Wilt")) near(700, e => { e.poison.damage = this.damage / 5; e.poison.timer = 112; });
-                else if (ph && name === "Bush") near(800, e => { const a = Math.atan2(this.y - e.y, this.x - e.x); e.velocity.x += Math.cos(a) * 12; e.velocity.y += Math.sin(a) * 12; });
+                else if (ph && (name === "Shrub" || name === "Wilt")) { rainWave("Pea.projectile", 36, 8, 0.4); near(800, e => { e.poison.damage = this.damage / 5; e.poison.timer = 140; }); }
+                else if (ph && name === "Bush") { pulseField(900, 2, -12, 3); rainWave("projectile.grape", 30, 8, 0.4); }
                 else if (ph && (name === "Pumpkin" || name === "Jack O' Lantern")) near(800, e => { e.stunTimer = 22; e.health.damage(this.damage * 2); });
                 else if (ph && name === "Garbage") missileBarrage("projectile.grape", 20, 7, 0.4);
-                else if (ph && (name === "Square" || name === "Triangle" || name === "Pentagon")) near(900, e => { const a = Math.atan2(this.y - e.y, this.x - e.x); e.velocity.x += Math.cos(a) * 16; e.velocity.y += Math.sin(a) * 16; });
+                else if (ph && (name === "Square" || name === "Triangle" || name === "Pentagon")) { crossWave("Pea.projectile", 16, 10, 0.55); queue(50, () => convergingRing("Pea.projectile", 28, 9, 0.5)); }
                 else if (ph && (name.startsWith("Mecha") || name === "Assembler")) { near(1100, e => { e.stunTimer = 26; }); queue(24, () => missileBarrage("Bullet.projectile", 26, 12, 0.5)); }
-                else if (ph && (name === "Beetle" || name === "Hell Beetle")) near(700, e => { const a = Math.atan2(e.y - this.y, e.x - this.x); e.velocity.x += Math.cos(a) * 20; e.velocity.y += Math.sin(a) * 20; });
+                else if (ph && (name === "Beetle" || name === "Hell Beetle")) { chainDash(2); queue(170, () => crossWave("Pea.projectile", 12, 9, 0.45)); }
                 else if (ph && name === "Spirit") { this.phases = true; setTimeout(() => this.phases = false, 3000); chainDash(2); queue(115, () => { slam(850, 2.5, 18); doubleWave("projectile.grape", 29, 8, 0.4); }); }
                 else if (ph && name === "Pupa") { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => doubleWave("Web.projectile", 20, 6, 0.3)); }
                 else { this.specialAlt = !this.specialAlt;
                 if (this.specialAlt && name.includes("Spider")) { chainDash(2); queue(115, () => slam(650, 2.5, 18)); }
                 else if (this.specialAlt && name === "Rock") { slam(950, 2, 24); this.specialExpand = this.specialExpandTotal = 45; queue(45, () => fireWave("Pea.projectile", 29, 9, 0.4)); }
-                else if (this.specialAlt && (name === "Jellyfish" || name === "Bubble" || name === "Sponge")) near(700, e => { e.stunTimer = 33; });
-                else if (this.specialAlt && name === "Firefly") near(800, e => e.health.damage(this.damage * 2));
+                else if (this.specialAlt && (name === "Jellyfish" || name === "Bubble" || name === "Sponge")) { figureEight(); queue(55, () => near(850, e => { e.stunTimer = 36; e.health.damage(this.damage * 1.5); })); }
+                else if (this.specialAlt && name === "Firefly") { this.specialOrbit = 110; for (let i = 0; i < 4; i++) queue(i * 28, () => near(850, e => { e.stunTimer = 24; e.health.damage(this.damage * 1.5); })); }
                 else if (this.specialAlt && name === "Moth") { this.specialZigzag = 90; queue(50, () => chainDash(1)); }
                 else if (this.specialAlt && name === "Starfish") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => slam(950, 3, 20)); }
                 else if (this.specialAlt && (name === "Scorpion" || name === "Leech")) { chainDash(2); queue(115, () => near(750, e => { e.poison.damage = this.damage / 4; e.poison.timer = 140; })); }
                 else if (this.specialAlt && (name === "Mantis" || name === "Stickbug")) { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(2); queue(115, () => { slam(750, 3.5, 18); fanSpread("Pea.projectile", 24, 10, 0.5); }); }
-                else if (this.specialAlt && (name === "Roach" || name === "Maggot" || name === "Silverfish")) { this.phases = true; setTimeout(() => this.phases = false, 2000); }
-                else if (this.specialAlt && name.includes("Centipede")) near(700, e => { e.poison.damage = this.damage / 10; e.poison.timer = 112; });
+                else if (this.specialAlt && (name === "Roach" || name === "Maggot" || name === "Silverfish")) { this.phases = true; setTimeout(() => this.phases = false, 2000); figureEight(); queue(112, () => slam(750, 2.5, 18)); }
+                else if (this.specialAlt && name.includes("Centipede")) { figureEight(); queue(60, () => homingWave("Scorpion Missile.projectile", 26, 8, 0.45)); }
                 else if (this.specialAlt && name.includes("Ladybug")) { slam(850, 2, 22); queue(16, () => chainDash(2)); }
-                else if (this.specialAlt && (name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound")) chainDash(3);
+                else if (this.specialAlt && (name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound")) chainDash(2);
                 else if (this.specialAlt && name.includes("Hornet")) { chainDash(1); queue(58, () => { orbitingMissiles("Wasp Missile.projectile", 20, 10, 0.5); queue(75, () => convergingRing("Wasp Missile.projectile", 24, 10, 0.5)); }); }
                 else if (this.specialAlt && name.includes("Wasp")) { chainDash(1); queue(58, () => { fanSpread("Wasp Missile.projectile", 26, 10, 0.5, 1.8); queue(55, () => homingWave("Wasp Missile.projectile", 22, 10, 0.5)); }); }
-                else if (this.specialAlt && name === "Sandstorm") near(900, e => { const a = Math.atan2(this.y - e.y, this.x - e.x); e.velocity.x += Math.cos(a) * 14; e.velocity.y += Math.sin(a) * 14; });
+                else if (this.specialAlt && name === "Sandstorm") { figureEight(); pulseField(950, 2, -16, 3); }
                 else if (this.specialAlt && (name === "Pumpkin" || name === "Jack O' Lantern")) { slam(800, 2, 18); doubleWave("projectile.grape", 26, 7, 0.4); }
-                else if (this.specialAlt && name === "Garbage") near(800, e => { const a = Math.atan2(e.y - this.y, e.x - this.x); e.velocity.x += Math.cos(a) * 16; e.velocity.y += Math.sin(a) * 16; });
+                else if (this.specialAlt && name === "Garbage") { rainWave("projectile.grape", 40, 7, 0.45); queue(45, () => slam(850, 2.5, 22)); }
                 else if (this.specialAlt && (name === "Square" || name === "Triangle" || name === "Pentagon")) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => doubleWave("Pea.projectile", 26, 9, 0.5)); }
                 else if (this.specialAlt && (name.startsWith("Mecha") || name === "Assembler")) { orbitingMissiles("Bullet.projectile", 26, 12, 0.5); queue(80, () => fanSpread("Bullet.projectile", 30, 12, 0.5, 1.6)); }
                 else if (this.specialAlt && (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell")) chainDash(2);
@@ -2879,37 +2905,38 @@ export class Mob extends Entity {
                 else if (name.startsWith("Queen") || name === "Termite Overmind") { near(1150, e => { e.stunTimer = 40; }); queue(30, () => slam(900, 2, 16)); }
                 else if (name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => { slam(800, 2.5, 18); fireWave("Pea.projectile", 26, 9, 0.4); }); }
                 else if (name === "Spirit") { this.phases = true; setTimeout(() => this.phases = false, 2500); this.specialZigzag = 90; chainDash(1); }
-                else if (name === "Diver Ant") this.specialDash = 56;
+                else if (name === "Diver Ant") this.specialDash = 34;
                 else if (name === "Hell Spider") { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; }
                 else if (name === "Mecha Spider") near(900, e => { if (e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.PETAL) e.health.damage(this.damage * 3); });
                 else if (name === "Golden Leafbug") { chainDash(2); queue(115, () => fireWave("projectile.grape", 26, 10, 0.5)); }
-                else if (name.includes("Ladybug")) chainDash(3);
+                else if (name.includes("Ladybug")) chainDash(2);
                 else if (name === "Fly" && !this.burstChild) this.specialBurst = 50;
                 else if (name.startsWith("Mecha") || name === "Assembler") { near(950, e => { if (e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.PETAL) e.health.damage(this.damage * 2); }); queue(20, () => missileBarrage("Bullet.projectile", 22, 12, 0.5)); }
                 else if ((name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound") && !name.includes("Egg")) { chainDash(2); this.specialExpand = this.specialExpandTotal = 22; }
-                else if (name.includes("Centipede")) { chainDash(3); this.specialExpand = this.specialExpandTotal = 22; }
+                else if (name.includes("Centipede")) { chainDash(2); this.specialExpand = this.specialExpandTotal = 22; }
                 else if (name.includes("Spider")) { this.specialWeb = 90; this.webCenter = { x: this.x, y: this.y }; }
                 else if (name.includes("Hornet")) missileBarrage("Wasp Missile.projectile", 24, 9, 0.5);
                 else if (name.includes("Wasp")) missileBarrage("Wasp Missile.projectile", 18, 10, 0.5);
                 else if (name.includes("Bee") || name === "Bumblebee" || name.includes("Yellowjacket")) { chainDash(2); queue(115, () => { orbitingMissiles("Wasp Missile.projectile", 16, 10, 0.4); queue(70, () => fanSpread("Wasp Missile.projectile", 20, 10, 0.4)); }); }
                 else if (name === "Rock") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => slam(1000, 3, 26)); }
-                else if (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell") { this.specialExpand = this.specialExpandTotal = 22; }
+                else if (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell") { slam(850, 2.5, 24); queue(24, () => chainDash(1)); }
                 else if (name.includes("Leafbug") || name === "Bush" || name === "Shrub" || name === "Wilt" || name === "Cactus" || name === "Dandelion") near(600, e => { e.speedDebuff.multiplier = 0.4; e.speedDebuff.timer = 90; e.poison.damage = this.damage / 10; e.poison.timer = 90; });
                 else if (name === "Roach" || name === "Maggot" || name === "Silverfish") { this.phases = true; setTimeout(() => this.phases = false, 2000); this.specialZigzag = 110; }
                 else if (name === "Mantis" || name === "Stickbug") { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(2); queue(115, () => slam(750, 3, 16)); }
                 else if (name === "Sandstorm") { for (let i = 0; i < 3; i++) queue(i * 25, () => near(950, e => { const a = Math.atan2(e.y - this.y, e.x - this.x) + Math.PI / 2; e.velocity.x += Math.cos(a) * 16; e.velocity.y += Math.sin(a) * 16; e.health.damage(this.damage); })); }
                 else if (name === "Scorpion") { missileBarrage("Scorpion Missile.projectile", 20, 8, 0.5); queue(130, () => chainDash(1)); }
-                else if (name === "Leech") near(500, e => { e.poison.damage = this.damage / 10; e.poison.timer = 112; });
+                else if (name === "Leech") { chainDash(2); queue(115, () => near(800, e => { e.poison.damage = this.damage / 4; e.poison.timer = 160; e.speedDebuff.multiplier = 0.5; e.speedDebuff.timer = 120; })); }
                 else if (name === "Pumpkin" || name === "Jack O' Lantern") { slam(850, 2, 20); queue(18, () => doubleWave("projectile.grape", 23, 7, 0.4)); }
-                else if (name === "Jellyfish" || name === "Bubble" || name === "Sponge") near(600, e => { const a = Math.atan2(this.y - e.y, this.x - e.x); e.velocity.x += Math.cos(a) * 8; e.velocity.y += Math.sin(a) * 8; });
-                else if (name === "Starfish") near(600, e => e.health.damage(this.damage * 2));
-                else if (name === "Firefly") near(800, e => { e.stunTimer = 22; });
-                else if (name === "Moth") { this.phases = true; setTimeout(() => this.phases = false, 2000); }
+                else if (name === "Jellyfish" || name === "Bubble" || name === "Sponge") { pulseField(800, 1.8, name === "Bubble" ? 22 : -12, 3); if (name === "Jellyfish") queue(35, () => homingWave("Electric_Web.projectile", 22, 7, 0.45)); }
+                else if (name === "Starfish") { crossWave("Pea.projectile", 12, 9, 0.5); queue(45, () => slam(900, 2.5, 20)); }
+                else if (name === "Firefly") { this.specialOrbit = 110; for (let i = 0; i < 3; i++) queue(i * 36, () => near(900, e => { e.stunTimer = 26; })); }
+                else if (name === "Moth") { this.phases = true; setTimeout(() => this.phases = false, 2000); figureEight(); queue(112, () => near(850, e => { e.speedDebuff.multiplier = 0.35; e.speedDebuff.timer = 110; e.poison.damage = this.damage / 8; e.poison.timer = 110; })); }
                 else if (name === "Square" || name === "Triangle" || name === "Pentagon") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => { slam(900, 2.5, 18); doubleWave("Pea.projectile", 23, 9, 0.5); }); }
-                else if (name === "Pupa" || name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 22; }
-                else if (name === "Garbage") near(600, e => { e.speedDebuff.multiplier = 0.2; e.speedDebuff.timer = 112; e.poison.damage = this.damage / 10; e.poison.timer = 112; });
+                else if (name === "Pupa") { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => { slam(850, 2.5, 18); spiralWave("Web.projectile", 30, 6, 0.35); }); }
+                else if (name === "Garbage") { missileBarrage("projectile.grape", 18, 7, 0.4); near(700, e => { e.speedDebuff.multiplier = 0.2; e.speedDebuff.timer = 112; e.poison.damage = this.damage / 8; e.poison.timer = 112; }); }
                 else if (name.includes("Hole") || name.includes("Mound")) {}
                 else { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => slam(800, 2, 16)); }
+                if (this.specialDash > 0 || this.specialChain > 0) this.specialTimer *= 2;
                 }
             }
         }
