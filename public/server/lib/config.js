@@ -1689,6 +1689,14 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Pentagon Egg"), .01),
     new MobConfig("Oracle", 1000, 100, 25, 0),
     new MobConfig("Assembler", 1000, 100, 20, 0),
+    new MobConfig("Winter Baby Ant", 10, 5, 15, 2),
+    new MobConfig("Winter Worker Ant", 15, 5, 15, 3.25),
+    new MobConfig("Winter Soldier Ant", 25, 5, 15, 3.5),
+    new MobConfig("Winter Queen Ant", 100, 5, 25, 3.5),
+    new MobConfig("Winter Ant Replete", 50, 5, 15, 2),
+    new MobConfig("Winter Ant Egg", 20, 2, 15, 0),
+    new MobConfig("Winter Queen Ant Egg", 20, 1, 15, 0),
+    new MobConfig("Winter Ant Burrow", 100, 1, 25, 0),
     new MobConfig("Sandstone", 75, 5, 32, 0, 15)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, .3, 0).addAction("paint", "#d4be94", .225, .2).addAction("beginPath").addAction("dipPolygon", 8, .6, .3, 0).addAction("fill", "#dbc9a6").addAction("beginPath").addAction("dipPolygon", 8, .4, .3, 0).addAction("fill", "#d4be94")
         )
