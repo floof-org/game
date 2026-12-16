@@ -1019,6 +1019,18 @@ export default class Client {
                     this.inventory[tier.name] ??= {};
                     this.craftAttempts[tier.name] ??= {};
                 });
+                {
+                    const fragId = petalConfigs.findIndex(petal => petal.name === "Fragment");
+                    const mjolnirId = petalConfigs.findIndex(petal => petal.name === "Mjolnir");
+                    if (fragId >= 0 && mjolnirId >= 0) tiers.forEach((tier, rarity) => {
+                        if (rarity < 8) return;
+                        const count = this.inventory[tier.name][fragId] ?? 0;
+                        if (count > 0) {
+                            this.inventory[tier.name][mjolnirId] = (this.inventory[tier.name][mjolnirId] ?? 0) + count;
+                            delete this.inventory[tier.name][fragId];
+                        }
+                    });
+                }
                 this.state.playerCount++;
                 
                 if (this.state.useCraftingProtocol) {
