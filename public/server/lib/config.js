@@ -254,7 +254,6 @@ for (const petal of petalConfigs) {
     for (const tier of petal.tiers) {
         tier.constantHeal *= 9;
         tier.healing *= 9;
-        tier.healBack *= 9;
     }
 }
 

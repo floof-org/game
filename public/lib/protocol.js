@@ -96,7 +96,7 @@ export class PetalTier {
 
 export class MobTier {
     static HEALTH_SCALE = [1, 3.75, 13.5, 54, 324, 3159, 145800, 4374000, 65610000, 984150000, 9890707500, 75287475000];
-    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 2187, 10935, 65610, 524880, 4199040];
+    static DAMAGE_SCALE = [1, 3, 9, 27, 81, 243, 729, 1640, 6561, 32805, 236196, 1679616];
     static SIZE_SCALE = 1.235;
 
     constructor(tier, health, damage, size) {
