@@ -5,7 +5,6 @@ import { inSquad, getSquadKey, clientByUserId } from "./squads.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
 import { broadcastMobSpawn } from "./webhooks.js";
-import Squad from "./Squad.js";
 import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
 // A petal or projectile can only damage something its owner can see. Without
@@ -584,6 +583,7 @@ export class PetalSlot {
         this.boundMobs = new Array(this.amount).fill(null).map(() => []);
         this.config.tiers[rarityID].reloadReduction && (this.player.reloadReduction /= (1 + (this.config.tiers[rarityID].reloadReduction / 100)));
         this.player.health.set(Math.max(1e-10, this.player.health.maxHealth + this.config.tiers[rarityID].extraHealth));
+        this.player.freezeThreshold += this.config.tiers[rarityID].freezeThreshold;
         this.player.health.damageReduction += this.config.tiers[rarityID].damageReduction;
         const extraSize = this.config.tiers[rarityID].extraSize;
         if (this.config.name === "Air") {
@@ -681,6 +681,7 @@ export class PetalSlot {
 
         this.petals.forEach(petal => petal?.destroy());
         this.player.health.set(this.player.health.maxHealth - this.config.tiers[this.rarity].extraHealth);
+        this.player.freezeThreshold -= this.config.tiers[this.rarity].freezeThreshold;
         this.player.health.damageReduction -= this.config.tiers[this.rarity].damageReduction;
         const removedSize = this.config.tiers[this.rarity].extraSize;
         if (this.config.name === "Air") {
@@ -1259,6 +1260,10 @@ export class Entity {
         this.type = ENTITY_TYPES.STANDARD;
         this.friction = .5;
         this.damage = 5;
+        this.freezeAccumulation = 0;
+        this.freezeThreshold = 0;
+        this.elementalFreezeUntil = 0;
+        this.elementalFreezeSource = null;
         this.pushability = 1;
         this.density = 1;
         this.damageReflection = {
@@ -1314,6 +1319,19 @@ export class Entity {
         this.guns = [];
 
         state.entities.set(this.id, this);
+    }
+
+    applyElementalFreeze(source) {
+        const now = Date.now();
+
+        if (this.health.isDead) return;
+        if (!Number.isFinite(this.freezeThreshold) || this.freezeThreshold <= 0) return;
+        if (this.elementalFreezeUntil > now) return;
+        if (this.freezeAccumulation < this.freezeThreshold) return;
+
+        this.freezeAccumulation = 0;
+        this.elementalFreezeUntil = now + 10 * 1000;
+        this.elementalFreezeSource = source;
     }
 
     bindToRoom() {
@@ -1405,6 +1423,17 @@ export class Entity {
             this.speedDebuff.timer--;
         }
 
+        const freezeRatio = (this.type === ENTITY_TYPES.MOB || this.type === ENTITY_TYPES.PLAYER)
+            && Number.isFinite(this.freezeThreshold)
+            && this.freezeThreshold > 0
+            ? Math.max(0, Math.min(this.freezeAccumulation / this.freezeThreshold, 1))
+            : 0;
+
+        // Slow down movement by up to 75% when frozen, but don't stop it entirely
+        const freezeMovementMultiplier = 1 - freezeRatio * 0.75;
+
+        this.velocity.multiply(freezeMovementMultiplier);
+
         // Movement start, used to sweep mob collision so a fast mob cannot
         // tunnel through a thin wall between two ticks.
         this._terrainStartX = this.x;
@@ -1412,6 +1441,11 @@ export class Entity {
 
         if (this._onLava) {
             this.velocity.multiply(1 / 3);
+        }
+
+        if (this.type === ENTITY_TYPES.PLAYER && this.elementalFreezeUntil > Date.now()) {
+            this.velocity.x = 0;
+            this.velocity.y = 0;
         }
 
         this.x += this.velocity.x;
@@ -1424,6 +1458,8 @@ export class Entity {
         if (this.speedDebuff.timer > 0) {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
+
+        this.velocity.divide(freezeMovementMultiplier);
 
         this.velocity.multiply(this.friction * (this._onIce ? 0.98 : 1));
 
@@ -2098,6 +2134,36 @@ export class Entity {
                     }
                 }
 
+
+                const applyFreezeAccumulation = (source, target) => {
+                    if (
+                        source.type !== ENTITY_TYPES.PETAL ||
+                        (target.type !== ENTITY_TYPES.MOB && target.type !== ENTITY_TYPES.PLAYER)
+                    ) return;
+
+                    const amount = source.freezeAccumulation;
+                    const threshold = target.freezeThreshold;
+
+                    if (!Number.isFinite(amount) || amount === 0) return;
+                    if (!Number.isFinite(threshold) || threshold <= 0) return;
+                    if (target.health.isDead) return;
+                    if ((target.elementalFreezeUntil ?? 0) > Date.now()) return;
+
+                    target.freezeAccumulation = Math.max(
+                        -threshold,
+                        Math.min(
+                            target.freezeAccumulation + amount,
+                            threshold
+                        )
+                    );
+
+                    target.applyElementalFreeze(source);
+
+                };
+
+                applyFreezeAccumulation(this, other);
+                applyFreezeAccumulation(other, this);
+
                 if (this.speedDebuff.toApply.timer > 0 && !(other.isBoss && isResinOrPincerSource(this))) {
                     other.speedDebuff.multiplier = this.speedDebuff.toApply.multiplier;
                     other.speedDebuff.timer = this.speedDebuff.toApply.timer;
@@ -2337,7 +2403,7 @@ export class Entity {
      * stopped or snapped back to an old position.
      */
     collideTerrainCenter() {
-        const radius = state.mobCollisionRadius();
+        const radius = 0.01;
         const startX = this._terrainStartX ?? this.x;
         const startY = this._terrainStartY ?? this.y;
         const deltaX = this.x - startX;
@@ -2549,6 +2615,8 @@ export class Petal extends Entity {
         const tier = config.tiers[rarity];
         this.rarity = rarity;
         this.customStats = tier.customStats ?? [];
+
+        this.freezeAccumulation = tier.freezeAccumulation;
 
         this.health.set(tier.health);
         this.damage = tier.damage;
@@ -3015,6 +3083,7 @@ export class Player extends Entity {
         this.name = "guest";
         this.nameColor = "#FFFFFF";
         this.type = ENTITY_TYPES.PLAYER;
+        this.freezeThreshold = 10;
         this.team = this.id;
 
         this.health.set(40);
@@ -3589,6 +3658,7 @@ export class Mob extends Entity {
         this.aggressive = false;
         this.neutral = false;
         this.freezeUntil = 0;
+        this.frozenDamage = 0;
 
         /** @type {Mob|null} */
         this.head = null;
@@ -3664,6 +3734,9 @@ export class Mob extends Entity {
 
         this.customStats = tier.customStats ?? [];
 
+        this.freezeThreshold = tier.freezeThreshold;
+        this.frozenDamage = tier.frozenDamage;
+
         const isSummon = this.team !== -69 || this.friendly;
 
         const bossMultiplier = this.isBoss ? BOSS_STAT_MULTIPLIER : 1;
@@ -3720,10 +3793,10 @@ export class Mob extends Entity {
             this.poison.toApply.damage = tier.poison.damage;
             this.poison.toApply.timer = tier.poison.duration;
         }
-        
+
         if (config.name === "Assembler") {
             const recipes = ASSEMBLER_CONFIG.recipes;
-        
+
             this.assemblerRecipe = recipes.length
                 ? Math.random() * recipes.length | 0
                 : null;
@@ -4088,11 +4161,45 @@ export class Mob extends Entity {
             bossAbilityActive = updateBossAbilities(this, now);
         }
 
-        const frozen = this.freezeUntil > now || bossAbilityActive;
+        const frozen = this.freezeUntil > now
+            || this.elementalFreezeUntil > now
+            || bossAbilityActive;
+
         if (this.pacifiedUntil && now >= this.pacifiedUntil) {
             this.pacifiedUntil = 0;
             this.aggressive = this.config?.aggressive ?? false;
             this.neutral = this.config?.neutral ?? false;
+        }
+
+        // Apply frozenDamage
+        if (this.elementalFreezeUntil > 0 && now >= this.elementalFreezeUntil) {
+            this.elementalFreezeUntil = 0;
+
+            const source = this.elementalFreezeSource;
+            this.elementalFreezeSource = null;
+
+            if (!this.health.isDead && this.frozenDamage > 0 && source) {
+                const dealt = this.health.damage(this.frozenDamage, source);
+
+                if (dealt > 0) {
+                    const attacker = makeDamagedByEntry(source);
+
+                    let existing = this.damagedBy[attacker.id];
+
+                    if (!existing) {
+                        existing = [
+                            0,
+                            attacker.type,
+                            attacker.name,
+                            attacker.clientID,
+                            attacker.discordId
+                        ];
+                    }
+
+                    existing[0] += dealt;
+                    this.damagedBy[attacker.id] = existing;
+                }
+            }
         }
 
         // Zinc armor debuffs expire per squad without ever mutating armor.
@@ -4161,7 +4268,7 @@ export class Mob extends Entity {
             }
         }
 
-        if (this.head !== null) {
+        if (this.head !== null && !frozen) {
             if (this.head.health.isDead) {
                 this.head = null;
                 this.countsTowardsMobCount = true;
@@ -4172,7 +4279,7 @@ export class Mob extends Entity {
             this.x = this.head.x - Math.cos(atan2) * (this.size + this.head.size + 1);
             this.y = this.head.y - Math.sin(atan2) * (this.size + this.head.size + 1);
             this.facing = atan2;
-        } else if (this.speed > 0) {
+        } else if (this.speed > 0 && !frozen) {
             // Defending summons break off and return to their owner, everything
             // else keeps chasing the current target.
             const followOwner = this.parent?.defend === true;

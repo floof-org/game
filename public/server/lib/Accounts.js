@@ -1,26 +1,49 @@
-const ACCOUNTS_FILE = (typeof Bun !== "undefined" && Bun.env.ACCOUNTS_FILE) || "./accounts.json";
 
-// Top level key holding bans and mutes on their own. Prefixed with $ because saves are keyed by numeric Discord ids and cannot collide.
+import { Database } from "bun:sqlite";
+import { randomUUID } from "node:crypto";
+import {
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    writeFileSync,
+    readdirSync,
+    rmSync
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { hostname } from "node:os";
+
+const ACCOUNTS_FILE =
+    (typeof Bun !== "undefined" && Bun.env.ACCOUNTS_FILE) || "./accounts.json";
+
+const DATABASE_FILE =
+    (typeof Bun !== "undefined" && Bun.env.ACCOUNTS_DB) ||
+    "/var/lib/floof/accounts.sqlite";
+
 const MODERATION_KEY = "$moderation";
-
-// One Discord id owns two independent accounts: the owner account keeps the plain
-// id as its key, the player account adds this suffix. Only the Discord id and the
-// owner permission derived from it are shared, progress and inventory are not.
 const PLAYER_SUFFIX = "#player";
 const PROFILES = new Set(["owner", "player"]);
 
-/** storage key for one account profile */
+const SESSION_HEARTBEAT_INTERVAL = 10_000;
+const SESSION_TIMEOUT = 60_000;
+
+const PERMANENT = Infinity;
+const MAX_BAN_SECONDS = 10 * 365 * 24 * 3600;
+const MAX_MUTE_SECONDS = 30 * 24 * 3600;
+
 function saveKey(discordId, profile) {
-    return profile === "player" ? String(discordId) + PLAYER_SUFFIX : String(discordId);
+    return profile === "player"
+        ? String(discordId) + PLAYER_SUFFIX
+        : String(discordId);
 }
 
 function normalizeName(name) {
     return String(name).toLowerCase();
 }
 
-/** the auth server hands out an opaque id, it is not always a numeric Discord snowflake */
 function toDiscordId(value) {
-    if (value && typeof value === "object") value = value.id ?? value.userId ?? value.discordId;
+    if (value && typeof value === "object") {
+        value = value.id ?? value.userId ?? value.discordId;
+    }
 
     const id = String(value ?? "").trim();
 
@@ -29,30 +52,33 @@ function toDiscordId(value) {
 
 function snapshot(client) {
     const inventory = {};
+
     for (const tier in (client.inventory || {})) {
         const petals = client.inventory[tier];
         const positive = {};
+
         for (const id in petals) {
             const count = Math.floor(+petals[id] || 0);
             if (count > 0) positive[id] = count;
         }
+
         inventory[tier] = positive;
     }
 
     return {
         level: Math.min(9999, Math.max(1, Math.floor(+client.level || 1))),
         xp: Math.min(1e21, Math.max(1, +client.xp || 1)),
-        slots: (client.slots || []).map(slot => slot ? { id: slot.id, rarity: slot.rarity } : null),
-        secondarySlots: (client.secondarySlots || []).map(slot => slot ? { id: slot.id, rarity: slot.rarity } : null),
+        slots: (client.slots || []).map(slot =>
+            slot ? { id: slot.id, rarity: slot.rarity } : null
+        ),
+        secondarySlots: (client.secondarySlots || []).map(slot =>
+            slot ? { id: slot.id, rarity: slot.rarity } : null
+        ),
         inventory,
         craftAttempts: structuredClone(client.craftAttempts || {}),
         mobsKilled: structuredClone(client.mobsKilled || {})
     };
 }
-
-const PERMANENT = Infinity;
-const MAX_BAN_SECONDS = 10 * 365 * 24 * 3600;
-const MAX_MUTE_SECONDS = 30 * 24 * 3600;
 
 function parseDuration(arg, max) {
     const seconds = Math.floor(Number(arg));
@@ -64,80 +90,235 @@ function parseDuration(arg, max) {
 
 function remaining(until) {
     if (until === PERMANENT) return PERMANENT;
-
     return Math.max(0, until - Date.now());
 }
 
 class Accounts {
     constructor() {
-        /** @type {Map<string, object>} Discord user id -> { username, data, createdAt, lastSeen } */
-        this.saves = new Map();
-        /** @type {Map<string, object>} Discord user id -> { playerName, bannedUntil, mutedUntil } */
-        this.moderation = new Map();
+        this.db = null;
         this.loaded = false;
-        /** @type {Promise<void>} */
-        this.ready = this.load();
-        /** @type {Promise<void>} */
-        this.pending = Promise.resolve();
-        /** last write failure, so a caller waiting on flush() can report it instead of guessing */
         this.lastError = null;
+        this.pending = Promise.resolve();
+        this.ready = this.load();
     }
 
-    async load() {
-        try {
-            if (typeof Bun === "undefined") return;
+    get saves() {
+        const result = new Map();
 
-            const file = Bun.file(ACCOUNTS_FILE);
-            if (!(await file.exists())) {
-                console.log("[Accounts] No accounts file, starting fresh.");
-                this.loaded = true;
+        if (!this.db) return result;
+
+        for (const row of this.db.query("SELECT * FROM saves").all()) {
+            result.set(saveKey(row.discord_id, row.profile), this.rowToSave(row));
+        }
+
+        return result;
+    }
+
+    get moderation() {
+        const result = new Map();
+
+        if (!this.db) return result;
+
+        for (const row of this.db.query("SELECT * FROM moderation").all()) {
+            result.set(row.discord_id, {
+                playerName: row.player_name,
+                bannedUntil: row.banned_until,
+                mutedUntil: row.muted_until
+            });
+        }
+
+        return result;
+    }
+/*
+startAutomaticBackups() {
+    this.backup().catch(err => {
+        console.error("[Accounts] Initial backup failed:", err);
+    });
+
+    const timer = setInterval(() => {
+        this.backup().catch(err => {
+            console.error("[Accounts] Automatic backup failed:", err);
+        });
+    }, 24 * 60 * 60 * 1000);
+
+    timer.unref?.();
+}*/
+
+    rowToSave(row) {
+        return {
+            username: row.username,
+            data: row.data ? JSON.parse(row.data) : null,
+            createdAt: row.created_at,
+            lastSeen: row.last_seen,
+            discordId: row.discord_id,
+            profile: row.profile,
+            ...(row.active_profile === "player"
+                ? { activeProfile: "player" }
+                : {})
+        };
+    }
+
+    getSave(discordId, profile = "owner") {
+        const row = this.db.query(`
+            SELECT * FROM saves
+            WHERE discord_id = ? AND profile = ?
+        `).get(String(discordId), profile);
+
+        return row ? this.rowToSave(row) : null;
+    }
+
+    writeSave(discordId, profile, save) {
+        this.db.query(`
+            INSERT INTO saves (
+                discord_id, profile, username, data,
+                created_at, last_seen, active_profile
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(discord_id, profile) DO UPDATE SET
+                username = excluded.username,
+                data = excluded.data,
+                last_seen = excluded.last_seen,
+                active_profile = excluded.active_profile
+        `).run(
+            String(discordId),
+            profile,
+            save.username || "",
+            save.data ? JSON.stringify(save.data) : null,
+            save.createdAt || Date.now(),
+            save.lastSeen || Date.now(),
+            save.activeProfile || null
+        );
+    }
+
+    load() {
+        try {
+            mkdirSync(dirname(DATABASE_FILE), { recursive: true });
+
+            this.db = new Database(DATABASE_FILE);
+
+            this.db.exec(`
+                PRAGMA busy_timeout = 10000;
+                PRAGMA journal_mode = WAL;
+                PRAGMA synchronous = NORMAL;
+                PRAGMA foreign_keys = ON;
+
+                CREATE TABLE IF NOT EXISTS saves (
+                    discord_id TEXT NOT NULL,
+                    profile TEXT NOT NULL,
+                    username TEXT NOT NULL DEFAULT '',
+                    data TEXT,
+                    created_at INTEGER NOT NULL,
+                    last_seen INTEGER NOT NULL,
+                    active_profile TEXT,
+                    PRIMARY KEY (discord_id, profile)
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_saves_username
+                ON saves(username COLLATE NOCASE);
+
+                CREATE TABLE IF NOT EXISTS moderation (
+                    discord_id TEXT PRIMARY KEY,
+                    player_name TEXT NOT NULL DEFAULT '',
+                    banned_until INTEGER NOT NULL DEFAULT 0,
+                    muted_until INTEGER NOT NULL DEFAULT 0
+                );
+
+                CREATE TABLE IF NOT EXISTS sessions (
+                    discord_id TEXT PRIMARY KEY,
+                    token TEXT NOT NULL,
+                    server_id TEXT NOT NULL,
+                    pid INTEGER NOT NULL,
+                    heartbeat_at INTEGER NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS metadata (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
+            `);
+
+            this.migrateJSON();
+
+            this.loaded = true;
+
+            console.log(`[Accounts] SQLite database ready: ${DATABASE_FILE}`);
+        } catch (err) {
+            console.error("[Accounts] Database initialization failed:", err);
+            throw err;
+        }
+    }
+
+    migrateJSON() {
+        const migrate = this.db.transaction(() => {
+            const marker = this.db.query(`
+                SELECT value FROM metadata WHERE key = 'json_migration'
+            `).get();
+
+            if (marker) {
+                console.log("[Accounts] JSON migration already completed.");
                 return;
             }
 
-            const raw = await file.text();
+            if (!existsSync(ACCOUNTS_FILE)) {
+                console.log("[Accounts] No JSON file found; starting with an empty database.");
+                this.db.query(`
+                    INSERT INTO metadata (key, value)
+                    VALUES ('json_migration', 'empty')
+                `).run();
+                return;
+            }
 
-            // keep the untouched file around: a load that migrates or drops records must never leave the old copy as the only one
-            await Bun.write(ACCOUNTS_FILE + ".load-backup", raw).catch(() => { });
-
+            const raw = readFileSync(ACCOUNTS_FILE, "utf8");
             const data = JSON.parse(raw);
 
+            // Preserve an untouched copy before importing anything.
+            const backup = ACCOUNTS_FILE + ".sqlite-migration-backup";
+
+            if (!existsSync(backup)) {
+                writeFileSync(backup, raw);
+            }
+
             let migrated = 0;
-            const dropped = [];
 
-            for (const key in data) {
+            for (const [key, entry] of Object.entries(data)) {
                 if (key === MODERATION_KEY) {
-                    const entries = data[key];
-                    for (const discordId in entries) {
-                        const entry = entries[discordId];
+                    for (const [discordId, record] of Object.entries(entry || {})) {
+                        if (!record) continue;
 
-                        // older records kept the name under accountName
-                        if (entry && entry.accountName !== undefined && entry.playerName === undefined) {
-                            entry.playerName = entry.accountName;
-                            delete entry.accountName;
-                        }
+                        const playerName = record.playerName ?? record.accountName ?? "";
 
-                        this.moderation.set(String(discordId), entry);
+                        this.db.query(`
+                            INSERT INTO moderation (
+                                discord_id, player_name, banned_until, muted_until
+                            )
+                            VALUES (?, ?, ?, ?)
+                            ON CONFLICT(discord_id) DO UPDATE SET
+                                player_name = excluded.player_name,
+                                banned_until = excluded.banned_until,
+                                muted_until = excluded.muted_until
+                        `).run(
+                            String(discordId),
+                            playerName,
+                            +record.bannedUntil || 0,
+                            +record.mutedUntil || 0
+                        );
                     }
+
                     continue;
                 }
 
-                const entry = data[key];
-
-                // legacy layout: keyed by account name, carrying a password hash plus the Discord id it was created from
+                // Legacy account layout.
                 if (entry?.password) {
                     const discordId = toDiscordId(entry.discordId);
 
-                    if (!discordId) {
-                        dropped.push(entry.username || key);
-                        continue;
-                    }
+                    if (!discordId) continue;
 
-                    this.saves.set(saveKey(discordId, "owner"), {
+                    this.writeSave(discordId, "owner", {
                         username: entry.username || key,
                         data: entry.data || null,
                         createdAt: +entry.createdAt || Date.now(),
                         lastSeen: +entry.lastLogin || Date.now(),
-                        discordId: String(discordId),
+                        discordId,
                         profile: "owner"
                     });
 
@@ -147,81 +328,66 @@ class Accounts {
 
                 const isPlayer = key.endsWith(PLAYER_SUFFIX);
                 const profile = isPlayer ? "player" : "owner";
-                const discordId = toDiscordId(isPlayer ? key.slice(0, -PLAYER_SUFFIX.length) : key);
+                const discordId = toDiscordId(
+                    isPlayer ? key.slice(0, -PLAYER_SUFFIX.length) : key
+                );
 
-                if (!discordId) {
-                    dropped.push(entry?.username || key);
-                    continue;
-                }
+                if (!discordId) continue;
 
-                const save = {
+                this.writeSave(discordId, profile, {
                     username: entry?.username || "",
                     data: entry?.data || null,
                     createdAt: +entry?.createdAt || Date.now(),
                     lastSeen: +entry?.lastSeen || Date.now(),
-                    discordId: String(discordId),
-                    profile
-                };
+                    discordId,
+                    profile,
+                    ...(profile === "owner" && entry?.activeProfile === "player"
+                        ? { activeProfile: "player" }
+                        : {})
+                });
 
-                // the selection only lives on the owner record
-                if (profile === "owner" && entry?.activeProfile === "player") save.activeProfile = "player";
-
-                this.saves.set(saveKey(discordId, profile), save);
+                migrated++;
             }
 
-            console.log(`[Accounts] Loaded ${this.saves.size} save(s)${migrated ? `, ${migrated} migrated off the old account layout` : ""}, ${this.moderation.size} moderation record(s)`);
+            this.db.query(`
+                INSERT INTO metadata (key, value)
+                VALUES ('json_migration', ?)
+            `).run(String(migrated));
 
-            for (const [discordId, save] of this.saves) {
-                console.log(`[Accounts]   save ${discordId} ${save.username || "(no name)"}`);
-            }
+            console.log(`[Accounts] Imported ${migrated} save record(s) from JSON.`);
+        });
 
-            if (dropped.length > 0) {
-                console.warn(`[Accounts] Dropped ${dropped.length} record(s) with no usable Discord id: ${dropped.join(", ")}`);
-            }
-        } catch (err) {
-            console.warn(`[Accounts] Failed to load ${ACCOUNTS_FILE}, starting fresh:`, err);
-        } finally {
-            this.loaded = true;
-        }
+        migrate.immediate();
     }
 
-    /** @param {string} discordId */
     find(discordId) {
-        return this.saves.get(String(discordId ?? ""));
+        return this.getSave(String(discordId ?? ""), "owner");
     }
 
-    /** which account the next connection loads, "owner" unless the player switched */
     activeProfile(discordId) {
-        return this.saves.get(String(discordId ?? ""))?.activeProfile === "player" ? "player" : "owner";
+        const owner = this.getSave(String(discordId ?? ""), "owner");
+        return owner?.activeProfile === "player" ? "player" : "owner";
     }
 
-    /** record of one account profile, creating it when missing */
     profileRecord(discordId, profile = "owner") {
-        const key = saveKey(discordId, profile);
-        let save = this.saves.get(key);
-
-        if (!save) {
-            save = this.blank(discordId, profile);
-            this.saves.set(key, save);
-        }
-
-        return save;
+        return this.getSave(discordId, profile) || this.blank(discordId, profile);
     }
 
-    /** last seen Discord name -> save, used when the player is offline */
     findByName(query) {
-        // a numeric token means a client id, so admins can target an exact
-        // connection the same way they do with findTargetClient
         const trimmed = String(query ?? "").trim();
         const asNumber = Number(trimmed);
         let fallback = null;
 
-        if (Number.isFinite(asNumber) && String(trimmed) !== "") {
-            for (const save of this.saves.values()) {
+        const saves = this.saves;
+
+        if (Number.isFinite(asNumber) && trimmed !== "") {
+            for (const save of saves.values()) {
                 if (Number(save.discordId) !== asNumber) continue;
 
-                // both accounts share the Discord name, so prefer the one that loads next
-                if (save.profile === this.activeProfile(save.discordId)) return { discordId: save.discordId, save };
+                if (save.profile === this.activeProfile(save.discordId)) {
+                    return { discordId: save.discordId, save };
+                }
+
                 fallback ??= { discordId: save.discordId, save };
             }
 
@@ -230,17 +396,19 @@ class Accounts {
 
         const lower = normalizeName(query);
 
-        for (const save of this.saves.values()) {
+        for (const save of saves.values()) {
             if (normalizeName(save.username) !== lower) continue;
 
-            if (save.profile === this.activeProfile(save.discordId)) return { discordId: save.discordId, save };
+            if (save.profile === this.activeProfile(save.discordId)) {
+                return { discordId: save.discordId, save };
+            }
+
             fallback ??= { discordId: save.discordId, save };
         }
 
         return fallback;
     }
 
-    /** empty record for a Discord id that has no save yet */
     blank(discordId, profile = "owner") {
         return {
             username: "",
@@ -252,25 +420,23 @@ class Accounts {
         };
     }
 
-    /**
-     * Bind a verified client to the account selected for this Discord id, restoring progress when one already exists
-     * @param {Client} client
-     */
     attach(client) {
-        const id = String(client.userId ?? "");
+        const id = toDiscordId(client.userId);
         if (!id) return null;
 
         const profile = this.activeProfile(id);
         client.accountProfile = profile;
 
-        // the owner record carries the selection, so it must exist even when the
-        // owner account has never been played
-        if (profile === "player") this.profileRecord(id, "owner").activeProfile = "player";
+        if (profile === "player") {
+            this.setActiveProfile(id, "player");
+        }
 
         const save = this.profileRecord(id, profile);
 
         save.username = client.discordName || client.username || save.username;
         save.lastSeen = Date.now();
+
+        this.writeSave(id, profile, save);
 
         if (save.data) {
             client.restoreFromData(save.data);
@@ -281,22 +447,25 @@ class Accounts {
         return save;
     }
 
-    /** switch which account loads on the next connection */
     setActiveProfile(discordId, profile) {
-        const id = String(discordId ?? "");
+        const id = toDiscordId(discordId);
 
         if (!id || !PROFILES.has(profile)) return false;
 
         const owner = this.profileRecord(id, "owner");
 
-        if (profile === "player") owner.activeProfile = "player";
-        else delete owner.activeProfile;
+        if (profile === "player") {
+            owner.activeProfile = "player";
+        } else {
+            delete owner.activeProfile;
+        }
 
+        this.writeSave(id, "owner", owner);
         return true;
     }
 
     saveClient(client) {
-        const id = String(client?.userId ?? "");
+        const id = toDiscordId(client?.userId);
         if (!id) return;
 
         const profile = client.accountProfile === "player" ? "player" : "owner";
@@ -306,18 +475,13 @@ class Accounts {
         save.lastSeen = Date.now();
         save.data = snapshot(client);
 
-        this.persist().catch(err => console.warn("[Accounts] Save failed:", err));
+        this.writeSave(id, profile, save);
     }
 
-    /**
-     * Infinity serializes to null in JSON, so permanent is stored as -1
-     * @param {number} until
-     */
     static toStored(until) {
         return until === PERMANENT ? -1 : until;
     }
 
-    /** @param {number} stored */
     static fromStored(stored) {
         const value = +stored;
 
@@ -327,41 +491,41 @@ class Accounts {
         return value;
     }
 
-    /**
-     * Get the ban/mute record for a Discord ID, playerName is only used for logging and tracking renames
-     * @param {string} discordId
-     */
     record(discordId, playerName = "") {
-        const id = String(discordId ?? "");
-
+        const id = toDiscordId(discordId);
         if (!id) return null;
 
-        let entry = this.moderation.get(id);
+        this.db.query(`
+            INSERT OR IGNORE INTO moderation (
+                discord_id, player_name, banned_until, muted_until
+            )
+            VALUES (?, ?, 0, 0)
+        `).run(id, playerName);
 
-        if (!entry) {
-            entry = { playerName: "", bannedUntil: 0, mutedUntil: 0 };
-            this.moderation.set(id, entry);
+        if (playerName) {
+            this.db.query(`
+                UPDATE moderation SET player_name = ?
+                WHERE discord_id = ? AND player_name = ''
+            `).run(playerName, id);
         }
 
-        if (playerName && !entry.playerName) entry.playerName = playerName;
-
-        return entry;
+        return this.moderation.get(id);
     }
 
-    /** remaining ban duration, 0 when not banned */
     banRemaining(discordId) {
-        const entry = this.moderation.get(String(discordId ?? ""));
-        if (!entry) return 0;
+        const entry = this.db.query(`
+            SELECT banned_until FROM moderation WHERE discord_id = ?
+        `).get(String(discordId ?? ""));
 
-        return remaining(Accounts.fromStored(entry.bannedUntil));
+        return entry ? remaining(Accounts.fromStored(entry.banned_until)) : 0;
     }
 
-    /** remaining mute duration, 0 when not muted */
     muteRemaining(discordId) {
-        const entry = this.moderation.get(String(discordId ?? ""));
-        if (!entry) return 0;
+        const entry = this.db.query(`
+            SELECT muted_until FROM moderation WHERE discord_id = ?
+        `).get(String(discordId ?? ""));
 
-        return remaining(Accounts.fromStored(entry.mutedUntil));
+        return entry ? remaining(Accounts.fromStored(entry.muted_until)) : 0;
     }
 
     isBanned(discordId) {
@@ -372,113 +536,123 @@ class Accounts {
         return this.muteRemaining(discordId) > 0;
     }
 
-    /**
-     * @param {string} discordId
-     * @param {number} seconds 0 = permanent
-     */
     async ban(discordId, seconds, playerName = "") {
-        const entry = this.record(discordId, playerName);
-        if (!entry) return { ok: false, error: "Missing Discord ID." };
+        const id = toDiscordId(discordId);
+        if (!id) return { ok: false, error: "Missing Discord ID." };
 
         const duration = parseDuration(seconds, MAX_BAN_SECONDS);
-        if (duration === null) return { ok: false, error: "Duration must be a positive number of seconds (0 for permanent)." };
+        if (duration === null) {
+            return { ok: false, error: "Duration must be a positive number of seconds (0 for permanent)." };
+        }
 
-        entry.bannedUntil = Accounts.toStored(duration === PERMANENT ? PERMANENT : Date.now() + duration * 1000);
+        const until = Accounts.toStored(
+            duration === PERMANENT ? PERMANENT : Date.now() + duration * 1000
+        );
 
-        await this.persist();
+        this.record(id, playerName);
 
-        return { ok: true, entry, duration };
+        this.db.query(`
+            UPDATE moderation SET banned_until = ? WHERE discord_id = ?
+        `).run(until, id);
+
+        return { ok: true, entry: this.record(id, playerName), duration };
     }
 
-    /**
-     * @param {string} discordId
-     * @param {number} seconds 0 = permanent
-     */
     async mute(discordId, seconds, playerName = "") {
-        const entry = this.record(discordId, playerName);
-        if (!entry) return { ok: false, error: "Missing Discord ID." };
+        const id = toDiscordId(discordId);
+        if (!id) return { ok: false, error: "Missing Discord ID." };
 
         const duration = parseDuration(seconds, MAX_MUTE_SECONDS);
-        if (duration === null) return { ok: false, error: "Duration must be a positive number of seconds (0 for permanent)." };
+        if (duration === null) {
+            return { ok: false, error: "Duration must be a positive number of seconds (0 for permanent)." };
+        }
 
-        entry.mutedUntil = Accounts.toStored(duration === PERMANENT ? PERMANENT : Date.now() + duration * 1000);
+        const until = Accounts.toStored(
+            duration === PERMANENT ? PERMANENT : Date.now() + duration * 1000
+        );
 
-        await this.persist();
+        this.record(id, playerName);
 
-        return { ok: true, entry, duration };
+        this.db.query(`
+            UPDATE moderation SET muted_until = ? WHERE discord_id = ?
+        `).run(until, id);
+
+        return { ok: true, entry: this.record(id, playerName), duration };
     }
 
     async unmute(discordId) {
-        const entry = this.moderation.get(String(discordId ?? ""));
+        const id = String(discordId ?? "");
+        const entry = this.db.query(`
+            SELECT * FROM moderation WHERE discord_id = ?
+        `).get(id);
+
         if (!entry) return { ok: false, error: "That player has no mute on record." };
 
-        entry.mutedUntil = 0;
+        this.db.query(`
+            UPDATE moderation SET muted_until = 0 WHERE discord_id = ?
+        `).run(id);
 
-        await this.persist();
-
-        return { ok: true, entry };
+        return { ok: true, entry: this.record(id) };
     }
 
-    /** Mutes all players (except the owner) permanently. */
     async muteAll(ownerDiscordId) {
-        const entries = Array.from(this.moderation.entries());
-
-        for (const [discordId, entry] of entries) {
-            if (discordId === ownerDiscordId) continue;
-            entry.mutedUntil = Accounts.toStored(PERMANENT);
-        }
-
-        await this.persist();
+        this.db.query(`
+            UPDATE moderation SET muted_until = -1
+            WHERE discord_id != ?
+        `).run(String(ownerDiscordId));
 
         return { ok: true };
     }
 
-    /** Unmutes all players. */
     async unmuteAll() {
-        const entries = Array.from(this.moderation.entries());
-
-        for (const [discordId, entry] of entries) {
-            entry.mutedUntil = 0;
-        }
-
-        await this.persist();
+        this.db.query(`
+            UPDATE moderation SET muted_until = 0
+        `).run();
 
         return { ok: true };
     }
 
     async unban(discordId) {
-        const entry = this.moderation.get(String(discordId ?? ""));
+        const id = String(discordId ?? "");
+        const entry = this.db.query(`
+            SELECT * FROM moderation WHERE discord_id = ?
+        `).get(id);
+
         if (!entry) return { ok: false, error: "That player has no ban on record." };
 
-        entry.bannedUntil = 0;
+        this.db.query(`
+            UPDATE moderation SET banned_until = 0 WHERE discord_id = ?
+        `).run(id);
 
-        await this.persist();
-
-        return { ok: true, entry };
+        return { ok: true, entry: this.record(id) };
     }
 
-    /**
-     * Discord username -> Discord ID that already has a punishment record (for offline lookup)
-     * Punishments are keyed by Discord ID, so look up the other way using the name recorded at punishment time
-     */
     findModerated(query) {
         const lower = normalizeName(query);
         let fallback = null;
 
-        for (const [discordId, entry] of this.moderation) {
-            if (normalizeName(entry.playerName) !== lower) continue;
+        const entries = this.db.query(`
+            SELECT * FROM moderation
+        `).all();
 
-            // prefer a record that actually carries a punishment
-            if (Accounts.fromStored(entry.bannedUntil) > 0 || Accounts.fromStored(entry.mutedUntil) > 0) {
-                return discordId;
+        for (const entry of entries) {
+            if (normalizeName(entry.player_name) !== lower) continue;
+
+            if (
+                Accounts.fromStored(entry.banned_until) > 0 ||
+                Accounts.fromStored(entry.muted_until) > 0
+            ) {
+                return entry.discord_id;
             }
 
-            fallback ??= discordId;
+            fallback ??= entry.discord_id;
         }
 
-        // when the name in the punishment record does not match, fall back to the name on the save record
         for (const save of this.saves.values()) {
-            if (normalizeName(save.username) === lower && this.moderation.has(save.discordId)) {
+            if (
+                normalizeName(save.username) === lower &&
+                entries.some(entry => entry.discord_id === save.discordId)
+            ) {
                 return save.discordId;
             }
         }
@@ -486,66 +660,146 @@ class Accounts {
         return fallback;
     }
 
+    processIsAlive(pid) {
+        if (!Number.isInteger(pid) || pid <= 0) return false;
+
+        try {
+            const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+            const state = stat.slice(stat.lastIndexOf(")") + 2)[0];
+
+            // Zombie or dead process.
+            if (state === "Z" || state === "X") return false;
+
+            return true;
+        } catch {
+            try {
+                process.kill(pid, 0);
+                return true;
+            } catch (err) {
+                return err.code === "EPERM";
+            }
+        }
+    }
+
+    claimSession(client) {
+        const id = toDiscordId(client.userId);
+        if (!id) return false;
+
+        const token = randomUUID();
+        const serverId =
+            (typeof Bun !== "undefined" && Bun.env.ACCOUNT_SERVER_ID) ||
+            hostname();
+
+        try {
+            const claim = this.db.transaction(() => {
+                const existing = this.db.query(`
+                    SELECT * FROM sessions WHERE discord_id = ?
+                `).get(id);
+
+                if (existing) {
+                    const stale =
+                        Date.now() - existing.heartbeat_at > SESSION_TIMEOUT;
+
+                    if (this.processIsAlive(existing.pid) && !stale) {
+                        return false;
+                    }
+
+                    this.db.query(`
+                        DELETE FROM sessions
+                        WHERE discord_id = ? AND token = ?
+                    `).run(id, existing.token);
+                }
+
+                this.db.query(`
+                    INSERT INTO sessions (
+                        discord_id, token, server_id, pid, heartbeat_at
+                    )
+                    VALUES (?, ?, ?, ?, ?)
+                `).run(id, token, serverId, process.pid, Date.now());
+
+                return true;
+            });
+
+            if (!claim.immediate()) return false;
+        } catch (err) {
+            console.warn("[Accounts] Session claim failed:", err);
+            return false;
+        }
+
+        const timer = setInterval(() => {
+            try {
+                this.db.query(`
+                    UPDATE sessions SET heartbeat_at = ?
+                    WHERE discord_id = ? AND token = ?
+                `).run(Date.now(), id, token);
+            } catch (err) {
+                console.warn("[Accounts] Session heartbeat failed:", err);
+            }
+        }, SESSION_HEARTBEAT_INTERVAL);
+
+        timer.unref?.();
+
+        client.accountSession = { id, token, timer };
+
+        return true;
+    }
+
+    releaseSession(client) {
+        const session = client?.accountSession;
+        if (!session) return;
+
+        clearInterval(session.timer);
+        delete client.accountSession;
+
+        try {
+            this.db.query(`
+                DELETE FROM sessions
+                WHERE discord_id = ? AND token = ?
+            `).run(session.id, session.token);
+        } catch (err) {
+            console.warn("[Accounts] Session release failed:", err);
+        }
+    }
+
     async persist() {
-        if (typeof Bun === "undefined") return;
-
-        const write = async () => {
-            const output = {};
-
-            for (const [key, save] of this.saves) {
-                // a save without progress yet is just a player who connected, do not write those.
-                // The owner record is still written when it carries the account selection.
-                if (!save.data && !save.activeProfile) continue;
-
-                output[key] = {
-                    username: save.username,
-                    data: save.data,
-                    createdAt: save.createdAt,
-                    lastSeen: save.lastSeen,
-                    ...(save.activeProfile === "player" ? { activeProfile: "player" } : {})
-                };
-            }
-
-            // only write records that have not expired, so the save file cannot grow without bound
-            const moderation = {};
-            for (const [discordId, entry] of this.moderation) {
-                if (entry.bannedUntil === 0 && entry.mutedUntil === 0) continue;
-                moderation[discordId] = entry;
-            }
-
-            if (Object.keys(moderation).length > 0) output[MODERATION_KEY] = moderation;
-
-            const target = ACCOUNTS_FILE + ".tmp";
-            await Bun.write(target, JSON.stringify(output, null, 2));
-            await Bun.$`mv ${target} ${ACCOUNTS_FILE}`.quiet();
-        };
-
-        this.pending = this.pending.then(write, write).then(() => {
-            this.lastError = null;
-        }, err => {
-            this.lastError = err;
-            console.warn("[Accounts] Persist failed:", err);
-        });
-
+        // SQLite writes are committed immediately by each operation.
         return this.pending;
     }
 
-    /** wait for all queued writes to hit disk (call before process exit) */
     async flush() {
         await this.pending;
+
         if (this.lastError) throw this.lastError;
+
+        this.db?.exec("PRAGMA wal_checkpoint(FULL)");
     }
 
-    /** timestamped copy of the accounts file, keeping only the newest 48 (24h at a 30min cadence) */
     async backup() {
-        if (typeof Bun === "undefined") return null;
+        if (!this.db) return null;
+
         await this.flush();
 
-        const stamp = new Date().toISOString().slice(0, 19).replace(/[:.]/g, "-").replace("T", "-");
-        const name = `${ACCOUNTS_FILE}.auto-${stamp}`;
-        await Bun.$`cp ${ACCOUNTS_FILE} ${name}`.quiet();
-        const prune = `total=$(ls -1 ${ACCOUNTS_FILE}.auto-* 2>/dev/null | wc -l); if [ "$total" -gt 48 ]; then ls -1 ${ACCOUNTS_FILE}.auto-* | sort | head -n $((total - 48)) | xargs rm -f; fi`;
-        await Bun.$`sh -c ${prune}`.quiet().catch(() => { });
+        const stamp = new Date().toISOString()
+            .slice(0, 19)
+            .replace(/[:.]/g, "-")
+            .replace("T", "-");
+
+        const name = `${DATABASE_FILE}.auto-${stamp}`;
+
+        // VACUUM INTO creates a consistent SQLite snapshot.
+        const escaped = name.replaceAll("'", "''");
+        this.db.exec(`VACUUM INTO '${escaped}'`);
+
+        const prefix = `${DATABASE_FILE}.auto-`;
+
+        const backups = readdirSync(dirname(DATABASE_FILE))
+            .filter(file => file.startsWith(prefix.split("/").pop()))
+            .sort();
+
+        while (backups.length > 48) {
+            const oldest = backups.shift();
+            rmSync(join(dirname(DATABASE_FILE), oldest), { force: true });
+        }
 
         return name;
     }

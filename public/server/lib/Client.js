@@ -3,7 +3,7 @@ import { Entity, createBoss, Mob, Player } from "./Entity.js";
 import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, GAMEMODES, ROUTER_PACKET_TYPES, SERVER_BOUND, ENTITY_TYPES, DEV_CHEAT_IDS, WEARABLES, RARITY_TABLE, petalTierMultiplier } from "../../lib/protocol.js";
 import { mobConfigs, mobIDOf, petalConfigs, tiers, DROP_LOOKUP, allPossiblePetals, BOSS_ABILITY_DESCRIPTIONS } from "./config.js";
 import { colors, xpForLevel, pickWeighted } from "../../lib/util.js";
-import accounts from "./Accounts.js";
+// import accounts from "./Accounts.js";
 import craftManager, { PETALS_PER_ATTEMPT, MAX_PETALS_PER_REQUEST, CRAFT_ANNOUNCE_RARITY, CRAFT_FAIL_ANNOUNCE_RARITY } from "./CraftManager.js";
 import oracleManager from "./oracleManager.js";
 import assemblerManager from "./assemblerManager.js";
@@ -13,6 +13,12 @@ import { parseTitleCommand } from "./title.js";
 import { SQUADS, SQUAD_LEVEL_RANGE, SQUAD_MAX_MEMBERS, inSquad, getSquadKey, squadBroadcast, validateSquadMembers, handleSquadLeave, clientByUserId, getUserId, getPlayerLevel } from "./squads.js";
 import { ORACLE_CONFIG } from "./menuConfigs.js";
 import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
+
+let accounts = null;
+
+if (typeof Bun !== "undefined") {
+    accounts = (await import(/* webpackIgnore: true */ "./lib/Accounts.js")).default;
+}
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -1307,26 +1313,35 @@ export default class Client {
 
                 this.username = reader.getStringUTF8();
                 this.discordName = this.username;
+
+                if (accounts) {
+                    const banLeft = accounts.banRemaining(this.userId);
+
+                    if (banLeft > 0) {
+                        this.kick(`You are banned${banLeft === Infinity ? " permanently" : ` for ${formatDuration(banLeft)}`}.`);
+                        return;
+                    }
+
+                    if (!accounts.claimSession(this)) {
+                        this.kick("This account is already being used.");
+                        return;
+                    }
+                }
+
                 this.verified = true;
                 console.log(`Client ${this.id} verified as ${this.username}`);
-
-                const banLeft = accounts.banRemaining(this.userId);
-
-                if (banLeft > 0) {
-                    this.kick(`You are banned${banLeft === Infinity ? " permanently" : ` for ${formatDuration(banLeft)}`}.`);
-                    return;
-                }
 
                 this.talk(CLIENT_BOUND.READY);
                 this.sendRoom();
                 state.sendTerrain(this.id);
+
                 tiers.forEach(tier => {
                     this.inventory[tier.name] = {};
                     this.craftAttempts[tier.name] = {};
                 });
 
-                // restores the save behind this Discord id, must run after the inventory tiers are initialized
-                accounts.attach(this);
+                if (accounts) accounts.attach(this);
+
                 this.grantAdminPermissions();
                 this.grantOwnerPermissions();
 
@@ -1794,11 +1809,13 @@ export default class Client {
                     squadOnly = true;
                 }
 
-                const mutedLeft = accounts.muteRemaining(this.userId);
+                if (accounts) {
+                    const mutedLeft = accounts.muteRemaining(this.userId);
 
-                if (mutedLeft > 0) {
-                    this.systemMessage(`You're muted. ${mutedLeft === Infinity ? "This mute is permanent." : `Muted for ${formatDuration(mutedLeft)} more.`}`, "#ff5555");
-                    return;
+                    if (mutedLeft > 0) {
+                        this.systemMessage(`You're muted. ${mutedLeft === Infinity ? "This mute is permanent." : `Muted for ${formatDuration(mutedLeft)} more.`}`, "#ff5555");
+                        return;
+                    }
                 }
 
                 // Owners bypass every chat filter: the regex, spam and slur checks
@@ -1909,7 +1926,8 @@ export default class Client {
                 // The client renders its own result panel, but the lobby wide announce
                 // still has to come from the server.
                 if (craftResult) {
-                    accounts.saveClient(this);
+                    if (accounts) accounts.saveClient(this);
+
                     announceCraft(this, craftResult);
                     this.syncInventoryExact();
                 }
@@ -6205,10 +6223,12 @@ export default class Client {
 
             this.body?.destroy();
 
-            accounts.saveClient(this);
+            if (accounts) accounts.saveClient(this);
         } else {
             console.log(`Client ${this.id} disconnected`);
         }
+
+        if (accounts) accounts.releaseSession(this);
 
         state.alivePlayers = state.alivePlayers.filter(m => m.id !== this.id);
         state.playerCount = Math.max(0, state.playerCount - 1);

@@ -282,6 +282,16 @@ ${serverCode}`.trim(), {
                 });
             }
         }],
+    externals: ({ context, request }, callback) => {
+        if (
+            context?.includes("/public/server/") &&
+            ["bun:sqlite", "node:crypto", "node:fs", "node:path", "node:os"].includes(request)
+        ) {
+            return callback(null, `commonjs ${request}`);
+        }
+
+        callback();
+    },
     resolve: {
         extensions: [".js", ".html"]
     },

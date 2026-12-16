@@ -483,7 +483,7 @@ export const RARITY_SIZE_MULTIPLIERS = [
 ];
 
 globalThis.PETAL_TIER_TABLE = {
-    0: { health: 1, damage: 1 },
+    0: { health: 1, damage: 1, freezeAccumulation: 1, freezeThreshold: 1 },
     1: { health: 2, damage: 2 },
     2: { health: 4, damage: 4 },
     3: { health: 8, damage: 8 },
@@ -525,6 +525,26 @@ export function petalTierMultiplier(tier) {
     return Math.pow(PetalTier.DAMAGE_SCALE, tier);
 }
 
+export function petalFreezeMultiplier(tier) {
+    const tierData = globalThis.PETAL_TIER_TABLE?.[tier];
+
+    if (tierData && tierData.freezeAccumulation !== undefined) {
+        return tierData.freezeAccumulation;
+    }
+
+    return Math.pow(PetalTier.DAMAGE_SCALE, tier);
+}
+
+export function petalFreezeThresholdMultiplier(tier) {
+    const tierData = globalThis.PETAL_TIER_TABLE?.[tier];
+
+    if (tierData && tierData.freezeThreshold !== undefined) {
+        return tierData.freezeThreshold;
+    }
+
+    return Math.pow(PetalTier.DAMAGE_SCALE, tier);
+}
+
 export function mobTierMultiplier(tier, stat = "damage") {
     return RARITY_TABLE[Math.min(tier, 29)]?.[stat] ?? 1;
 }
@@ -533,7 +553,7 @@ export class PetalTier {
     static HEALTH_SCALE = 2;
     static DAMAGE_SCALE = 2;
 
-    constructor(tier, health, damage, isProjectile = false) {
+    constructor(tier, health, damage, isProjectile = false, freezeAccumulation = 0) {
         const healthMultiplier = isProjectile
             ? mobTierMultiplier(tier, "health")
             : petalTierMultiplier(tier);
@@ -546,7 +566,18 @@ export class PetalTier {
         this.health = (Array.isArray(health) ? health[Math.min(tier, health.length - 1)] : health) * healthMultiplier;
         this.damage = (Array.isArray(damage) ? damage[Math.min(tier, damage.length - 1)] : damage) * damageMultiplier;
 
+        const freezeMultiplier = isProjectile
+            ? mobTierMultiplier(tier, "freezeAccumulation")
+            : petalFreezeMultiplier(tier);
+
+        this.freezeAccumulation = (
+            Array.isArray(freezeAccumulation)
+                ? freezeAccumulation[Math.min(tier, freezeAccumulation.length - 1)]
+                : freezeAccumulation
+        ) * freezeMultiplier;
+
         this.extraHealth = 0;
+        this.freezeThreshold = 0;
         this.constantHeal = 0;
         this.healing = 0;
         this.count = 1;
@@ -597,8 +628,8 @@ export class PetalTier {
 }
 
 export const RARITY_TABLE = {
-    0: { health: 2.25, damage: 0.01, size: 1, armor: 0, XP: 0.2 },
-    1: { health: 6.7, damage: 0.1, size: 1.05, armor: 1, XP: 0.7 },
+    0: { /*health: 2.25, damage: 0.01*/ health: 10002.25, damage: 10000.01, size: 1, armor: 0, XP: 0.2, freezeThreshold: 100, frozenDamage: 1 },
+    1: { health: 6.7, damage: 0.1, size: 1.05, armor: 1, XP: 0.7, freezeThreshold: 2, frozenDamage: 2 },
     2: { health: 17.5, damage: 0.5, size: 1.10, armor: 4, XP: 2 },
     3: { health: 53.7, damage: 1, size: 1.15, armor: 10, XP: 6 },
     4: { health: 114.6, damage: 2.85, size: 1.40, armor: 25, XP: 20 },
@@ -671,19 +702,24 @@ export class MobTier {
     static SIZE_STEP = 3.5;
     static RANGE_SCALE = 0.988;
 
-    constructor(tier, health, damage, size, xp) {
+    constructor(tier, health, damage, size, xp, freezeThreshold, frozenDamage) {
         const rarityData = RARITY_TABLE[Math.min(tier, 29)] ?? {};
 
         this.baseHealth = health;
         this.baseDamage = damage;
         this.baseSize = size;
         this.baseXP = xp;
+        this.baseFreezeThreshold = freezeThreshold;
+        this.baseFrozenDamage = frozenDamage;
 
         this.health = health * (rarityData.health ?? 1);
         this.damage = damage * (rarityData.damage ?? 1);
         this.size = size;
         this.armor = rarityData.armor ?? 0;
         this.XP = xp * (rarityData.XP ?? 1);
+
+        this.freezeThreshold = freezeThreshold * (rarityData.freezeThreshold ?? 0);
+        this.frozenDamage = frozenDamage * (rarityData.frozenDamage ?? 0);
 
         this.damageReduction = 0;
 
@@ -721,13 +757,19 @@ export class PetalConfig {
         const output = [];
 
         for (let i = 0; i < tiers.length; i++) {
-            output.push(new PetalTier(i, this.health, this.damage, this.projectile));
+            output.push(new PetalTier(
+                i,
+                this.health,
+                this.damage,
+                this.projectile,
+                this.freezeAccumulation
+            ));
         }
 
         return output;
     }
 
-    constructor(name, cooldown, health, damage) {
+    constructor(name, cooldown, health, damage, freezeAccumulation = 0) {
         this.id = PetalConfig.idAccumulator++;
         this.name = name;
 
@@ -736,6 +778,7 @@ export class PetalConfig {
         this.cooldown = cooldown;
         this.health = health;
         this.damage = damage;
+        this.freezeAccumulation = freezeAccumulation;
         this.sizeRatio = 1;
 
         this.launchable = false;
@@ -864,6 +907,14 @@ export class PetalConfig {
     setExtraHealth(extraHealth) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraHealth = extraHealth * petalTierMultiplier(i);
+        }
+
+        return this;
+    }
+
+    setFreezeResistance(freezeThreshold) {
+        for (let i = 0; i < this.tiers.length; i++) {
+            this.tiers[i].freezeThreshold = freezeThreshold * petalFreezeThresholdMultiplier(i);
         }
 
         return this;
@@ -1270,9 +1321,11 @@ export class PetalConfig {
         for (let i = 0; i < this.tiers.length; i++) {
             if (tiers && !tiers.includes(i)) continue;
 
-            const statValue = value instanceof Array
-                ? (value[i] ?? value[value.length - 1])
-                : value;
+            const statValue = typeof value === "function"
+                ? value(this.tiers[i], i)
+                : value instanceof Array
+                    ? (value[i] ?? value[value.length - 1])
+                    : value;
 
             this.tiers[i].customStats ??= [];
 
@@ -1548,13 +1601,21 @@ export class MobConfig {
         const output = [];
 
         for (let i = 0; i < tiers.length; i++) {
-            output.push(new MobTier(i, this.health, this.damage, this.size, this.XP));
+            output.push(new MobTier(
+                i,
+                this.health,
+                this.damage,
+                this.size,
+                this.XP,
+                this.freezeThreshold,
+                this.frozenDamage
+            ));
         }
 
         return output;
     }
 
-    constructor(name, health, damage, size, speed, xp = 1) {
+    constructor(name, health, damage, size, speed, xp = 1, freezeThreshold = 0, frozenDamage = 0) {
         this.id = MobConfig.idAccumulator++;
         this.name = name;
 
@@ -1565,7 +1626,9 @@ export class MobConfig {
         this.size = size;
         this.speed = speed;
         this.XP = xp ?? 1;
-        
+        this.freezeThreshold = freezeThreshold ?? 0;
+        this.frozenDamage = frozenDamage ?? 0;
+
         this.aggressive = false;
         this.neutral = false;
 
@@ -1699,6 +1762,8 @@ export class MobConfig {
 
     /** @param {{aimbot: boolean, petalIndex: number, cooldown: number, health: number, damage: number, speed: number, range: number, size: number, multiShot: {count:number,delay:number,spread:number}|null, runs: boolean, nullCollision: boolean}} projectile */
     setProjectile(projectile = {}) {
+        const petalConfig = globalThis._itemList[projectile.petalIndex ?? 0];
+
         for (let i = 0; i < this.tiers.length; i++) {
 
             this.tiers[i].projectile = {
@@ -1706,6 +1771,7 @@ export class MobConfig {
                 cooldown: projectile.cooldown ?? 10,
                 health: (projectile.health ?? 1) * Math.pow(PetalTier.HEALTH_SCALE, i),
                 damage: ((projectile.damage ?? 1) * Math.pow(PetalTier.DAMAGE_SCALE, i)) * .75,
+                freezeAccumulation: petalConfig?.tiers[i]?.freezeAccumulation ?? 0,
                 speed: projectile.speed ?? 5,
                 range: (projectile.range ?? 50) * Math.pow(MobTier.RANGE_SCALE, i),
                 size: projectile.size ?? .35,
@@ -1931,9 +1997,11 @@ export class MobConfig {
         for (let i = 0; i < this.tiers.length; i++) {
             if (tiers && !tiers.includes(i)) continue;
 
-            const statValue = value instanceof Array
-                ? (value[i] ?? value[value.length - 1])
-                : value;
+            const statValue = typeof value === "function"
+                ? value(this.tiers[i], i)
+                : value instanceof Array
+                    ? (value[i] ?? value[value.length - 1])
+                    : value;
 
             this.tiers[i].customStats ??= [];
 
@@ -2937,8 +3005,8 @@ export function decodePetalConfig(data, nTiers) {
                     value
                 });
             }
+        }
     }
-}
 
     return output;
 }
@@ -3169,7 +3237,7 @@ function decodeMobConfig(data, nTiers) {
                 });
             }
         }
-}
+    }
 
     return output;
 }

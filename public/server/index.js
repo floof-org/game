@@ -7,7 +7,13 @@ import Router from "./lib/Router.js";
 import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
-import accounts from './lib/Accounts.js';
+// import accounts from './lib/Accounts.js';
+
+let accounts = null;
+
+if (typeof Bun !== "undefined") {
+    accounts = (await import(/* webpackIgnore: true */ "./lib/Accounts.js")).default;
+}
 
 function createWave(n) {
     const output = [];
@@ -299,19 +305,32 @@ setInterval(() => {
     state.lag.worldTicks++;
 }, 1000 / 25);
 
-// Autosave every connected player plus a timestamped backup, every 30 minutes
+let autosaving = false;
+
 setInterval(async () => {
+    if (autosaving) return;
+    autosaving = true;
+
     try {
         console.log("[AUTOSAVE] running...");
+
         state.clients.forEach(client => {
             if (!client?.verified) return;
             accounts.saveClient(client);
         });
+
         const name = await accounts.backup();
         console.log(`[AUTOSAVE] backup written to ${name}`);
-        state.clients.forEach(client => client.systemMessage("Auto saved + Backup", "#7CFC00"));
+
+        state.clients.forEach(client => {
+            if (client?.verified) {
+                client.systemMessage("Auto saved + Backup", "#7CFC00");
+            }
+        });
     } catch (err) {
         console.warn("[AUTOSAVE] failed:", err);
+    } finally {
+        autosaving = false;
     }
 }, 30 * 60 * 1000);
 

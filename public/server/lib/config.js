@@ -101,9 +101,11 @@ const formatScaledNumber = value => {
 };
 
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 1, 12.5, 12.5)
+    new PetalConfig("Basic", 22.5 * 1, 12.5, 12.5, 12.5)
+        .addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("A simple petal. Not too strong, not too weak."),
-    new PetalConfig("Light", 22.5 * .3, 6.5, 24)
+    new PetalConfig("Light", 22.5 * .3, 6.5, 24, -12.5)
+        .addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], 0)
         .setSize(.75)
         .setDescription("It's very light and recharges quickly, at the cost of damage."),
@@ -126,6 +128,7 @@ export const petalConfigs = [
         .setSize(1.3)
         .setDescription("It's a rock, not much to say about it."),
     new PetalConfig("Cactus", 22.5 * 2, 24, 8)
+        //        .addCustomStat("#55aaff", "Extra Freeze Resistance", tier => tier.freezeThreshold)
         .setSize(1.25)
         .setExtraHealth(35)
         .setHuddles(1)
@@ -1104,7 +1107,29 @@ export const petalConfigs = [
             .addAction("lineTo", -0.04, -0.53)
             .addAction("closePath")
             .addAction("fill", "#d39667"))
-        .setDescription("Sharp. Deals x15 more damage to mobs below 50% health.")
+        .setDescription("Sharp. Deals x15 more damage to mobs below 50% health."),
+    new PetalConfig("Icicle", 32.5, 7.9, 60.5, 20.5).setIcon(1, 1, "Icicle", -45).setLaunchable(.3, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#8ad8fc", 30).addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#7ec9e0", .6, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("You can actually shoot this one and now with an extra ingredient: Freeze Power!"),
+    new PetalConfig("icicle.projectile", 32.5, 7.9, 60.5, 20.5).setLaunchable(.3, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#8ad8fc", 30).addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#7ec9e0", .6, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[object null object]"),
+    new PetalConfig("Sleet", 32.5, 7.9, 60.5, 20.5).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.075).addAction("lineTo", 0.7, -0.35).addAction("lineTo", 0.55, 0.475).addAction("lineTo", 0, 1.075).addAction("lineTo", -0.55, 0.475).addAction("lineTo", -0.7, -0.35).addAction("lineTo", 0, -1.075).addAction("fill", "#a9d7e6").addAction("stroke", "#89c1d8", 0.25, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -0.275).addAction("lineTo", 0.275, 0).addAction("lineTo", 0, 0.275).addAction("lineTo", -0.275, 0).addAction("lineTo", 0, -0.275).addAction("fill", "#e5f1f7").addAction("closePath")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[placeholder]"),
+    new PetalConfig("Snow", 32.5, 7.9, 60.5, 20.5).setSize(1.2)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", 0, -1.075).addAction("bezierCurveTo", 0.3, -1.125, 0.5, -0.925, 0.7, -0.775).addAction("bezierCurveTo", 1.025, -0.625, 1.1, -0.275, 1.025, 0).addAction("bezierCurveTo", 1.15, 0.325, 0.85, 0.7, 0.625, 0.8).addAction("bezierCurveTo", 0.45, 1.1, 0.1, 1.15, -0.175, 1.025).addAction("bezierCurveTo", -0.525, 1.15, -0.85, 0.85, -0.85, 0.6).addAction("bezierCurveTo", -1.125, 0.375, -1.1, -0.025, -0.975, -0.275).addAction("bezierCurveTo", -1.025, -0.625, -0.65, -0.925, -0.35, -0.875).addAction("bezierCurveTo", -0.225, -1.025, -0.125, -1.075, 0, -1.075).addAction("lineTo", 0, -1.075).addAction("fill", "#eefbff").addAction("stroke", "#b1cdd8", 0.1, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.65, -0.4).addAction("bezierCurveTo", -0.525, -0.75, -0.175, -0.875, 0.1, -0.825).addAction("bezierCurveTo", -0.175, -0.675, -0.325, -0.45, -0.4, -0.175).addAction("bezierCurveTo", -0.525, -0.15, -0.625, -0.25, -0.65, -0.4).addAction("lineTo", -0.65, -0.4).addAction("fill", "#FFFFFF").addAction("closePath")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[placeholder]"),
+    new PetalConfig("Purple Saxifrage", 32.5, 7.9, 60.5, 260.5).setSize(1.2)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("blur", "#a200ff", 25).addAction("opacity", .4).addAction("dipPolygon", 5, 1, -1, -4).addAction("fill", "#ce52ff").addAction("beginPath").addAction("blur", "#c79cff", 25).addAction("opacity", .75).addAction("dipPolygon", 5, 0.55, -1, -4).addAction("fill", "#b575ff").addAction("closePath")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[placeholder]"),
 ];
 
 // Salt shows its per-tier body damage bonus in the petal description.
@@ -1197,7 +1222,9 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Faster"))
         .addDrop(petalIDOf("Web"), .5)
         .addDrop(petalIDOf("Third Eye"), .025, 5),
-    new MobConfig("Beetle", 30, 10, 30, 3, 10)
+    new MobConfig("Beetle", 30, 10, 30, 3, 10, 20, 20)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setAggressive(1)
         .addDrop(petalIDOf("Iris"))
         .addDrop(petalIDOf("Pincer"), .8)
@@ -1271,7 +1298,7 @@ export const mobConfigs = [
         .setAggressive(1)
         .setStrafes(30, 15, 1.25)
         .setProjectile({
-            petalIndex: petalIDOf("Scorpion Missile.projectile"),
+            petalIndex: petalIDOf("Scorpion Missile.projectile"), /*Scorpion Missile.projectile"*/
             cooldown: 22.5 * 2,
             health: .05,
             damage: .01,
@@ -1279,6 +1306,7 @@ export const mobConfigs = [
             range: 800,
             size: .2
         })
+        //        .addCustomStat("#abcef1", "Projectile Freeze Power", tier => tier.projectile.freezeAccumulation)
         .addDrop(petalIDOf("Pincer"))
         .addDrop(petalIDOf("Iris")),
     new MobConfig("Demon", 100, 7.5, 35, 1)
@@ -1861,6 +1889,65 @@ export const mobConfigs = [
             .addAction("fill", "#6b45bc")
             .addAction("stroke", "#6b45bc", .15, 0)
             .addAction("beginPath").addAction("circle", .55, .50, .20).addAction("fill", "#000000").addAction("beginPath").addAction("circle", .55, -.50, .20).addAction("fill", "#000000")
+        ),
+    new MobConfig("Blizzard", 135, 45, 35, 3, 40).setSandstormMovement(1).setThornSpawn(0.3, "icicle.projectile", 14)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
+        ),
+    new MobConfig("Blizzard (Summon)", 135, 45, 35, 3, 40).setSandstormMovement(1)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
+        ),
+    new MobConfig("Glacier", 135, 45, 35, 0, 40)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.95, -0.325).addAction("lineTo", -0.75, -0.675).addAction("lineTo", -0.4, -0.925).addAction("lineTo", -0.05, -1.025).addAction("lineTo", 0.3, -0.9).addAction("lineTo", 0.65, -0.775).addAction("lineTo", 0.925, -0.425).addAction("lineTo", 1.05, -0.05).addAction("lineTo", 0.95, 0.35).addAction("lineTo", 0.75, 0.7).addAction("lineTo", 0.375, 0.95).addAction("lineTo", -0.025, 1.05).addAction("lineTo", -0.4, 0.925).addAction("lineTo", -0.775, 0.7).addAction("lineTo", -1, 0.325).addAction("lineTo", -1.075, -0.025).addAction("lineTo", -0.95, -0.325).addAction("fill", "#cbe7ec").addAction("stroke", "#add6dd", 0.1, 0).addAction("closePath")
+        ),
+    new MobConfig("Sleet", 135, 45, 35, 0, 40)
+        .setDrawing(new Drawing()
+            .addAction("beginPath")
+            .addAction("moveTo", 0, -1.4)
+            .addAction("lineTo", 0.84, -0.35)
+            .addAction("lineTo", 0.735, 0.385)
+            .addAction("lineTo", 0, 0.875)
+            .addAction("lineTo", -0.735, 0.385)
+            .addAction("lineTo", -0.84, -0.35)
+            .addAction("lineTo", 0, -1.4)
+            .addAction("fill", "#7FBBD0")
+            .addAction("stroke", "#579CB7", 0.03, 0)
+            .addAction("closePath")
+
+            .addAction("beginPath")
+            .addAction("moveTo", 0, -1.4)
+            .addAction("lineTo", 0.84, -0.35)
+            .addAction("lineTo", 0, -0.009)
+            .addAction("lineTo", -0.84, -0.35)
+            .addAction("lineTo", 0, -1.4)
+            .addAction("fill", "#A5DCEB")
+            .addAction("closePath")
+
+            .addAction("beginPath")
+            .addAction("moveTo", -0.84, -0.35)
+            .addAction("lineTo", 0, -0.009)
+            .addAction("lineTo", 0, 0.875)
+            .addAction("lineTo", -0.735, 0.385)
+            .addAction("lineTo", -0.84, -0.35)
+            .addAction("fill", "#C9E9F2")
+            .addAction("closePath")
+
+            .addAction("beginPath")
+            .addAction("moveTo", 0.84, -0.35)
+            .addAction("lineTo", 0, -0.009)
+            .addAction("lineTo", 0, 0.875)
+            .addAction("lineTo", 0.735, 0.385)
+            .addAction("lineTo", 0.84, -0.35)
+            .addAction("fill", "#6DAFC8")
+            .addAction("closePath")
+
+            .addAction("beginPath")
+            .addAction("moveTo", 0, -1.4)
+            .addAction("lineTo", 0.42, -0.58625)
+            .addAction("lineTo", 0, -0.35)
+            .addAction("lineTo", -0.42, -0.58625)
+            .addAction("lineTo", 0, -1.4)
+            .addAction("fill", "#FFFFFF")
+            .addAction("closePath")
         ),
 ];
 
