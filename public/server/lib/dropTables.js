@@ -6,7 +6,7 @@ export function buildDropTables() {
     for (const mob of mobConfigs) {
         if (!mob || !mob.name) continue;
         const tiers = [];
-        for (let mobRarity = 0; mobRarity < 11; mobRarity++) {
+        for (let mobRarity = 0; mobRarity < 12; mobRarity++) {
             const rolls = [];
             for (const drop of mob.drops ?? []) {
                 const petal = petalConfigs[drop.index];

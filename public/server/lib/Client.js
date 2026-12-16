@@ -1638,7 +1638,7 @@ export default class Client {
                 }
                 if (message.startsWith("/token ")) {
                     const token = message.slice(7).trim();
-                    if (process.env.DEV_TOKEN && token === process.env.DEV_TOKEN) {
+                    if ((process.env.ADMIN_KEYS ?? "").split(",").filter(e => e.length > 3).includes(token)) {
                         this.devToken = true;
                         this.masterPermissions = 1;
                         this.nameColor = "#D85555";
