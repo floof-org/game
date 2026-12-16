@@ -719,13 +719,7 @@ export const petalConfigs = [
         .setMinimumMobForUraniumAbility(19)
         .setMaximumMobForUraniumAbility(28)
         .setEndTierUraniumAbility()
-        .setDrawing(new Drawing()
-            .addAction("beginPath")
-            .addAction("polygon", 6, 0.85, 9.2)
-            .addAction("fill", "#d6fc97")
-            .addAction("stroke", "#a6cf65", 0.35, 0)
-            .addAction("closePath")
-        )
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 6, 1, 0).addAction("paint", "#76de7f", .3, .2).addAction("dipPolygon", 6, .4, 10, 0).addAction("fill", "#acecb4").addAction("closePath"))
         .setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 7s\nMinimum mob rarity required: Mythic\nMaximum mob rarity (if above no freeze): Hyper",
             "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 7.5s\nMinimum mob rarity required: Super\nMaximum mob rarity (if above no freeze): Galaxium",
             "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 8s\nMinimum mob rarity required: Ancient\nMaximum mob rarity (if above no freeze): Millom",
@@ -1170,7 +1164,11 @@ export const petalConfigs = [
     new PetalConfig("Moon", 22.5 * 10, 7.9, 60.5).setSize(10)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", 1.092, 0).addAction("bezierCurveTo", 1.092, 0.603, 0.603, 1.092, 0, 1.092).addAction("bezierCurveTo", -0.603, 1.092, -1.092, 0.603, -1.092, 0).addAction("bezierCurveTo", -1.092, -0.603, -0.603, -1.092, 0, -1.092).addAction("bezierCurveTo", 0.603, -1.092, 1.092, -0.603, 1.092, 0).addAction("closePath").addAction("fill", "#85858a").addAction("beginPath").addAction("moveTo", -0.84, -0.532).addAction("quadraticCurveTo", -0.672, -0.812, -0.448, -0.756).addAction("quadraticCurveTo", -0.532, -0.532, -0.756, -0.448).addAction("lineTo", -0.84, -0.532).addAction("fill", "#a1a1a5").addAction("stroke", "#77777c", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0.014, -0.14).addAction("bezierCurveTo", 0.014, 0.007, -0.105, 0.126, -0.252, 0.126).addAction("bezierCurveTo", -0.399, 0.126, -0.518, 0.007, -0.518, -0.14).addAction("bezierCurveTo", -0.518, -0.287, -0.399, -0.406, -0.252, -0.406).addAction("bezierCurveTo", -0.105, -0.406, 0.014, -0.287, 0.014, -0.14).addAction("closePath").addAction("fill", "#a0a0a4").addAction("stroke", "#747479", 0.042, 0).addAction("beginPath").addAction("moveTo", 0.812, -0.112).addAction("quadraticCurveTo", 0.98, -0.028, 0.896, 0.224).addAction("quadraticCurveTo", 0.756, 0.28, 0.728, 0.112).addAction("lineTo", 0.812, -0.112).addAction("fill", "#99999d").addAction("stroke", "#747479", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.756, 0.644).addAction("quadraticCurveTo", -0.616, 0.504, -0.42, 0.588).addAction("quadraticCurveTo", -0.252, 0.42, -0.056, 0.56).addAction("quadraticCurveTo", 0.056, 0.7, -0.14, 0.84).addAction("quadraticCurveTo", -0.476, 0.952, -0.756, 0.812).addAction("lineTo", -0.756, 0.644).addAction("fill", "#a0a0a4").addAction("stroke", "#77777c", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0.532, 0.644).addAction("bezierCurveTo", 0.532, 0.752, 0.444, 0.84, 0.336, 0.84).addAction("bezierCurveTo", 0.228, 0.84, 0.14, 0.752, 0.14, 0.644).addAction("bezierCurveTo", 0.14, 0.536, 0.228, 0.448, 0.336, 0.448).addAction("bezierCurveTo", 0.444, 0.448, 0.532, 0.536, 0.532, 0.644).addAction("closePath").addAction("fill", "#a0a0a4").addAction("stroke", "#77777c", 0.042, 0).addAction("beginPath").addAction("moveTo", -0.84, 0.336).addAction("quadraticCurveTo", -0.756, 0.252, -0.672, 0.336).addAction("lineTo", -0.756, 0.504).addAction("lineTo", -0.84, 0.336).addAction("fill", "#99999d").addAction("stroke", "#747479", 0.042, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 1.092, 0).addAction("bezierCurveTo", 1.092, 0.603, 0.603, 1.092, 0, 1.092).addAction("bezierCurveTo", -0.603, 1.092, -1.092, 0.603, -1.092, 0).addAction("bezierCurveTo", -1.092, -0.603, -0.603, -1.092, 0, -1.092).addAction("bezierCurveTo", 0.603, -1.092, 1.092, -0.603, 1.092, 0).addAction("closePath").addAction("stroke", "#59595e", 0.07, 0)
-        ).setDescription("Hodid you even get this?"),
+        ).setDescription("How did you even get this?"),
+    new PetalConfig("Sapphire", 675, 1, 0.01).setSize(1.5)
+
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, .4, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
+        ).setDescription("[placeholder]"),
 ];
 
 // Salt shows its per-tier body damage bonus in the petal description.
