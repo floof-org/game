@@ -20,11 +20,6 @@ import { initAssemblerMenu } from "./lib/assemblerMenu.js";
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
 
-// Screen Effects
-if (options.fancyGraphics && net.state.room.biome === BIOME_TYPES.TUNDRA) {
-    ScreenEffects.setSnow(true);
-}
-
 function initializeMenus() {
     const buttonContainer = document.getElementById("bottomButtons");
 
@@ -2924,6 +2919,9 @@ const effectScale = uiScale();
 const effectWidth = canvas.width / effectScale;
 const effectHeight = canvas.height / effectScale;
 
+// Evaluate every frame so joining a Tundra room or toggling Fancy graphics
+// takes effect without a page reload.
+ScreenEffects.setSnow(options.fancyGraphics && net.state.room.biome === BIOME_TYPES.TUNDRA);
 ScreenEffects.update(deltaTime, effectWidth, effectHeight);
 
 ctx.save();
