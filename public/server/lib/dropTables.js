@@ -80005,7 +80005,563 @@ export const DROP_TABLES = {
                 }
             ]
         }
-    }
+    },
+    "Glacier": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 42.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 59.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 35.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 64.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 33.2,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 6.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 82.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 9.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 73,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 17.7,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 74.33,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 25.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 59.36,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 37.43,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 35.22,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 38.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 61.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 46.35,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 61.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
 };
 
 globalThis.DROP_TABLES = DROP_TABLES;
