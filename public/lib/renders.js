@@ -3110,6 +3110,9 @@ function drawSpider(ctx = _ctxid, id, color, attack = false, hit = false, date) 
 }
 
 function drawOracle(ctx = _ctxid, id, color, attack = false, hit = false, date) {
+    ctx.save();
+    ctx.scale(0.69, 0.69);
+
     // Legs — slow, independently moving
     const legColor = mixColors("#222222", "#FF0000", hit * 0.5);
     const time = date * 0.00065;
@@ -3168,6 +3171,8 @@ function drawOracle(ctx = _ctxid, id, color, attack = false, hit = false, date) 
     ctx.beginPath();
     ctx.arc(0.34, 0, 0.52, 0, TAU);
     ctx.fill();
+
+    ctx.restore();
 }
 
 function drawAssembler(ctx = _ctxid, id, color, attack = false, hit = false, date) {

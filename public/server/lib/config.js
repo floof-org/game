@@ -4,11 +4,6 @@ export { Drawing, WEARABLES, PetalTier, MobTier, PetalConfig, MobDrop, MobConfig
 
 export const petalConfigs = [
     new PetalConfig("Basic", 22.5 * 1, 10, 10)
-.addCustomStat("#ff5555", "Lifesteal", [0.1, 0.15, 0.2])
-.addCustomStat("#55aaff", "Cooldown", "25s", [2, 3])
-.addCustomStat("#aaff55", "Damage Reduction", "25%")
-.addCustomStat("#aaff55", "Special Effect", "x3", [4])
-.addCustomStat("#ffaa55", "Multiplier", "x3")
         .setDescription("A simple petal. Not too strong, not too weak."),
     new PetalConfig("Light", 22.5 * .25, 6.5, 17)
         .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 7, 7], 0, true)
@@ -818,11 +813,6 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Candy"), .6)
         .addDrop(petalIDOf("Lantern"), .1),
     new MobConfig("Crab", 30, 10, 30, 7)
-.addCustomStat("#ff5555", "Lifesteal", [0.1, 0.15, 0.2])
-.addCustomStat("#55aaff", "Cooldown", "25s", [2, 3])
-.addCustomStat("#aaff55", "Damage Reduction", "25%")
-.addCustomStat("#aaff55", "Special Effect", "x3", [4])
-.addCustomStat("#ffaa55", "Multiplier", "x3")
         .setAggressive(1)
         .setStrafes(125, 25, .5)
         .addDrop(petalIDOf("Sand"), .4)
