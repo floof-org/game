@@ -80006,6 +80006,9 @@ export const DROP_TABLES = {
             ]
         }
     },
+
+    // Frozen Maze Droptables
+
     "Glacier": {
         "tiers": {
             "0": [
@@ -80562,6 +80565,10882 @@ export const DROP_TABLES = {
             ]
         }
     },
+    "Sleet": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sleet",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sleet",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Ice Cube": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 42.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 59.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 35.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 64.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 33.2,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 6.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 82.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 9.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 73,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 17.7,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 74.33,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 25.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 59.36,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 37.43,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 35.22,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 38.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 61.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 46.35,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 61.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Crystal",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Blizzard": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 42.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 59.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 35.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 64.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 33.2,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 6.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 82.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 9.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 73,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 17.7,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 64.34,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 35.36,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 0.3,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 74.33,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 25.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 86.21,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 13.78,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 0.01,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 59.36,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 37.43,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 76.9,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 21.7,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 1.4,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 35.22,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 77.53,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 21.67,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 0.8,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 38.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 61.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 48.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 51.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 46.35,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 90.25,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 9.75,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Icicle",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Icicle",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 61.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Twig",
+                            "chance": 87.95,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 11.95,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Twig",
+                            "chance": 0.1,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Ant Replete": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sapphire",
+                            "chance": 79.39,
+                            "rarity": 4,
+                            "amount": 6
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 20.57,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.04,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sapphire",
+                            "chance": 99.97,
+                            "rarity": 5,
+                            "amount": 8
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.03,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sapphire",
+                            "chance": 99.5,
+                            "rarity": 6,
+                            "amount": 75
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.49,
+                            "rarity": 7,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.01,
+                            "rarity": 7,
+                            "amount": 3
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sapphire",
+                            "chance": 99.9,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.1,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sapphire",
+                            "chance": 99.8,
+                            "rarity": 8,
+                            "amount": 30
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.19,
+                            "rarity": 9,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sapphire",
+                            "chance": 0.01,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Baby Ant": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 58.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 11.3,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 41.96,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 7.43,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 46.2,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 47.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.3,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 57.65,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 37.76,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 3.8,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 51.19,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 45.92,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.77,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.51,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 65.79,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 31.91,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.63,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 80.72,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 16.81,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.43,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.74,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 81.31,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 10.91,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.96,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1.79,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 71.57,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 26.52,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 8.64,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 75.1,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 16.18,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 63.51,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 36.27,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.22,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 75.08,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 24.83,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 37.99,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 55.56,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.45,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 59.54,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 37.03,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 3.43,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 34.06,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 63.79,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.15,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 62.4,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 36.17,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.43,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 21.6,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 77.47,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.93,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.92,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 60.58,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.5,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 25.27,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 74.73,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 44.64,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 55.36,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 22.11,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 76.9,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.99,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 36.69,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 62.82,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.49,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Worker Ant": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 42.51,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.88,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 56.59,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.49,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 4.13,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.51,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 67.46,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 30.05,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.82,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.52,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 81.84,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 10.59,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.97,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 9.52,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 73.71,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 16.69,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 64.69,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 34.99,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.32,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 76.22,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 23.69,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 87.49,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 12.5,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.01,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 57.8,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.83,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 3.37,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 77.6,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 20.9,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 1.5,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 60.92,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 37.63,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.45,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 76.99,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 22.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.78,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 35.08,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 64.37,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.55,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 48.81,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 50.71,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.48,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 44.83,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 55.17,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 90.73,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 9.27,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 40.31,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 59.14,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.55,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 89.43,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 10.48,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.09,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Soldier Ant": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 58.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 11.3,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 42.36,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 7.03,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 42.81,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 6.58,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 45.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 48.2,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.2,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 60.05,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 34.86,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 4.3,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 60.84,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 34.74,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 3.63,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 47.91,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 48.92,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 3.05,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 0.45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 65.17,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 32.5,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 1.72,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 64.74,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 33.09,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 1.51,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 81.53,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 15.86,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.52,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 6.93,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 81.62,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 10.5,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.87,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 5.9,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 84.13,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 9.12,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 0.77,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.7,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 71.22,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 26.96,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 9.51,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 72.67,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 17.74,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 9.44,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 72.15,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 18.33,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 59.93,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 39.89,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 76.54,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 23.37,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 73.5,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 26.39,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 0.11,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.33,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 55.81,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 5.86,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 61.06,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 35.74,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 3.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 59.15,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 37.84,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 3.01,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 31.76,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 66.15,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 2.09,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 61.9,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 36.49,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 1.61,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 62.76,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 35.95,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 1.29,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 19.82,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 79.43,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.75,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 36.71,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 62.76,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.53,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 38.18,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 61.28,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 0.54,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 26.92,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 73.08,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 42.59,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 57.41,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 47.45,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 52.55,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 22.54,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 76.58,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 40.56,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 58.92,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Yucca",
+                            "chance": 36.91,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 62.51,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Yucca",
+                            "chance": 0.58,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Ant Burrow": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 43.16,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 6.23,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 39.2,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 54,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 6.7,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 59.91,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 35.13,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 4.17,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 51.6,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 45.65,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 2.63,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.59,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 62.6,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 34.64,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 2.01,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 1.1,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 80.31,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 16.99,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 1.56,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 6.52,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 83.1,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 9.53,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.77,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 1.87,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 67.55,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 30.46,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 9.74,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 71.58,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 18.6,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 62.96,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 36.86,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 74.99,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 24.93,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.08,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 39.06,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 54.83,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 6.11,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 57.96,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 39.02,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 3.02,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 39.05,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 59.03,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 1.92,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 59.73,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 38.76,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 1.51,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 19.56,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 79.58,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.86,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 39.36,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 60.12,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 25.08,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 74.92,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 46.66,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 53.34,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 20.95,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 78.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.82,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 38.39,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 61.1,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.51,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Queen Ant": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 60,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 10,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 42.41,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.98,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 42.37,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 7.02,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 40.1,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 53.8,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 61.54,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 33.57,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 4.1,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 59.74,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 36.02,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 3.45,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 51.75,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 45.46,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 2.67,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.55,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 63.07,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 34.35,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.87,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 65.17,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 32.57,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 1.6,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 1.06,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 81.21,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 16.21,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 1.48,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 6.45,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 84.02,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 8.56,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.89,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 7.41,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 80.54,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 10.98,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.99,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 1.84,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 69.93,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 28.11,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 9.52,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 73.15,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 17.25,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 8.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 73.95,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 17.57,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 60.21,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 39.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 75.28,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 24.63,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 74.28,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 25.62,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 40.45,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 52.94,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 6.61,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 58.05,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 38.8,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 3.15,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 56.88,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 39.83,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 3.29,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 36.27,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 61.83,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 1.9,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 62.5,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 36.13,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 1.37,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 61.1,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 37.38,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 1.52,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 20.43,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 78.6,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.97,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 36.86,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 62.55,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.59,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 39.73,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 59.73,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.54,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 29,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 71,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 45.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 54.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 47.78,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 52.22,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sap",
+                            "chance": 20.53,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 78.65,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sap",
+                            "chance": 0.82,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Blackberries",
+                            "chance": 41.56,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 57.9,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Blackberries",
+                            "chance": 0.54,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 34.38,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 65.11,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.51,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Winter Ant Egg": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ant Egg",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Snowy Shrub": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 59.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 10.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 42.79,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 6.6,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 42.68,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.71,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 44.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 48.1,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 7.1,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 60.83,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 34.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 3.68,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 61.39,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 34.27,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3.55,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 45.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 51.35,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 3.02,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.52,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 65.57,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 31.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 1.85,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.47,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 65.28,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 32.5,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.59,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.06,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 80.61,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 16.81,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.48,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 6.42,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 82.99,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 9.65,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.86,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 6.03,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 84.52,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 8.43,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.94,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.65,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 72.77,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 25.46,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 9.78,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 72.06,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 18.08,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 9.25,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 72.91,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 17.76,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 64.07,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 35.73,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 74.06,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 25.84,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 73.39,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 26.51,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 37.8,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 55.63,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 6.57,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 60.83,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 35.96,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 56.69,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 40.31,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 38.46,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 59.62,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.92,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 62.96,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 35.75,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 1.29,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 65.58,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 32.96,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.46,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 20.9,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 78.15,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.95,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 36.06,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 63.43,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.51,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 36.89,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 62.65,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.46,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 25.8,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 74.2,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 48.87,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 51.13,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 47.91,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 52.09,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 21.6,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 77.45,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.95,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 38.14,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 61.38,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.48,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 40,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 59.54,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.46,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Pine Tree": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 58.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 11.3,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 42.14,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 7.25,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 42.4,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 6.5,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 58.65,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 36.92,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3.64,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 49.37,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 47.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 3.11,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 63.32,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 34.07,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.95,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 1.08,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 80.49,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 16.77,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 1.62,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 7.55,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 82.27,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 9.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 68.89,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 29.11,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 10.42,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 72.03,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 17.47,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 63.81,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 35.97,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.22,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 75.36,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 24.55,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 41.65,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 51.89,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 6.46,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 60.93,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 36.09,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.98,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 36.2,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 61.59,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 2.21,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 63.64,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 34.94,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 19.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 80.05,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.8,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 35.42,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 64.02,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.56,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 27.25,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 72.75,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 44.87,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 55.13,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 20.52,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 78.51,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pine Needle",
+                            "chance": 0.97,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 36.89,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 62.53,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.58,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Shrub": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 58.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 11.5,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 43.11,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 6.28,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 43.32,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 6.07,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 38.8,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 54.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 6.4,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 57.27,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 38.08,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 3.86,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 56.67,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 38.58,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 3.96,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 48.76,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 48.24,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 0.52,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 62.62,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 34.73,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 1.97,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.44,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 65.84,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 31.95,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.61,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 1.04,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 81.14,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 16.26,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 1.52,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 6.58,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 83.07,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 9.3,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 0.97,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 5.81,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 84.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 8.87,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.84,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 1.98,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 69.16,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 28.74,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 9.8,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 70.89,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 19.23,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 8.43,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 75.28,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 16.21,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 63.42,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 36.4,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 75.52,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 24.39,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 74.03,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 25.87,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 38.98,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 55.38,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 5.64,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 59.93,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 36.94,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 3.13,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 60.08,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 36.57,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 3.35,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 35.49,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 62.3,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 2.21,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 65.19,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 33.32,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 1.49,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 66.79,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 31.77,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 1.44,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 18.96,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 80.12,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 0.92,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 38.01,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 61.51,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 0.48,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 37.37,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 62.14,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.49,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 31.04,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 68.96,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 44.48,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 55.52,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 46.08,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 53.92,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Iris",
+                            "chance": 19.19,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 79.99,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Iris",
+                            "chance": 0.82,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Leaf",
+                            "chance": 34.94,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 64.59,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Leaf",
+                            "chance": 0.47,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shrub",
+                            "chance": 40.71,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 58.78,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shrub",
+                            "chance": 0.51,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Starfish": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 42.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 59.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 35.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 64.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 33.2,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 6.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 82.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 9.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 73,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 17.7,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 74.33,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 25.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 59.36,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 37.43,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 35.22,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 38.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 61.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 46.35,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Starfish",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Starfish",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 61.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Sponge": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 42.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 59.7,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 35.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 64.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 33.2,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 6.51,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 82.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 9.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 0.9,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 73,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 17.7,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 74.33,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 25.58,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 59.36,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 37.43,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 3.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 35.22,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 38.25,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 61.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 46.35,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sponge",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 61.23,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sponge",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Crab": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 59.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 10.5,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 42.19,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 7.2,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 48.1,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 6.8,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 61.39,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 33.64,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 4.18,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 50.28,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 46.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 3.2,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 0.53,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 67.08,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 30.61,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 1.62,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 1.16,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 82.35,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 14.92,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 1.53,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 6.33,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 82.67,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 9.95,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 0.97,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 2.06,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 71.31,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 26.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 8.96,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 73.28,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 17.68,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 66.22,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 33.6,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 74.61,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 25.29,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 39.23,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 54.73,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 6.04,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 59.41,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 37.46,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 3.13,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 37.45,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 60.39,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 2.16,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 64.07,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 34.68,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 1.25,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 20.39,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 78.79,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.82,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 36.26,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 63.23,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 0.51,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 28.14,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 71.86,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 47.76,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 52.24,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Sand",
+                            "chance": 20.13,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 78.96,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Sand",
+                            "chance": 0.91,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Claw",
+                            "chance": 39.52,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 59.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Claw",
+                            "chance": 0.51,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Shell": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 59,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 11,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 43.3,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 6.09,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 43.53,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 5.86,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 44.3,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 48.4,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 7.2,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 58.3,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 36.98,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 3.93,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 62.53,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 32.56,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 4.12,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 48.66,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 48.56,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 2.66,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 0.47,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 67.76,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 29.87,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 1.74,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.47,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 62.54,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 34.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 1.93,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 1.02,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 81.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 16.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 1.44,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 6.97,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 81.8,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 10.29,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 0.86,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 6.78,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 83.13,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 9.19,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.82,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 1.76,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 71.68,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 26.44,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 8.75,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 73.15,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 18.02,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 10.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 72.13,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 17.57,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 60.55,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 39.27,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 72.21,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 27.69,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 75.47,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 24.44,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 35.5,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 58.65,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 5.85,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 58.75,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 38.29,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 2.96,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 60.86,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 35.75,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 3.39,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 35.16,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 62.69,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 2.15,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 62.81,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 35.68,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 1.51,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 62.2,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 36.41,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 1.39,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 21.37,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 77.82,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 0.81,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 38.74,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 60.77,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 0.49,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 35.96,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 63.54,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.5,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 29.83,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 70.17,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 49.68,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 50.32,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 46.52,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 53.48,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Pearl",
+                            "chance": 18.39,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 80.85,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Pearl",
+                            "chance": 0.76,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Shell",
+                            "chance": 38.26,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 61.28,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Shell",
+                            "chance": 0.46,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Magnet",
+                            "chance": 35.79,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 63.67,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Magnet",
+                            "chance": 0.54,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Leech": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 58,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 12,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 42.05,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 7.34,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 43.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 49.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 7.1,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 59.23,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 35.63,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 4.35,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 45.96,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 51.11,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 2.81,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 0.45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 62.41,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 35.17,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 1.81,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 1.04,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 80.64,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 16.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 1.67,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 6.24,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 82.54,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 10.29,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 0.85,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 2.05,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 67.97,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 29.86,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 9.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 71.34,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 18.68,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 62.89,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 36.92,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 0.19,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 76.71,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 23.2,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 39.29,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 54.92,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 5.79,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 57.89,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 38.67,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 3.44,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 31.92,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 66.18,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 1.9,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 63.05,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 35.5,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 1.45,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 22.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 76.93,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 0.92,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 42.39,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 57.09,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 27.38,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 72.62,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 45.33,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 54.67,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Fang",
+                            "chance": 21.43,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 77.63,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Fang",
+                            "chance": 0.94,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Faster",
+                            "chance": 40.81,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 58.67,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Faster",
+                            "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Cryogen": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 58.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 11.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 43,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 50.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 48.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 48.3,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.88,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 82,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 15.4,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.51,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1.88,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 70.2,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 61.78,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 38.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.2,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 39.34,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 54.61,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 35.69,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 62.23,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.08,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 6.84,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 20.15,
+                            "rarity": 6,
+                            "amount": 15
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 78.97,
+                            "rarity": 7,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 27.75,
+                            "rarity": 7,
+                            "amount": 5
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 72.25,
+                            "rarity": 7,
+                            "amount": 20
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 78.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 20.15,
+                            "rarity": 8,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 78.97,
+                            "rarity": 8,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 0.88,
+                            "rarity": 9,
+                            "amount": 3
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Cryogen1": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 57.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 12.5,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 48.8,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.1,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 44.69,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 52.08,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3.11,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1.14,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 81.53,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 15.77,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.52,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 1.95,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 72.91,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 25.02,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 60.81,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 39.01,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.18,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 42.25,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 52.19,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 5.56,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 32.87,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 64.87,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 2.26,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 6.84,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 20.56,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 78.53,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.91,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 21.39,
+                            "rarity": 6,
+                            "amount": 15
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 77.73,
+                            "rarity": 7,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 26.78,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 73.22,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 27.41,
+                            "rarity": 7,
+                            "amount": 5
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 72.59,
+                            "rarity": 7,
+                            "amount": 20
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 19.58,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 79.51,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.91,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 20.35,
+                            "rarity": 8,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 78.85,
+                            "rarity": 8,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Amulet of Ice",
+                            "chance": 0.8,
+                            "rarity": 9,
+                            "amount": 3
+                        }
+                    ]
+                }
+            ]
+        }
+    }
 };
-
 globalThis.DROP_TABLES = DROP_TABLES;

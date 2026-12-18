@@ -42,6 +42,7 @@ const state = {
     isWaves: false,
     currentWave: 0,
     mobsExpire: false,
+    livingBossCount: 0,
 
     dynamicRoom: true,
 

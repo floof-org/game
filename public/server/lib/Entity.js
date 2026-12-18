@@ -249,6 +249,9 @@ export function createBoss(position, config, rarity = 0) {
     boss.isBoss = true;
     boss.define(config, rarity);
 
+    state.livingBossCount++;
+    boss.countedAsBoss = true;
+
     // Neutral mobs (worker fire ant, shiny ladybug, desert centipede...)
     // still have to fight back when they become bosses.
     boss.aggressive = true;
@@ -421,6 +424,20 @@ EMPTY_PETAL_CONFIG.id = 255;
 EMPTY_PETAL_CONFIG.tiers.forEach(tier => {
     tier.count = 0;
 });
+
+const getDamageCreditEntity = entity => {
+    if (entity?.type === ENTITY_TYPES.MOB && entity.team !== -69) {
+        let owner = entity.parent;
+
+        while (owner && owner.type !== ENTITY_TYPES.PLAYER) {
+            owner = owner.parent;
+        }
+
+        if (owner) return owner;
+    }
+
+    return entity;
+};
 
 export class HealthComponent {
     constructor(x) {
@@ -1665,6 +1682,76 @@ export class Entity {
                 return;
             }
 
+            // Sapphire transforms a mob into its boss version if no boss is alive.
+            const trySapphire = (source, target) => {
+                if (
+                    source.type !== ENTITY_TYPES.PETAL ||
+                    source.config?.name !== "Sapphire" ||
+                    target.type !== ENTITY_TYPES.MOB ||
+                    target.isBoss ||
+                    target.health?.isDead ||
+                    !target.config
+                ) return null;
+
+                if ((state.livingBossCount ?? 0) > 0) return null;
+
+                const tierData = source.sapphireTiers?.[source.rarity];
+
+                if (!tierData) return null;
+
+                if (tierData.min !== null && target.rarity < tierData.min) return null;
+                if (tierData.max !== null && target.rarity > tierData.max) return null;
+
+                const config = target.config;
+                const rarity = target.rarity;
+                const position = { x: target.x, y: target.y };
+
+                target.adminKilled = true;
+                target.destroy();
+
+                return createBoss(position, config, rarity);
+            };
+
+            trySapphire(this, other) || trySapphire(other, this);
+
+            // Sap explosion
+            const trySapExplosion = (source, target) => {
+                if (
+                    source.type !== ENTITY_TYPES.PETAL ||
+                    source.config?.name !== "Sap" ||
+                    target.type !== ENTITY_TYPES.MOB ||
+                    source.sapExplosionTriggered
+                ) return;
+
+                const explosionConfig = mobConfigs.find(config => config?.name === "sap.explosion");
+                if (!explosionConfig) return;
+
+                source.sapExplosionTriggered = true;
+
+                const explosion = new Mob(source);
+
+                explosion.team = source.team;
+                explosion.friendly = source.friendly;
+                explosion.parent = source.parent;
+
+                explosion.define(explosionConfig, source.rarity);
+
+                explosion.damage = source.damage * 3;
+                explosion.size = source.size * 15;
+
+                explosion.speed = 0;
+                explosion.moveStrength = 0;
+                explosion.velocity.x = 0;
+                explosion.velocity.y = 0;
+
+                explosion.sapExplosionStartSize = explosion.size;
+                explosion.sapExplosionStartTime = performance.now();
+                explosion.sapExplosionDuration = 1000;
+            };
+
+            trySapExplosion(this, other);
+            trySapExplosion(other, this);
+
             // Resin pacify migrated from WhiteHole.js: a pacifying projectile
             // has a small chance per collision to calm a mob for 5 minutes.
             const tryPacify = (mob, source) => {
@@ -2121,52 +2208,60 @@ export class Entity {
                         other.target = this.parent;
                     }
 
-                    // thisDealt is the damage this took, otherDealt is the damage other took
+                    // Credit damage dealt by summoned mobs to their owning player.
+                    const thisCredit = getDamageCreditEntity(this);
+                    const otherCredit = getDamageCreditEntity(other);
+
+                    // thisDealt is the damage this took, otherDealt is the damage other took.
                     if (thisDealt > 0 && (this.type === ENTITY_TYPES.PLAYER || this.type === ENTITY_TYPES.MOB)) {
+                        const credit = otherCredit;
+
                         if (this.parent && this.config?.name === "Leech") {
-                            let existing = this.parent.damagedBy[other.parent.id];
+                            let existing = this.parent.damagedBy[credit.id];
 
                             if (!existing) {
-                                const source = makeDamagedByEntry(other);
+                                const source = makeDamagedByEntry(credit);
                                 existing = [0, source.type, source.name, source.clientID, source.discordId];
                             }
 
                             existing[0] += thisDealt;
-                            this.parent.damagedBy[other.parent.id] = existing;
+                            this.parent.damagedBy[credit.id] = existing;
                         } else {
-                            let existing = this.damagedBy[other.parent.id];
+                            let existing = this.damagedBy[credit.id];
 
                             if (!existing) {
-                                const source = makeDamagedByEntry(other);
+                                const source = makeDamagedByEntry(credit);
                                 existing = [0, source.type, source.name, source.clientID, source.discordId];
                             }
 
                             existing[0] += thisDealt;
-                            this.damagedBy[other.parent.id] = existing;
+                            this.damagedBy[credit.id] = existing;
                         }
                     }
 
                     if (otherDealt > 0 && (other.type === ENTITY_TYPES.PLAYER || other.type === ENTITY_TYPES.MOB)) {
+                        const credit = thisCredit;
+
                         if (other.parent && other.config?.name === "Leech") {
-                            let existing = other.parent.damagedBy[this.parent.id];
+                            let existing = other.parent.damagedBy[credit.id];
 
                             if (!existing) {
-                                const source = makeDamagedByEntry(this);
+                                const source = makeDamagedByEntry(credit);
                                 existing = [0, source.type, source.name, source.clientID, source.discordId];
                             }
 
                             existing[0] += otherDealt;
-                            other.parent.damagedBy[this.parent.id] = existing;
+                            other.parent.damagedBy[credit.id] = existing;
                         } else {
-                            let existing = other.damagedBy[this.parent.id];
+                            let existing = other.damagedBy[credit.id];
 
                             if (!existing) {
-                                const source = makeDamagedByEntry(this);
+                                const source = makeDamagedByEntry(credit);
                                 existing = [0, source.type, source.name, source.clientID, source.discordId];
                             }
 
                             existing[0] += otherDealt;
-                            other.damagedBy[this.parent.id] = existing;
+                            other.damagedBy[credit.id] = existing;
                         }
                     }
 
@@ -2724,6 +2819,9 @@ export class Petal extends Entity {
         }
         if (config.emeraldTiers) {
             this.emeraldTiers = config.emeraldTiers;
+        }
+        if (config.sapphireTiers) {
+            this.sapphireTiers = config.sapphireTiers;
         }
         if (config.uranium) {
             this.uranium = {
@@ -4269,6 +4367,27 @@ export class Mob extends Entity {
             return;
         }
 
+        // Sap explosion gradually shrinks until destroyed.
+        if (this.config?.name === "sap.explosion") {
+            const elapsed = performance.now() - this.sapExplosionStartTime;
+            const progress = Math.min(1, elapsed / this.sapExplosionDuration);
+
+            this.size = this.sapExplosionStartSize * (1 - progress);
+
+            if (progress >= 1) {
+                this.size = 0;
+                this.destroy();
+                return;
+            }
+
+            this.velocity.x = 0;
+            this.velocity.y = 0;
+
+            this.bindToRoom();
+            super.update();
+            return;
+        }
+
         // Cryogen orbiting Hail turrets
         if (this.config?.name === "Cryogen" && !this._cryogenHails) {
             const hailIndex = petalIDOf("Hail");
@@ -4833,6 +4952,11 @@ export class Mob extends Entity {
         // /killall removes a mob outright instead of letting it die in combat: nobody
         // loots it, no matter how much damage anyone already dealt, and the kill
         // message names no killers because there were none.
+        if (this.countedAsBoss) {
+            state.livingBossCount = Math.max(0, (state.livingBossCount ?? 0) - 1);
+            this.countedAsBoss = false;
+        }
+
         if (this.adminKilled) {
             this.adminKilled = false;
 

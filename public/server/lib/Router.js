@@ -182,13 +182,17 @@ function applyBiome(int) {
             [mobIDOf("Shrub")]: 15
         }),
         [BIOME_TYPES.TUNDRA]: createTable({
-            [mobIDOf("Jellyfish")]: 5,
-            [mobIDOf("Sponge")]: 5,
-            [mobIDOf("Bubble")]: 4,
-            [mobIDOf("Shell")]: 4,
-            [mobIDOf("Starfish")]: 3,
-            [mobIDOf("Leech")]: 3,
-            [mobIDOf("Crab")]: 2.5
+            [mobIDOf("Glacier")]: 4,
+            [mobIDOf("Sleet")]: 3,
+            [mobIDOf("Ice Cube")]: 2,
+            [mobIDOf("Blizzard")]: 2.5,
+            [mobIDOf("Winter Baby Ant")]: 1.2,
+            [mobIDOf("Winter Worker Ant")]: 5,
+            [mobIDOf("Winter Soldier Ant")]: 6,
+            [mobIDOf("Winter Ant Burrow")]: 1,
+            [mobIDOf("Winter Ant Egg")]: 0.8,
+            [mobIDOf("Pine Tree")]: 6,
+            [mobIDOf("Snowy Shrub")]: 3,
         }),
     }[int];
 

@@ -1167,11 +1167,33 @@ export const petalConfigs = [
         ).setDescription("How did you even get this?"),
     new PetalConfig("Sapphire", 22.5 * 30, 1, 0.01).setSize(1.5)
 
+        .setTierSapphireAbility(0, 0, 5)
+        .setTierSapphireAbility(1, 3, 10)
+        .setTierSapphireAbility(2, 7, 15)
+        .setTierSapphireAbility(3, 12, 20)
+
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, .4, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
         ).setDescription("[placeholder]"),
-    new PetalConfig("Pine Needle", 22.5 * 0.2, 1, 0.01).setIcon(1, 1, "Pine Needle", -45).setSize(1.5)
-
-        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#4a866a", .6, 0)
+    new PetalConfig("Pine Needle", 22.5 * 0.2, 1, 0.01).setIcon(1, 1, "Pine Needle", -40).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([3], 0)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1.68, 0).addAction("lineTo", -1.2, 0.48).addAction("lineTo", -1.2, -0.48).addAction("closePath").addAction("fill", "#4e8360").addAction("stroke", "#40694d", 0.192, 0)
+        ).setDescription("[placeholder]"),
+    new PetalConfig("Blackberries", 10.125, 6, [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 54]).setIcon(.85, 1, "Blackberries", -10).setSize(1.25).setPomegranate(0.005)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("circle", .75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, .75, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", -.75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, -.75, .75).addAction("paint", "#402d58", .25, .2)
+        ).setDescription("[placeholder]"),
+    new PetalConfig("projectile.blackberries", 2250, 6, [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 54]).setPomegranate(0.005).setWallBounces(3)
+        .setDrawing(new Drawing()
+            .addAction("beginPath")
+            .addAction("circle", 0, 0, 0.80)
+            .addAction("fill", "#1d122b")
+            .addAction("closePath")
+            .addAction("beginPath")
+            .addAction("circle", 0, 0, 0.50)
+            .addAction("fill", "#402d58")
+            .addAction("closePath")
+        ).setDescription("[object null object]"),
+    new PetalConfig("Sap", 22.5 * 10, 1, 0.01).setSize(1.9)
+        .addCustomStat("#ff8b55", "Freeze Damage", tier => (tier.damage))
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.7462, -0.6398).addAction("bezierCurveTo", 0.9061, -0.4531, 1.0084, 0.095, 0.9268, 0.3269).addAction("bezierCurveTo", 0.8451, 0.5587, 0.422, 0.9215, 0.1805, 0.9666).addAction("bezierCurveTo", -0.061, 1.0118, -0.5864, 0.8265, -0.7462, 0.6398).addAction("bezierCurveTo", -0.9061, 0.4531, -1.0084, -0.095, -0.9268, -0.3269).addAction("bezierCurveTo", -0.8451, -0.5587, -0.422, -0.9215, -0.1805, -0.9666).addAction("bezierCurveTo", 0.061, -1.0118, 0.5864, -0.8265, 0.7462, -0.6398).addAction("closePath").addAction("fill", "#e0bd52").addAction("stroke", "#b19544", 0.192, 0).addAction("beginPath").addAction("moveTo", -0.1998, 0.1684).addAction("bezierCurveTo", -0.3076, 0.1466, -0.4947, -0.0185, -0.5297, -0.1227).addAction("bezierCurveTo", -0.5647, -0.227, -0.5153, -0.4715, -0.4425, -0.554).addAction("bezierCurveTo", -0.3697, -0.6364, -0.1332, -0.7159, -0.0254, -0.6941).addAction("bezierCurveTo", 0.0824, -0.6723, 0.2695, -0.5072, 0.3045, -0.4029).addAction("bezierCurveTo", 0.3395, -0.2986, 0.2901, -0.0541, 0.2173, 0.0283).addAction("bezierCurveTo", 0.1445, 0.1108, -0.092, 0.1902, -0.1998, 0.1684).addAction("closePath").addAction("fill", "#eada89")
         ).setDescription("[placeholder]"),
 ];
 
@@ -1235,6 +1257,7 @@ petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Pomegranate")].setSplits(petalIDOf("projectile.pomegranate"), 4);
 petalConfigs[petalIDOf("Fiberglass")].setSplits(petalIDOf("Fiberglass.projectile"), 8);
 petalConfigs[petalIDOf("Ice Crystal")].setSplits(petalIDOf("crystal.projectile"), 8);
+petalConfigs[petalIDOf("Blackberries")].setSplits(petalIDOf("projectile.blackberries"), 4);
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 25, 10, 25, 2.5)
@@ -2026,65 +2049,17 @@ export const mobConfigs = [
     new MobConfig("Cryogen", 135, 45, 35, 0, 40)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5c97ce").addAction("stroke", "#4587b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#bddafc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92c3e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5c91ce").addAction("closePath")
         ),
-new MobConfig("Snowy Shrub", 135, 45, 35, 0, 40)
-    .setDrawing(new Drawing()
-        .addAction("beginPath")
-        .addAction("moveTo", -0.8004, 0.574)
-        .addAction("bezierCurveTo", -0.86, 0.4916, -0.7204, 0.336, -0.7512, 0.2388)
-        .addAction("bezierCurveTo", -0.782, 0.142, -0.9856, 0.0956, -0.9852, -0.006)
-        .addAction("bezierCurveTo", -0.9844, -0.1076, -0.78, -0.1516, -0.748, -0.248)
-        .addAction("bezierCurveTo", -0.716, -0.3444, -0.8536, -0.502, -0.7936, -0.584)
-        .addAction("bezierCurveTo", -0.7332, -0.6656, -0.542, -0.5812, -0.4592, -0.6404)
-        .addAction("bezierCurveTo", -0.3768, -0.6996, -0.3956, -0.908, -0.2988, -0.9388)
-        .addAction("bezierCurveTo", -0.202, -0.9696, -0.0968, -0.7888, 0.0048, -0.788)
-        .addAction("bezierCurveTo", 0.1064, -0.7876, 0.2136, -0.9672, 0.31, -0.9352)
-        .addAction("bezierCurveTo", 0.4068, -0.9028, 0.3852, -0.6948, 0.4672, -0.6348)
-        .addAction("bezierCurveTo", 0.5488, -0.5744, 0.7412, -0.6568, 0.8004, -0.574)
-        .addAction("bezierCurveTo", 0.8596, -0.4916, 0.72, -0.3356, 0.7508, -0.2388)
-        .addAction("bezierCurveTo", 0.7816, -0.142, 0.9856, -0.0956, 0.9852, 0.006)
-        .addAction("bezierCurveTo", 0.9844, 0.1076, 0.78, 0.1516, 0.748, 0.248)
-        .addAction("bezierCurveTo", 0.716, 0.3448, 0.8536, 0.502, 0.7932, 0.584)
-        .addAction("bezierCurveTo", 0.7332, 0.666, 0.542, 0.5812, 0.4592, 0.6404)
-        .addAction("bezierCurveTo", 0.3768, 0.6996, 0.3956, 0.908, 0.2988, 0.9388)
-        .addAction("bezierCurveTo", 0.2016, 0.9696, 0.0968, 0.7888, -0.0048, 0.788)
-        .addAction("bezierCurveTo", -0.1064, 0.7876, -0.2136, 0.9672, -0.31, 0.9352)
-        .addAction("bezierCurveTo", -0.4068, 0.9032, -0.3852, 0.6952, -0.4672, 0.6348)
-        .addAction("bezierCurveTo", -0.5492, 0.5744, -0.7412, 0.6568, -0.8004, 0.574)
-        .addAction("lineTo", -0.8004, 0.574)
-        .addAction("fill", "#56aa5e")
-        .addAction("stroke", "#44884a", 0.118397, 0)
-        .addAction("closePath")
-
-        .addAction("beginPath")
-        .addAction("moveTo", -0.8004, 0.574)
-        .addAction("bezierCurveTo", -0.86, 0.4916, -0.7204, 0.336, -0.7512, 0.2388)
-        .addAction("bezierCurveTo", -0.782, 0.142, -0.9856, 0.0956, -0.9852, -0.006)
-        .addAction("bezierCurveTo", -0.9844, -0.1076, -0.78, -0.1516, -0.748, -0.248)
-        .addAction("bezierCurveTo", -0.716, -0.3444, -0.8536, -0.502, -0.7936, -0.584)
-        .addAction("bezierCurveTo", -0.7332, -0.6656, -0.542, -0.5812, -0.4592, -0.6404)
-        .addAction("bezierCurveTo", -0.3768, -0.6996, -0.3956, -0.908, -0.2988, -0.9388)
-        .addAction("bezierCurveTo", -0.202, -0.9696, -0.0968, -0.7888, 0.0048, -0.788)
-        .addAction("bezierCurveTo", 0.1064, -0.7876, 0.2136, -0.9672, 0.31, -0.9352)
-        .addAction("bezierCurveTo", 0.4068, -0.9028, 0.3852, -0.6948, 0.4672, -0.6348)
-        .addAction("bezierCurveTo", 0.5488, -0.5744, 0.7412, -0.6568, 0.8004, -0.574)
-        .addAction("bezierCurveTo", 0.8596, -0.4916, 0.72, -0.3356, 0.7508, -0.2388)
-        .addAction("bezierCurveTo", 0.7816, -0.142, 0.9856, -0.0956, 0.9852, 0.006)
-        .addAction("bezierCurveTo", 0.9844, 0.1076, 0.78, 0.1516, 0.748, 0.248)
-        .addAction("bezierCurveTo", 0.716, 0.3448, 0.8536, 0.502, 0.7932, 0.584)
-        .addAction("bezierCurveTo", 0.7332, 0.666, 0.542, 0.5812, 0.4592, 0.6404)
-        .addAction("bezierCurveTo", 0.3768, 0.6996, 0.3956, 0.908, 0.2988, 0.9388)
-        .addAction("bezierCurveTo", 0.2016, 0.9696, 0.0968, 0.7888, -0.0048, 0.788)
-        .addAction("bezierCurveTo", -0.1064, 0.7876, -0.2136, 0.9672, -0.31, 0.9352)
-        .addAction("bezierCurveTo", -0.4068, 0.9032, -0.3852, 0.6952, -0.4672, 0.6348)
-        .addAction("bezierCurveTo", -0.5492, 0.5744, -0.7412, 0.6568, -0.8004, 0.574)
-        .addAction("lineTo", -0.8004, 0.574)
-        .addAction("fill", "#e3f5f5")
-        .addAction("stroke", "#448848", 0.0546774, 0)
-        .addAction("closePath")
-    ),
+    new MobConfig("Snowy Shrub", 135, 45, 35, 0, 40)
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", -0.9751, 0.6972).addAction("bezierCurveTo", -1.0473, 0.5969, -0.8773, 0.4078, -0.9148, 0.2902).addAction("bezierCurveTo", -0.9524, 0.1725, -1.2008, 0.1161, -1.2, -0.0073).addAction("bezierCurveTo", -1.1992, -0.1308, -0.9502, -0.1842, -0.9112, -0.3013).addAction("bezierCurveTo", -0.8722, -0.4185, -1.0399, -0.6097, -0.9665, -0.7091).addAction("bezierCurveTo", -0.8931, -0.8085, -0.6601, -0.7058, -0.5595, -0.7777).addAction("bezierCurveTo", -0.4589, -0.8496, -0.4818, -1.1026, -0.3638, -1.14).addAction("bezierCurveTo", -0.2458, -1.1774, -0.1179, -0.9578, 0.0059, -0.957).addAction("bezierCurveTo", 0.1297, -0.9563, 0.2603, -1.1743, 0.3778, -1.1355).addAction("bezierCurveTo", 0.4954, -1.0966, 0.4693, -0.844, 0.569, -0.7708).addAction("bezierCurveTo", 0.6688, -0.6976, 0.903, -0.7975, 0.9751, -0.6972).addAction("bezierCurveTo", 1.0473, -0.5969, 0.8773, -0.4078, 0.9148, -0.2902).addAction("bezierCurveTo", 0.9524, -0.1725, 1.2008, -0.1161, 1.2, 0.0073).addAction("bezierCurveTo", 1.1992, 0.1308, 0.9502, 0.1842, 0.9112, 0.3013).addAction("bezierCurveTo", 0.8722, 0.4185, 1.0399, 0.6097, 0.9665, 0.7091).addAction("bezierCurveTo", 0.8931, 0.8085, 0.6601, 0.7058, 0.5595, 0.7777).addAction("bezierCurveTo", 0.4589, 0.8496, 0.4818, 1.1026, 0.3638, 1.14).addAction("bezierCurveTo", 0.2458, 1.1774, 0.1179, 0.9578, -0.0059, 0.957).addAction("bezierCurveTo", -0.1297, 0.9563, -0.2603, 1.1743, -0.3778, 1.1355).addAction("bezierCurveTo", -0.4954, 1.0966, -0.4693, 0.844, -0.569, 0.7708).addAction("bezierCurveTo", -0.6688, 0.6976, -0.903, 0.7975, -0.9751, 0.6972).addAction("closePath").addAction("fill", "#56aa5e").addAction("stroke", "#44884a", 0.144, 0).addAction("beginPath").addAction("moveTo", -0.7021, 0.5045).addAction("bezierCurveTo", -0.7541, 0.4319, -0.6316, 0.2951, -0.6587, 0.21).addAction("bezierCurveTo", -0.6857, 0.1248, -0.8645, 0.084, -0.864, -0.0053).addAction("bezierCurveTo", -0.8635, -0.0946, -0.6841, -0.1333, -0.6561, -0.218).addAction("bezierCurveTo", -0.628, -0.3028, -0.7487, -0.4412, -0.6959, -0.5131).addAction("bezierCurveTo", -0.643, -0.585, -0.4753, -0.5107, -0.4028, -0.5627).addAction("bezierCurveTo", -0.3304, -0.6148, -0.3469, -0.7978, -0.262, -0.8249).addAction("bezierCurveTo", -0.177, -0.852, -0.0849, -0.693, 0.0042, -0.6925).addAction("bezierCurveTo", 0.0934, -0.6919, 0.1874, -0.8497, 0.272, -0.8216).addAction("bezierCurveTo", 0.3567, -0.7935, 0.3379, -0.6107, 0.4097, -0.5577).addAction("bezierCurveTo", 0.4815, -0.5048, 0.6501, -0.5771, 0.7021, -0.5045).addAction("bezierCurveTo", 0.7541, -0.4319, 0.6316, -0.2951, 0.6587, -0.21).addAction("bezierCurveTo", 0.6857, -0.1248, 0.8645, -0.084, 0.864, 0.0053).addAction("bezierCurveTo", 0.8635, 0.0946, 0.6841, 0.1333, 0.6561, 0.218).addAction("bezierCurveTo", 0.628, 0.3028, 0.7487, 0.4412, 0.6959, 0.5131).addAction("bezierCurveTo", 0.643, 0.585, 0.4753, 0.5107, 0.4028, 0.5627).addAction("bezierCurveTo", 0.3304, 0.6148, 0.3469, 0.7978, 0.262, 0.8249).addAction("bezierCurveTo", 0.177, 0.852, 0.0849, 0.693, -0.0042, 0.6925).addAction("bezierCurveTo", -0.0934, 0.6919, -0.1874, 0.8497, -0.272, 0.8216).addAction("bezierCurveTo", -0.3567, 0.7935, -0.3379, 0.6107, -0.4097, 0.5577).addAction("bezierCurveTo", -0.4815, 0.5048, -0.6501, 0.5771, -0.7021, 0.5045).addAction("closePath").addAction("fill", "#e3f5f5").addAction("stroke", "#448848", 0.048, 0)
+        ),
     new MobConfig("Pine Tree", 135, 45, 35, 0, 40)
-        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo",-1.724,1.597).addAction("lineTo",-0.459,2.057).addAction("lineTo",-0.488,0.71).addAction("lineTo",0.267,1.826).addAction("lineTo",1.035,0.72).addAction("lineTo",0.989,2.065).addAction("lineTo",2.26,1.622).addAction("lineTo",1.433,2.684).addAction("lineTo",2.722,3.072).addAction("lineTo",1.428,3.445).addAction("lineTo",2.243,4.517).addAction("lineTo",0.977,4.058).addAction("lineTo",1.006,5.404).addAction("lineTo",0.252,4.289).addAction("lineTo",-0.516,5.395).addAction("lineTo",-0.471,4.049).addAction("lineTo",-1.724,1.597).addAction("fill","#4e815f").addAction("stroke","#40694d",0.197329,0).addAction("closePath").addAction("beginPath").addAction("moveTo",-1.724,1.597).addAction("lineTo",-0.459,2.057).addAction("lineTo",-0.488,0.71).addAction("lineTo",0.267,1.826).addAction("lineTo",1.035,0.72).addAction("lineTo",0.989,2.065).addAction("lineTo",2.26,1.622).addAction("lineTo",1.433,2.684).addAction("lineTo",2.722,3.072).addAction("lineTo",1.428,3.445).addAction("lineTo",2.243,4.517).addAction("lineTo",0.977,4.058).addAction("lineTo",1.006,5.404).addAction("lineTo",0.252,4.289).addAction("lineTo",-0.516,5.395).addAction("lineTo",-0.471,4.049).addAction("lineTo",-1.724,1.597).addAction("fill","#e3f5f5").addAction("stroke","#40694d",0.16444075000000002,0).addAction("closePath")
-    ),
+        .setDrawing(new Drawing()
+            .addAction("beginPath").addAction("moveTo", -0.9751, 0.6972).addAction("lineTo", -0.5718, 0.1813).addAction("lineTo", -1.2, -0.0073).addAction("lineTo", -0.5695, -0.1883).addAction("lineTo", -0.9665, -0.7091).addAction("lineTo", -0.3497, -0.4861).addAction("lineTo", -0.3638, -1.14).addAction("lineTo", 0.0037, -0.5981).addAction("lineTo", 0.3778, -1.1355).addAction("lineTo", 0.3556, -0.4818).addAction("lineTo", 0.9751, -0.6972).addAction("lineTo", 0.5718, -0.1813).addAction("lineTo", 1.2, 0.0073).addAction("lineTo", 0.5695, 0.1883).addAction("lineTo", 0.9665, 0.7091).addAction("lineTo", 0.3497, 0.4861).addAction("lineTo", 0.3638, 1.14).addAction("lineTo", -0.0037, 0.5981).addAction("lineTo", -0.3778, 1.1355).addAction("lineTo", -0.3556, 0.4818).addAction("closePath").addAction("fill", "#4e815f").addAction("stroke", "#40694d", 0.096, 0).addAction("beginPath").addAction("moveTo", -0.5851, 0.4183).addAction("lineTo", -0.3431, 0.1088).addAction("lineTo", -0.72, -0.0044).addAction("lineTo", -0.3417, -0.113).addAction("lineTo", -0.5799, -0.4255).addAction("lineTo", -0.2098, -0.2916).addAction("lineTo", -0.2183, -0.684).addAction("lineTo", 0.0022, -0.3589).addAction("lineTo", 0.2267, -0.6813).addAction("lineTo", 0.2134, -0.2891).addAction("lineTo", 0.5851, -0.4183).addAction("lineTo", 0.3431, -0.1088).addAction("lineTo", 0.72, 0.0044).addAction("lineTo", 0.3417, 0.113).addAction("lineTo", 0.5799, 0.4255).addAction("lineTo", 0.2098, 0.2916).addAction("lineTo", 0.2183, 0.684).addAction("lineTo", -0.0022, 0.3589).addAction("lineTo", -0.2267, 0.6813).addAction("lineTo", -0.2134, 0.2891).addAction("closePath").addAction("fill", "#e3f5f5").addAction("stroke", "#40694d", 0.048, 0)
+        ),
+    new MobConfig("sap.explosion", 135, 45, 35, 0, 40).setSystem(1)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#e0bd52", .1, .2).addAction("opacity", 1).addAction("closePath")
+        ),
 ];
 
 for (const config of mobConfigs) {

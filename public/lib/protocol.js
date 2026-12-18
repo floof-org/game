@@ -1587,6 +1587,18 @@ export class PetalConfig {
         return this;
     }
 
+    setTierSapphireAbility(tier, minimumMobRarity, maximumMobRarity) {
+        this.sapphireTiers ??= {};
+        this.currentSapphireTier = tier;
+
+        this.sapphireTiers[tier] = {
+            min: minimumMobRarity ?? null,
+            max: maximumMobRarity ?? null
+        };
+
+        return this;
+    }
+
     setTurretAbility(petalName, speed = 12, shootInterval) {
         this.turretAbility = {
             petalName,
