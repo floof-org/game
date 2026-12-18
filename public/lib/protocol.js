@@ -133,345 +133,345 @@ export const tiers = [{
         particledotcolor: "rgba(255,255,255,0.95)",
         particleshadowcolor: "rgba(0,0,0,0.35)"
     }
-/*}, {
-    name: "Hyper",
-    color: "#46e0b7",
-    gradient_3: {
-        rings: [
-            { color: "#52d1a9", glow: "#84e3c5" },
-            { color: "#84e3c5", glow: "#52d1a9" },
-            { color: "#52d1a9", glow: "#84e3c5" },
-            { color: "#84e3c5", glow: "#52d1a9" },
-            { color: "#52d1a9", glow: "#84e3c5" },
-            { color: "#84e3c5", glow: "#52d1a9" },
-        ],
-        delay: 1000,
-        cycleDelay: 0,
-        speed: 0.4,
-        reversed_animation: false,
-        border: "#47b396",
-        back: "#57b597",
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)",
-    }
-}, {
-    name: "Galaxium",
-    color: "#f57f95",
-    gradient_3: {
-        rings: [
-            { color: "#f57f95", glow: "#f57f95" },
-            { color: "#c553c9", glow: "#c553c9" },
-            { color: "#f57f95", glow: "#f57f95" },
-            { color: "#c553c9", glow: "#c553c9" },
-            { color: "#f57f95", glow: "#f57f95" },
-            { color: "#c553c9", glow: "#c553c9" },
-        ],
-        delay: 1000,
-        cycleDelay: 0,
-        speed: 0.4,
-        reversed_animation: false,
-        border: "#ba6a79",
-        back: "#b35768",
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)",
-    }
-}, {
-    name: "Millom",
-    color: "#3fcf32",
-    gradient_2: {
-        lines: 6,
-        size: 0.05,
-        delay: 400,
-        cycleDelay: 0,
-        speed: 1.9,
-        reversed_animation: false,
-
-        linecolor: "#00ff40",
-        lineglow: "#37914f",
-
-        border: "#429c3a",
-        back: "#000000",
-
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Fictional",
-    color: "#962d2d",
-    gradient_2: {
-        lines: 6,
-        size: 0.05,
-        delay: 400,
-        cycleDelay: 0,
-        speed: 1.9,
-        reversed_animation: false,
-
-        linecolor: "#ec1313",
-        lineglow: "#ca2929",
-
-        border: "#732d2d",
-        back: "#000000",
-
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Transcestrial",
-    color: "#3690f7",
-    gradient_2: {
-        lines: 6,
-        size: 0.03,
-        delay: 275,
-        cycleDelay: 0,
-        speed: 1.9,
-        reversed_animation: false,
-
-        linecolor: "#0585fc",
-        lineglow: "#0585fc",
-
-        border: "#2f68a8",
-        back: "#000000",
-
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Chaos",
-    color: "#2e3540",
-    gradient: {
-        soft: "#363d40",
-        base: "#333333",
-        mid: "#5a615e",
-        glow: "#363d40",
-
-        border: "#2b2b2b",
-        back: "#000000",
-
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Absiorcadinary",
-    color: "#493ea8",
-    gradient: {
-        soft: "#5e2dff",
-        base: "#7200f0",
-        mid: "#5a00c8",
-        glow: "#6840c8",
-
-        border: "#32005f",
-        back: "#422e80",
-
-        particlecount: 3,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-
-    }
-}, {
-    name: "Absolute Fictional",
-    color: "#361111",
-    gradient_2: {
-        lines: 15,
-        size: 0.025,
-        delay: 180,
-        cycleDelay: 0,
-        speed: 1.9,
-        reversed_animation: false,
-
-        linecolor: "#361111",
-        lineglow: "#361111",
-
-        border: "#361111",
-        back: "#000000",
-
-        particlecount: 6,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Nullified",
-    color: "#868491",
-    gradient: {
-        soft: "#bababa",
-        base: "#868491",
-        mid: "#9db3a8",
-        glow: "#aab5b0",
-
-        border: "#616161",
-        back: "#4f4f4f",
-
-        particlecount: 6,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Hyperfixation",
-    color: "#a08efa",
-    gradient: {
-        soft: "#d1c4f5",
-        base: "#a08efa",
-        mid: "#8bccca",
-        glow: "#968bcc",
-
-        border: "#beb3f5",
-        back: "#847bb3",
-
-        particlecount: 6,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Atlantical",
-    color: "#618691",
-    gradient: {
-        soft: "#6d7f85",
-        base: "#618691",
-        mid: "#8cd4d4",
-        glow: "#95aba3",
-
-        border: "#546c73",
-        back: "#465559",
-
-        particlecount: 6,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Alpha",
-    color: "#ba80a1",
-    gradient: {
-        soft: "#bf6d9c",
-        base: "#ba80a1",
-        mid: "#d9a0c0",
-        glow: "#9e64b5",
-
-        border: "#9e758c",
-        back: "#755668",
-
-        particlecount: 6,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Finalist",
-    color: "#ffa196",
-    gradient: {
-        soft: "#d663a0",
-        base: "#ff8f8f",
-        mid: "#b56565",
-        glow: "#e65a5a",
-
-        border: "#d97979",
-        back: "#855252",
-
-        particlecount: 8,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Epsilation",
-    color: "#b5f5da",
-    gradient: {
-        soft: "#6dd1a7",
-        base: "#b5f5da",
-        mid: "#8aedc3",
-        glow: "#25d98d",
-
-        border: "#7cccaa",
-        back: "#6aa38b",
-
-        particlecount: 8,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Improbable",
-    color: "#41825b",
-    gradient: {
-        soft: "#68a6a0",
-        base: "#41825b",
-        mid: "#8ca395",
-        glow: "#3f9963",
-
-        border: "#437557",
-        back: "#325c43",
-
-        particlecount: 10,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Izolational",
-    color: "#ffc799",
-    gradient: {
-        soft: "#c96c40",
-        base: "#ffc799",
-        mid: "#db9523",
-        glow: "#e38130",
-
-        border: "#f7af74",
-        back: "#b0784a",
-
-        particlecount: 10,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Chronodynamic",
-    color: "#666642",
-    gradient: {
-        soft: "#c7c330",
-        base: "#6b6a40",
-        mid: "#9c9b7c",
-        glow: "#fcf708",
-
-        border: "#807e39",
-        back: "#403f2c",
-
-        particlecount: 10,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }
-}, {
-    name: "Multiversal",
-    color: "#ea00ff",
-    gradient: {
-        soft: "#7208fc",
-        base: "#08fcf8",
-        mid: "#fcf708",
-        glow: "#fc081c",
-
-        border: "#08fc76",
-        back: "#fcbf08",
-
-        particlecount: 20,
-        particleglowcolor: "rgba(255,255,255,0.25)",
-        particledotcolor: "rgba(255,255,255,0.95)",
-        particleshadowcolor: "rgba(0,0,0,0.35)"
-    }*/
+    /*}, {
+        name: "Hyper",
+        color: "#46e0b7",
+        gradient_3: {
+            rings: [
+                { color: "#52d1a9", glow: "#84e3c5" },
+                { color: "#84e3c5", glow: "#52d1a9" },
+                { color: "#52d1a9", glow: "#84e3c5" },
+                { color: "#84e3c5", glow: "#52d1a9" },
+                { color: "#52d1a9", glow: "#84e3c5" },
+                { color: "#84e3c5", glow: "#52d1a9" },
+            ],
+            delay: 1000,
+            cycleDelay: 0,
+            speed: 0.4,
+            reversed_animation: false,
+            border: "#47b396",
+            back: "#57b597",
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)",
+        }
+    }, {
+        name: "Galaxium",
+        color: "#f57f95",
+        gradient_3: {
+            rings: [
+                { color: "#f57f95", glow: "#f57f95" },
+                { color: "#c553c9", glow: "#c553c9" },
+                { color: "#f57f95", glow: "#f57f95" },
+                { color: "#c553c9", glow: "#c553c9" },
+                { color: "#f57f95", glow: "#f57f95" },
+                { color: "#c553c9", glow: "#c553c9" },
+            ],
+            delay: 1000,
+            cycleDelay: 0,
+            speed: 0.4,
+            reversed_animation: false,
+            border: "#ba6a79",
+            back: "#b35768",
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)",
+        }
+    }, {
+        name: "Millom",
+        color: "#3fcf32",
+        gradient_2: {
+            lines: 6,
+            size: 0.05,
+            delay: 400,
+            cycleDelay: 0,
+            speed: 1.9,
+            reversed_animation: false,
+    
+            linecolor: "#00ff40",
+            lineglow: "#37914f",
+    
+            border: "#429c3a",
+            back: "#000000",
+    
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Fictional",
+        color: "#962d2d",
+        gradient_2: {
+            lines: 6,
+            size: 0.05,
+            delay: 400,
+            cycleDelay: 0,
+            speed: 1.9,
+            reversed_animation: false,
+    
+            linecolor: "#ec1313",
+            lineglow: "#ca2929",
+    
+            border: "#732d2d",
+            back: "#000000",
+    
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Transcestrial",
+        color: "#3690f7",
+        gradient_2: {
+            lines: 6,
+            size: 0.03,
+            delay: 275,
+            cycleDelay: 0,
+            speed: 1.9,
+            reversed_animation: false,
+    
+            linecolor: "#0585fc",
+            lineglow: "#0585fc",
+    
+            border: "#2f68a8",
+            back: "#000000",
+    
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Chaos",
+        color: "#2e3540",
+        gradient: {
+            soft: "#363d40",
+            base: "#333333",
+            mid: "#5a615e",
+            glow: "#363d40",
+    
+            border: "#2b2b2b",
+            back: "#000000",
+    
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Absiorcadinary",
+        color: "#493ea8",
+        gradient: {
+            soft: "#5e2dff",
+            base: "#7200f0",
+            mid: "#5a00c8",
+            glow: "#6840c8",
+    
+            border: "#32005f",
+            back: "#422e80",
+    
+            particlecount: 3,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+    
+        }
+    }, {
+        name: "Absolute Fictional",
+        color: "#361111",
+        gradient_2: {
+            lines: 15,
+            size: 0.025,
+            delay: 180,
+            cycleDelay: 0,
+            speed: 1.9,
+            reversed_animation: false,
+    
+            linecolor: "#361111",
+            lineglow: "#361111",
+    
+            border: "#361111",
+            back: "#000000",
+    
+            particlecount: 6,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Nullified",
+        color: "#868491",
+        gradient: {
+            soft: "#bababa",
+            base: "#868491",
+            mid: "#9db3a8",
+            glow: "#aab5b0",
+    
+            border: "#616161",
+            back: "#4f4f4f",
+    
+            particlecount: 6,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Hyperfixation",
+        color: "#a08efa",
+        gradient: {
+            soft: "#d1c4f5",
+            base: "#a08efa",
+            mid: "#8bccca",
+            glow: "#968bcc",
+    
+            border: "#beb3f5",
+            back: "#847bb3",
+    
+            particlecount: 6,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Atlantical",
+        color: "#618691",
+        gradient: {
+            soft: "#6d7f85",
+            base: "#618691",
+            mid: "#8cd4d4",
+            glow: "#95aba3",
+    
+            border: "#546c73",
+            back: "#465559",
+    
+            particlecount: 6,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Alpha",
+        color: "#ba80a1",
+        gradient: {
+            soft: "#bf6d9c",
+            base: "#ba80a1",
+            mid: "#d9a0c0",
+            glow: "#9e64b5",
+    
+            border: "#9e758c",
+            back: "#755668",
+    
+            particlecount: 6,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Finalist",
+        color: "#ffa196",
+        gradient: {
+            soft: "#d663a0",
+            base: "#ff8f8f",
+            mid: "#b56565",
+            glow: "#e65a5a",
+    
+            border: "#d97979",
+            back: "#855252",
+    
+            particlecount: 8,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Epsilation",
+        color: "#b5f5da",
+        gradient: {
+            soft: "#6dd1a7",
+            base: "#b5f5da",
+            mid: "#8aedc3",
+            glow: "#25d98d",
+    
+            border: "#7cccaa",
+            back: "#6aa38b",
+    
+            particlecount: 8,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Improbable",
+        color: "#41825b",
+        gradient: {
+            soft: "#68a6a0",
+            base: "#41825b",
+            mid: "#8ca395",
+            glow: "#3f9963",
+    
+            border: "#437557",
+            back: "#325c43",
+    
+            particlecount: 10,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Izolational",
+        color: "#ffc799",
+        gradient: {
+            soft: "#c96c40",
+            base: "#ffc799",
+            mid: "#db9523",
+            glow: "#e38130",
+    
+            border: "#f7af74",
+            back: "#b0784a",
+    
+            particlecount: 10,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Chronodynamic",
+        color: "#666642",
+        gradient: {
+            soft: "#c7c330",
+            base: "#6b6a40",
+            mid: "#9c9b7c",
+            glow: "#fcf708",
+    
+            border: "#807e39",
+            back: "#403f2c",
+    
+            particlecount: 10,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }
+    }, {
+        name: "Multiversal",
+        color: "#ea00ff",
+        gradient: {
+            soft: "#7208fc",
+            base: "#08fcf8",
+            mid: "#fcf708",
+            glow: "#fc081c",
+    
+            border: "#08fc76",
+            back: "#fcbf08",
+    
+            particlecount: 20,
+            particleglowcolor: "rgba(255,255,255,0.25)",
+            particledotcolor: "rgba(255,255,255,0.95)",
+            particleshadowcolor: "rgba(0,0,0,0.35)"
+        }*/
 }];
 
 export const RARITY_SIZE_MULTIPLIERS = [
@@ -2602,7 +2602,7 @@ export function encodePetalConfig(config) {
         output[flagsIndex] |= 0x8000000;
     }
 
-    if (config.tiers[0].armor !== 0) {
+    if (config.tiers.some(tier => tier.armor !== 0)) {
         output[flagsIndex] |= 0x20000000;
     }
 
@@ -3065,7 +3065,7 @@ function encodeMobConfig(config) {
         output[flagsIndex] |= 0x08;
     }
 
-    if (config.tiers[0].armor !== 0) {
+    if (config.tiers.some(tier => tier.armor !== 0)) {
         output[flagsIndex] |= 0x10;
     }
 

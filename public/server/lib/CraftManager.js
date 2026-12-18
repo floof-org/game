@@ -1,16 +1,8 @@
 import { CLIENT_BOUND } from "../../lib/protocol.js";
+import state from "./state.js";
 import { petalConfigs, tiers } from "./config.js";
+import { broadcastCraft } from "./webhooks.js";
 
-/**
- * Crafting tables, keyed by normalized rarity name (lowercase, spaces stripped).
- * `tiers[i].name` normalizes onto exactly these keys at every index.
- *
- * CRAFT_CHANCES is the chance of a success on the very first attempt, in percent.
- * PITY_INCREMENTS is how many percentage points each consecutive failure adds.
- * ATTEMPTS_FOR_BIG_PITY is a display threshold only: it is the attempt count at
- * which the accumulated pity is meant to be worth showing to the player, and it
- * does not cap or guarantee anything.
- */
 const CRAFT_CHANCES = {
     common: 100,
     uncommon: 64,
@@ -23,22 +15,7 @@ const CRAFT_CHANCES = {
     ancient: 0.5,
     omega: 0.4,
     eternal: 0.3,
-    unique: 0.2,
-    hyper: 0.1,
-    galaxium: 0.09,
-    chaos: 0.01,
-    absiorcadinary: 0.009,
-    absolutefictional: 0.008,
-    nullified: 0.007,
-    hyperfixation: 0.006,
-    atlantical: 0.001,
-    alpha: 0.0009,
-    finalist: 0.0008,
-    epsilation: 0.0007,
-    improbable: 0.0006,
-    izolational: 0.0005,
-    chronodynamic: 0.0001,
-    multiversal: 0.00001
+    unique: 0.2
 };
 
 const PITY_INCREMENTS = {
@@ -52,22 +29,7 @@ const PITY_INCREMENTS = {
     ancient: 0.016,
     omega: 0.013,
     eternal: 0.01,
-    unique: 0.008,
-    hyper: 0.0072,
-    galaxium: 0.0065,
-    chaos: 0.0026,
-    absiorcadinary: 0.002,
-    absolutefictional: 0.0004,
-    nullified: 0.00029,
-    hyperfixation: 0.00027,
-    atlantical: 0.00025,
-    alpha: 0.000238,
-    finalist: 0.00022,
-    epsilation: 0.00021,
-    improbable: 0.0002,
-    izolational: 0.00013,
-    chronodynamic: 0.0001,
-    multiversal: 0.00004
+    unique: 0.008
 };
 
 const ATTEMPTS_FOR_BIG_PITY = {
@@ -81,136 +43,160 @@ const ATTEMPTS_FOR_BIG_PITY = {
     ancient: 120,
     omega: 150,
     eternal: 200,
-    unique: 250,
-    hyper: 275,
-    galaxium: 300,
-    chaos: 500,
-    absiorcadinary: 600,
-    absolutefictional: 700,
-    nullified: 900,
-    hyperfixation: 1100,
-    atlantical: 2000,
-    alpha: 4500,
-    finalist: 9000,
-    epsilation: 9500,
-    improbable: 10000,
-    izolational: 15000,
-    chronodynamic: 20000,
-    multiversal: 50000
+    unique: 250
 };
 
 export const PETALS_PER_ATTEMPT = 5;
-const MIN_FAILURE_LOSS = 1;
-const MAX_FAILURE_LOSS = 4;
-export const MAX_PETALS_PER_REQUEST = 1000000;
-
-// Announced lobby wide once the craft produces this rarity or above.
-// Crafting rarity N produces rarity N + 1, so 14 announces Millom petals.
+export const MAX_PETALS_PER_REQUEST = 0xFFFFFFFF;
+export const MAX_PETALS_PER_COMMAND = 10000000000000000;
 export const CRAFT_ANNOUNCE_RARITY = 16;
-
-/**
- * Failures announce one rarity higher than successes: a failed Millom craft,
- * which would have produced Fictional.
- */
 export const CRAFT_FAIL_ANNOUNCE_RARITY = 17;
 
-function rarityKey(name) {
-    return name.toLowerCase().replace(/\s+/g, "");
-}
-
-// Index aligned copies of the tables above. The craft loop runs once per attempt,
-// so keeping the lookups numeric avoids repeating the string work every iteration.
-// The percent values are kept as authored and only divided when a chance is needed,
-// so display never picks up floating point noise like 0.00039999999999999996.
+const rarityKey = name => name.toLowerCase().replace(/\s+/g, "");
+const RARITY_ORDER = Object.keys(CRAFT_CHANCES);
 const BASE_CHANCE_PERCENT = tiers.map(tier => CRAFT_CHANCES[rarityKey(tier.name)] ?? 0);
 const PITY_PERCENT = tiers.map(tier => PITY_INCREMENTS[rarityKey(tier.name)] ?? 0);
 const BIG_PITY_ATTEMPTS = tiers.map(tier => ATTEMPTS_FOR_BIG_PITY[rarityKey(tier.name)] ?? 0);
 
-const BASE_CHANCES = BASE_CHANCE_PERCENT.map(percent => percent / 100);
-const PITY_STEPS = PITY_PERCENT.map(percent => percent / 100);
+function convertPityBucket(bucket) {
+    const result = new Array(128);
+
+    if (typeof bucket === "number") {
+        if (bucket > 0) result[10] = bucket;
+    } else if (Array.isArray(bucket)) {
+        for (let i = 0; i < Math.min(bucket.length, 128); i++) {
+            const value = Number(bucket[i]) || 0;
+            if (value > 0) result[i] = value;
+        }
+    } else if (bucket && typeof bucket === "object") {
+        for (const id in bucket) {
+            const index = Number(id);
+            const value = Number(bucket[id]) || 0;
+            if (Number.isInteger(index) && index >= 0 && index < 128 && value > 0) {
+                result[index] = value;
+            }
+        }
+    }
+
+    return result;
+}
+
+function formatChance(value) {
+    if (value >= 1) return value.toFixed(2).replace(/\.?0+$/, "");
+    if (value >= 0.01) return value.toFixed(3).replace(/\.?0+$/, "");
+    if (value >= 0.001) return value.toFixed(4).replace(/\.?0+$/, "");
+    return value.toFixed(6).replace(/\.?0+$/, "");
+}
 
 class CraftManager {
     /**
-     * Returns the chance of successfully crafting a petal on the next attempt, as a
-     * fraction between 0 and 1, given the rarity being spent and how many attempts
-     * have already failed at that rarity.
-     *
-     * The client multiplies this by 100 before showing it, so this must stay a
-     * fraction rather than a percentage.
-     *
-     * Common has a 100% base and no pity increment, so it always succeeds. The
-     * highest rarity cannot be crafted at all, because there is nothing above it.
+     * Returns the next-attempt chance as a fraction. `rarity` is the OUTPUT
+     * rarity index, matching the /craft command's pity indexing.
      */
-    calculateChance(rarity, attempts) {
-        if (rarity < 0 || rarity >= tiers.length - 1) {
-            return 0;
-        }
+    calculateChance(rarity, attempts = 0) {
+        if (!Number.isInteger(rarity) || rarity < 0 || rarity >= tiers.length) return 0;
 
-        const attemptsMade = Number.isFinite(attempts) ? Math.max(0, attempts) : 0;
+        const key = rarityKey(tiers[rarity].name);
+        const base = CRAFT_CHANCES[key] ?? 0;
+        const increment = PITY_INCREMENTS[key] ?? 0;
+        const bigPity = ATTEMPTS_FOR_BIG_PITY[key] ?? 0;
+        const failures = Number.isFinite(attempts) ? Math.max(0, attempts) : 0;
+        const bonus = bigPity && failures >= bigPity
+            ? (failures - bigPity + 1) * 2.5
+            : 0;
 
-        return Math.min(1, BASE_CHANCES[rarity] + attemptsMade * PITY_STEPS[rarity]);
+        return Math.min(1, (base + failures * increment + bonus) / 100);
     }
 
-    /**
-     * The base chance of a first-attempt success, in percent, for display.
-     */
     baseChancePercent(rarity) {
-        return BASE_CHANCE_PERCENT[rarity];
+        return BASE_CHANCE_PERCENT[rarity] ?? 0;
     }
 
-    /**
-     * How many percentage points each consecutive failure adds, for display.
-     */
     pityIncrementPercent(rarity) {
-        return PITY_PERCENT[rarity];
+        return PITY_PERCENT[rarity] ?? 0;
     }
 
-    /**
-     * The attempt count at which pity is worth surfacing to the player. Purely
-     * informational: it neither caps the chance nor guarantees a success.
-     */
     bigPityAttempts(rarity) {
         return BIG_PITY_ATTEMPTS[rarity] ?? 0;
     }
 
-    /**
-     * Spends petals of one rarity on crafting attempts, producing petals of the next
-     * rarity. Shared by the crafting protocol and the /craft command so both use the
-     * same tables and the same cost rules.
-     *
-     * Returns either `{ error }` or a summary of what happened.
-     */
-    craft(client, rarity, petalId, amount) {
-        const rarityName = tiers[rarity]?.name;
-        const nextRarityName = tiers[rarity + 1]?.name;
-        const petalName = petalConfigs[petalId]?.name;
+    /** Returns the output-rarity pity counter for a petal, migrating old input-keyed data. */
+    getPityAttempts(client, outputRarity, petalId) {
+        const tier = tiers[outputRarity];
+        if (!tier) return 0;
 
-        if (rarityName === undefined || petalName === undefined) {
+        client.craftAttempts ??= {};
+        const key = rarityKey(tier.name);
+        let bucket = client.craftAttempts[key];
+
+        if (!Array.isArray(bucket)) {
+            // Older packet crafting stored pity under the INPUT rarity's display name.
+            // Shift that bucket to the output rarity once, preserving its per-petal counts.
+            if (bucket == null && outputRarity > 0) {
+                const oldInputKey = tiers[outputRarity - 1].name;
+                bucket = client.craftAttempts[oldInputKey];
+                if (bucket != null) delete client.craftAttempts[oldInputKey];
+            }
+
+            client.craftAttempts[key] = convertPityBucket(bucket);
+            bucket = client.craftAttempts[key];
+        }
+
+        return Number(bucket[petalId]) || 0;
+    }
+
+    getPityBucket(client, outputRarity) {
+        this.getPityAttempts(client, outputRarity, 0);
+        return client.craftAttempts[rarityKey(tiers[outputRarity].name)];
+    }
+
+    announceCraft(client, result) {
+        if (!result || result.error) return;
+
+        const nextIndex = result.nextRarityIndex;
+        const nextTier = tiers[nextIndex];
+        if (!nextTier) return;
+
+        if (result.crafted > 0 && nextIndex >= CRAFT_ANNOUNCE_RARITY) {
+            const text = result.crafted === 1
+                ? `${client.lootName()} Has Crafted A ${result.nextRarityName} ${result.petalName}!`
+                : `${client.lootName()} Has Crafted ${result.crafted}x ${result.nextRarityName} ${result.petalName}!`;
+
+            state.clients.forEach(other => other.systemMessage(text, nextTier.color));
+            broadcastCraft(client.lootName(), result.petalName, result.nextRarityName, nextTier.color, result.crafted);
+        } else if (result.crafted === 0 && nextIndex >= CRAFT_FAIL_ANNOUNCE_RARITY) {
+            const text = `${client.lootName()} Failed To Craft A ${result.nextRarityName} ${result.petalName}!`;
+            state.clients.forEach(other => other.systemMessage(text, nextTier.color));
+            broadcastCraft(client.lootName(), result.petalName, result.nextRarityName, nextTier.color, 0);
+        }
+    }
+
+    /** Shared crafting algorithm used by both /craft and CRAFT_REQUEST. */
+    craft(client, rarity, petalId, amount, maxAmount = MAX_PETALS_PER_REQUEST) {
+        const inputTier = tiers[rarity];
+        const outputTier = tiers[rarity + 1];
+        const petal = petalConfigs[petalId];
+
+        if (!inputTier || !outputTier || !petal) {
             return { error: "Error: Unknown rarity or petal." };
         }
-
-        // Both maps are only pre-filled for ids the client has actually seen, and the
-        // pity counters are only written back when they are non-zero. Without this the
-        // first increment turns `undefined` into NaN, which makes every later chance
-        // comparison false and the petal uncraftable.
-        client.inventory[rarityName] ??= {};
-        client.inventory[rarityName][petalId] ??= 0;
-        client.craftAttempts[rarityName] ??= {};
-        client.craftAttempts[rarityName][petalId] ??= 0;
-
-        if (petalName === "Basic") {
+        if (petal.name === "Basic") {
             return { error: "Error: You cannot craft Basics!" };
         }
-
-        if (rarity >= tiers.length - 1 || nextRarityName === undefined) {
-            return { error: `Error: You cannot craft using ${rarityName} petals!` };
+        if (client.handlingCraft) {
+            return { error: "Error: Already processing another craft request!" };
         }
 
-        if (amount > MAX_PETALS_PER_REQUEST) {
-            return { error: `Error: You cannot craft using more than ${MAX_PETALS_PER_REQUEST.toLocaleString()} petals at a time!` };
-        }
+        const rarityName = inputTier.name;
+        const nextRarityName = outputTier.name;
+        const outputRarity = rarityKey(nextRarityName);
+        const petalName = petal.name;
 
-        const owned = client.inventory[rarityName][petalId];
+        client.inventory ??= {};
+        client.inventory[rarityName] ??= {};
+        client.inventory[nextRarityName] ??= {};
+        const bucket = client.inventory[rarityName];
+        let owned = Number(bucket[petalId]) || 0;
 
         if (owned < PETALS_PER_ATTEMPT) {
             return {
@@ -218,58 +204,166 @@ class CraftManager {
             };
         }
 
-        if (client.handlingCraft) {
-            return { error: "Error: Already processing another craft request!" };
+        if (amount != null && (!Number.isFinite(amount) || amount <= 0)) {
+            return { error: "Error: Amount must be a positive number." };
+        }
+
+        const requested = amount == null ? owned : Math.floor(amount);
+        const usable = Math.min(requested, owned, maxAmount);
+        if (usable < PETALS_PER_ATTEMPT) {
+            return { error: `Error: You need at least ${PETALS_PER_ATTEMPT} petals to craft.` };
         }
 
         client.handlingCraft = true;
 
-        // Spending more than the player owns simply stops once the petals run out.
-        let budget = Math.min(amount, owned);
-        let crafted = 0;
-        let attempts = 0;
         let spent = 0;
-        let lostToFailures = 0;
+        let attempts = 0;
+        let successes = 0;
+        let gained = 0;
+        const pityBucket = this.getPityBucket(client, rarity + 1);
+        let pity = Number(pityBucket[petalId]) || 0;
+
+        const baseChance = CRAFT_CHANCES[outputRarity] ?? 0;
+        const normalPityInc = PITY_INCREMENTS[outputRarity] ?? 0;
+        const bigPityReq = ATTEMPTS_FOR_BIG_PITY[outputRarity] ?? 0;
+
+        let effectiveP = baseChance / 100;
+        if (baseChance < 1) {
+            let survival = 1;
+            let averageAttempts = 0;
+
+            for (let i = 0; i < 100000; i++) {
+                averageAttempts += survival;
+                let chance = baseChance + i * normalPityInc;
+                if (bigPityReq && i >= bigPityReq) {
+                    chance += (i - bigPityReq + 1) * 2.5;
+                }
+                chance = Math.min(100, chance);
+                survival *= 1 - chance / 100;
+                if (survival < 1e-12) break;
+            }
+
+            effectiveP = averageAttempts > 0 ? 1 / averageAttempts : 0;
+        }
 
         try {
-            while (budget >= PETALS_PER_ATTEMPT && client.inventory[rarityName][petalId] >= PETALS_PER_ATTEMPT) {
-                attempts++;
+            while (owned >= PETALS_PER_ATTEMPT && usable - spent >= PETALS_PER_ATTEMPT) {
+                const remaining = usable - spent;
+                if (remaining < 1) break;
 
-                let chance = this.calculateChance(rarity, client.craftAttempts[rarityName][petalId]);
-                const bigPityReq = this.bigPityAttempts(rarity);
-                if (bigPityReq && client.craftAttempts[rarityName][petalId] >= bigPityReq) {
-                    const extraFails = client.craftAttempts[rarityName][petalId] - bigPityReq + 1;
-                    chance = Math.min(1, chance + extraFails * 0.025);
+                let bonusPity = 0;
+                if (bigPityReq && pity >= bigPityReq) {
+                    bonusPity = (pity - bigPityReq + 1) * 2.5;
                 }
 
-                if (Math.random() < chance) {
-                    client.inventory[nextRarityName] ??= {};
-                    client.inventory[nextRarityName][petalId] ??= 0;
-                    client.inventory[nextRarityName][petalId]++;
-                    client.inventory[rarityName][petalId] -= PETALS_PER_ATTEMPT;
-                    client.craftAttempts[rarityName][petalId] = 0;
-                    budget -= PETALS_PER_ATTEMPT;
+                const chance = Math.min(100, baseChance + pity * normalPityInc + bonusPity);
+
+                // Statistical batching for very large, very low-chance crafts.
+                if (chance < 1 && usable - spent > 1000) {
+                    const p = chance / 100;
+                    const remainingPool = Math.min(owned, usable - spent);
+
+                    if (remainingPool >= 1e5) {
+                        const averageCost = (5 * p) + (2.5 * (1 - p));
+                        const n = Math.floor(remainingPool / averageCost);
+
+                        if (n > 0) {
+                            const mean = n * effectiveP;
+                            const std = Math.sqrt(n * effectiveP * (1 - effectiveP));
+                            const u1 = Math.random() || 1e-12;
+                            const u2 = Math.random() || 1e-12;
+                            const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+
+                            let varianceBoost = 1.35;
+                            let luckBoost = 1;
+                            if (p <= 0.00001) {
+                                varianceBoost = 3.5;
+                                luckBoost = 1.75;
+                            } else if (p <= 0.0001) {
+                                varianceBoost = 2.25;
+                                luckBoost = 1.35;
+                            }
+
+                            let batchSuccesses = Math.round(mean * luckBoost + z * std * varianceBoost);
+                            batchSuccesses = Math.max(0, Math.min(n, batchSuccesses));
+
+                            const used = Math.min(remainingPool, Math.floor(n * averageCost * 0.97));
+                            spent += used;
+                            owned -= used;
+                            successes += batchSuccesses;
+                            gained += batchSuccesses;
+                            attempts += n;
+                            pity = batchSuccesses > 0 ? 0 : pity + n;
+                            continue;
+                        }
+                    }
+
+                    const simulatedAttempts = Math.min(Math.floor(remainingPool / 2.5), 1000);
+                    if (simulatedAttempts > 0) {
+                        let batchSuccesses = 0;
+                        let localSpent = 0;
+                        let localPity = pity;
+
+                        for (let i = 0; i < simulatedAttempts; i++) {
+                            if (owned - localSpent < PETALS_PER_ATTEMPT) break;
+                            if (usable - spent - localSpent < PETALS_PER_ATTEMPT) break;
+
+                            let rollChance = baseChance + localPity * normalPityInc;
+                            if (bigPityReq && localPity >= bigPityReq) {
+                                rollChance += (localPity - bigPityReq + 1) * 2.5;
+                            }
+                            rollChance = Math.min(100, rollChance);
+
+                            if (Math.random() * 100 < rollChance) {
+                                localSpent += PETALS_PER_ATTEMPT;
+                                batchSuccesses++;
+                                localPity = 0;
+                            } else {
+                                localSpent += (Math.random() * 4 | 0) + 1;
+                                localPity++;
+                            }
+                        }
+
+                        spent += localSpent;
+                        owned -= localSpent;
+                        successes += batchSuccesses;
+                        gained += batchSuccesses;
+                        attempts += simulatedAttempts;
+                        pity = localPity;
+                        continue;
+                    }
+                }
+
+                const success = chance >= 100 || Math.random() * 100 < chance;
+                if (success) {
+                    if (remaining < PETALS_PER_ATTEMPT) break;
+                    owned -= PETALS_PER_ATTEMPT;
                     spent += PETALS_PER_ATTEMPT;
-                    crafted++;
+                    successes++;
+                    gained++;
+                    attempts++;
+                    pity = 0;
                 } else {
-                    const extra = MIN_FAILURE_LOSS + Math.floor(Math.random() * (MAX_FAILURE_LOSS - MIN_FAILURE_LOSS + 1));
-                    const loss = Math.min(client.inventory[rarityName][petalId], PETALS_PER_ATTEMPT + extra);
-                    client.inventory[rarityName][petalId] -= loss;
-                    client.craftAttempts[rarityName][petalId]++;
-                    budget -= loss;
+                    let loss = (Math.random() * 4 | 0) + 1;
+                    if (loss > remaining) break;
+                    if (loss > owned) loss = owned;
+                    owned -= loss;
                     spent += loss;
-                    lostToFailures += loss - PETALS_PER_ATTEMPT;
+                    pity++;
+                    attempts++;
                 }
             }
         } finally {
             client.handlingCraft = false;
         }
 
-        if (client.inventory[rarityName][petalId] <= 0) {
-            // Keep a zero count rather than deleting the key: the client merges the
-            // world update inventory per petal id and never forgets ids the server
-            // stops sending.
-            client.inventory[rarityName][petalId] = 0;
+        if (pity > 0) pityBucket[petalId] = pity;
+        else delete pityBucket[petalId];
+
+        bucket[petalId] = Math.max(0, owned);
+        if (gained > 0) {
+            client.inventory[nextRarityName][petalId] =
+                (Number(client.inventory[nextRarityName][petalId]) || 0) + gained;
         }
 
         return {
@@ -280,28 +374,24 @@ class CraftManager {
             rarityName,
             nextRarityName,
             petalName,
-            crafted,
+            crafted: successes,
             attempts,
             spent,
-            lostToFailures,
-            remaining: client.inventory[rarityName][petalId],
-            pityAttempts: client.craftAttempts[rarityName][petalId],
-            pity: this.calculateChance(rarity, client.craftAttempts[rarityName][petalId])
+            remaining: bucket[petalId],
+            pityAttempts: pity,
+            pity: this.calculateChance(rarity + 1, pity)
         };
     }
 
-    /**
-     * Handles a craft request from a given client who wants to spend a given
-     * amount of a given petal on crafting attempts.
-     */
     handleCraftRequest(client, rarity, petalId, amount) {
-        const result = this.craft(client, rarity, petalId, amount);
+        const result = this.craft(client, rarity, petalId, amount, MAX_PETALS_PER_REQUEST);
 
         if (result.error) {
-            return client.talk(CLIENT_BOUND.CRAFT_RESULT, {
+            client.talk(CLIENT_BOUND.CRAFT_RESULT, {
                 error: true,
                 errorMsg: result.error
             });
+            return null;
         }
 
         client.talk(CLIENT_BOUND.CRAFT_RESULT, {
@@ -313,7 +403,122 @@ class CraftManager {
             pity: result.pity
         });
 
-        // Returned so the caller can announce the craft lobby wide.
+        this.announceCraft(client, result);
+        return result;
+    }
+
+    handleCraftCommand(client, commandText) {
+        if (client.handlingCraft) {
+            client.systemMessage("Craft already in progress.", "#DE1F1F");
+            return null;
+        }
+
+        const args = commandText.trim().split(/\s+/).filter(Boolean);
+        if (args.length === 0) {
+            let delay = 0;
+            for (const rarity of RARITY_ORDER) {
+                const tier = tiers.find(item => rarityKey(item.name) === rarity);
+                const base = CRAFT_CHANCES[rarity];
+                const bigReq = ATTEMPTS_FOR_BIG_PITY[rarity];
+                const suffix = bigReq ? ` | PRNG starts at attempt: ${bigReq}` : "";
+
+                setTimeout(() => {
+                    client.systemMessage(
+                        `${tier?.name || rarity}: ${formatChance(base)}%${suffix}`,
+                        tier?.color || "#ffffff"
+                    );
+                }, delay);
+                delay += 500;
+            }
+
+            setTimeout(() => {
+                client.systemMessage("Usage: /craft [rarity] [petal] <amount>", "#ffe65d");
+                client.systemMessage("To view pity: /pity", "#ffe65d");
+            }, delay + 500);
+            return null;
+        }
+
+        let rarityIndex = -1;
+        let rarityTokenCount = 0;
+        for (let i = args.length; i > 0; i--) {
+            const candidate = rarityKey(args.slice(0, i).join(" "));
+            const found = RARITY_ORDER.indexOf(candidate);
+            if (found !== -1) {
+                rarityIndex = found;
+                rarityTokenCount = i;
+                break;
+            }
+        }
+
+        if (rarityIndex === -1 && args.length > 0 && Number.isFinite(Number(args[0]))) {
+            const numericRarity = Number.parseInt(args[0], 10);
+            if (numericRarity >= 0 && numericRarity < RARITY_ORDER.length) {
+                rarityIndex = numericRarity;
+                rarityTokenCount = 1;
+            }
+        }
+
+        args.splice(0, rarityTokenCount);
+        let rawAmount = null;
+        if (args.length && Number.isFinite(Number(args[args.length - 1]))) {
+            rawAmount = Number(args.pop());
+            if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+                client.systemMessage("Amount must be a positive number.", "#DE1F1F");
+                return null;
+            }
+        }
+
+        const petalArg = args.join(" ").toLowerCase();
+        if (!petalArg) {
+            client.systemMessage("Invalid petal.", "#DE1F1F");
+            return null;
+        }
+        if (rarityIndex === -1 || rarityIndex >= RARITY_ORDER.length - 1) {
+            client.systemMessage("Invalid or max rarity.", "#DE1F1F");
+            return null;
+        }
+        if (petalArg === "basic") {
+            client.systemMessage("This petal cant be crafted.", "#DE1F1F");
+            return null;
+        }
+
+        const inputTier = tiers[rarityIndex];
+        const outputTier = tiers[rarityIndex + 1];
+        if (!inputTier || !outputTier) {
+            client.systemMessage("Invalid or max rarity.", "#DE1F1F");
+            return null;
+        }
+
+        const petalIndex = Object.values(petalConfigs).findIndex(petal => petal.name.toLowerCase() === petalArg);
+        if (petalIndex === -1) {
+            client.systemMessage("Invalid petal.", "#DE1F1F");
+            return null;
+        }
+
+        const requested = rawAmount == null
+            ? Number(client.inventory?.[inputTier.name]?.[petalIndex]) || 0
+            : Math.min(rawAmount, MAX_PETALS_PER_COMMAND);
+
+        const result = this.craft(client, rarityIndex, petalIndex, requested, MAX_PETALS_PER_COMMAND);
+        if (result.error) {
+            client.systemMessage(result.error.replace(/^Error: /, ""), "#DE1F1F");
+            return null;
+        }
+
+        this.announceCraft(client, result);
+
+        if (result.crafted === 0) {
+            client.systemMessage(
+                `Craft failed after ${result.attempts} attempts. (${result.remaining} left)`,
+                "#DE1F1F"
+            );
+        } else {
+            client.systemMessage(
+                `Crafted ${result.crafted} ${result.nextRarityName} ${petalArg}${result.crafted !== 1 ? "s" : ""}. (${result.remaining} left)`,
+                outputTier.color
+            );
+        }
+
         return result;
     }
 }
