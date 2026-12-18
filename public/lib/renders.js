@@ -4026,6 +4026,48 @@ function termiteHead(x, y, s, id, rotSpd, hit = false, ctx = _ctx, date) {
     ctx.stroke();
 }
 
+function antWinterHead(x, y, s, id, rotSpd, hit = false, ctx = _ctx, date) {
+    ctx.save();
+
+    ctx.strokeStyle = mixColors(colors.stingerBlack, "#FF0000", hit * 0.5);
+    ctx.lineWidth = 0.5;
+
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    const rotation = Math.sin(date * rotSpd + id / 4) * 0.075;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -0.7);
+    ctx.rotate(-rotation);
+    ctx.quadraticCurveTo(1.25, -0.5, 1.5, -0.4);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.rotate(rotation);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0.7);
+    ctx.rotate(rotation);
+    ctx.quadraticCurveTo(1.25, 0.5, 1.5, 0.4);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(x, y, s, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.5, 0, TAU);
+    ctx.closePath();
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+}
+
 function drawWings(x, y, s, id, rotSpd, hit = false, ctx = _ctx, date) {
     const rotation = Math.sin(date * rotSpd + id / 5) * 0.3 + Math.PI / 10;
 
@@ -4111,6 +4153,119 @@ function drawAntHoleT(fillColor, hit = false, ctx = _ctx) {
     ctx.arc(0, 0, 0.333, 0, TAU);
     ctx.closePath();
     ctx.fill();
+}
+
+function drawWinterWorkerAntT(id, color, attack, hit, ctx = _ctx, date) {
+    setStyle(ctx, mixColors("#5a4025", "#FF0000", hit * 0.5), 0.4);
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.667, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.3335, 0, TAU);
+    ctx.closePath();
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+
+    ctx.fillStyle = mixColors("#5a4025", "#FF0000", hit * 0.5);
+    antWinterHead(0, 0, 1, id, 0.005 + attack * 0.003, hit, ctx, date);
+}
+
+function drawWinterSoldierAntT(id, color, attack, hit, ctx = _ctx, date) {
+    setStyle(ctx, mixColors("#5a4025", "#FF0000", hit * 0.5), 0.4);
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.667, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.3335, 0, TAU);
+    ctx.closePath();
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+
+
+    drawWings(-0.667, 0, 1.25, id, 0.002 + attack * 0.0025, hit, ctx, date);
+
+    ctx.fillStyle = mixColors("#5a4025", "#FF0000", hit * 0.5);
+    antWinterHead(0, 0, 1, id, 0.005 + attack * 0.0035, hit, ctx, date);
+}
+
+function drawWinterQueenAntT(id, color, attack, hit, ctx = _ctx, date) {
+    setStyle(ctx, mixColors("#5a4025", "#FF0000", hit * 0.5), 0.4);
+
+    ctx.beginPath();
+    ctx.arc(-2, 0, 1.3, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-2, 0, 0.65, 0, TAU);
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+
+    ctx.fillStyle = mixColors("#5a4025", "#FF0000", hit * 0.5);
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 1.15, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.575, 0, TAU);
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+
+    drawWings(-0.667, 0, 1.25, id, 0.002 + attack * 0.003, hit, ctx, date);
+
+    ctx.fillStyle = mixColors("#5a4025", "#FF0000", hit * 0.5);
+    antWinterHead(0, 0, 1, id, 0.005 + attack * 0.004, hit, ctx, date);
+}
+
+function drawWinterAntHoleT(fillColor, hit = false, ctx = _ctx) {
+    let color = mixColors("#88c5cf", "#FF0000", hit * 0.5);
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = mixColors("#609eae", "#FF0000", hit * 0.5);
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.667, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = mixColors("#4a7488", "#FF0000", hit * 0.5);
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.333, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawWinterRepleteAntT(id, color, attack, hit, ctx = _ctx, date) {
+    setStyle(ctx, mixColors("#5a4025", "#FF0000", hit * 0.5), 0.4);
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 1.2, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(-1.1, 0, 0.75, 0, TAU);
+    ctx.closePath();
+    ctx.fillStyle = "#dbffff";
+    ctx.fill();
+
+    ctx.fillStyle = mixColors("#5a4025", "#FF0000", hit * 0.5);
+    antWinterHead(0, 0, 1, id, 0.005 + attack * 0.003, hit, ctx, date);
 }
 
 function drawBabyAnt(id, color, attack, hit, ctx = _ctx, date) {
@@ -4228,6 +4383,31 @@ function drawTermiteOvermind(id, color, attk = false, hit = false, ctx = _ctx, d
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+}
+
+function drawWinterBabyAnt(id, color, attack, hit, ctx = _ctx, date) {
+    setStyle(ctx, mixColors("#5a4025", "#FF0000", hit * 0.5), 0.4);
+    antWinterHead(0, 0, 1, id, 0.005 + attack * 0.0025, hit, ctx, date);
+}
+
+function drawWinterWorkerAnt(id, color, attack, hit, ctx = _ctx, date) {
+    drawWinterWorkerAntT(id, color, attack, hit, ctx, date);
+}
+
+function drawWinterSoldierAnt(id, color, attack, hit, ctx = _ctx, date) {
+    drawWinterSoldierAntT(id, color, attack, hit, ctx, date);
+}
+
+function drawWinterQueenAnt(id, color, attack, hit, ctx = _ctx, date) {
+    drawWinterQueenAntT(id, color, attack, hit, ctx, date);
+}
+
+function drawWinterAntHole(hit, color, ctx = _ctx) {
+    drawWinterAntHoleT(color, hit, ctx);
+}
+
+function drawWinterRepleteAnt(id, color, attack, hit, ctx = _ctx, date) {
+    drawWinterRepleteAntT(id, color, attack, hit, ctx, date);
 }
 
 function drawCentipedeSegment(color, hit = false, ctx = _ctx) {
@@ -5694,6 +5874,28 @@ function mobRender(ctx, id, index, rarity, hit, attack, friend, rot, extra, date
         case 75:
             drawAssembler(ctx, id, friend ? colors.playerYellow : "#A5A5A5", attack, hit, date);
             break;
+        case 76:
+            drawWinterBabyAnt(id, friend ? colors.playerYellow : colors.ants, attack, hit, ctx, date);
+            break;
+        case 77:
+            drawWinterWorkerAnt(id, friend ? colors.playerYellow : colors.ants, attack, hit, ctx, date);
+            break;
+        case 78:
+            drawWinterSoldierAnt(id, friend ? colors.playerYellow : colors.ants, attack, hit, ctx, date);
+            break;
+        case 79:
+            drawWinterQueenAnt(id, friend ? colors.playerYellow : colors.ants, attack, hit, ctx, date);
+            break;
+        case 80:
+            drawWinterRepleteAnt(id, friend ? colors.playerYellow : colors.ants, attack, hit, ctx, date);
+            break;
+        case 81: // Winter Ant Egg
+        case 82: // Winter Queen Ant Egg
+            basicPetal(ctx, hit, colors.peach);
+            break;
+        case 83:
+            drawWinterAntHole(hit, friend ? colors.playerYellow : colors.antHole, ctx);
+            break;
     }
 }
 
@@ -6066,21 +6268,21 @@ function getDropTableEntries(mobName, rarityIndex) {
     const dropTables = state.DROP_TABLES;
 
     if (!dropTables) {
-        console.warn("[DropTables] Client data not received yet.");
+//        console.warn("[DropTables] Client data not received yet.");
         return null;
     }
 
     const mobTable = dropTables[mobName];
 
     if (!mobTable) {
-        console.warn("[DropTables] Mob not found:", mobName);
+//        console.warn("[DropTables] Mob not found:", mobName);
         return [];
     }
 
     const tierDrops = mobTable.tiers?.[rarityIndex];
 
     if (!Array.isArray(tierDrops)) {
-        console.warn("[DropTables] Rarity not found:", mobName, rarityIndex);
+//        console.warn("[DropTables] Rarity not found:", mobName, rarityIndex);
         return [];
     }
 

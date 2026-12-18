@@ -833,7 +833,15 @@ export const mobConfigs = [
         .addDrop(petalIDOf("Triangle Egg"), .05)
         .addDrop(petalIDOf("Pentagon Egg"), .01),
     new MobConfig("Oracle", 1000, 100, 25, 0),
-    new MobConfig("Assembler", 1000, 100, 20, 0)
+    new MobConfig("Assembler", 1000, 100, 20, 0),
+    new MobConfig("Winter Baby Ant", 10, 5, 15, 2),
+    new MobConfig("Winter Worker Ant", 15, 5, 15, 3.25),
+    new MobConfig("Winter Soldier Ant", 25, 5, 15, 3.5),
+    new MobConfig("Winter Queen Ant", 100, 5, 25, 3.5),
+    new MobConfig("Winter Ant Replete", 50, 5, 15, 2),
+    new MobConfig("Winter Ant Egg", 20, 2, 15, 0),
+    new MobConfig("Winter Queen Ant Egg", 20, 1, 15, 0),
+    new MobConfig("Winter Ant Burrow", 100, 1, 25, 0)
 ];
 
 // Flu: Wing, Faster, Third Eye

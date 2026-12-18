@@ -1059,7 +1059,7 @@ export const BIOME_TYPES = {
     CRYPT: 10
 };
 
-const TUNDRA_SVG = `
+/*const TUNDRA_SVG = `
 
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="#dce7e9"/>
@@ -1114,7 +1114,7 @@ const TUNDRA_SVG = `
 </svg>
 `;
 
-const TUNDRA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TUNDRA_SVG)}`;
+const TUNDRA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(TUNDRA_SVG)}`;*/
 
 export const BIOME_BACKGROUNDS = {
     [BIOME_TYPES.DEFAULT]: {
@@ -1167,7 +1167,7 @@ export const BIOME_BACKGROUNDS = {
     [BIOME_TYPES.TUNDRA]: {
         name: "Tundra",
         color: "#dadfe0",
-        tile: TUNDRA_URL
+        tile: "tiles/tundra.svg"
     },
     [BIOME_TYPES.CRYPT]: {
         name: "Crypt",
