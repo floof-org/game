@@ -146,33 +146,38 @@ export function chatGradient(speed, type, c1 = "#000000", c2 = "#ffffff") {
 }
 
 export function formatLargeNumber(number, type = 0) {
-    let returnedNumber = number;
-    if (type === 1) {
-        if (number >= 1e15) {
-            returnedNumber = (number / 1e15).toFixed(1) + "q";
-        } else if (number >= 1e12) {
-            returnedNumber = (number / 1e12).toFixed(2) + "t";
-        } else if (number >= 1e9) {
-            returnedNumber = (number / 1e9).toFixed(2) + "b";
-        } else if (number >= 1e6) {
-            returnedNumber = (number / 1e6).toFixed(2) + "m";
-        } else if (number >= 1e3) {
-            returnedNumber = (number / 1e3).toFixed(1) + "k";
-        }
-    } else {
-        if (number >= 1e15) {
-            returnedNumber = (number / 1e15).toFixed(2) + "q";
-        } else if (number >= 1e12) {
-            returnedNumber = (number / 1e12).toFixed(2) + "t";
-        } else if (number >= 1e9) {
-            returnedNumber = (number / 1e9).toFixed(2) + "b";
-        } else if (number >= 1e6) {
-            returnedNumber = (number / 1e6).toFixed(2) + "m";
-        } else if (number >= 1e3) {
-            returnedNumber = (number / 1e3).toFixed(2) + "k";
+    let n = number;
+
+    if (typeof n === "bigint") {
+        n = Number(n);
+    }
+
+    const num = Number(n);
+
+    if (!Number.isFinite(num)) {
+        return String(n);
+    }
+
+    const absNum = Math.abs(num);
+    const sign = num < 0 ? "-" : "";
+
+    const suffixes = [
+        ["Nd", 1e60], ["Od", 1e57], ["Spd", 1e54], ["Sxd", 1e51],
+        ["Qid", 1e48], ["Qad", 1e45], ["Td", 1e42], ["Dd", 1e39],
+        ["Ud", 1e36], ["Dc", 1e33],
+        ["Nv", 1e30], ["Oc", 1e27], ["Sp", 1e24], ["Sx", 1e21],
+        ["Qt", 1e18], ["Qd", 1e15], ["t", 1e12], ["b", 1e9],
+        ["m", 1e6], ["k", 1e3]
+    ];
+
+    for (const [suffix, value] of suffixes) {
+        if (absNum >= value) {
+            const decimals = type === 1 ? (value >= 1e15 || value === 1e3 ? 1 : 2) : 2;
+            return sign + (absNum / value).toFixed(decimals) + suffix;
         }
     }
-    return returnedNumber;
+
+    return num;
 }
 
 const threshold = .6375;
