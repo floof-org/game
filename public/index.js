@@ -32,9 +32,9 @@ function initializeMenus() {
         return;
     }
 
-    initMobGallery(buttonContainer);
     initOracleMenu(buttonContainer);
     initAssemblerMenu(buttonContainer);
+    initMobGallery(buttonContainer);
 }
 
 if (document.readyState === "loading") {
