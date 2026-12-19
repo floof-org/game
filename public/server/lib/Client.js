@@ -4733,8 +4733,8 @@ export default class Client {
 
             // diamond
             if (gemstone === "diamond") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -4764,8 +4764,8 @@ export default class Client {
 
             // emerald
             if (gemstone === "emerald") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -4797,8 +4797,8 @@ export default class Client {
 
             // ruby
             if (gemstone === "ruby") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -4854,8 +4854,8 @@ export default class Client {
 
             // uranium
             if (gemstone === "uranium") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -4891,8 +4891,8 @@ export default class Client {
 
             // amulet of fire
             if (gemstone === "amuletoffire" || gemstone === "fire.aura" || gemstone === "fireaura") {
-                if (tier < 11) {
-                    this.systemMessage("Amulets must be Unique+ (11)", "#ff5e5e");
+                if (tier < 6) {
+                    this.systemMessage("Amulets must be Ultra+ (6)", "#ff5e5e");
                     return;
                 }
 

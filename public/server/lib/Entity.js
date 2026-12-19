@@ -1358,6 +1358,7 @@ export class Entity {
         this.freezeThreshold = 0;
         this.elementalFreezeUntil = 0;
         this.elementalFreezeSource = null;
+
         this.pushability = 1;
         this.density = 1;
         this.damageReflection = {
@@ -1413,6 +1414,29 @@ export class Entity {
         this.guns = [];
 
         state.entities.set(this.id, this);
+    }
+
+    initializeFreezeIndicators() {
+        this.freezeIndicators = [];
+
+        for (let i = 0; i < 4; i++) {
+            const index = petalIDOf(`Freeze Indicator ${i + 1}`);
+
+            if (index < 0) continue;
+
+            const indicator = new Petal(this, -1, -1);
+            indicator.define(petalConfigs[index], 0);
+
+            indicator.isFreezeIndicator = true;
+            indicator.health.invulnerable = true;
+
+            indicator.speed = 0;
+            indicator.spinSpeed = 0;
+            indicator.nullCollision = true;
+            indicator.launched = false;
+
+            this.freezeIndicators.push(indicator);
+        }
     }
 
     applyElementalFreeze(source) {
@@ -1560,6 +1584,51 @@ export class Entity {
             : this.friction * (this._onIce ? 0.98 : 1)
         );
 
+        if (this.freezeIndicators) {
+            const frozen = this.elementalFreezeUntil > Date.now();
+
+            const progress = Number.isFinite(this.freezeThreshold) && this.freezeThreshold > 0
+                ? Math.max(0, Math.min(this.freezeAccumulation / this.freezeThreshold, 1))
+                : 0;
+
+            const marks = frozen ? 4 : Math.min(3, Math.floor(progress * 4));
+
+            const hpBarSize = this.type === ENTITY_TYPES.PLAYER
+                ? this.size
+                : Math.max(this.size, 30);
+
+            const hpBarWidth = this.type === ENTITY_TYPES.PLAYER
+                ? 3
+                : 5 + 0.1 * this.size;
+
+            // Scale indicators with their owner
+            const indicatorSize = Math.max(12, this.size * 0.25);
+            const spacing = indicatorSize * 1.5;
+
+            const startX = this.x - hpBarSize + 5;
+            let indicatorY = this.y + hpBarSize + 24 + hpBarWidth / 2;
+
+            if (this.type === ENTITY_TYPES.PLAYER) {
+                indicatorY += 4;
+            }
+
+            for (let i = 0; i < 4; i++) {
+                const indicator = this.freezeIndicators[i];
+
+                if (!indicator) continue;
+
+                if (i < marks) {
+                    indicator.size = indicatorSize;
+
+                    // Place each mark beside the previous one.
+                    indicator.x = startX + i * spacing;
+                    indicator.y = indicatorY;
+                } else {
+                    indicator.x = indicator.y = -0.75 * state.width;
+                }
+            }
+        }
+
         this._AABB = state.spatialHash.getAABB(this);
         if (this.canBeViewed) {
             state.viewsSpatialHash.insert(this);
@@ -1578,6 +1647,10 @@ export class Entity {
 
         collisions.forEach(/** @param {Entity} other */ other => {
             if (this.collisionIDs.has(other.id) || other.collisionIDs.has(this.id) || this.id === other.id || (this.parent.id === other.parent.id && this.type !== other.type)) {
+                return;
+            }
+
+            if (this.isFreezeIndicator || other.isFreezeIndicator) {
                 return;
             }
 
@@ -2745,6 +2818,14 @@ export class Entity {
 
     destroy() {
         this.health.health = 0;
+        if (this.freezeIndicators) {
+            for (const indicator of this.freezeIndicators) {
+                indicator.x = indicator.y = -0.75 * state.width;
+                indicator.destroy();
+            }
+
+            this.freezeIndicators = null;
+        }
         state.entities.delete(this.id);
         if (state.isWaves) {
             state.aliveMobs = state.aliveMobs.filter(m => m.id !== this.id);
@@ -3334,7 +3415,9 @@ export class Player extends Entity {
         this.name = "guest";
         this.nameColor = "#FFFFFF";
         this.type = ENTITY_TYPES.PLAYER;
+        this.initializeFreezeIndicators();
         this.freezeThreshold = 10;
+        this.lastFreezeReductionAt = Date.now();
         this.team = this.id;
 
         this.health.set(40);
@@ -3500,6 +3583,31 @@ export class Player extends Entity {
 
         if (this.health.lastDamaged + 1.5E4 < Date.now()) {
             this.health.health = Math.min(this.health.maxHealth, this.health.health + this.health.maxHealth * .0025);
+        }
+
+        const now = Date.now();
+        const elapsed = (now - this.lastFreezeReductionAt) / 1000;
+        this.lastFreezeReductionAt = now;
+
+        const freezeReduction = [0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01, 0.015, 0.02, 0.025];
+
+        const torch = this.petalSlots.find(
+            slot => slot.config?.name === "Torch"
+        );
+
+        if (
+            torch &&
+            this.freezeThreshold > 0 &&
+            this.freezeAccumulation > 0 &&
+            this.elementalFreezeUntil <= now
+        ) {
+            const rarity = torch.rarity ?? 0;
+            const reduction = freezeReduction[rarity] ?? freezeReduction.at(-1);
+
+            this.freezeAccumulation = Math.max(
+                0,
+                this.freezeAccumulation - this.freezeThreshold * reduction * elapsed
+            );
         }
     }
 
@@ -3912,6 +4020,7 @@ export class Mob extends Entity {
     constructor(position = { x: 0, y: 0 }) {
         super(position);
         this.type = ENTITY_TYPES.MOB;
+        this.initializeFreezeIndicators();
 
         this.index = 0;
         this.rarity = 0;
@@ -4463,6 +4572,7 @@ export class Mob extends Entity {
                 aura.team = this.team;
                 aura.friendly = this.friendly;
                 aura.nullCollision = true;
+                aura._invencibility = true;
                 aura.damage = 0;
                 aura.pushability = 0;
                 aura.launched = false;

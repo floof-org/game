@@ -100,12 +100,13 @@ const formatScaledNumber = value => {
     return value.toFixed(2).replace(/\.?0+$/, "");
 };
 
+const freezeIndicatorDrawing = () => new Drawing()
+    .addAction("beginPath").addAction("moveTo", -0.225, -0.675).addAction("lineTo", 0.225, -0.675).addAction("lineTo", 0.225, 0).addAction("lineTo", 0.625, 0).addAction("lineTo", 0, 0.675).addAction("lineTo", -0.625, 0).addAction("lineTo", -0.225, 0).addAction("closePath").addAction("fill", "#b1d8eb").addAction("stroke", "#65a4bd", 0.1, 0)
+
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 1, 12.5, 12.5, 12.5)
-        .addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+    new PetalConfig("Basic", 22.5 * 1, 12.5, 12.5)
         .setDescription("A simple petal. Not too strong, not too weak."),
-    new PetalConfig("Light", 22.5 * .3, 6.5, 24, -12.5)
-        .addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+    new PetalConfig("Light", 22.5 * .3, 6.5, 24)
         .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], 0)
         .setSize(.75)
         .setDescription("It's very light and recharges quickly, at the cost of damage."),
@@ -1121,7 +1122,7 @@ export const petalConfigs = [
             .addAction("beginPath").addAction("moveTo", 0, -1.075).addAction("bezierCurveTo", 0.3, -1.125, 0.5, -0.925, 0.7, -0.775).addAction("bezierCurveTo", 1.025, -0.625, 1.1, -0.275, 1.025, 0).addAction("bezierCurveTo", 1.15, 0.325, 0.85, 0.7, 0.625, 0.8).addAction("bezierCurveTo", 0.45, 1.1, 0.1, 1.15, -0.175, 1.025).addAction("bezierCurveTo", -0.525, 1.15, -0.85, 0.85, -0.85, 0.6).addAction("bezierCurveTo", -1.125, 0.375, -1.1, -0.025, -0.975, -0.275).addAction("bezierCurveTo", -1.025, -0.625, -0.65, -0.925, -0.35, -0.875).addAction("bezierCurveTo", -0.225, -1.025, -0.125, -1.075, 0, -1.075).addAction("lineTo", 0, -1.075).addAction("fill", "#eefbff").addAction("stroke", "#b1cdd8", 0.1, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.65, -0.4).addAction("bezierCurveTo", -0.525, -0.75, -0.175, -0.875, 0.1, -0.825).addAction("bezierCurveTo", -0.175, -0.675, -0.325, -0.45, -0.4, -0.175).addAction("bezierCurveTo", -0.525, -0.15, -0.625, -0.25, -0.65, -0.4).addAction("lineTo", -0.65, -0.4).addAction("fill", "#FFFFFF").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("A dense snowball that hits hard but takes longer to recharge."),
-    new PetalConfig("Purple Saxifrage", 22.5 * 0.6, 7.9, 60.5, 260.5).setSize(1.2)
+    new PetalConfig("Purple Saxifrage", 22.5 * 0.2, 7.9, 60.5, 260.5).setSize(1.2)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("blur", "#a200ff", 25).addAction("opacity", .4).addAction("dipPolygon", 5, 1, -1, -4).addAction("fill", "#ce52ff").addAction("beginPath").addAction("blur", "#c79cff", 25).addAction("opacity", .75).addAction("dipPolygon", 5, 0.55, -1, -4).addAction("fill", "#b575ff").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
@@ -1148,10 +1149,11 @@ export const petalConfigs = [
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
         .setDescription("[object null object]"),
     new PetalConfig("Torch", 22.5 * 1.75, 7.9, 60.5, -140.5).setSize(1.7)
+        .addCustomStat("#a7f8f1", "Freeze Reduction", ["0.2%", "0.3%", "0.4%", "0.5%", "0.6%", "0.7%", "0.8%", "0.9%", "1%", "1.5%", "2%", "2.5%"])
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", -0.22, 0.22).addAction("lineTo", 0.22, 0.22).addAction("lineTo", 0.165, 1.32).addAction("quadraticCurveTo", 0, 1.485, -0.165, 1.32).addAction("lineTo", -0.22, 0.22).addAction("fill", "#98603b").addAction("stroke", "#65412d", 0.11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0.687).addAction("bezierCurveTo", -0.33, 0.412, -0.687, 0.11, -0.522, -0.33).addAction("bezierCurveTo", -0.44, -0.605, -0.192, -0.797, -0.22, -1.182).addAction("bezierCurveTo", 0.192, -0.935, 0.33, -0.66, 0.275, -0.44).addAction("bezierCurveTo", 0.605, -0.742, 0.66, -0.22, 0.55, 0.082).addAction("bezierCurveTo", 0.467, 0.44, 0.247, 0.632, 0, 0.687).addAction("lineTo", 0, 0.687).addAction("fill", "#ffad42").addAction("stroke", "#c87532", 0.11, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0.467).addAction("bezierCurveTo", -0.22, 0.22, -0.275, 0, -0.11, -0.275).addAction("bezierCurveTo", -0.055, -0.385, 0.027, -0.522, 0, -0.66).addAction("bezierCurveTo", 0.33, -0.385, 0.385, -0.11, 0.275, 0.165).addAction("bezierCurveTo", 0.22, 0.33, 0.11, 0.44, 0, 0.467).addAction("lineTo", 0, 0.467).addAction("fill", "#ffe58a").addAction("closePath")
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
-        .setDescription("A burning flame that damages enemies and reduces their Freeze buildup."),
+        .setDescription("A burning flame that damages enemies and reduces their Freeze buildup. Gradually reduces the owner Freeze buildup. The reduction increases with rarity."),
     new PetalConfig("Twig", 22.5 * 4.25, 7.9, 60.5).setSize(1.4)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", -1.1, 0.687).addAction("lineTo", -0.88, 0.385).addAction("lineTo", -0.77, 0.467).addAction("lineTo", -0.605, 0.275).addAction("lineTo", -0.825, -0.192).addAction("lineTo", -0.605, -0.33).addAction("lineTo", -0.33, 0.082).addAction("lineTo", -0.137, -0.055).addAction("lineTo", 0.055, -0.22).addAction("lineTo", -0.027, -0.77).addAction("lineTo", 0.247, -0.825).addAction("lineTo", 0.412, -0.357).addAction("lineTo", 0.605, -0.495).addAction("lineTo", 0.935, -0.715).addAction("lineTo", 1.1, -0.467).addAction("lineTo", 0.77, -0.247).addAction("lineTo", 0.55, -0.082).addAction("lineTo", 0.88, 0.027).addAction("lineTo", 0.797, 0.275).addAction("lineTo", 0.357, 0.137).addAction("lineTo", 0.137, 0.302).addAction("lineTo", -0.055, 0.44).addAction("lineTo", -0.467, 0.935).addAction("lineTo", -1.1, 0.687).addAction("fill", "#a87543").addAction("stroke", "#70472d", 0.1375, 0).addAction("closePath")
@@ -1168,19 +1170,25 @@ export const petalConfigs = [
         ).setDescription("How did you even get this?"),
     new PetalConfig("Sapphire", 22.5 * 30, 1, 0.01).setSize(1.5)
 
-        .setTierSapphireAbility(0, 0, 5)
-        .setTierSapphireAbility(1, 3, 10)
-        .setTierSapphireAbility(2, 7, 15)
-        .setTierSapphireAbility(3, 12, 20)
+        .setTierSapphireAbility(0, 0, 1)
+        .setTierSapphireAbility(1, 0, 1)
+        .setTierSapphireAbility(2, 0, 1)
+        .setTierSapphireAbility(3, 0, 1)
+        .setTierSapphireAbility(4, 0, 1)
+        .setTierSapphireAbility(5, 0, 1)
+        .setTierSapphireAbility(6, 0, 1)
+        .setTierSapphireAbility(7, 0, 1)
+        .setTierSapphireAbility(8, 0, 1)
+        .setTierSapphireAbility(9, 0, 1)
 
-        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, .4, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
-        ).setDescription("[placeholder]"),
+        .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, 1.3, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
+        ).setDescription("This Gemstone turns mobs into their boss version. Note: This ability is not available for now."),
     new PetalConfig("Pine Needle", 22.5 * 0.2, 1, 0.01).setIcon(1, 1, "Pine Needle", -40).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([3], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1.68, 0).addAction("lineTo", -1.2, 0.48).addAction("lineTo", -1.2, -0.48).addAction("closePath").addAction("fill", "#4e8360").addAction("stroke", "#40694d", 0.192, 0)
-        ).setDescription("[placeholder]"),
+        ).setDescription("Summons 3 pine needles that orbit around you."),
     new PetalConfig("Blackberries", 10.125, 6, [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 54]).setIcon(.85, 1, "Blackberries", -10).setSize(1.25).setPomegranate(0.005)
         .setDrawing(new Drawing().addAction("beginPath").addAction("circle", .75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, .75, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", -.75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, -.75, .75).addAction("paint", "#402d58", .25, .2)
-        ).setDescription("[placeholder]"),
+        ).setDescription("Splits into 4 and deals Poison damage."),
     new PetalConfig("projectile.blackberries", 2250, 6, [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 54]).setPomegranate(0.005).setWallBounces(3)
         .setDrawing(new Drawing()
             .addAction("beginPath")
@@ -1193,9 +1201,19 @@ export const petalConfigs = [
             .addAction("closePath")
         ).setDescription("[object null object]"),
     new PetalConfig("Sap", 22.5 * 10, 1, 0.01).setSize(1.9)
-        .addCustomStat("#ff8b55", "Freeze Damage", tier => (tier.damage))
+        .addCustomStat("#ff7755", "Explosion Damage", tier => (tier.damage))
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.7462, -0.6398).addAction("bezierCurveTo", 0.9061, -0.4531, 1.0084, 0.095, 0.9268, 0.3269).addAction("bezierCurveTo", 0.8451, 0.5587, 0.422, 0.9215, 0.1805, 0.9666).addAction("bezierCurveTo", -0.061, 1.0118, -0.5864, 0.8265, -0.7462, 0.6398).addAction("bezierCurveTo", -0.9061, 0.4531, -1.0084, -0.095, -0.9268, -0.3269).addAction("bezierCurveTo", -0.8451, -0.5587, -0.422, -0.9215, -0.1805, -0.9666).addAction("bezierCurveTo", 0.061, -1.0118, 0.5864, -0.8265, 0.7462, -0.6398).addAction("closePath").addAction("fill", "#e0bd52").addAction("stroke", "#b19544", 0.192, 0).addAction("beginPath").addAction("moveTo", -0.1998, 0.1684).addAction("bezierCurveTo", -0.3076, 0.1466, -0.4947, -0.0185, -0.5297, -0.1227).addAction("bezierCurveTo", -0.5647, -0.227, -0.5153, -0.4715, -0.4425, -0.554).addAction("bezierCurveTo", -0.3697, -0.6364, -0.1332, -0.7159, -0.0254, -0.6941).addAction("bezierCurveTo", 0.0824, -0.6723, 0.2695, -0.5072, 0.3045, -0.4029).addAction("bezierCurveTo", 0.3395, -0.2986, 0.2901, -0.0541, 0.2173, 0.0283).addAction("bezierCurveTo", 0.1445, 0.1108, -0.092, 0.1902, -0.1998, 0.1684).addAction("closePath").addAction("fill", "#eada89")
-        ).setDescription("[placeholder]"),
+        ).setDescription("Explodes on contact."),
+
+    // Indicators
+    new PetalConfig("Freeze Indicator 1", 1, 1, 0).setSize(0.45)
+        .setDrawing(freezeIndicatorDrawing()),
+    new PetalConfig("Freeze Indicator 2", 1, 1, 0).setSize(0.45)
+        .setDrawing(freezeIndicatorDrawing()),
+    new PetalConfig("Freeze Indicator 3", 1, 1, 0).setSize(0.45)
+        .setDrawing(freezeIndicatorDrawing()),
+    new PetalConfig("Freeze Indicator 4", 1, 1, 0).setSize(0.45)
+        .setDrawing(freezeIndicatorDrawing()),
 ];
 
 // Salt shows its per-tier body damage bonus in the petal description.
@@ -2521,17 +2539,17 @@ globalThis.SHADE_TIMEOUT_TABLE = {
     16: 7, 17: 7.5,
 };
 globalThis.DIAMOND_TABLE = {
-    7: 0.05,
-    8: 0.08,
-    9: 0.12,
-    10: 0.15,
-    11: 0.18,
-    12: 0.21,
-    13: 0.24,
-    14: 0.27,
-    15: 0.30,
-    16: 0.33,
-    17: 0.36,
+    4: 0.05,
+    5: 0.08,
+    6: 0.12,
+    7: 0.15,
+    8: 0.18,
+    9: 0.21,
+    10: 0.24,
+    11: 0.27,
+    12: 0.30,
+    13: 0.33,
+    14: 0.36,
 };
 
 globalThis.PETAL_RARITY_SIZES = [
