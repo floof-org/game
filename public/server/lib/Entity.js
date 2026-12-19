@@ -7,6 +7,11 @@ import Vector2D from "./Vector2D.js";
 import { broadcastMobSpawn } from "./webhooks.js";
 import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
+const NEVER_DESPAWN_MOBS = new Set([
+    "Oracle",
+    "Assembler"
+]);
+
 // A petal or projectile can only damage something its owner can see. Without
 // this, a player can stand behind a one-cell wall and farm a boss that has no
 // way to reach them. Utility projectiles flagged ignoreWalls keep passing
@@ -1654,6 +1659,10 @@ export class Entity {
                 return;
             }
 
+            if (this.config?.name === "Oracle") {
+                return;
+            }
+
             this.collisionIDs.add(other.id);
             other.collisionIDs.add(this.id);
 
@@ -2454,6 +2463,10 @@ export class Entity {
     }
 
     collideTerrain() {
+
+        if (this.config?.name === "Oracle") {
+            return;
+        }
         // Mobs use a circular one-tile collision handled separately. Player
         // summons are MOB entities too, so they follow the same branch.
         // Players and petals still collide with their full body.
@@ -2684,7 +2697,12 @@ export class Entity {
                 let moved = false;
 
                 state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
-                    if (!terrain.polygon.circleIntersects(x, y, radius)) {
+                    // Ice and lava are non-collidable for mobs too.
+                    if (terrain.blockType === 1 || terrain.blockType === 4) {
+                        return;
+                    }
+
+                    if (!terrain.collidable || !terrain.polygon.circleIntersects(x, y, radius)) {
                         return;
                     }
 
@@ -3349,7 +3367,7 @@ export class Petal extends Entity {
             const terrains = state.terrainSpatialHash.retrieve(this);
 
             terrains.forEach(terrain => {
-                if (terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
+                if (terrain.collidable && terrain.polygon.circleIntersects(this.x, this.y, this.size)) {
                     if ((this.wallBouncesLeft ?? 0) > 0) {
                         this.wallBouncesLeft--;
                         this.lastBounceAt = performance.now();
@@ -4677,7 +4695,12 @@ export class Mob extends Entity {
             ? this.despawnDuration !== Infinity && this.despawnStartTime + this.despawnDuration < performance.now()
             : (this.lastSeen + despawnDuration < performance.now());
 
-        if (state.mobsExpire && (this.head === null || this.head.health.isDead) && despawnExpired) {
+        if (
+            state.mobsExpire &&
+            !NEVER_DESPAWN_MOBS.has(this.name) &&
+            (this.head === null || this.head.health.isDead) &&
+            despawnExpired
+        ) {
             // A mob that players are actively fighting holds on instead of
             // despawning with everyone's credit, as in WhiteHole.js. Self-damage
             // (an egg hatching on its own) does not count as a player.

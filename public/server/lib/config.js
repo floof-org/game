@@ -1182,7 +1182,7 @@ export const petalConfigs = [
         .setTierSapphireAbility(9, 0, 1)
 
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, 1.3, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
-        ).setDescription("This Gemstone turns mobs into their boss version. Note: This ability is not available for now."),
+        ).setDescription("This Gemstone turns mobs into their boss version if there are no bosses alive. Note: This ability is not available for now."),
     new PetalConfig("Pine Needle", 22.5 * 0.2, 1, 0.01).setIcon(1, 1, "Pine Needle", -40).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([3], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1.68, 0).addAction("lineTo", -1.2, 0.48).addAction("lineTo", -1.2, -0.48).addAction("closePath").addAction("fill", "#4e8360").addAction("stroke", "#40694d", 0.192, 0)
         ).setDescription("Summons 3 pine needles that orbit around you."),

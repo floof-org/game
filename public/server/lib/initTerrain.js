@@ -1,9 +1,12 @@
 import { BIOME_TYPES, ENTITY_TYPES, GAMEMODES, SIDE_FLAGS } from "../../lib/protocol.js";
-import { Terrain } from "./Entity.js";
+import { Terrain, Mob } from "./Entity.js";
 import state from "./state.js";
 import { isHalloween } from "../../lib/util.js";
 import MazeGenerator from "./MazeGenerator.js";
 import Pathfinder from "./Pathfinder.js";
+import { mobConfigs } from "./config.js";
+
+const oracleConfig = mobConfigs.find(config => config.name === "Oracle");
 
 const MAP_TYPES = {
     standard: "/server/maps/standard.json",
@@ -18,7 +21,7 @@ const MAP_TYPES = {
     sleepyMaze: "/server/maps/sleepyMaze.json",
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",
     aMaze: "/server/maps/aMaze.json",
-    tundra: "/server/maps/desert.json",
+    tundra: "/server/maps/tundra.json",
     crypt: "/server/maps/crypt_map.json"
 };
 
@@ -162,18 +165,18 @@ export default async function initTerrain(type) {
                     flags |= SIDE_FLAGS.LEFT;
                 }
 
-const blockType = generator.get(i, j).blockType ?? 0;
+                const blockType = generator.get(i, j).blockType ?? 0;
 
-const object = new Terrain(
-    state,
-    {
-        x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
-        y: (j - state.terrainGridHeight / 2 + .5) * size * 2
-    },
-    size,
-    flags,
-    blockType
-);
+                const object = new Terrain(
+                    state,
+                    {
+                        x: (i - state.terrainGridWidth / 2 + .5) * size * 2,
+                        y: (j - state.terrainGridHeight / 2 + .5) * size * 2
+                    },
+                    size,
+                    flags,
+                    blockType
+                );
 
                 object.gridX = i;
                 object.gridY = j;
@@ -189,6 +192,32 @@ const object = new Terrain(
                 spawns[ENTITY_TYPES[generator.get(i, j).type === 1 || generator.get(i, j).type === 2 ? "PLAYER" : "MOB"]].push(spawn);
                 state.maxMapDistFromSpawn = Math.max(state.maxMapDistFromSpawn, spawn.dist);
             }
+        }
+    }
+
+    if (
+        state.gamemode === GAMEMODES.MAZE &&
+        state.biome === BIOME_TYPES.TUNDRA
+    ) {
+
+        const oracleCell = generator.get(218, 112);
+
+        if (!oracleCell) {
+            console.log("[Oracle] ERROR: Cell does not exist");
+        } else if (!oracleConfig) {
+            console.log("[Oracle] ERROR: Oracle config is undefined");
+        } else {
+            const oraclePosition = {
+                x: (218 - state.terrainGridWidth / 2 + 0.5) * size * 2,
+                y: (112 - state.terrainGridHeight / 2 + 0.5) * size * 2
+            };
+
+            const oracle = new Mob(oraclePosition);
+            oracle._invencibility = true;
+            oracle.define(oracleConfig, 0);
+            oracle.team = 0;
+            oracle.pushability = 0;
+            oracle.size *= 3;
         }
     }
 
