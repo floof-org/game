@@ -50,6 +50,15 @@ function toDiscordId(value) {
     return /^[A-Za-z0-9_-]{3,64}$/.test(id) ? id : "";
 }
 
+function sanitizeSlots(slots) {
+    if (!Array.isArray(slots)) return [];
+
+    return Array.from(
+        { length: slots.length },
+        (_, i) => slots[i] ?? { index: 0, rarity: 0 }
+    );
+}
+
 function snapshot(client) {
     const inventory = {};
 
@@ -68,12 +77,8 @@ function snapshot(client) {
     return {
         level: Math.min(9999, Math.max(1, Math.floor(+client.level || 1))),
         xp: Math.min(1e21, Math.max(1, +client.xp || 1)),
-        slots: (client.slots || []).map(slot =>
-            slot ? { id: slot.id, rarity: slot.rarity } : null
-        ),
-        secondarySlots: (client.secondarySlots || []).map(slot =>
-            slot ? { id: slot.id, rarity: slot.rarity } : null
-        ),
+        slots: sanitizeSlots(client.slots),
+        secondarySlots: sanitizeSlots(client.secondarySlots),
         inventory,
         craftAttempts: structuredClone(client.craftAttempts || {}),
         mobsKilled: structuredClone(client.mobsKilled || {})
@@ -129,20 +134,20 @@ class Accounts {
 
         return result;
     }
-/*
-startAutomaticBackups() {
-    this.backup().catch(err => {
-        console.error("[Accounts] Initial backup failed:", err);
-    });
-
-    const timer = setInterval(() => {
+    /*
+    startAutomaticBackups() {
         this.backup().catch(err => {
-            console.error("[Accounts] Automatic backup failed:", err);
+            console.error("[Accounts] Initial backup failed:", err);
         });
-    }, 24 * 60 * 60 * 1000);
-
-    timer.unref?.();
-}*/
+    
+        const timer = setInterval(() => {
+            this.backup().catch(err => {
+                console.error("[Accounts] Automatic backup failed:", err);
+            });
+        }, 24 * 60 * 60 * 1000);
+    
+        timer.unref?.();
+    }*/
 
     rowToSave(row) {
         return {

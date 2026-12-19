@@ -1555,7 +1555,10 @@ export class Entity {
 
         this.velocity.divide(freezeMovementMultiplier);
 
-        this.velocity.multiply(this.friction * (this._onIce ? 0.98 : 1));
+        this.velocity.multiply(this.config?.name === "Ice Cube"
+            ? 1
+            : this.friction * (this._onIce ? 0.98 : 1)
+        );
 
         this._AABB = state.spatialHash.getAABB(this);
         if (this.canBeViewed) {
@@ -4620,7 +4623,7 @@ export class Mob extends Entity {
             this.x = this.head.x - Math.cos(atan2) * (this.size + this.head.size + 1);
             this.y = this.head.y - Math.sin(atan2) * (this.size + this.head.size + 1);
             this.facing = atan2;
-        } else if (this.speed > 0 && !frozen) {
+        } else if (this.speed > 0 && !frozen && this.config.name !== "Ice Cube") {
             // Defending summons break off and return to their owner, everything
             // else keeps chasing the current target.
             const followOwner = this.parent?.defend === true;

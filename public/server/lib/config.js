@@ -128,7 +128,6 @@ export const petalConfigs = [
         .setSize(1.3)
         .setDescription("It's a rock, not much to say about it."),
     new PetalConfig("Cactus", 22.5 * 2, 24, 8)
-        //        .addCustomStat("#55aaff", "Extra Freeze Resistance", tier => tier.freezeThreshold)
         .setSize(1.25)
         .setExtraHealth(35)
         .setHuddles(1)
@@ -399,10 +398,12 @@ export const petalConfigs = [
         .setIsProjectile()
         .setDescription("[object null object]"),
     new PetalConfig("Shrub", 22.5 * 1.5, 15, 6)
+        .setFreezeResistance(25)
+        .addCustomStat("#55aaff", "Extra Freeze Resistance", tier => tier.freezeThreshold)
         .setSize(1.2)
         .setExtraHealth(15)
         .setPoison(3, 2)
-        .setDescription("Extra HP with a bonus: poison!"),
+        .setDescription("Extra Freeze Resistance and Extra HP with a bonus: poison!"),
     new PetalConfig("projectile.grape", 22.5 * 100, 1, 4)
         .setPoison(.75, 6)
         .setDescription("[object null object]"),
@@ -2004,7 +2005,7 @@ export const mobConfigs = [
             .addAction("lineTo", -0.84, -0.35)
             .addAction("lineTo", 0, -1.4)
             .addAction("fill", "#7FBBD0")
-            .addAction("stroke", "#579CB7", 0.03, 0)
+            .addAction("stroke", "#579CB7", 0.15, 0)
             .addAction("closePath")
 
             .addAction("beginPath")
