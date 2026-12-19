@@ -81,7 +81,11 @@ function snapshot(client) {
         secondarySlots: sanitizeSlots(client.secondarySlots),
         inventory,
         craftAttempts: structuredClone(client.craftAttempts || {}),
-        mobsKilled: structuredClone(client.mobsKilled || {})
+        mobsKilled: structuredClone(client.mobsKilled || {}),
+        oracleCooldownUntil: Math.max(
+            0,
+            Math.floor(+client.oracleCooldownUntil || 0)
+        ),
     };
 }
 

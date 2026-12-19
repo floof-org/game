@@ -5,6 +5,7 @@ import { ORACLE_CONFIG } from "./menuConfigs.js";
 import state from "./state.js";
 import { ENTITY_TYPES } from "../../lib/protocol.js";
 import { quickDiff } from "../../lib/util.js";
+import Accounts from "./Accounts.js";
 
 class OracleManager {
     constructor() {
@@ -116,6 +117,8 @@ class OracleManager {
                 (client.inventory[nextRarityName][petalId] ?? 0) + 1;
 
             client.oracleCooldownUntil = now + cooldown;
+
+            Accounts.saveClient(client);
         } finally {
             client.handlingOracle = false;
         }

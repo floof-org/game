@@ -9,25 +9,23 @@ export const ASSEMBLER_CONFIG = {
     recipes: [
         {
             inputs: [
-                { name: "Sand", amount: 1 },
-                { name: "Glass", amount: 1 },
-                { name: "Dust", amount: 1 },
+                { name: "Fire Sand", amount: 2 },
+                { name: "Stick", amount: 1 },
             ],
 
             outputs: [
-                { name: "Heavy", amount: 2 },
-                { name: "Stick", amount: 1 },
+                { name: "Torch", amount: 1 },
             ],
         },
 
         {
             inputs: [
-                { name: "Leaf", amount: 3 },
-                { name: "Stick", amount: 2 },
+                { name: "Zinc", amount: 2 },
+                { name: "Copper", amount: 1 },
             ],
 
             outputs: [
-                { name: "Yucca", amount: 1 },
+                { name: "Purple Saxifrage", amount: 1 },
             ],
         },
 

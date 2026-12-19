@@ -1013,6 +1013,7 @@ export default class Client {
         this.inventory = {};
         this.craftAttempts = {};
         this.mobsKilled = {};
+        this.oracleCooldownUntil = 0;
         this.handlingCraft = false;
         this.mobsKilledDirty = true;
         this.lastMobsKilledSent = 0;
@@ -1081,6 +1082,11 @@ export default class Client {
         const slotLength = sanitizeSlotLength(data.slots?.length || this.slots.length);
         this.slots = sanitizeSlots(data.slots, slotLength);
         this.secondarySlots = sanitizeSlots(data.secondarySlots, slotLength, true);
+
+        this.oracleCooldownUntil = Math.max(
+            0,
+            Math.floor(+data.oracleCooldownUntil || 0)
+        );
 
         const inv = data.inventory || {};
         tiers.forEach(tier => this.inventory[tier.name] = {});
