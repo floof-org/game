@@ -1200,8 +1200,8 @@ export const petalConfigs = [
             .addAction("fill", "#402d58")
             .addAction("closePath")
         ).setDescription("[object null object]"),
-    new PetalConfig("Sap", 22.5 * 10, 1, 0.01).setSize(1.9)
-        .addCustomStat("#ff7755", "Explosion Damage", tier => (tier.damage))
+    new PetalConfig("Sap", 22.5 * 10, 1, 26).setSize(1.9)
+        .addCustomStat("#ff7755", "Explosion Damage", tier => (tier.damage * 3))
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.7462, -0.6398).addAction("bezierCurveTo", 0.9061, -0.4531, 1.0084, 0.095, 0.9268, 0.3269).addAction("bezierCurveTo", 0.8451, 0.5587, 0.422, 0.9215, 0.1805, 0.9666).addAction("bezierCurveTo", -0.061, 1.0118, -0.5864, 0.8265, -0.7462, 0.6398).addAction("bezierCurveTo", -0.9061, 0.4531, -1.0084, -0.095, -0.9268, -0.3269).addAction("bezierCurveTo", -0.8451, -0.5587, -0.422, -0.9215, -0.1805, -0.9666).addAction("bezierCurveTo", 0.061, -1.0118, 0.5864, -0.8265, 0.7462, -0.6398).addAction("closePath").addAction("fill", "#e0bd52").addAction("stroke", "#b19544", 0.192, 0).addAction("beginPath").addAction("moveTo", -0.1998, 0.1684).addAction("bezierCurveTo", -0.3076, 0.1466, -0.4947, -0.0185, -0.5297, -0.1227).addAction("bezierCurveTo", -0.5647, -0.227, -0.5153, -0.4715, -0.4425, -0.554).addAction("bezierCurveTo", -0.3697, -0.6364, -0.1332, -0.7159, -0.0254, -0.6941).addAction("bezierCurveTo", 0.0824, -0.6723, 0.2695, -0.5072, 0.3045, -0.4029).addAction("bezierCurveTo", 0.3395, -0.2986, 0.2901, -0.0541, 0.2173, 0.0283).addAction("bezierCurveTo", 0.1445, 0.1108, -0.092, 0.1902, -0.1998, 0.1684).addAction("closePath").addAction("fill", "#eada89")
         ).setDescription("Explodes on contact."),
 
