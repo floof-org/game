@@ -85,10 +85,10 @@ const state = {
 
         if (type == ENTITY_TYPES.PLAYER) {
             if (client?.firstSpawn) {
-                spawns = spawns.filter((spawn) => spawn.rarity === 1);
+                const firstSpawns = spawns.filter(spawn => spawn.rarity === 1);
 
-                if (spawns.length === 0) {
-                    return state.random();
+                if (firstSpawns.length > 0) {
+                    spawns = firstSpawns;
                 }
             } else {
                 let highestSpawnRarity = 0
@@ -126,14 +126,13 @@ const state = {
             return true;
         }
 
-        const gridX = Math.floor((x + state.width / 2) / state.width * state.terrainGridWidth);
-        const gridY = Math.floor((y + state.height / 2) / state.height * state.terrainGridHeight);
+        const cell = state.mapDataAt(x, y);
 
-        if (gridX < 0 || gridX >= state.terrainGridWidth || gridY < 0 || gridY >= state.terrainGridHeight) {
+        if (!cell) {
             return false;
         }
 
-        return state.mapDataAt(x, y).type !== 0;
+        return cell.type !== 0 || cell.blockType === 1 || cell.blockType === 4;
     },
 
     /**

@@ -180,6 +180,15 @@ export default async function initTerrain(type) {
 
                 object.gridX = i;
                 object.gridY = j;
+
+                // Allow mobs to spawn on non-collidable terrain
+                if (blockType === 1 || blockType === 4) {
+                    spawns[ENTITY_TYPES.MOB].push({
+                        x: ((i + .5) / state.terrainGridWidth) - .5,
+                        y: ((j + .5) / state.terrainGridHeight) - .5,
+                        rarity: Math.round((generator.get(i, j).score ?? 0) * generator.maxRarity)
+                    });
+                }
             } else {
                 const spawn = {
                     x: ((i + .5) / state.terrainGridWidth) - .5,
@@ -195,31 +204,39 @@ export default async function initTerrain(type) {
         }
     }
 
-    if (
-        state.gamemode === GAMEMODES.MAZE &&
-        state.biome === BIOME_TYPES.TUNDRA
-    ) {
+if (
+    state.gamemode === GAMEMODES.MAZE &&
+    state.biome === BIOME_TYPES.TUNDRA
+) {
+    const oracleCell = generator.get(218, 112);
 
-        const oracleCell = generator.get(218, 112);
+    if (!oracleCell) {
+        console.log("[Oracle] ERROR: Cell does not exist");
+    } else if (!oracleConfig) {
+        console.log("[Oracle] ERROR: Oracle config is undefined");
+    } else {
+        const oraclePosition = {
+            x: (218 - state.terrainGridWidth / 2 + 0.5) * size * 2,
+            y: (112 - state.terrainGridHeight / 2 + 0.5) * size * 2
+        };
 
-        if (!oracleCell) {
-            console.log("[Oracle] ERROR: Cell does not exist");
-        } else if (!oracleConfig) {
-            console.log("[Oracle] ERROR: Oracle config is undefined");
-        } else {
-            const oraclePosition = {
-                x: (218 - state.terrainGridWidth / 2 + 0.5) * size * 2,
-                y: (112 - state.terrainGridHeight / 2 + 0.5) * size * 2
-            };
-
+        const createOracle = () => {
             const oracle = new Mob(oraclePosition);
             oracle._invencibility = true;
             oracle.define(oracleConfig, 0);
             oracle.team = 0;
             oracle.pushability = 0;
             oracle.size *= 3;
-        }
+
+            // Recreate the Oracle whenever this one somehow dies (/killall)
+            oracle.deathEvent = createOracle;
+
+            return oracle;
+        };
+
+        createOracle();
     }
+}
 
     state.mapSpawns = spawns;
     state.mapData = map;

@@ -56,13 +56,7 @@ function mobTableIntoChances(table) {
     return chances.map(e => mobConfigs[e.id].name + ": " + (e.chance * 100).toFixed(2) + "%").join(", ");
 }
 
-function applyBiome(int) {
-    if (BIOME_BACKGROUNDS[int] == null) {
-        throw new Error("Invalid biome");
-    }
-
-    state.biome = int;
-
+export function getBiomeMobTable(int) {
     const mobTable = {
         [BIOME_TYPES.GARDEN]: createTable({
             [mobIDOf("Ladybug")]: 5,
@@ -192,15 +186,27 @@ function applyBiome(int) {
             [mobIDOf("Winter Ant Burrow")]: 1,
             [mobIDOf("Winter Ant Egg")]: 0.8,
             [mobIDOf("Pine Tree")]: 6,
-            [mobIDOf("Snowy Shrub")]: 3,
-        }),
+            [mobIDOf("Snowy Shrub")]: 3
+        })
     }[int];
 
-    if (mobTable) {
-        if (mobTable.some(e => e < 0)) {
-            throw new Error("Invalid mob table for " + BIOME_BACKGROUNDS[int].name);
-        }
+    if (mobTable?.some(e => e < 0)) {
+        throw new Error("Invalid mob table for " + BIOME_BACKGROUNDS[int].name);
+    }
 
+    return mobTable;
+}
+
+function applyBiome(int) {
+    if (BIOME_BACKGROUNDS[int] == null) {
+        throw new Error("Invalid biome");
+    }
+
+    state.biome = int;
+
+    const mobTable = getBiomeMobTable(int);
+
+    if (mobTable) {
         state.mobTable = mobTable;
     }
 }
@@ -270,15 +276,15 @@ export default class Router {
 
         applyBiome(message[4]);
 
-/*        if (Router.isSandbox && message[1] === "maze") {
-            message[1] = "ffa";
-            console.warn("Maze is not supported in sandbox");
-        }*/
+        /*        if (Router.isSandbox && message[1] === "maze") {
+                    message[1] = "ffa";
+                    console.warn("Maze is not supported in sandbox");
+                }*/
 
         switch (message[1]) {
             case "maze":
                 state.isTDM = true;
-                state.width = state.height = 32 * (256 + 64 + 64);
+                state.width = state.height = 32 * (256 + 64 + 64) * 2.5;
                 state.gamemode = GAMEMODES.MAZE;
                 state.mobsExpire = true;
                 state.teamCount = 0;
@@ -286,20 +292,28 @@ export default class Router {
                 // and kept announcing kills and drops below Nullified
                 state.announceRarity = DEFAULT_ANNOUNCE_RARITY;
 
-                // setTimeout(() => {
-                //     state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
+                setTimeout(() => {
+                    state.clients.forEach(c => c.systemMessage("Lobby will be closing in 2 hours...", "#FF0000"));
 
-                //     setTimeout(() => {
-                //         state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
+                    setTimeout(() => {
+                        state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 hour...", "#FF0000"));
 
-                //         setTimeout(() => {
-                //             state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
-                //             state.clients.forEach(c => c.kick("Lobby Closed"));
+                        setTimeout(() => {
+                            state.clients.forEach(c => c.systemMessage("Lobby will be closing in 5 minutes...", "#FF0000"));
 
-                //             setTimeout(() => process.exit(), 1E3);
-                //         }, 60000);
-                //     }, 240000);
-                // }, 1000 * 60 * 60 * 8);
+                            setTimeout(() => {
+                                state.clients.forEach(c => c.systemMessage("Lobby will be closing in 1 minute...", "#FF0000"));
+
+                                setTimeout(() => {
+                                    state.clients.forEach(c => c.systemMessage("Lobby is closing...", "#FF0000"));
+                                    state.clients.forEach(c => c.kick("Lobby Closed"));
+
+                                    setTimeout(() => process.exit(), 1E3);
+                                }, 60000);
+                            }, 240000);
+                        }, 55 * 60 * 1000);
+                    }, 60 * 60 * 1000);
+                }, 14 * 60 * 60 * 1000);
 
                 await initTerrain(state.biome);
                 break;
@@ -350,5 +364,5 @@ export default class Router {
         ].join("\n"));
     }
 
-    postMessage(message) {}
+    postMessage(message) { }
 }

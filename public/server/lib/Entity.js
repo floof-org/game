@@ -1482,6 +1482,7 @@ export class Entity {
         });
 
         const valid = retrieved.values().filter(entity => !(
+            NEVER_DESPAWN_MOBS.has(entity.config?.name) ||
             entity.parent.id === this.parent.id ||
             entity.parent.team === this.parent.team ||
             entity.type === ENTITY_TYPES.PETAL ||
@@ -1659,7 +1660,7 @@ export class Entity {
                 return;
             }
 
-            if (this.config?.name === "Oracle") {
+            if (this.config?.name === "Oracle" || other.config?.name === "Oracle") {
                 return;
             }
 
@@ -5060,7 +5061,13 @@ export class Mob extends Entity {
         if (this.aggressive) {
             const aggroRange = (this.size * 12 + 50) * (this.isBoss ? .75 : 1);
 
-            if (this.targetTick <= 0 || this.target === null || this.target.health.isDead || this.target.hide) {
+            if (
+                this.targetTick <= 0 ||
+                this.target === null ||
+                this.target.health.isDead ||
+                this.target.hide ||
+                NEVER_DESPAWN_MOBS.has(this.target.config?.name)
+            ) {
                 this.targetTick = 25 + Math.random() * 100 | 0;
                 this.target = this.findTarget(aggroRange);
             }

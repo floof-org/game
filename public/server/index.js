@@ -3,7 +3,7 @@ import { BIOME_TYPES, CLIENT_BOUND, Drawing, encodeEverything, ENTITY_TYPES, GAM
 import { DEFAULT_PETAL_COUNT, mobConfigs, PetalConfig, petalConfigs, tiers, pickBossName } from "./lib/config.js";
 import { announceBossSpawn } from "./lib/bossAnnounce.js";
 import { AIPlayer, createBoss, Mob, Player } from "./lib/Entity.js";
-import Router from "./lib/Router.js";
+import Router, { getBiomeMobTable } from "./lib/Router.js";
 import { stringToU8, u8ToString, u8ToU16 } from "../lib/lobbyProtocol.js";
 import { applyArticle, getWaveMobRarity, isHalloween } from "../lib/util.js";
 import SpatialHashGrid from './lib/SpatialHashGrid.js';
@@ -81,9 +81,9 @@ function createWave(n) {
     return output;
 }
 
-function getMobIndex() {
-    if (state.mobTable?.length > 0) {
-        return state.mobTable[Math.random() * state.mobTable.length | 0];
+function getMobIndex(mobTable = state.mobTable) {
+    if (mobTable?.length > 0) {
+        return mobTable[Math.random() * mobTable.length | 0];
     }
 
     let k = 0;
@@ -199,26 +199,31 @@ setInterval(() => {
         } else if (state.gamemode === GAMEMODES.MAZE) {
             let cfg = mobConfigs[getMobIndex()];
             const info = state.spawnNearPlayer(cfg);
+
             if (info.tile?.spawn !== undefined) {
                 const spawner = state.mapData.mobSpawners.find(spawner => { spawner.id == info.tile?.spawn });
                 if (spawner && spawner.availableMobs.length) {
                     const spawn = spawner.availableMobs[spawner.availableMobs.length * Math.random() | 0]
                     cfg = mobConfigs[spawn[0]]
-                    // availableMobs holds either `true` (let the zone pick) or a list of
-                    // rarities this spawner may use.
+
                     const pinned = Array.isArray(spawn[1])
                         ? Math.max(...spawn[1].filter(Number.isFinite))
                         : spawn[1];
 
                     if (pinned !== true && Number.isFinite(pinned)) {
                         const cap = Number.isFinite(spawner.maxRarity) ? spawner.maxRarity : tiers.length - 1;
-
-                        // A spawner pins which mob appears, not how far the rarity may
-                        // drift from the zone the tile sits in.
                         info.rarity = state.clampRarityToZone(info.position, Math.max(0, Math.min(pinned, cap)));
                     }
                 }
             }
+
+            // Use Ocean mobs when spawning on ice.
+            const cell = state.mapDataAt(info.position.x, info.position.y);
+
+            if (cell?.blockType === 1) {
+                cfg = mobConfigs[getMobIndex(getBiomeMobTable(BIOME_TYPES.OCEAN))];
+            }
+
             if (wildMobCountOfRarity(info.rarity) < RARITY_MOB_CAP) {
                 const mob = new Mob(info.position);
                 mob.define(cfg, info.rarity);
