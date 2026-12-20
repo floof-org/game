@@ -650,7 +650,7 @@ export class PetalSlot {
         if (configType.name === "Shade") {
             this.player.hasShade = true;
         }
-
+/*
         // Amulet of Fire aura migrated from WhiteHole.js: while equipped, a
         // fire.aura petal follows the player and burns what it touches.
         if (configType.name === "Amulet of Fire" && !this.player._fireAura) {
@@ -689,7 +689,7 @@ export class PetalSlot {
                 };
             }
         }
-
+*/
         if (configType.name === "Amulet of Ice" && !this.player._iceAura) {
             const auraIndex = petalIDOf("ice.aura");
             if (auraIndex >= 0) {
@@ -732,12 +732,12 @@ export class PetalSlot {
         if (this.config?.name === "Shade") {
             this.player.hasShade = false;
         }
-
+/*
         if (this.config?.name === "Amulet of Fire" && this.player._fireAura) {
             this.player._fireAura.destroy();
             this.player._fireAura = null;
         }
-
+*/
         if (this.config?.name === "Amulet of Ice" && this.player._iceAura) {
             this.player._iceAura.destroy();
             this.player._iceAura = null;
