@@ -117,7 +117,7 @@ function getMobIndex(mobTable = state.mobTable) {
 // Max alive wild mobs per rarity. Rarities do not share this cap, so a flood
 // of low rarity mobs can never starve higher rarities of spawns. Segments
 // and friendly summons are not counted, only wild bodies.
-const RARITY_MOB_CAP = 5;
+const RARITY_MOB_CAP = 25;
 
 function wildMobCountOfRarity(rarity) {
     let count = 0;
@@ -403,7 +403,7 @@ if (typeof process !== "undefined" && typeof process.on === "function") {
 // it would sit in state.clients forever: still counted, still in alivePlayers, still
 // holding squad membership, and leaking an ipCounts slot. The browser pings every
 // second, so anything silent well past that is gone.
-const CONNECTION_TIMEOUT = 30000;
+const CONNECTION_TIMEOUT = 90000;
 const LIVENESS_SWEEP_INTERVAL = 5000;
 
 setInterval(() => {

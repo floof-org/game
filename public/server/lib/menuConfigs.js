@@ -31,12 +31,11 @@ export const ASSEMBLER_CONFIG = {
 
         {
             inputs: [
-                { name: "Rock", amount: 2 },
-                { name: "Sand", amount: 4 },
+                { name: "Rock", amount: 999 },
             ],
 
             outputs: [
-                { name: "Glass", amount: 3 },
+                { name: "Moon", amount: 1 },
             ],
         },
     ],

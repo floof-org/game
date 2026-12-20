@@ -7,6 +7,7 @@ import Pathfinder from "./Pathfinder.js";
 import { mobConfigs } from "./config.js";
 
 const oracleConfig = mobConfigs.find(config => config.name === "Oracle");
+const assemblerConfig = mobConfigs.find(config => config.name === "Assembler");
 
 const MAP_TYPES = {
     standard: "/server/maps/standard.json",
@@ -204,39 +205,123 @@ export default async function initTerrain(type) {
         }
     }
 
-if (
-    state.gamemode === GAMEMODES.MAZE &&
-    state.biome === BIOME_TYPES.TUNDRA
-) {
-    const oracleCell = generator.get(218, 112);
+    if (
+        state.gamemode === GAMEMODES.MAZE &&
+        state.biome === BIOME_TYPES.TUNDRA
+    ) {
+        const oracleCell = generator.get(218, 112);
 
-    if (!oracleCell) {
-        console.log("[Oracle] ERROR: Cell does not exist");
-    } else if (!oracleConfig) {
-        console.log("[Oracle] ERROR: Oracle config is undefined");
-    } else {
-        const oraclePosition = {
-            x: (218 - state.terrainGridWidth / 2 + 0.5) * size * 2,
-            y: (112 - state.terrainGridHeight / 2 + 0.5) * size * 2
-        };
+        if (!oracleCell) {
+            console.log("[Oracle] ERROR: Cell does not exist");
+        } else if (!oracleConfig) {
+            console.log("[Oracle] ERROR: Oracle config is undefined");
+        } else {
+            const oraclePosition = {
+                x: (218 - state.terrainGridWidth / 2 + 0.5) * size * 2,
+                y: (112 - state.terrainGridHeight / 2 + 0.5) * size * 2
+            };
 
-        const createOracle = () => {
-            const oracle = new Mob(oraclePosition);
-            oracle._invencibility = true;
-            oracle.define(oracleConfig, 0);
-            oracle.team = 0;
-            oracle.pushability = 0;
-            oracle.size *= 3;
+            const createOracle = () => {
+                const oracle = new Mob(oraclePosition);
+                oracle._invencibility = true;
+                oracle.define(oracleConfig, 0);
+                oracle.team = 0;
+                oracle.pushability = 0;
+                oracle.size *= 3;
 
-            // Recreate the Oracle whenever this one somehow dies (/killall)
-            oracle.deathEvent = createOracle;
+                // Recreate the Oracle whenever this one somehow dies (/killall)
+                oracle.deathEvent = createOracle;
 
-            return oracle;
-        };
+                return oracle;
+            };
 
-        createOracle();
+            createOracle();
+        }
     }
-}
+
+    if (
+        state.gamemode === GAMEMODES.MAZE &&
+        state.biome === BIOME_TYPES.DESERT
+    ) {
+        // Top-middle, then clockwise around the outer formations.
+        // Coordinates represent the top-left cell of each 2x2 formation.
+        const assemblerLocations = [
+            { x: 53, y: 142, rarity: 0 },  // Top middle
+            { x: 38, y: 148, rarity: 1 },  // Top left
+            { x: 68, y: 148, rarity: 2 },  // Top right
+            { x: 24, y: 161, rarity: 3 },  // Left upper
+            { x: 82, y: 161, rarity: 4 },  // Right upper
+            { x: 24, y: 180, rarity: 5 },  // Left lower
+            { x: 82, y: 180, rarity: 6 },  // Right lower
+            { x: 38, y: 193, rarity: 7 },  // Bottom left
+            { x: 69, y: 193, rarity: 8 },  // Bottom right
+            { x: 53, y: 198, rarity: 9 },  // Bottom middle
+            { x: 53, y: 170, rarity: 10 }  // Center
+        ];
+
+        if (!assemblerConfig) {
+            console.log("[Assembler] ERROR: Assembler config is undefined");
+        } else {
+            for (const location of assemblerLocations) {
+                const { x, y, rarity } = location;
+
+                // Verify all four cells belong to this 2x2 formation.
+                const valid = [
+                    generator.get(x, y),
+                    generator.get(x + 1, y),
+                    generator.get(x, y + 1),
+                    generator.get(x + 1, y + 1)
+                ].every(cell => cell?.blockType === 6);
+
+                if (!valid) {
+                    console.log(`[Assembler] ERROR: Invalid 2x2 formation at (${x}, ${y})`);
+                    continue;
+                }
+
+                // Exact center of the 2x2 formation.
+                const position = {
+                    x: (x + 1 - state.terrainGridWidth / 2) * size * 2,
+                    y: (y + 1 - state.terrainGridHeight / 2) * size * 2
+                };
+
+                const createAssembler = () => {
+                    const assembler = new Mob(position);
+                    assembler._invencibility = true;
+                    assembler.define(assemblerConfig, rarity);
+                    assembler.team = 0;
+                    assembler.pushability = 0;
+                    assembler.size *= 5;
+
+                    // Recreate the Assembler whenever it somehow dies (/killall)
+                    assembler.deathEvent = createAssembler;
+
+                    return assembler;
+                };
+
+                createAssembler();
+            }
+
+            // Refresh all Assemblers every hour with fresh recipes
+            setInterval(() => {
+                for (const assembler of [...state.entities.values()]) {
+                    if (
+                        assembler.type !== ENTITY_TYPES.MOB ||
+                        assembler.config?.name !== "Assembler" ||
+                        assembler.rarity < 0
+                    ) continue;
+
+                    assembler.adminKilled = true;
+                    assembler.destroy();
+                }
+
+                state.clients.forEach(client => {
+                    if (client?.verified) {
+                        client.systemMessage("All Assemblers have been refreshed.", "#aed8ff");
+                    }
+                });
+            }, 60 * 60 * 1000);
+        }
+    }
 
     state.mapSpawns = spawns;
     state.mapData = map;

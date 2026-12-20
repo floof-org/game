@@ -1664,6 +1664,10 @@ export class Entity {
                 return;
             }
 
+            if (this.config?.name === "Assembler" || other.config?.name === "Assembler") {
+                return;
+            }
+
             this.collisionIDs.add(other.id);
             other.collisionIDs.add(this.id);
 
@@ -2466,6 +2470,9 @@ export class Entity {
     collideTerrain() {
 
         if (this.config?.name === "Oracle") {
+            return;
+        }
+        if (this.config?.name === "Assembler") {
             return;
         }
         // Mobs use a circular one-tile collision handled separately. Player

@@ -2119,7 +2119,7 @@ export default class Client {
             ];
 
             if (this.masterPermissions >= 2) {
-                commands.splice(1, 0, "/killall [rarity] <mobname> - Kills all the mobs of the specified rarity and mob. Owner only.");
+                commands.splice(1, 0, "/killall [rarity] <mobname> - Kills all the mobs of the specified rarity and mob. Admin+ only.");
             }
 
             commands.forEach(cmd => this.systemMessage(cmd, "#b570ff"));
@@ -5451,14 +5451,23 @@ export default class Client {
 
             let killed = 0;
 
-            for (const ent of state.entities.values()) {
+            // Use a snapshot so deathEvent replacements aren't processed in this pass.
+            for (const ent of [...state.entities.values()]) {
                 if (ent.type !== ENTITY_TYPES.MOB || ent.rarity !== rarityValue) continue;
 
-                if (mobName !== null && ent.config?.name?.toLowerCase() !== mobName && ent.name?.toLowerCase() !== mobName) continue;
+                if (
+                    mobName !== null &&
+                    ent.config?.name?.toLowerCase() !== mobName &&
+                    ent.name?.toLowerCase() !== mobName
+                ) continue;
 
-                if (ent.health && ent.parent?.type !== ENTITY_TYPES.PLAYER && ent.team === -69 && !ent.health.isDead) {
-                    // destroy() rather than health.set(0): a combat death would pay loot
-                    // to everyone who already damaged it, which is not what /killall wants.
+                if (
+                    ent.health &&
+                    ent.parent?.type !== ENTITY_TYPES.PLAYER &&
+                    (ent.team === -69 || ent.config?.name === "Assembler") &&
+                    !ent.health.isDead
+                ) {
+                    // Remove administratively without triggering combat loot rewards.
                     ent.adminKilled = true;
                     ent.destroy();
                     killed++;
