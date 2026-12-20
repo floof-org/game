@@ -186,7 +186,8 @@ export function getBiomeMobTable(int) {
             [mobIDOf("Winter Ant Burrow")]: 1,
             [mobIDOf("Winter Ant Egg")]: 0.8,
             [mobIDOf("Pine Tree")]: 6,
-            [mobIDOf("Snowy Shrub")]: 3
+            [mobIDOf("Snowy Shrub")]: 3,
+            [mobIDOf("Cryogen")]: 0.3,
         })
     }[int];
 
