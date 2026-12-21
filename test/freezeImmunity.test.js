@@ -60,18 +60,38 @@ function setupPlayer(masterPermissions, freezeAmount = 10) {
 }
 
 describe("owner freeze immunity", () => {
-    test("owner and above never build up freeze or get frozen", () => {
-        const { player, attacker } = setupPlayer(2);
+    test("owners build up Chilled and show the Frozen countdown, but keep moving", () => {
+        const { player, attacker } = setupPlayer(2, 4);
 
         player.collide();
-        expect(player.freezeAccumulation).toBe(0);
+        expect(player.freezeAccumulation).toBe(4);
         expect(player.elementalFreezeUntil).toBe(0);
 
-        // Even a direct freeze call cannot lock an owner in place.
+        // Filling the gauge starts the same 3 second Frozen countdown...
         player.freezeAccumulation = player.freezeThreshold;
         player.applyElementalFreeze(attacker);
         expect(player.freezeAccumulation).toBe(0);
-        expect(player.elementalFreezeUntil).toBe(0);
+        expect(player.elementalFreezeUntil).toBe(Date.now() + 3000);
+
+        // ...but owners keep full control of their movement during it.
+        player.velocity.x = 20;
+        player.velocity.y = 0;
+        player.moveStrength = 0;
+        player.update();
+        expect(player.x).toBeCloseTo(20, 6);
+    });
+
+    test("regular players are locked in place during the Frozen countdown", () => {
+        const { player } = setupPlayer(0, 10);
+
+        player.collide();
+        expect(player.freezeAccumulation).toBe(0);
+        expect(player.elementalFreezeUntil).toBe(Date.now() + 3000);
+
+        player.velocity.x = 20;
+        player.moveStrength = 0;
+        player.update();
+        expect(player.x).toBe(0);
     });
 
     test("admins and regular players still build up freeze and freeze", () => {

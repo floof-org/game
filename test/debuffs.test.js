@@ -253,14 +253,20 @@ describe("Frostburn", () => {
         expect(player.freezeAccumulation).toBe(4);
     });
 
-    test("owners are immune to Chilled buildup but not Frostburn", () => {
+    test("owners build up Chilled and get Frostburn; Frozen only shows its countdown on them", () => {
         const player = makePlayer({ permissions: 2, maxHealth: 1000 });
         const petal = makePetal({ freeze: 4, frostburnMs: 4000 });
 
         hit(player, petal);
-
-        expect(player.freezeAccumulation).toBe(0);
+        expect(player.freezeAccumulation).toBe(4);
         expect(player.frostburn.until).toBe(now + 4000);
+
+        hit(player, petal);
+        hit(player, petal);
+
+        // Third hit fills the gauge and starts the 3 second countdown.
+        expect(player.freezeAccumulation).toBe(0);
+        expect(player.elementalFreezeUntil).toBe(now + 3000);
     });
 
     test("Cryogen projectiles carry Death Mode Frostburn durations", () => {
@@ -336,7 +342,7 @@ describe("Frostburn", () => {
         expect(player.freezeAccumulation).toBe(5);
     });
 
-    test("Cryogen charge also applies Frostburn to Freeze-immune owners", () => {
+    test("Cryogen charge also applies Frostburn and Chilled buildup to owners", () => {
         const boss = createBoss({ x: 0, y: 0 }, CRYOGEN, 5);
         const owner = makePlayer({ permissions: 2, maxHealth: 1e9 });
 
@@ -351,7 +357,8 @@ describe("Frostburn", () => {
 
         boss.update();
 
-        expect(owner.freezeAccumulation).toBe(0);
+        expect(owner.freezeAccumulation).toBe(5);
+        expect(owner.elementalFreezeUntil).toBe(0);
         expect(owner.frostburn.until).toBe(now + 8000);
     });
 });

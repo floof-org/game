@@ -24,8 +24,9 @@ function petalCanReachTarget(petal, target) {
     return state.hasLineOfSight(petal.parent.x, petal.parent.y, target.x, target.y);
 }
 
-// Owners (masterPermissions >= 2) are immune to Freeze buildup and the frozen
-// state, so they can test freeze-heavy fights without being locked in place.
+// Owners (masterPermissions >= 2) ignore the Frozen movement lockout: their
+// Chilled gauge fills and a full gauge still shows the Frozen countdown on the
+// HUD, but they keep full control of their movement during it.
 function isFreezeImmune(entity) {
     if (entity?.type !== ENTITY_TYPES.PLAYER) return false;
     return (entity.client?.masterPermissions ?? 0) >= 2;
@@ -926,7 +927,7 @@ function cryogenUpdateAI(mob, now) {
                         target.damagedBy[attacker.id] ??= [0, attacker.type, attacker.name, attacker.clientID, attacker.discordId];
                         target.damagedBy[attacker.id][0] += dealt;
 
-                        if (target.freezeThreshold > 0 && !isFreezeImmune(target)) {
+                        if (target.freezeThreshold > 0) {
                             target.freezeAccumulation = Math.min(
                                 target.freezeThreshold,
                                 target.freezeAccumulation + 5
@@ -2213,10 +2214,6 @@ export class Entity {
         const now = Date.now();
 
         if (this.health.isDead) return;
-        if (isFreezeImmune(this)) {
-            this.freezeAccumulation = 0;
-            return;
-        }
         if (!Number.isFinite(this.freezeThreshold) || this.freezeThreshold <= 0) return;
         if (this.elementalFreezeUntil > now) return;
         if (this.freezeAccumulation < this.freezeThreshold) return;
@@ -2333,7 +2330,9 @@ export class Entity {
             this.velocity.multiply(1 / 3);
         }
 
-        if (this.type === ENTITY_TYPES.PLAYER && this.elementalFreezeUntil > Date.now()) {
+        // Frozen locks players in place, except owners: they still see the
+        // Frozen countdown on the HUD but keep moving freely.
+        if (this.type === ENTITY_TYPES.PLAYER && this.elementalFreezeUntil > Date.now() && !isFreezeImmune(this)) {
             this.velocity.x = 0;
             this.velocity.y = 0;
         }
@@ -3184,7 +3183,6 @@ export class Entity {
                     if (!Number.isFinite(amount) || amount === 0) return;
                     if (!Number.isFinite(threshold) || threshold <= 0) return;
                     if (target.health.isDead) return;
-                    if (isFreezeImmune(target)) return;
                     if ((target.elementalFreezeUntil ?? 0) > Date.now()) return;
 
                     target.freezeAccumulation = Math.max(
