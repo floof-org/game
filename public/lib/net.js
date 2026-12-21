@@ -1823,8 +1823,6 @@ export class ClientSocket extends WebSocket {
 
                         mob.realHealthRatio = reader.getUint8() / 255;
                         mob.healthRatio = mob.realHealthRatio;
-                        mob.realShieldRatio = reader.getUint8() / 255;
-                        mob.shieldRatio = mob.realShieldRatio;
 
                         mob.x = mob.realX;
                         mob.y = mob.realY;
@@ -1879,7 +1877,6 @@ export class ClientSocket extends WebSocket {
                     if (flags & ENTITY_FLAGS.HEALTH) {
                         const oldHealthRatio = mob.realHealthRatio;
                         mob.realHealthRatio = reader.getUint8() / 255;
-                        mob.realShieldRatio = reader.getUint8() / 255;
 
                         if (oldHealthRatio !== mob.realHealthRatio) {
                             const mobMaxHealth = state.mobConfigs[mob.index]?.tiers[mob.rarity]?.health ?? 100;

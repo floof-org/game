@@ -2774,22 +2774,6 @@ export function encodePetalConfig(config) {
         output.push(config.splits.count);
     }
 
-    const customStats = config.customStatDefinitions ?? [];
-
-    output.push(customStats.length);
-
-    for (let i = 0; i < customStats.length; i++) {
-        const stat = customStats[i];
-
-        output.push(stat.name, stat.color);
-
-        for (const tier of config.tiers) {
-            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
-
-            output.push(tierStat ? tierStat.value : null);
-        }
-    }
-
     return output.map(value => {
         if (Number.isFinite(value)) {
             return +value.toFixed(2);
@@ -3008,29 +2992,6 @@ export function decodePetalConfig(data, nTiers) {
         output.splits = data.shift();
     }
 
-    const customStatCount = data.shift();
-
-    if (customStatCount > 0) {
-        for (let i = 0; i < customStatCount; i++) {
-            const name = data.shift();
-            const color = data.shift();
-
-            for (const tier of output.tiers) {
-                const value = data.shift();
-
-                if (value === null) continue;
-
-                tier.customStats ??= [];
-
-                tier.customStats.push({
-                    name,
-                    color,
-                    value
-                });
-            }
-        }
-    }
-
     return output;
 }
 
@@ -3137,22 +3098,6 @@ function encodeMobConfig(config) {
         output.push(config.wavesIconSize);
     }
 
-    const customStats = config.customStatDefinitions ?? [];
-
-    output.push(customStats.length);
-
-    for (let i = 0; i < customStats.length; i++) {
-        const stat = customStats[i];
-
-        output.push(stat.name, stat.color);
-
-        for (const tier of config.tiers) {
-            const tierStat = (tier.customStats ?? []).find(s => s.index === i);
-
-            output.push(tierStat ? tierStat.value : null);
-        }
-    }
-
     return output.map(value => {
         if (Number.isFinite(value)) {
             return +value.toFixed(2);
@@ -3236,30 +3181,6 @@ function decodeMobConfig(data, nTiers) {
 
     if (flags & 0x100) {
         output.wavesIconSize = data.shift();
-    }
-
-    const customStatCount = data.shift();
-
-    if (customStatCount > 0) {
-        for (let i = 0; i < customStatCount; i++) {
-            const name = data.shift();
-            const color = data.shift();
-
-            for (const tier of output.tiers) {
-                const value = data.shift();
-
-                if (value === null) continue;
-
-                tier.customStats ??= [];
-
-                tier.customStats.push({
-                    name,
-                    color,
-                    value,
-                    index: i
-                });
-            }
-        }
     }
 
     return output;
