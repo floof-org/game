@@ -401,6 +401,8 @@ const CRYOGEN_SHARD_INDEX = petalIDOf("crystal.projectile");
 const CRYOGEN_BOMB_INDEX = petalIDOf("Snow");
 const CRYOGEN_SHIELD_RATIO = 0.2;
 const CRYOGEN_CHARGE_SPEED = 18;
+// All Cryogen projectiles (blasts, homing blasts, shards, bombs) move 20% faster.
+const CRYOGEN_PROJECTILE_SPEED_MULTIPLIER = 1.2;
 const CRYOGEN_BOMB_FUSE = 5000;
 const CRYOGEN_BOMB_HARMLESS_TIME = 2000;
 // Safety cap on live Cryogen projectiles so nothing can pile up without bound.
@@ -541,7 +543,7 @@ function cryogenSpawnProjectile(mob, options = {}) {
     petal.size = options.size ?? Math.max(3, mob.size * 0.12);
     petal.damage = options.damage ?? baseDamage * 0.3;
     petal.health.set(Math.max(1, (cs.contactDamage ?? 1) * 0.5));
-    petal.speed = options.speed ?? 7;
+    petal.speed = (options.speed ?? 7) * CRYOGEN_PROJECTILE_SPEED_MULTIPLIER;
     petal.range = options.range ?? 140;
     petal.launched = true;
     petal.spinSpeed = 0;

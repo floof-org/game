@@ -302,6 +302,24 @@ describe("Cryogen attack pattern", () => {
         expect(boss.cryogen.charge.rings).toEqual([10, 10]);
     });
 
+    test("Cryogen projectiles move 20 percent faster", () => {
+        const { boss } = makeBoss();
+
+        boss.cryogen.blastTimer = now;
+        boss.update();
+
+        const blasts = projectiles("blast");
+        expect(blasts.length).toBe(12);
+        expect(blasts[0].speed).toBeCloseTo(7 * 1.2, 6);
+
+        boss.cryogen.bombTimer = now;
+        boss.update();
+
+        const bombs = projectiles("bomb");
+        expect(bombs.length).toBe(3);
+        expect(bombs[0].speed).toBeCloseTo(5 * 1.2, 6);
+    });
+
     test("phase 4 doubles the blast rate", () => {
         const { boss } = makeBoss();
 
