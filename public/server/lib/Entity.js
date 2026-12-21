@@ -24,6 +24,9 @@ function petalCanReachTarget(petal, target) {
     return state.hasLineOfSight(petal.parent.x, petal.parent.y, target.x, target.y);
 }
 
+// Scratch query box reused for terrain lookups against a collision circle.
+const TERRAIN_QUERY = { _AABB: { x1: 0, y1: 0, x2: 0, y2: 0 } };
+
 // Owners (masterPermissions >= 2) ignore the Frozen movement lockout: their
 // Chilled gauge fills and a full gauge still shows the Frozen countdown on the
 // HUD, but they keep full control of their movement during it.
@@ -3458,7 +3461,9 @@ export class Entity {
      * stopped or snapped back to an old position.
      */
     collideTerrainCenter() {
-        const radius = 0.01;
+        // Mobs collide against walls with a circle two thirds of their own body
+        // size, so at most a third of the body can embed into a wall tile.
+        const radius = state.mobCollisionRadius(this.size);
         const startX = this._terrainStartX ?? this.x;
         const startY = this._terrainStartY ?? this.y;
         const deltaX = this.x - startX;
@@ -3482,18 +3487,16 @@ export class Entity {
 
             // Resolve a few times so a corner settles in place.
             for (let pass = 0; pass < 3; pass++) {
-                this.x = x;
-                this.y = y;
-                this._AABB = state.spatialHash.getAABB(this);
+                const box = TERRAIN_QUERY._AABB;
+                box.x1 = x - radius;
+                box.y1 = y - radius;
+                box.x2 = x + radius;
+                box.y2 = y + radius;
 
                 let moved = false;
 
-                state.terrainSpatialHash.retrieve(this).forEach(/** @param {Terrain} terrain */ terrain => {
+                state.terrainSpatialHash.retrieve(TERRAIN_QUERY).forEach(/** @param {Terrain} terrain */ terrain => {
                     // Ice and lava are non-collidable for mobs too.
-                    if (terrain.blockType === 1 || terrain.blockType === 4) {
-                        return;
-                    }
-
                     if (!terrain.collidable || !terrain.polygon.circleIntersects(x, y, radius)) {
                         return;
                     }

@@ -10,7 +10,8 @@ const GRID = 40;
 const WORLD = 400;
 const TILE = WORLD / GRID;
 const WALL_SIZE = 20;
-const MOB_RADIUS = TILE * .49;
+const MOB_BODY_SIZE = 17;
+const MOB_RADIUS = MOB_BODY_SIZE * (2 / 3);
 const BEETLE = mobConfigs.find(mob => mob.name === "Beetle");
 
 const original = {
@@ -40,9 +41,9 @@ function resetWorld() {
     state.terrain.clear();
 
     // A single square wall centered on the origin, with a half-extent of 20.
-    terrains[0] = [[{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }]];
+    terrains[0] = [[[{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }]]];
 
-    new Terrain({ x: 0, y: 0 }, WALL_SIZE, 0);
+    new Terrain(state, { x: 0, y: 0 }, WALL_SIZE, 0);
     state.updateTerrain();
 }
 
@@ -67,7 +68,7 @@ afterEach(() => {
 });
 
 describe("mob wall collision", () => {
-    test("mob circles keep one tile of clearance from walls", () => {
+    test("mob circles keep two thirds of their body size from walls", () => {
         const mob = new Mob({ x: WALL_SIZE + 1, y: 0 });
 
         mob.define(BEETLE, 0);
@@ -92,7 +93,7 @@ describe("mob wall collision", () => {
         expect(mob.x).toBeCloseTo(WALL_SIZE + MOB_RADIUS, 5);
     });
 
-    test("the collision circle is one tile wide", () => {
+    test("only a third of a mob body can overlap a wall", () => {
         const overlapping = new Mob({ x: WALL_SIZE + MOB_RADIUS - .1, y: 0 });
 
         overlapping.define(BEETLE, 0);
@@ -188,7 +189,7 @@ describe("mob wall collision", () => {
 
         boss.collideTerrain();
 
-        expect(boss.x).toBeCloseTo(WALL_SIZE + MOB_RADIUS, 5);
+        expect(boss.x).toBeCloseTo(WALL_SIZE + boss.size * (2 / 3), 5);
     });
 
     test("players still collide with their full body", () => {
