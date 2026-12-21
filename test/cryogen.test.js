@@ -134,6 +134,32 @@ describe("Cryogen shield ring", () => {
         expect(icicles.length).toBe(0);
     });
 
+    test("ring hails and freeze indicators skip collision lookups entirely", () => {
+        const { boss, player } = makeBoss();
+        const hail = boss._cryogenHails[0];
+        const indicator = player.freezeIndicators[0];
+
+        const originalRetrieve = state.spatialHash.retrieve;
+        let retrieves = 0;
+
+        state.spatialHash.retrieve = (...args) => {
+            retrieves++;
+            return originalRetrieve.apply(state.spatialHash, args);
+        };
+
+        try {
+            hail._AABB = state.spatialHash.getAABB(hail);
+            hail.collide();
+
+            indicator._AABB = state.spatialHash.getAABB(indicator);
+            indicator.collide();
+
+            expect(retrieves).toBe(0);
+        } finally {
+            state.spatialHash.retrieve = originalRetrieve;
+        }
+    });
+
     test("hides the ring when the shield breaks and shows it again when the shield returns", () => {
         const { boss } = makeBoss();
         const firstHails = boss._cryogenHails;
@@ -160,6 +186,35 @@ describe("Cryogen shield ring", () => {
 
         expect(boss.cryogen.phase).toBe(4);
         expect(boss._cryogenHails).toBeNull();
+    });
+});
+
+describe("Cryogen performance safeguards", () => {
+    test("live Cryogen projectiles are capped and destroying one frees a slot", () => {
+        const { boss } = makeBoss();
+        const cs = boss.cryogen;
+
+        cs.projectiles = 239;
+        cs.blastTimer = now;
+        boss.update();
+
+        const blasts = projectiles("blast");
+        expect(cs.projectiles).toBe(240);
+        expect(blasts.length).toBe(1);
+
+        // At the cap no further projectiles spawn.
+        cs.blastTimer = now;
+        boss.update();
+        expect(projectiles("blast").length).toBe(1);
+
+        blasts[0].destroy();
+        blasts[0].destroy();
+        expect(cs.projectiles).toBe(239);
+
+        cs.blastTimer = now;
+        boss.update();
+        expect(projectiles("blast").length).toBe(1);
+        expect(cs.projectiles).toBe(240);
     });
 });
 

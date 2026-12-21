@@ -403,6 +403,10 @@ const CRYOGEN_SHIELD_RATIO = 0.2;
 const CRYOGEN_CHARGE_SPEED = 18;
 const CRYOGEN_BOMB_FUSE = 5000;
 const CRYOGEN_BOMB_HARMLESS_TIME = 2000;
+// Safety cap on live Cryogen projectiles so nothing can pile up without bound.
+const CRYOGEN_MAX_PROJECTILES = 240;
+// Reused query box for bomb wall checks to avoid allocating one per bomb tick.
+const CRYOGEN_WALL_PROBE = { _AABB: { x1: 0, y1: 0, x2: 0, y2: 0 } };
 
 function cryogenFindTarget(mob) {
     let target = mob.target;
@@ -441,6 +445,36 @@ function cryogenFindTarget(mob) {
 
     mob.target = best;
     return best;
+}
+
+function cryogenTouchesWall(petal) {
+    if (
+        petal.x - petal.size < -state.width / 2 ||
+        petal.x + petal.size > state.width / 2 ||
+        petal.y - petal.size < -state.height / 2 ||
+        petal.y + petal.size > state.height / 2
+    ) {
+        return true;
+    }
+
+    const box = CRYOGEN_WALL_PROBE._AABB;
+    box.x1 = petal.x - petal.size;
+    box.y1 = petal.y - petal.size;
+    box.x2 = petal.x + petal.size;
+    box.y2 = petal.y + petal.size;
+
+    const terrains = state.terrainSpatialHash.retrieve(CRYOGEN_WALL_PROBE);
+
+    for (const terrain of terrains.values()) {
+        if (
+            terrain.collidable &&
+            terrain.polygon.circleIntersects(petal.x, petal.y, petal.size)
+        ) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function cryogenMoveToward(mob, x, y, speed) {
@@ -487,43 +521,13 @@ function cryogenMarker(x, y, size, timer, rarity) {
     } catch (_) {}
 }
 
-function cryogenTouchesWall(petal) {
-    if (
-        petal.x - petal.size < -state.width / 2 ||
-        petal.x + petal.size > state.width / 2 ||
-        petal.y - petal.size < -state.height / 2 ||
-        petal.y + petal.size > state.height / 2
-    ) {
-        return true;
-    }
-
-    const terrains = state.terrainSpatialHash.retrieve({
-        _AABB: {
-            x1: petal.x - petal.size,
-            y1: petal.y - petal.size,
-            x2: petal.x + petal.size,
-            y2: petal.y + petal.size
-        }
-    });
-
-    for (const terrain of terrains.values()) {
-        if (
-            terrain.collidable &&
-            terrain.polygon.circleIntersects(petal.x, petal.y, petal.size)
-        ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 function cryogenSpawnProjectile(mob, options = {}) {
     const configIndex = options.configIndex ?? CRYOGEN_BLAST_INDEX;
     const config = petalConfigs[configIndex];
     const cs = mob.cryogen;
 
     if (!config || !cs) return null;
+    if ((cs.projectiles ?? 0) >= CRYOGEN_MAX_PROJECTILES) return null;
 
     const angle = options.angle ?? 0;
     const baseDamage = cs.contactDamage ?? mob.damage ?? 1;
@@ -548,6 +552,20 @@ function cryogenSpawnProjectile(mob, options = {}) {
     petal.ignoreWalls = Boolean(options.ignoreWalls);
     petal.freezeAccumulation = options.freeze ?? 0;
     petal._cryogenType = options.type ?? "blast";
+
+    cs.projectiles = (cs.projectiles ?? 0) + 1;
+    petal._cryogenCounted = true;
+
+    const originalDestroy = petal.destroy.bind(petal);
+
+    petal.destroy = () => {
+        if (petal._cryogenCounted) {
+            petal._cryogenCounted = false;
+            cs.projectiles = Math.max(0, cs.projectiles - 1);
+        }
+
+        originalDestroy();
+    };
 
     if (petal._cryogenType === "homing") {
         petal._homingTarget = options.target ?? null;
@@ -600,7 +618,7 @@ function cryogenSpawnProjectile(mob, options = {}) {
                 petal.freezeAccumulation = bomb.contactFreeze;
             }
 
-            if (elapsed >= bomb.fuse || cryogenTouchesWall(petal)) {
+            if (elapsed >= bomb.fuse) {
                 cryogenExplodeBomb(petal);
                 return;
             }
@@ -2352,6 +2370,14 @@ export class Entity {
     }
 
     collide() {
+        // Freeze indicators and decorative entities never collide physically.
+        // Skipping the lookup here matters: every parked freeze indicator sits
+        // in the same far corner cells, so scanning them against each other was
+        // quadratic in the number of mobs on the map.
+        if (this.isFreezeIndicator || this.decorative) {
+            return;
+        }
+
         const collisions = state.spatialHash.retrieve(this);
 
         collisions.forEach(/** @param {Entity} other */ other => {
@@ -5228,7 +5254,8 @@ export class Mob extends Entity {
             hoverSets: 0,
             mode: "hover",
             chargeLastX: this.x,
-            chargeLastY: this.y
+            chargeLastY: this.y,
+            projectiles: 0
         };
 
         this.health.shieldOnly = true;
@@ -5260,7 +5287,8 @@ export class Mob extends Entity {
             return;
         }
 
-        if (hails && hails.length === 8 && hails.every(hail => state.entities.has(hail.id))) {
+        // Ring hails are invulnerable decoration, so a full ring never needs rebuilding.
+        if (hails?.length === 8) {
             return;
         }
 

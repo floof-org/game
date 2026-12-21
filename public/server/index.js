@@ -136,7 +136,10 @@ setInterval(() => {
     state.viewsSpatialHash.clear();
     SpatialHashGrid.configure(state.width, state.height);
     state.entities.forEach(entity => entity.update());
-    state.entities.forEach(entity => { if (entity._AABB) entity.collide() });
+    state.entities.forEach(entity => {
+        // Pure visual entities (freeze indicators, Cryogen's shield ring) never collide.
+        if (entity._AABB && !entity.isFreezeIndicator && !entity.decorative) entity.collide();
+    });
 
     switch (state.gamemode) {
         case GAMEMODES.FFA:
