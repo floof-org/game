@@ -861,8 +861,6 @@ const state = {
             writer.setInt32(terrain.gridY);
             writer.setUint8(terrain.type[0] ?? 0);
             writer.setUint8(terrain.type[1] ?? 0);
-            writer.setUint8(terrain.type[2] ?? 0);
-            writer.setUint8(terrain.blockType ?? 0);
         });
 
         state.router.postMessage(writer.build());

@@ -2463,17 +2463,15 @@ case CLIENT_BOUND.ASSEMBLER_NEARBY: {
                     y: reader.getInt32(),
                     type: [
                         reader.getUint8(),
-                        reader.getUint8(),
                         reader.getUint8()
                     ],
-                    blockType: reader.getUint8(),
+                    blockType: 0,
                     terrain: [],
                 });
                 
                 const block = blocks[blocks.length - 1];
 
                 block.terrain =
-                    terrains[block.blockType]?.[block.type[0]]?.[block.type[1]] ??
                     terrains[0]?.[block.type[0]]?.[block.type[1]] ??
                     terrains[0]?.["0"]?.[0];
             }
