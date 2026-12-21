@@ -816,6 +816,8 @@ export class ClientMob extends ClientEntity {
         this.isBoss = false;
         this.healthRatio = 1;
         this.realHealthRatio = 1;
+        this.shieldRatio = 0;
+        this.realShieldRatio = 0;
 
         /** @type {StarfishData|undefined} */
         this.extraData = undefined;
@@ -838,6 +840,7 @@ export class ClientMob extends ClientEntity {
         }
 
         this.healthRatio = util.lerp(this.healthRatio, this.realHealthRatio, state.interpolationFactor);
+        this.shieldRatio = util.lerp(this.shieldRatio, this.realShieldRatio, state.interpolationFactor);
 
         if (this.extraData instanceof StarfishData) {
             this.extraData.update(this.healthRatio);
@@ -1815,6 +1818,8 @@ export class ClientSocket extends WebSocket {
 
                         mob.realHealthRatio = reader.getUint8() / 255;
                         mob.healthRatio = mob.realHealthRatio;
+                        mob.realShieldRatio = reader.getUint8() / 255;
+                        mob.shieldRatio = mob.realShieldRatio;
 
                         mob.x = mob.realX;
                         mob.y = mob.realY;
@@ -1869,6 +1874,7 @@ export class ClientSocket extends WebSocket {
                     if (flags & ENTITY_FLAGS.HEALTH) {
                         const oldHealthRatio = mob.realHealthRatio;
                         mob.realHealthRatio = reader.getUint8() / 255;
+                        mob.realShieldRatio = reader.getUint8() / 255;
 
                         if (oldHealthRatio !== mob.realHealthRatio) {
                             const mobMaxHealth = state.mobConfigs[mob.index]?.tiers[mob.rarity]?.health ?? 100;

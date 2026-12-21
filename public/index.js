@@ -1924,6 +1924,10 @@ lastFrameTime = start;
             drawBar(drawX - barSize, drawX - barSize + barSize * 2 * entity.secondaryHealthBar, drawY + barSize + 13 * scale, 0.667 * barthicc, colors.legendary);
             drawBar(drawX - barSize, drawX - barSize + barSize * 2 * entity.healthRatio, drawY + barSize + 13 * scale, 0.667 * barthicc, entity.poisoned ? mixColors(colors.common, colors.irisPurple, 0.5 + Math.sin(performance.now() / 333 + entity.id * 3) * 0.5) : colors.common);
 
+            if (entity.shieldRatio > 0) {
+                drawBar(drawX - barSize, drawX - barSize + barSize * 2 * entity.shieldRatio, drawY + barSize + 13 * scale, 0.5 * barthicc, "#bfe9ff");
+            }
+
              if (options.showDebug) {
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";

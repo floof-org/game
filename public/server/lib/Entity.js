@@ -386,6 +386,685 @@ function makeDamagedByEntry(ent) {
     return { id, type, name, clientID, discordId };
 }
 
+// ---------------------------------------------------------------------------
+// Cryogen (Tundra boss-like mob) - Death Mode inspired phase AI
+// ---------------------------------------------------------------------------
+const CRYOGEN_BLAST_INDEX = petalIDOf("icicle.projectile");
+const CRYOGEN_SHARD_INDEX = petalIDOf("crystal.projectile");
+const CRYOGEN_BOMB_INDEX = petalIDOf("Snow");
+const CRYOGEN_SHIELD_RATIO = 0.2;
+const CRYOGEN_CHARGE_SPEED = 18;
+const CRYOGEN_BOMB_FUSE = 5000;
+const CRYOGEN_BOMB_HARMLESS_TIME = 2000;
+
+function cryogenFindTarget(mob) {
+    let target = mob.target;
+    if (
+        target &&
+        target.type === ENTITY_TYPES.PLAYER &&
+        !target.health.isDead &&
+        target.team !== mob.team
+    ) {
+        return target;
+    }
+
+    let best = null;
+    let bestDistance = Infinity;
+
+    const consider = entity => {
+        if (
+            !entity ||
+            entity.type !== ENTITY_TYPES.PLAYER ||
+            entity.health.isDead ||
+            entity.team === mob.team
+        ) return;
+
+        const distance = quickDiff(mob, entity);
+        if (distance < bestDistance) {
+            best = entity;
+            bestDistance = distance;
+        }
+    };
+
+    if (state.clients?.size) {
+        for (const client of state.clients.values()) consider(client.body);
+    } else {
+        for (const entity of state.entities.values()) consider(entity);
+    }
+
+    mob.target = best;
+    return best;
+}
+
+function cryogenMoveToward(mob, x, y, speed) {
+    const dx = x - mob.x;
+    const dy = y - mob.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance <= 1) {
+        mob.velocity.x = 0;
+        mob.velocity.y = 0;
+        return;
+    }
+
+    mob.velocity.x = dx / distance * speed;
+    mob.velocity.y = dy / distance * speed;
+    mob.facing = Math.atan2(dy, dx);
+}
+
+function cryogenHoverPoint(mob, target, mode) {
+    const gap = mob.size + target.size;
+    const bob = Math.sin(Date.now() / 1100 + mob.id) * Math.min(40, gap * 0.4);
+
+    if (mode === "above") {
+        return { x: target.x + bob, y: target.y - gap - 80 };
+    }
+
+    if (mode === "below") {
+        return { x: target.x + bob, y: target.y + gap + 55 };
+    }
+
+    return { x: target.x, y: target.y };
+}
+
+function cryogenMarker(x, y, size, timer, rarity) {
+    // A harmless Pentagram instance used only as a telegraph marker.
+    try {
+        new Pentagram(
+            { rarity, health: { isDead: true } },
+            { x, y },
+            size,
+            timer,
+            rarity
+        );
+    } catch (_) {}
+}
+
+function cryogenTouchesWall(petal) {
+    if (
+        petal.x - petal.size < -state.width / 2 ||
+        petal.x + petal.size > state.width / 2 ||
+        petal.y - petal.size < -state.height / 2 ||
+        petal.y + petal.size > state.height / 2
+    ) {
+        return true;
+    }
+
+    const terrains = state.terrainSpatialHash.retrieve({
+        _AABB: {
+            x1: petal.x - petal.size,
+            y1: petal.y - petal.size,
+            x2: petal.x + petal.size,
+            y2: petal.y + petal.size
+        }
+    });
+
+    for (const terrain of terrains.values()) {
+        if (
+            terrain.collidable &&
+            terrain.polygon.circleIntersects(petal.x, petal.y, petal.size)
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function cryogenSpawnProjectile(mob, options = {}) {
+    const configIndex = options.configIndex ?? CRYOGEN_BLAST_INDEX;
+    const config = petalConfigs[configIndex];
+    const cs = mob.cryogen;
+
+    if (!config || !cs) return null;
+
+    const angle = options.angle ?? 0;
+    const baseDamage = cs.contactDamage ?? mob.damage ?? 1;
+    const petal = new Petal(mob, -1, -1);
+
+    petal.define(config, mob.rarity);
+    petal.index = configIndex;
+    petal.parent = mob;
+    petal.team = mob.team;
+    petal._enemy = true;
+    petal.size = options.size ?? Math.max(3, mob.size * 0.12);
+    petal.damage = options.damage ?? baseDamage * 0.3;
+    petal.health.set(Math.max(1, (cs.contactDamage ?? 1) * 0.5));
+    petal.speed = options.speed ?? 7;
+    petal.range = options.range ?? 140;
+    petal.launched = true;
+    petal.spinSpeed = 0;
+    petal.facing = petal.moveAngle = angle;
+    petal.x = options.x ?? mob.x + Math.cos(angle) * mob.size * 0.55;
+    petal.y = options.y ?? mob.y + Math.sin(angle) * mob.size * 0.55;
+    petal.nullCollision = Boolean(options.nullCollision);
+    petal.ignoreWalls = Boolean(options.ignoreWalls);
+    petal.freezeAccumulation = options.freeze ?? 0;
+    petal._cryogenType = options.type ?? "blast";
+
+    if (petal._cryogenType === "homing") {
+        petal._homingTarget = options.target ?? null;
+        const baseUpdate = petal.update.bind(petal);
+
+        petal.update = () => {
+            const target = petal._homingTarget;
+            if (target && !target.health.isDead) {
+                const desired = Math.atan2(target.y - petal.y, target.x - petal.x);
+                const diff = angleDiff(desired, petal.moveAngle);
+                petal.moveAngle += Math.max(-0.05, Math.min(0.05, diff));
+                petal.facing = petal.moveAngle;
+            }
+
+            baseUpdate();
+        };
+    }
+
+    if (petal._cryogenType === "bomb") {
+        const phase = cs.phase ?? 2;
+
+        petal._cryogenBomb = {
+            start: Date.now(),
+            fuse: CRYOGEN_BOMB_FUSE,
+            contactDamage: baseDamage * 0.3,
+            contactFreeze: 3,
+            // A fan of 3 shards per direction at first, +1 every two phases,
+            // travelling faster in later phases.
+            shardsPerSpread: 3 + Math.floor((phase - 2) / 2),
+            shardSpeed: 5 + Math.min(6, phase - 2) * 0.45
+        };
+
+        const baseUpdate = petal.update.bind(petal);
+
+        petal.update = () => {
+            const bomb = petal._cryogenBomb;
+            if (!bomb || petal._bombExploded) return;
+
+            if (petal.parent?.health?.isDead) {
+                petal.destroy();
+                return;
+            }
+
+            const elapsed = Date.now() - bomb.start;
+
+            // Bombs are harmless for the first two seconds, then arm.
+            if (elapsed >= CRYOGEN_BOMB_HARMLESS_TIME && petal.nullCollision) {
+                petal.nullCollision = false;
+                petal.damage = bomb.contactDamage;
+                petal.freezeAccumulation = bomb.contactFreeze;
+            }
+
+            if (elapsed >= bomb.fuse || cryogenTouchesWall(petal)) {
+                cryogenExplodeBomb(petal);
+                return;
+            }
+
+            baseUpdate();
+
+            if (!petal._bombExploded && cryogenTouchesWall(petal)) {
+                cryogenExplodeBomb(petal);
+            }
+        };
+    }
+
+    return petal;
+}
+
+function cryogenExplodeBomb(petal) {
+    if (!petal || petal._bombExploded) return;
+    petal._bombExploded = true;
+
+    const mob = petal.parent;
+    const cs = mob?.cryogen;
+
+    if (mob && cs && !mob.health.isDead) {
+        const bomb = petal._cryogenBomb ?? {};
+        const phase = cs.phase ?? 2;
+        const shardsPerSpread = bomb.shardsPerSpread ?? 3 + Math.floor((phase - 2) / 2);
+        const shardSpeed = bomb.shardSpeed ?? 5;
+        const baseDamage = cs.contactDamage ?? mob.damage ?? 1;
+        const forward = petal.moveAngle ?? petal.facing ?? 0;
+        const spread = 0.42;
+
+        // Two fans of shards, one forward and one backward along the bomb's path.
+        for (let direction = 0; direction < 2; direction++) {
+            const baseAngle = forward + direction * Math.PI;
+
+            for (let i = 0; i < shardsPerSpread; i++) {
+                const offset = shardsPerSpread === 1
+                    ? 0
+                    : -spread + 2 * spread * i / (shardsPerSpread - 1);
+
+                cryogenSpawnProjectile(mob, {
+                    configIndex: CRYOGEN_SHARD_INDEX,
+                    type: "shard",
+                    angle: baseAngle + offset,
+                    x: petal.x,
+                    y: petal.y,
+                    size: Math.max(2.5, petal.size * 0.75),
+                    damage: baseDamage * 0.16,
+                    freeze: 2,
+                    speed: shardSpeed,
+                    range: 65
+                });
+            }
+        }
+    }
+
+    petal.destroy();
+}
+
+function cryogenFireRing(mob, count, options = {}) {
+    const cs = mob.cryogen;
+    if (!cs) return;
+
+    const baseAngle = options.angle ?? 0;
+    const baseDamage = cs.contactDamage ?? mob.damage ?? 1;
+
+    for (let i = 0; i < count; i++) {
+        const angle = baseAngle + Math.PI * 2 * i / count;
+        cryogenSpawnProjectile(mob, {
+            configIndex: CRYOGEN_BLAST_INDEX,
+            type: "blast",
+            angle,
+            size: options.size ?? Math.max(4, mob.size * 0.13),
+            damage: baseDamage * (options.damageMult ?? 0.3),
+            freeze: options.freeze ?? 4,
+            speed: options.speed ?? 7,
+            range: options.range ?? 150
+        });
+    }
+}
+
+function cryogenFireConcentric(mob, rings, options = {}) {
+    const baseAngle = options.angle ?? 0;
+
+    rings.forEach((count, index) => {
+        cryogenFireRing(mob, count, {
+            ...options,
+            angle: baseAngle + index * 0.18
+        });
+    });
+}
+
+function cryogenSpawnBombWave(mob, target, count = 3) {
+    if (!target || count <= 0) return;
+
+    const baseAngle = Math.atan2(target.y - mob.y, target.x - mob.x);
+    const spread = 0.28;
+
+    for (let i = 0; i < count; i++) {
+        const angle = baseAngle + (i - (count - 1) / 2) * spread + (Math.random() - 0.5) * 0.08;
+        cryogenSpawnProjectile(mob, {
+            configIndex: CRYOGEN_BOMB_INDEX,
+            type: "bomb",
+            angle,
+            speed: 5,
+            range: 99999,
+            size: Math.max(6, mob.size * 0.18),
+            damage: 0,
+            freeze: 0,
+            ignoreWalls: true,
+            nullCollision: true
+        });
+    }
+}
+
+function cryogenSpawnHomingWave(mob, target) {
+    if (!target) return;
+
+    const baseAngle = Math.atan2(target.y - mob.y, target.x - mob.x);
+    const baseDamage = mob.cryogen?.contactDamage ?? mob.damage ?? 1;
+
+    for (let i = 0; i < 2; i++) {
+        const angle = baseAngle + (i === 0 ? -0.45 : 0.45);
+        cryogenSpawnProjectile(mob, {
+            configIndex: CRYOGEN_BLAST_INDEX,
+            type: "homing",
+            angle,
+            speed: 5,
+            range: 140,
+            size: Math.max(4, mob.size * 0.12),
+            damage: baseDamage * 0.22,
+            freeze: 3,
+            target
+        });
+    }
+}
+
+function cryogenUpdatePhase(mob, cs, now) {
+    const ratio = mob.health.ratio;
+    let nextPhase = 2;
+
+    if (ratio <= 0.80) nextPhase = 3;
+    if (ratio <= 0.60) nextPhase = 4;
+    if (ratio <= 0.50) nextPhase = 5;
+    if (ratio <= 0.35) nextPhase = 6;
+    if (ratio <= 0.25) nextPhase = 7;
+
+    if (nextPhase <= cs.phase) return;
+
+    cs.phase = nextPhase;
+    cs.blastBursts = 0;
+    cs.blastTimer = now + 500;
+    cs.charge = null;
+    cs.pendingCharges = 0;
+    cs.chargeCooldownUntil = 0;
+    cs.teleportTimer = now + 5000;
+    cs.teleportWarn = null;
+    cs.bombTimer = now + 800;
+    cs.homingTimer = now + 1200;
+    cs.hoverSets = 0;
+
+    if (nextPhase <= 3) {
+        mob.health.shield = cs.shieldMax;
+    }
+
+    if (nextPhase === 6) {
+        cs.mode = "phase6Intro";
+        cs.pendingCharges = 1;
+        cs.charge = {
+            state: "spin",
+            until: now + 1500,
+            rings: []
+        };
+    } else if (nextPhase >= 7) {
+        cs.mode = "hover";
+    }
+
+    cryogenMarker(mob.x, mob.y, mob.size * 2.2, 500, mob.rarity);
+}
+
+function cryogenUpdateAI(mob, now) {
+    const cs = mob.cryogen;
+    if (!cs) return;
+
+    const target = cryogenFindTarget(mob);
+    cryogenUpdatePhase(mob, cs, now);
+    mob.updateCryogenHails();
+
+    const phase = cs.phase;
+    const baseDamage = cs.contactDamage ?? mob.damage ?? 1;
+    const hasLOS = target
+        ? state.hasLineOfSight(mob.x, mob.y, target.x, target.y)
+        : false;
+
+    // Phase 4-5 teleport: 2 second visible warning before relocating.
+    if (cs.teleportWarn) {
+        mob.velocity.x = 0;
+        mob.velocity.y = 0;
+
+        if (now >= cs.teleportWarn.at) {
+            mob.x = cs.teleportWarn.x;
+            mob.y = cs.teleportWarn.y;
+            mob.velocity.x = 0;
+            mob.velocity.y = 0;
+            mob._AABB = state.spatialHash.getAABB(mob);
+            cs.teleportWarn = null;
+            cs.teleportTimer = now + 5000;
+            cs.blastTimer = now + 300;
+        }
+    }
+
+    if (phase >= 4 && phase < 6 && !cs.teleportWarn && target && now >= cs.teleportTimer) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.max(140, mob.size + target.size + 110);
+        let x = target.x + Math.cos(angle) * distance;
+        let y = target.y + Math.sin(angle) * distance;
+
+        if (!state.isClearOfTerrain(x, y, mob.size)) {
+            const clear = state.findClearPosition(x, y, mob.size);
+            if (clear) {
+                x = clear.x;
+                y = clear.y;
+            }
+        }
+
+        cs.teleportWarn = { x, y, at: now + 2000 };
+        cryogenMarker(x, y, mob.size * 1.4, 2000, mob.rarity);
+    }
+
+    // Active spin/charge sequence.
+    if (cs.charge) {
+        const charge = cs.charge;
+
+        if (charge.state === "spin") {
+            mob.velocity.x = 0;
+            mob.velocity.y = 0;
+            mob.facing += 0.55;
+
+            if (now >= charge.until) {
+                charge.state = "dash";
+                charge.until = now + 420;
+                charge.angle = target
+                    ? Math.atan2(target.y - mob.y, target.x - mob.x)
+                    : mob.facing;
+                charge.hit = false;
+                charge.ticks = 0;
+                cs.chargeLastX = mob.x;
+                cs.chargeLastY = mob.y;
+            }
+
+            return;
+        }
+
+        if (charge.state === "dash") {
+            charge.ticks = (charge.ticks ?? 0) + 1;
+            const speed = charge.speed ?? CRYOGEN_CHARGE_SPEED;
+            mob.velocity.x = Math.cos(charge.angle) * speed;
+            mob.velocity.y = Math.sin(charge.angle) * speed;
+            mob.facing = charge.angle;
+
+            if (target && !charge.hit) {
+                const dx = target.x - mob.x;
+                const dy = target.y - mob.y;
+                const hitRadius = mob.size + target.size + 4;
+
+                if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+                    charge.hit = true;
+
+                    const dealt = target.health.damage(baseDamage, mob);
+
+                    if (dealt > 0) {
+                        const attacker = makeDamagedByEntry(mob);
+                        target.damagedBy[attacker.id] ??= [0, attacker.type, attacker.name, attacker.clientID, attacker.discordId];
+                        target.damagedBy[attacker.id][0] += dealt;
+
+                        if (target.freezeThreshold > 0) {
+                            target.freezeAccumulation = Math.min(
+                                target.freezeThreshold,
+                                target.freezeAccumulation + 5
+                            );
+                            target.applyElementalFreeze(mob);
+                        }
+                    }
+                }
+            }
+
+            const moved = Math.hypot(mob.x - cs.chargeLastX, mob.y - cs.chargeLastY);
+            cs.chargeLastX = mob.x;
+            cs.chargeLastY = mob.y;
+
+            if (now >= charge.until || (charge.ticks > 1 && moved < speed * 0.25)) {
+                let rings = charge.rings ?? [];
+
+                if (phase >= 7 && rings.length === 0) {
+                    rings = [4, 8, 4];
+                }
+
+                const chargeHasLOS = target
+                    ? state.hasLineOfSight(mob.x, mob.y, target.x, target.y)
+                    : false;
+
+                if (rings.length && chargeHasLOS) {
+                    cryogenFireConcentric(mob, rings, {
+                        angle: charge.angle,
+                        damageMult: 0.28,
+                        freeze: 4,
+                        speed: 7,
+                        range: 150
+                    });
+                }
+
+                // From Phase 6 on, a dash can release a homing Ice Blast pair.
+                if (phase >= 6 && chargeHasLOS) {
+                    cryogenSpawnHomingWave(mob, target);
+                }
+
+                mob.velocity.x = 0;
+                mob.velocity.y = 0;
+                cs.pendingCharges = Math.max(0, (cs.pendingCharges ?? 0) - 1);
+
+                if (cs.pendingCharges > 0) {
+                    cs.charge = {
+                        state: "spin",
+                        until: now + 260,
+                        rings
+                    };
+                } else {
+                    cs.charge = null;
+                    cs.blastBursts = 0;
+                    cs.chargeCooldownUntil = now + 700;
+                    cs.blastTimer = now + 600;
+
+                    if (cs.mode === "phase6Intro" || cs.mode === "charging") {
+                        cs.mode = "hover";
+                        cs.bombTimer = now + 600;
+                        cs.homingTimer = now + 1000;
+                        cs.hoverSets = 0;
+                    }
+                }
+            }
+
+            return;
+        }
+    }
+
+    if (!target) {
+        mob.velocity.x *= 0.9;
+        mob.velocity.y *= 0.9;
+        return;
+    }
+
+    if (phase === 5) {
+        // Phase 5 trades the 10 second bomb volley for a smaller burst every 3 seconds.
+        if (now >= cs.bombTimer) {
+            cryogenSpawnBombWave(mob, target, 2);
+            cs.bombTimer = now + 3000;
+        }
+    } else if (phase < 6 && now >= cs.bombTimer) {
+        cryogenSpawnBombWave(mob, target, 3);
+        cs.bombTimer = now + 10000;
+    }
+
+    if (phase <= 4) {
+        if (!cs.teleportWarn) {
+            const mode = phase === 2 ? "above" : phase === 3 ? "below" : "chase";
+
+            if (mode === "chase") {
+                cryogenMoveToward(mob, target.x, target.y, Math.max(2.2, mob.speed * 0.8));
+            } else {
+                const point = cryogenHoverPoint(mob, target, mode);
+                cryogenMoveToward(mob, point.x, point.y, Math.max(2.4, mob.speed));
+            }
+        }
+
+        if (now >= cs.blastTimer) {
+            if (hasLOS) {
+                cryogenFireRing(mob, 12, {
+                    angle: Math.random() * Math.PI * 2,
+                    damageMult: 0.3,
+                    freeze: 4,
+                    speed: 7,
+                    range: 150
+                });
+                cs.blastBursts++;
+                cs.blastTimer = now + (phase >= 4 ? 1000 : 2000);
+
+                if (cs.blastBursts >= 3) {
+                    cs.blastBursts = 0;
+                    cs.pendingCharges = phase === 2 ? 1 : 2;
+                    cs.charge = {
+                        state: "spin",
+                        until: now + 450,
+                        rings: phase === 2 ? [10, 10] : [8, 8, 8]
+                    };
+                }
+            } else {
+                cs.blastTimer = now + 400;
+            }
+        }
+
+        return;
+    }
+
+    if (phase === 5) {
+        const dx = target.x - mob.x;
+        const dy = target.y - mob.y;
+        const distance = Math.hypot(dx, dy) || 1;
+
+        if (now >= cs.chargeCooldownUntil && distance < 420) {
+            cs.pendingCharges = 1;
+            cs.charge = {
+                state: "spin",
+                until: now + 220,
+                rings: []
+            };
+            mob.velocity.x = 0;
+            mob.velocity.y = 0;
+        } else {
+            const speed = Math.max(4, mob.speed) * 1.2;
+            mob.velocity.x = dx / distance * speed;
+            mob.velocity.y = dy / distance * speed;
+
+            // Cryogen spins faster as its health drops further through the phase.
+            const ratio = mob.health.ratio;
+            mob.facing += 0.16 + Math.max(0, (0.5 - ratio) / 0.15) * 0.16;
+        }
+
+        return;
+    }
+
+    // Phase 6 and 7: intro charge, then hover and bomb/homing cycles into
+    // three rapid charges.
+    if (cs.mode === "phase6Intro" && !cs.charge) {
+        cs.pendingCharges = 1;
+        cs.charge = {
+            state: "spin",
+            until: now + 1500,
+            rings: []
+        };
+    }
+
+    if (cs.mode === "hover") {
+        const point = cryogenHoverPoint(mob, target, "above");
+        cryogenMoveToward(mob, point.x, point.y, Math.max(2.6, mob.speed * 1.2));
+
+        if (now >= cs.bombTimer) {
+            cryogenSpawnBombWave(mob, target);
+            cs.hoverSets++;
+            cs.bombTimer = now + 1250;
+
+            if (cs.hoverSets >= 2) {
+                cs.hoverSets = 0;
+                cs.mode = "charging";
+                cs.pendingCharges = 3;
+                cs.charge = {
+                    state: "spin",
+                    until: now + 300,
+                    rings: phase >= 7 ? [4, 8, 4] : []
+                };
+                mob.velocity.x = 0;
+                mob.velocity.y = 0;
+            }
+        }
+
+        if (hasLOS && now >= cs.homingTimer) {
+            cryogenSpawnHomingWave(mob, target);
+            cs.homingTimer = now + 2500;
+        }
+    }
+}
+
 // Spawns a friendly copy of the dead mob for the killer. At most 20 live Ruby
 // summons per client; each expires after its Ruby tier lifetime. Migrated from
 // WhiteHole.js.
@@ -453,6 +1132,9 @@ export class HealthComponent {
         this.invulnerable = false;
         this.onDamage = null;
         this.shield = 0;
+        // When true, a nonzero shield absorbs all incoming damage and blocks
+        // overflow from reaching health until the shield is fully broken.
+        this.shieldOnly = false;
         this.armor = 0;
         // Zinc reduction is stored per attacker squad so only that squad's
         // hits use the lowered armor gate.
@@ -523,6 +1205,16 @@ export class HealthComponent {
         if (this.shield > 0) {
             damageDone = Math.min(this.shield, x);
             this.shield -= damageDone;
+
+            if (this.shieldOnly) {
+                this.lastDamaged = Date.now();
+
+                if (this.onDamage) {
+                    this.onDamage(damageDone);
+                }
+
+                return damageDone;
+            }
         }
 
         if (this.shield <= 0) {
@@ -1660,6 +2352,11 @@ export class Entity {
                 return;
             }
 
+            // Decorative entities (Cryogen's inert shield ring) never interact physically.
+            if (this.decorative || other.decorative) {
+                return;
+            }
+
             if (this.config?.name === "Oracle" || other.config?.name === "Oracle") {
                 return;
             }
@@ -2213,7 +2910,8 @@ export class Entity {
                             if (target?.type === ENTITY_TYPES.MOB && target.isBoss) {
                                 const threshold = globalThis.DARK_SPINE_TABLE?.[spineSource.rarity] ?? 0;
 
-                                if (threshold > 0 && target.health?.maxHealth > 0) {
+                                // A shield that must be broken first also protects the boss from execute effects.
+                                if (threshold > 0 && target.health?.maxHealth > 0 && !(target.health.shieldOnly && target.health.shield > 0)) {
                                     const healthRatio = target.health.health / target.health.maxHealth;
 
                                     if (healthRatio <= threshold) {
@@ -2237,7 +2935,7 @@ export class Entity {
                         else if (hasUranium(other)) uraniumSource = other;
                         if (uraniumSource?.uranium || uraniumSource?.uraniumTiers) {
                             const target = uraniumSource === this ? other : this;
-                            if (target.type === ENTITY_TYPES.MOB && !target.isBoss && uraniumSource.config) {
+                            if (target.type === ENTITY_TYPES.MOB && !target.isBoss && target.config?.name !== "Cryogen" && uraniumSource.config) {
                                 const now = Date.now();
                                 let duration = 0;
                                 let cooldown = 2500;
@@ -4479,6 +5177,10 @@ export class Mob extends Entity {
 
         this.pushability = config.pushability / (this.isBoss ? BOSS_MASS_MULTIPLIER : 1);
 
+        if (config.name === "Cryogen" && !isSummon) {
+            this.initCryogen();
+        }
+
         // Discord webhook: any boss spawn, plus normal mobs at/above the
         // existing announce rarity. Segments, summons and system mobs skip.
         if (
@@ -4491,6 +5193,127 @@ export class Mob extends Entity {
         ) {
             this._webhookSpawnAnnounced = true;
             broadcastMobSpawn(this.config.name, tiers[this.rarity]?.name ?? `Tier ${this.rarity}`, tiers[this.rarity]?.color, !!this.isBoss);
+        }
+    }
+
+    initCryogen() {
+        const now = Date.now();
+        const shieldMax = Math.max(1, this.health.maxHealth * CRYOGEN_SHIELD_RATIO);
+
+        this.cryogen = {
+            phase: 2,
+            shieldMax,
+            contactDamage: this.damage,
+            blastTimer: now + 1200,
+            blastBursts: 0,
+            charge: null,
+            pendingCharges: 0,
+            chargeCooldownUntil: 0,
+            teleportTimer: now + 5000,
+            teleportWarn: null,
+            bombTimer: now + 10000,
+            homingTimer: now + 1500,
+            hoverSets: 0,
+            mode: "hover",
+            chargeLastX: this.x,
+            chargeLastY: this.y
+        };
+
+        this.health.shieldOnly = true;
+        this.health.shield = shieldMax;
+        this.freezeThreshold = 0;
+        this.freezeAccumulation = 0;
+        this.freezeUntil = 0;
+        this.damage = 0;
+        this.aggressive = true;
+        this.target = null;
+        this.targetTick = 0;
+
+        this.initCryogenHails();
+    }
+
+    // Purely visual ring of Hail petals that orbits Cryogen while its ice shield
+    // is active. It has no turret ability and never collides with anything.
+    updateCryogenHails() {
+        const hails = this._cryogenHails;
+        const shielded = this.health.shield > 0;
+
+        if (!shielded) {
+            if (hails?.length) {
+                for (const hail of hails) {
+                    if (state.entities.has(hail.id)) hail.destroy();
+                }
+                this._cryogenHails = null;
+            }
+            return;
+        }
+
+        if (hails && hails.length === 8 && hails.every(hail => state.entities.has(hail.id))) {
+            return;
+        }
+
+        if (hails?.length) {
+            for (const hail of hails) {
+                if (state.entities.has(hail.id)) hail.destroy();
+            }
+        }
+
+        this.initCryogenHails();
+    }
+
+    initCryogenHails() {
+        const hailIndex = petalIDOf("Hail");
+        const hailConfig = petalConfigs[hailIndex];
+
+        if (hailIndex < 0 || !hailConfig) return;
+
+        // Clone the config so Cryogen's ring never fires and never alters the
+        // Hail petal used by players.
+        const config = { ...hailConfig, turretAbility: null };
+
+        this._cryogenHails = [];
+
+        for (let i = 0; i < 8; i++) {
+            const hail = new Petal(this, -1, -1);
+
+            hail.define(config, this.rarity);
+            hail.index = hailIndex;
+            hail.parent = this;
+            hail.team = this.team;
+            hail.friendly = this.friendly;
+
+            hail.decorative = true;
+            hail.health.invulnerable = true;
+            hail.stayDown = true;
+            hail.placedDown = true;
+            hail.cryogenIndex = i;
+
+            this._cryogenHails.push(hail);
+
+            const originalUpdate = hail.update.bind(hail);
+
+            hail.update = () => {
+                if (this.health.isDead) {
+                    hail.destroy();
+                    return;
+                }
+
+                const angle = performance.now() / 1800
+                    + hail.cryogenIndex * Math.PI / 4;
+
+                const orbitDistance = this.size + 52.5;
+
+                hail.x = this.x + Math.cos(angle) * orbitDistance;
+                hail.y = this.y + Math.sin(angle) * orbitDistance;
+
+                hail.team = this.team;
+                hail.friendly = this.friendly;
+
+                hail.velocity.x = 0;
+                hail.velocity.y = 0;
+
+                originalUpdate();
+            };
         }
     }
 
@@ -4524,64 +5347,6 @@ export class Mob extends Entity {
             this.bindToRoom();
             super.update();
             return;
-        }
-
-        // Cryogen orbiting Hail turrets
-        if (this.config?.name === "Cryogen" && !this._cryogenHails) {
-            const hailIndex = petalIDOf("Hail");
-            const hailConfig = petalConfigs[hailIndex];
-
-            if (hailIndex >= 0 && hailConfig) {
-                this._cryogenHails = [];
-
-                for (let i = 0; i < 8; i++) {
-                    const hail = new Petal(this, -1, -1);
-
-                    hail.define(hailConfig, this.rarity);
-
-                    if (hail.config.turretAbility) {
-                        hail.config.turretAbility.petalName = "icicle.projectile";
-                    }
-
-                    hail.parent = this;
-                    hail.team = this.team;
-                    hail.friendly = this.friendly;
-
-                    hail._enemy = true;
-                    hail.stayDown = true;
-                    hail.placedDown = true;
-
-                    hail.cryogenIndex = i;
-
-                    this._cryogenHails.push(hail);
-
-                    const originalUpdate = hail.update.bind(hail);
-
-                    hail.update = () => {
-                        if (this.health.isDead) {
-                            hail.destroy();
-                            return;
-                        }
-
-                        const angle = performance.now() / 1800
-                            + hail.cryogenIndex * Math.PI / 4;
-
-                        const orbitDistance = this.size + 52.5;
-
-                        hail.x = this.x + Math.cos(angle) * orbitDistance;
-                        hail.y = this.y + Math.sin(angle) * orbitDistance;
-
-                        hail.team = this.team;
-                        hail.friendly = this.friendly;
-
-                        hail.velocity.x = 0;
-                        hail.velocity.y = 0;
-
-
-                        originalUpdate();
-                    };
-                }
-            }
         }
 
         // Lilypad aura migrated from WhiteHole.js: every Lilypad (Summon)
@@ -4764,6 +5529,8 @@ export class Mob extends Entity {
             this.x = this.head.x - Math.cos(atan2) * (this.size + this.head.size + 1);
             this.y = this.head.y - Math.sin(atan2) * (this.size + this.head.size + 1);
             this.facing = atan2;
+        } else if (this.config?.name === "Cryogen") {
+            if (!frozen) cryogenUpdateAI(this, now);
         } else if (this.speed > 0 && !frozen && this.config.name !== "Ice Cube") {
             // Defending summons break off and return to their owner, everything
             // else keeps chasing the current target.

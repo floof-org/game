@@ -620,6 +620,7 @@ export class MobClientCache {
     facing = 0;
     flags = 0;
     healthRatio = 1;
+    shieldRatio = 0;
     ropeBodies = [];
 
     updatePosition = false;
@@ -695,8 +696,9 @@ export class MobClientCache {
             this.updateFlags = true;
         }
 
-        if (this.healthRatio !== real.health.ratio) {
+        if (this.healthRatio !== real.health.ratio || this.shieldRatio !== real.health.shieldRatio) {
             this.healthRatio = real.health.ratio;
+            this.shieldRatio = real.health.shieldRatio;
             this.updateHealth = true;
         }
     }
@@ -724,6 +726,7 @@ export class MobClientCache {
             writer.setFloat32(this.facing);
             writer.setUint8(this.flags);
             writer.setUint8(this.healthRatio * 255 + .5 | 0);
+            writer.setUint8(this.shieldRatio * 255 + .5 | 0);
             return;
         }
 
@@ -761,6 +764,7 @@ export class MobClientCache {
         if (this.updateHealth) {
             this.updateHealth = false;
             writer.setUint8(this.healthRatio * 255 + .5 | 0);
+            writer.setUint8(this.shieldRatio * 255 + .5 | 0);
         }
 
         if (this.updateRopeBodies) {
