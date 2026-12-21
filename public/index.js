@@ -1535,6 +1535,70 @@ window.addEventListener("keyup", e => {
     );
 });
 
+// Draws the local player's debuff bars (Chilled / Frozen / Frostburn) in the
+// canvas space above the petal slots. Text is English to match the rest of
+// the in-game UI.
+function drawPlayerDebuffs(width, slotsTop, rowWidth) {
+    const debuffs = net.state.playerDebuffs;
+    if (!debuffs || debuffs.receivedAt <= 0) return;
+
+    const elapsed = performance.now() - debuffs.receivedAt;
+    const frozenLeft = Math.max(0, debuffs.frozenRemainingMs - elapsed);
+    const burnLeft = Math.max(0, debuffs.frostburnRemainingMs - elapsed);
+    const tier = debuffs.chilledTier;
+    const showChilled = frozenLeft > 0 || tier > 0;
+    const showBurn = burnLeft > 0;
+
+    if (!showChilled && !showBurn) return;
+
+    const barWidth = Math.min(rowWidth, 420);
+    const left = width / 2 - barWidth / 2;
+    const barThickness = 9;
+    const labelSize = 14;
+    let y = slotsTop - 14;
+
+    const drawRow = (label, color, fill, segments) => {
+        ctx.textAlign = "left";
+        text(label, left, y - 12, labelSize, color, ctx);
+        ctx.textAlign = "center";
+
+        drawBar(left, left + barWidth, y, barThickness, "rgba(0, 0, 0, 0.55)");
+
+        if (segments > 0) {
+            const gap = 4;
+            const segmentWidth = (barWidth - gap * (segments - 1)) / segments;
+
+            for (let i = 0; i < segments; i++) {
+                const segmentLeft = left + i * (segmentWidth + gap);
+                drawBar(segmentLeft, segmentLeft + segmentWidth, y, barThickness - 3, "rgba(255, 255, 255, 0.14)");
+
+                const segmentFill = Math.max(0, Math.min(1, fill * segments - i));
+                if (segmentFill > 0) {
+                    drawBar(segmentLeft, segmentLeft + segmentWidth * segmentFill, y, barThickness - 3, color);
+                }
+            }
+        } else if (fill > 0) {
+            drawBar(left, left + barWidth, y, barThickness - 3, "rgba(255, 255, 255, 0.14)");
+            drawBar(left, left + barWidth * Math.max(0, Math.min(1, fill)), y, barThickness - 3, color);
+        }
+
+        y -= 34;
+    };
+
+    if (showChilled) {
+        if (frozenLeft > 0) {
+            drawRow(`Frozen ${(frozenLeft / 1000).toFixed(1)}s`, "#d6f1ff", frozenLeft / 3000, 0);
+        } else {
+            drawRow(`Chilled ${tier}/3  -${tier * 15}%`, "#8fd8ff", debuffs.chilledRatio, 3);
+        }
+    }
+
+    if (showBurn) {
+        const total = debuffs.frostburnTotalMs;
+        drawRow(`Frostburn ${(burnLeft / 1000).toFixed(1)}s`, "#ff9a52", total > 0 ? burnLeft / total : 0, 0);
+    }
+}
+
 function draw() {
     net.state.petalHover = null;
     net.state.mobHover = null;
@@ -2313,6 +2377,10 @@ lastFrameTime = start;
                 }
             }
         }
+
+        const slotsRowWidth = (boxSize + padding) * net.state.slots.length - padding;
+        const slotsTop = height - boxSize - secondaryBoxSize - padding * 3;
+        drawPlayerDebuffs(width, slotsTop, slotsRowWidth);
 
         if (net.state.secondarySlots.length > 0) {
             const y = height - secondaryBoxSize - padding * 2;

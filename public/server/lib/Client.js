@@ -1,5 +1,5 @@
 import state from "./state.js";
-import { Entity, createBoss, Mob, Player } from "./Entity.js";
+import { chilledTierOf, Entity, createBoss, Mob, Player } from "./Entity.js";
 import { Reader, Writer, CLIENT_BOUND, ENTITY_FLAGS, ENTITY_MODIFIER_FLAGS, GAMEMODES, ROUTER_PACKET_TYPES, SERVER_BOUND, ENTITY_TYPES, DEV_CHEAT_IDS, WEARABLES, RARITY_TABLE, petalTierMultiplier } from "../../lib/protocol.js";
 import { mobConfigs, mobIDOf, petalConfigs, tiers, DROP_LOOKUP, allPossiblePetals, BOSS_ABILITY_DESCRIPTIONS } from "./config.js";
 import { colors, xpForLevel, pickWeighted } from "../../lib/util.js";
@@ -5590,6 +5590,13 @@ export default class Client {
                 writer.setStringUTF8(data.color);
                 writer.setFloat32(data.duration);
                 break;
+            case CLIENT_BOUND.PLAYER_DEBUFFS: // Own Chilled / Frozen / Frostburn HUD state
+                writer.setUint8(data.chilledTier);
+                writer.setUint8(Math.max(0, Math.min(255, Math.round(data.chilledRatio * 255))));
+                writer.setUint16(Math.max(0, Math.min(65535, Math.round(data.frozenRemainingMs))));
+                writer.setUint16(Math.max(0, Math.min(65535, Math.round(data.frostburnRemainingMs))));
+                writer.setUint16(Math.max(0, Math.min(65535, Math.round(data.frostburnTotalMs))));
+                break;
             case CLIENT_BOUND.SQUAD:
             case CLIENT_BOUND.MOBS_KILLED:
                 writer.setStringUTF8(JSON.stringify(data));
@@ -5776,10 +5783,56 @@ export default class Client {
         state.router.postMessage(writer.build());
     }
 
+    // Sends this player's own Chilled / Frozen / Frostburn state for the HUD
+    // bars above the petal slots. Sent every world tick while active so the
+    // client can count down smoothly, plus one final zero packet on expiry.
+    sendPlayerDebuffs() {
+        const body = this.body;
+        const now = Date.now();
+        let payload = null;
+
+        if (body && !body.health?.isDead) {
+            const frozenRemainingMs = Math.max(0, (body.elementalFreezeUntil ?? 0) - now);
+            const tier = chilledTierOf(body.freezeAccumulation, body.freezeThreshold);
+            const ratio = body.freezeThreshold > 0
+                ? Math.max(0, Math.min(1, body.freezeAccumulation / body.freezeThreshold))
+                : 0;
+            const fb = body.frostburn;
+            const frostburnRemainingMs = fb ? Math.max(0, fb.until - now) : 0;
+
+            if (frozenRemainingMs > 0 || tier > 0 || frostburnRemainingMs > 0) {
+                payload = {
+                    chilledTier: frozenRemainingMs > 0 ? 0 : tier,
+                    chilledRatio: frozenRemainingMs > 0 ? 0 : ratio,
+                    frozenRemainingMs,
+                    frostburnRemainingMs,
+                    frostburnTotalMs: frostburnRemainingMs > 0 ? fb.totalMs : 0
+                };
+            }
+        }
+
+        const active = payload !== null;
+
+        if (!active && !this._sentDebuffsActive) {
+            return;
+        }
+
+        this._sentDebuffsActive = active;
+        this.talk(CLIENT_BOUND.PLAYER_DEBUFFS, payload ?? {
+            chilledTier: 0,
+            chilledRatio: 0,
+            frozenRemainingMs: 0,
+            frostburnRemainingMs: 0,
+            frostburnTotalMs: 0
+        });
+    }
+
     worldUpdate() {
         if (!this.verified) {
             return;
         }
+
+        this.sendPlayerDebuffs();
 
         // Exact inventory sync (Float64 amounts, no 65535 cap). Both production
         // and current frontends already read packet 110; the legacy Uint16

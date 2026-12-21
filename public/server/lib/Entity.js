@@ -164,10 +164,7 @@ function triggerBossAbility(mob, ability, state) {
     if (ability.kind === "heal") {
         if (mob.poison.timer > 0) return;
 
-        mob.health.health = Math.min(
-            mob.health.maxHealth,
-            mob.health.health + mob.health.maxHealth * (ability.healRatio ?? .1)
-        );
+        mob.health.heal(mob.health.maxHealth * (ability.healRatio ?? .1));
         return;
     }
 
@@ -409,6 +406,33 @@ const CRYOGEN_BOMB_HARMLESS_TIME = 2000;
 const CRYOGEN_MAX_PROJECTILES = 240;
 // Reused query box for bomb wall checks to avoid allocating one per bomb tick.
 const CRYOGEN_WALL_PROBE = { _AABB: { x1: 0, y1: 0, x2: 0, y2: 0 } };
+// Frostburn durations in Death Mode (Calamity base values doubled).
+const CRYOGEN_FROSTBURN_MS = {
+    blast: 4000,
+    homing: 4000,
+    shard: 4000,
+    bomb: 6000,
+    charge: 8000
+};
+
+// ---------------------------------------------------------------------------
+// Chilled / Frozen / Frostburn debuffs
+// ---------------------------------------------------------------------------
+// Chilled has three tiers: each third of the freeze gauge slows movement by
+// another 15%. Filling all three tiers triggers a 3 second Frozen state.
+const CHILLED_TIER_SLOWS = [0, 0.15, 0.30, 0.45];
+const CHILLED_TIERS = 3;
+const FROZEN_DURATION_MS = 3 * 1000;
+const FROSTBURN_TICK_MS = 250;
+const FROSTBURN_DAMAGE_PER_SECOND = 0.08;
+
+export function chilledTierOf(accumulation, threshold) {
+    if (!Number.isFinite(threshold) || threshold <= 0) return 0;
+    if (!Number.isFinite(accumulation) || accumulation <= 0) return 0;
+
+    const ratio = Math.min(1, accumulation / threshold);
+    return Math.min(CHILLED_TIERS, Math.ceil(ratio * CHILLED_TIERS));
+}
 
 function cryogenFindTarget(mob) {
     let target = mob.target;
@@ -554,6 +578,10 @@ function cryogenSpawnProjectile(mob, options = {}) {
     petal.ignoreWalls = Boolean(options.ignoreWalls);
     petal.freezeAccumulation = options.freeze ?? 0;
     petal._cryogenType = options.type ?? "blast";
+    // Ice Bombs only arm their Frostburn once the two second harmless period ends.
+    petal._frostburnMs = petal._cryogenType === "bomb"
+        ? 0
+        : (options.frostburnMs ?? CRYOGEN_FROSTBURN_MS[petal._cryogenType] ?? 0);
 
     cs.projectiles = (cs.projectiles ?? 0) + 1;
     petal._cryogenCounted = true;
@@ -594,6 +622,7 @@ function cryogenSpawnProjectile(mob, options = {}) {
             fuse: CRYOGEN_BOMB_FUSE,
             contactDamage: baseDamage * 0.3,
             contactFreeze: 3,
+            frostburnMs: options.frostburnMs ?? CRYOGEN_FROSTBURN_MS.bomb,
             // A fan of 3 shards per direction at first, +1 every two phases,
             // travelling faster in later phases.
             shardsPerSpread: 3 + Math.floor((phase - 2) / 2),
@@ -618,6 +647,7 @@ function cryogenSpawnProjectile(mob, options = {}) {
                 petal.nullCollision = false;
                 petal.damage = bomb.contactDamage;
                 petal.freezeAccumulation = bomb.contactFreeze;
+                petal._frostburnMs = bomb.frostburnMs;
             }
 
             if (elapsed >= bomb.fuse) {
@@ -904,6 +934,10 @@ function cryogenUpdateAI(mob, now) {
                             target.applyElementalFreeze(mob);
                         }
                     }
+
+                    if (target.type === ENTITY_TYPES.PLAYER && target.applyFrostburn) {
+                        target.applyFrostburn(CRYOGEN_FROSTBURN_MS.charge, mob);
+                    }
                 }
             }
 
@@ -1162,10 +1196,20 @@ export class HealthComponent {
         // When true, a nonzero shield absorbs all incoming damage and blocks
         // overflow from reaching health until the shield is fully broken.
         this.shieldOnly = false;
+        // While true (Frostburn), no healing of any kind is applied.
+        this.noHeal = false;
         this.armor = 0;
         // Zinc reduction is stored per attacker squad so only that squad's
         // hits use the lowered armor gate.
         this.zincDebuffs = new Map();
+    }
+
+    heal(y) {
+        if (this.noHeal || !Number.isFinite(y) || y <= 0) return 0;
+
+        const before = this.health;
+        this.health = Math.min(this.maxHealth, this.health + y);
+        return this.health - before;
     }
 
     applyZincDebuff(squadKey, reduction) {
@@ -1214,13 +1258,13 @@ export class HealthComponent {
         this.shield = Math.min(this.shield, this.maxHealth);
     }
 
-    damage(y, damager) {
+    damage(y, damager, ignoreMitigation = false) {
         if (this.invulnerable) {
             return 0;
         }
         let x = y;
 
-        const armor = this.effectiveArmor(damager);
+        const armor = ignoreMitigation ? 0 : this.effectiveArmor(damager);
 
         if (armor && x < armor) {
             return 0;
@@ -1245,7 +1289,8 @@ export class HealthComponent {
         }
 
         if (this.shield <= 0) {
-            const dmg = Math.max(0, Math.min(this.health, (x - damageDone) - (x - damageDone) * Math.min(.75, this.damageReduction)));
+            const remaining = x - damageDone;
+            const dmg = Math.max(0, Math.min(this.health, remaining - remaining * (ignoreMitigation ? 0 : Math.min(.75, this.damageReduction))));
             this.health = this.health - dmg;
             damageDone += dmg;
         }
@@ -1560,7 +1605,7 @@ export class PetalSlot {
             const petal = this.petals[j];
             if (petal) {
                 if (this.config.tiers[this.rarity].constantHeal !== 0 && this.player.health.ratio <= this.config.healWhenUnder && this.player.health.ratio > 0 && (!this.config.healsInDefense || (!this.player.attack && this.player.defend))) {
-                    this.player.health.health = Math.min(this.player.health.maxHealth, this.player.health.health + this.config.tiers[this.rarity].constantHeal);
+                    this.player.health.heal(this.config.tiers[this.rarity].constantHeal);
                 }
 
                 if (this.config.healSpit) {
@@ -1581,7 +1626,7 @@ export class PetalSlot {
                                 return;
                             }
 
-                            entity.health.health = Math.min(entity.health.maxHealth, entity.health.health + this.config.healSpit.heal * petalTierMultiplier(this.rarity));
+                            entity.health.heal(this.config.healSpit.heal * petalTierMultiplier(this.rarity));
                         });
                     }
                 }
@@ -1682,7 +1727,7 @@ export class PetalSlot {
 
                         if (petal.range <= 0) {
                             if (quickDiff(petal, target) < target.size) {
-                                target.health.health = Math.min(target.health.maxHealth, target.health.health + this.config.tiers[this.rarity].healing);
+                                target.health.heal(this.config.tiers[this.rarity].healing);
                                 petal.destroy();
                             }
                             continue;
@@ -2143,7 +2188,8 @@ export class Entity {
     initializeFreezeIndicators() {
         this.freezeIndicators = [];
 
-        for (let i = 0; i < 4; i++) {
+        // One indicator per Chilled tier plus the Frozen state.
+        for (let i = 0; i < CHILLED_TIERS; i++) {
             const index = petalIDOf(`Freeze Indicator ${i + 1}`);
 
             if (index < 0) continue;
@@ -2176,7 +2222,7 @@ export class Entity {
         if (this.freezeAccumulation < this.freezeThreshold) return;
 
         this.freezeAccumulation = 0;
-        this.elementalFreezeUntil = now + 10 * 1000;
+        this.elementalFreezeUntil = now + FROZEN_DURATION_MS;
         this.elementalFreezeSource = source;
     }
 
@@ -2270,16 +2316,13 @@ export class Entity {
             this.speedDebuff.timer--;
         }
 
-        const freezeRatio = (this.type === ENTITY_TYPES.MOB || this.type === ENTITY_TYPES.PLAYER)
-            && Number.isFinite(this.freezeThreshold)
-            && this.freezeThreshold > 0
-            ? Math.max(0, Math.min(this.freezeAccumulation / this.freezeThreshold, 1))
+        // Chilled tiers: tier 1/2/3 slow movement by 15/30/45%.
+        const chilledTier = (this.type === ENTITY_TYPES.MOB || this.type === ENTITY_TYPES.PLAYER)
+            ? chilledTierOf(this.freezeAccumulation, this.freezeThreshold)
             : 0;
+        const chilledMovementMultiplier = 1 - (CHILLED_TIER_SLOWS[chilledTier] ?? 0);
 
-        // Slow down movement by up to 75% when frozen, but don't stop it entirely
-        const freezeMovementMultiplier = 1 - freezeRatio * 0.75;
-
-        this.velocity.multiply(freezeMovementMultiplier);
+        this.velocity.multiply(chilledMovementMultiplier);
 
         // Movement start, used to sweep mob collision so a fast mob cannot
         // tunnel through a thin wall between two ticks.
@@ -2306,7 +2349,7 @@ export class Entity {
             this.velocity.divide(this.speedDebuff.multiplier);
         }
 
-        this.velocity.divide(freezeMovementMultiplier);
+        this.velocity.divide(chilledMovementMultiplier);
 
         this.velocity.multiply(this.config?.name === "Ice Cube"
             ? 1
@@ -2315,12 +2358,8 @@ export class Entity {
 
         if (this.freezeIndicators) {
             const frozen = this.elementalFreezeUntil > Date.now();
-
-            const progress = Number.isFinite(this.freezeThreshold) && this.freezeThreshold > 0
-                ? Math.max(0, Math.min(this.freezeAccumulation / this.freezeThreshold, 1))
-                : 0;
-
-            const marks = frozen ? 4 : Math.min(3, Math.floor(progress * 4));
+            // One mark per filled Chilled tier; all three light up while Frozen.
+            const marks = frozen ? CHILLED_TIERS : chilledTier;
 
             const hpBarSize = this.type === ENTITY_TYPES.PLAYER
                 ? this.size
@@ -2341,7 +2380,7 @@ export class Entity {
                 indicatorY += 4;
             }
 
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < this.freezeIndicators.length; i++) {
                 const indicator = this.freezeIndicators[i];
 
                 if (!indicator) continue;
@@ -2435,10 +2474,7 @@ export class Entity {
                                 const ratio = tier?.summonHealing ?? 0;
 
                                 if (ratio > 0 && summon.health?.maxHealth > 0) {
-                                    summon.health.health = Math.min(
-                                        summon.health.maxHealth,
-                                        summon.health.health + summon.health.maxHealth * ratio
-                                    );
+                                    summon.health.heal(summon.health.maxHealth * ratio);
                                 }
 
                                 summon._lilypadAuraHealUntil = now + 1000;
@@ -3015,11 +3051,11 @@ export class Entity {
                     }
 
                     if (this.healBack !== 0) {
-                        this.parent.health.health = Math.min(this.parent.health.maxHealth, this.parent.health.health + this.healBack * thisDamageDone);
+                        this.parent.health.heal(this.healBack * thisDamageDone);
                     }
 
                     if (other.healBack !== 0) {
-                        other.parent.health.health = Math.min(other.parent.health.maxHealth, other.parent.health.health + other.healBack * otherDamageDone);
+                        other.parent.health.heal(other.healBack * otherDamageDone);
                     }
 
                     if (Number.isFinite(this.health?.health) && Number.isFinite(other.health?.health)) {
@@ -3165,6 +3201,18 @@ export class Entity {
 
                 applyFreezeAccumulation(this, other);
                 applyFreezeAccumulation(other, this);
+
+                const applyFrostburnHit = (source, target) => {
+                    if (source.type !== ENTITY_TYPES.PETAL) return;
+                    if (target.type !== ENTITY_TYPES.PLAYER) return;
+                    if (!(source._frostburnMs > 0)) return;
+                    if (target.health.isDead) return;
+
+                    target.applyFrostburn(source._frostburnMs, source.parent ?? source);
+                };
+
+                applyFrostburnHit(this, other);
+                applyFrostburnHit(other, this);
 
                 if (this.speedDebuff.toApply.timer > 0 && !(other.isBoss && isResinOrPincerSource(this))) {
                     other.speedDebuff.multiplier = this.speedDebuff.toApply.multiplier;
@@ -4184,6 +4232,14 @@ export class Player extends Entity {
         this.lastFreezeReductionAt = Date.now();
         this.team = this.id;
 
+        // Frostburn: 8% max health per second and no healing while active.
+        this.frostburn = {
+            until: 0,
+            totalMs: 0,
+            nextTickAt: 0,
+            source: null
+        };
+
         this.health.set(40);
         this.reloadReduction = 1;
         this.moveAngle = 0;
@@ -4283,6 +4339,67 @@ export class Player extends Entity {
         }
     }
 
+    applyFrostburn(durationMs, source = null) {
+        if (this.health.isDead || !(durationMs > 0)) return;
+
+        const now = Date.now();
+        const fb = this.frostburn;
+
+        if (now + durationMs >= fb.until) {
+            fb.until = now + durationMs;
+            fb.totalMs = durationMs;
+            if (source) fb.source = source;
+        }
+
+        if (fb.nextTickAt < now) fb.nextTickAt = now + FROSTBURN_TICK_MS;
+        this.health.noHeal = true;
+    }
+
+    updateFrostburn(now) {
+        const fb = this.frostburn;
+
+        if (fb.until === 0) {
+            this.health.noHeal = false;
+            return;
+        }
+
+        // Do not burst damage after a long lag spike.
+        if (fb.nextTickAt < now - 1000) fb.nextTickAt = now;
+
+        let ticks = 0;
+
+        // Ticks landing exactly on the expiry moment still count.
+        while (fb.nextTickAt <= now && fb.nextTickAt <= fb.until && ticks++ < 4) {
+            const amount = this.health.maxHealth * FROSTBURN_DAMAGE_PER_SECOND * (FROSTBURN_TICK_MS / 1000);
+            const dealt = this.health.damage(amount, fb.source, true);
+
+            if (dealt > 0 && fb.source) {
+                const attacker = makeDamagedByEntry(fb.source);
+                let existing = this.damagedBy[attacker.id];
+
+                if (!existing) {
+                    existing = [0, attacker.type, attacker.name, attacker.clientID, attacker.discordId];
+                }
+
+                existing[0] += dealt;
+                this.damagedBy[attacker.id] = existing;
+            }
+
+            fb.nextTickAt += FROSTBURN_TICK_MS;
+        }
+
+        if (now >= fb.until && fb.nextTickAt > fb.until) {
+            fb.until = 0;
+            fb.totalMs = 0;
+            fb.nextTickAt = 0;
+            fb.source = null;
+            this.health.noHeal = false;
+            return;
+        }
+
+        this.health.noHeal = true;
+    }
+
     update() {
         if (state.gamemode === GAMEMODES.MAZE && this.team === -69 && this.name !== "guest" && !this.name.startsWith(":")) {
             this.team = 0;
@@ -4345,11 +4462,13 @@ export class Player extends Entity {
 
         super.update();
 
-        if (this.health.lastDamaged + 1.5E4 < Date.now()) {
-            this.health.health = Math.min(this.health.maxHealth, this.health.health + this.health.maxHealth * .0025);
+        const now = Date.now();
+        this.updateFrostburn(now);
+
+        if (this.health.lastDamaged + 1.5E4 < now) {
+            this.health.heal(this.health.maxHealth * .0025);
         }
 
-        const now = Date.now();
         const elapsed = (now - this.lastFreezeReductionAt) / 1000;
         this.lastFreezeReductionAt = now;
 
@@ -5528,7 +5647,7 @@ export class Mob extends Entity {
         }
 
         if (this.healing > 0 && this.health.ratio > 0 && !this.dandelionCooldown) {
-            this.health.health = Math.min(this.health.maxHealth, this.health.health + this.health.maxHealth * this.healing);
+            this.health.heal(this.health.maxHealth * this.healing);
         }
 
         if (this.hatchable !== null) {

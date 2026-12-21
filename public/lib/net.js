@@ -1630,6 +1630,11 @@ export class ClientSocket extends WebSocket {
                 ChatMessage.root.style.display = "flex";
                 this.spawn();
                 state.usesNewInventory = false;
+                state.playerDebuffs.chilledTier = 0;
+                state.playerDebuffs.chilledRatio = 0;
+                state.playerDebuffs.frozenRemainingMs = 0;
+                state.playerDebuffs.frostburnRemainingMs = 0;
+                state.playerDebuffs.frostburnTotalMs = 0;
                 break;
             case CLIENT_BOUND.WORLD_UPDATE:
                 pendingHealthChanges.length = 0;
@@ -2598,6 +2603,15 @@ case CLIENT_BOUND.ASSEMBLER_NEARBY: {
                     start: performance.now()
                 };
             } break;
+            case CLIENT_BOUND.PLAYER_DEBUFFS: {
+                const debuffs = state.playerDebuffs;
+                debuffs.chilledTier = reader.getUint8();
+                debuffs.chilledRatio = reader.getUint8() / 255;
+                debuffs.frozenRemainingMs = reader.getUint16();
+                debuffs.frostburnRemainingMs = reader.getUint16();
+                debuffs.frostburnTotalMs = reader.getUint16();
+                debuffs.receivedAt = performance.now();
+            } break;
         }
     }
 
@@ -2868,6 +2882,17 @@ export const state = {
     disconnectMessage: "Connection lost",
     isDead: false,
     killMessage: "",
+
+    // Local player's active debuffs, synced by the server for the HUD bars
+    // above the petal slots.
+    playerDebuffs: {
+        chilledTier: 0,
+        chilledRatio: 0,
+        frozenRemainingMs: 0,
+        frostburnRemainingMs: 0,
+        frostburnTotalMs: 0,
+        receivedAt: 0
+    },
 
     /** @type {{index:number,rarity:number,icon:IconItem}[]} */
     slots: [],
