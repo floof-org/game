@@ -136,7 +136,9 @@ setInterval(() => {
     state.viewsSpatialHash.clear();
     SpatialHashGrid.configure(state.width, state.height);
     state.entities.forEach(entity => entity.update());
-    state.entities.forEach(entity => { if (entity._AABB) entity.collide() });
+    state.entities.forEach(entity => {
+        if (entity._AABB && !entity.isFreezeIndicator) entity.collide();
+    });
 
     switch (state.gamemode) {
         case GAMEMODES.FFA:

@@ -650,46 +650,46 @@ export class PetalSlot {
         if (configType.name === "Shade") {
             this.player.hasShade = true;
         }
-/*
-        // Amulet of Fire aura migrated from WhiteHole.js: while equipped, a
-        // fire.aura petal follows the player and burns what it touches.
-        if (configType.name === "Amulet of Fire" && !this.player._fireAura) {
-            const auraIndex = petalIDOf("fire.aura");
-            if (auraIndex >= 0) {
-                const aura = new Petal(this.player, -1, -1);
-                aura.isAura = true;
-                aura.define(petalConfigs[auraIndex], this.rarity);
-                aura.parent = this.player;
-                aura.team = this.player.team;
-                aura.friendly = true;
-                aura.nullCollision = true;
-                aura._invencibility = true;
-                aura.pushability = 0;
-                aura.launched = false;
-                aura.range = 999999;
-                aura.speed = 0;
-                aura.spinSpeed = 0;
-                this.player._fireAura = aura;
-                const oldUpdate = aura.update.bind(aura);
-                const player = this.player;
-                const slotRarity = this.rarity;
-                aura.update = () => {
-                    const sizes = globalThis.PETAL_RARITY_SIZES;
-                    aura.size = sizes[slotRarity] ?? sizes[sizes.length - 1];
-                    aura.x = player.x;
-                    aura.y = player.y;
-                    aura.velocity.x = player.velocity.x;
-                    aura.velocity.y = player.velocity.y;
-                    aura.facing = player.facing;
-                    if (player.health?.isDead) {
-                        aura.destroy();
-                        return;
+        /*
+                // Amulet of Fire aura migrated from WhiteHole.js: while equipped, a
+                // fire.aura petal follows the player and burns what it touches.
+                if (configType.name === "Amulet of Fire" && !this.player._fireAura) {
+                    const auraIndex = petalIDOf("fire.aura");
+                    if (auraIndex >= 0) {
+                        const aura = new Petal(this.player, -1, -1);
+                        aura.isAura = true;
+                        aura.define(petalConfigs[auraIndex], this.rarity);
+                        aura.parent = this.player;
+                        aura.team = this.player.team;
+                        aura.friendly = true;
+                        aura.nullCollision = true;
+                        aura._invencibility = true;
+                        aura.pushability = 0;
+                        aura.launched = false;
+                        aura.range = 999999;
+                        aura.speed = 0;
+                        aura.spinSpeed = 0;
+                        this.player._fireAura = aura;
+                        const oldUpdate = aura.update.bind(aura);
+                        const player = this.player;
+                        const slotRarity = this.rarity;
+                        aura.update = () => {
+                            const sizes = globalThis.PETAL_RARITY_SIZES;
+                            aura.size = sizes[slotRarity] ?? sizes[sizes.length - 1];
+                            aura.x = player.x;
+                            aura.y = player.y;
+                            aura.velocity.x = player.velocity.x;
+                            aura.velocity.y = player.velocity.y;
+                            aura.facing = player.facing;
+                            if (player.health?.isDead) {
+                                aura.destroy();
+                                return;
+                            }
+                            oldUpdate();
+                        };
                     }
-                    oldUpdate();
-                };
-            }
-        }
-*/
+                }
+        */
         if (configType.name === "Amulet of Ice" && !this.player._iceAura) {
             const auraIndex = petalIDOf("ice.aura");
             if (auraIndex >= 0) {
@@ -732,12 +732,12 @@ export class PetalSlot {
         if (this.config?.name === "Shade") {
             this.player.hasShade = false;
         }
-/*
-        if (this.config?.name === "Amulet of Fire" && this.player._fireAura) {
-            this.player._fireAura.destroy();
-            this.player._fireAura = null;
-        }
-*/
+        /*
+                if (this.config?.name === "Amulet of Fire" && this.player._fireAura) {
+                    this.player._fireAura.destroy();
+                    this.player._fireAura = null;
+                }
+        */
         if (this.config?.name === "Amulet of Ice" && this.player._iceAura) {
             this.player._iceAura.destroy();
             this.player._iceAura = null;
@@ -1649,14 +1649,15 @@ export class Entity {
     }
 
     collide() {
+
+        if (this.isFreezeIndicator) {
+            return;
+        }
+
         const collisions = state.spatialHash.retrieve(this);
 
         collisions.forEach(/** @param {Entity} other */ other => {
             if (this.collisionIDs.has(other.id) || other.collisionIDs.has(this.id) || this.id === other.id || (this.parent.id === other.parent.id && this.type !== other.type)) {
-                return;
-            }
-
-            if (this.isFreezeIndicator || other.isFreezeIndicator) {
                 return;
             }
 

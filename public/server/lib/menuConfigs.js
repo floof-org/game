@@ -38,5 +38,18 @@ export const ASSEMBLER_CONFIG = {
                 { name: "Moon", amount: 1 },
             ],
         },
+
+        {
+            inputs: [
+                { name: "Icicle", amount: 2 },
+                { name: "Rock", amount: 4 },
+                { name: "Ice Crystal", amount: 2 },
+                { name: "Snow", amount: 4 },
+            ],
+
+            outputs: [
+                { name: "Hail", amount: 1 },
+            ],
+        },
     ],
 };
