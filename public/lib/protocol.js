@@ -904,6 +904,7 @@ export const CLIENT_BOUND = {
     CRAFT_RESULT: 0x0C,
     TITLE: 0x0D,
     SQUAD: 0x0E,
+    TRADE: 0x0F,
 
     CUSTOM_GRADIENTS: 111,
     TERRAIN_SCORES: 113,
@@ -926,6 +927,7 @@ export const SERVER_BOUND = {
     CHAT_MESSAGE: 0x06,
     INVENTORY_CHANGE_LOADOUT: 0x07,
     CRAFT_REQUEST: 0x08,
+    TRADE_ACTION: 0x09,
 };
 
 export const DEV_CHEAT_IDS = {

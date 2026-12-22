@@ -1056,6 +1056,18 @@ const CHAT_STYLE = `
         transition: opacity 0.6s;
     }
 
+    .chat-action {
+        margin-left: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .chat-action:hover {
+        text-decoration: underline;
+        filter: brightness(1.15);
+    }
+
     .chat-item.faded {
         opacity: 0;
     }
@@ -1170,6 +1182,7 @@ export class ChatMessage {
             case 1: // System
                 this.message = args[0];
                 this.color = args[1];
+                this.actions = args[2];
                 break;
         }
 
@@ -1197,6 +1210,15 @@ export class ChatMessage {
         } else {
             item.textContent = message.message;
             ChatMessage.paint(item, message.color);
+
+            for (const action of message.actions ?? []) {
+                const button = document.createElement("span");
+                button.className = "chat-action";
+                button.textContent = action.label;
+                button.style.color = action.color;
+                button.addEventListener("click", () => action.onClick(item));
+                item.appendChild(button);
+            }
         }
 
         const content = ChatMessage.content;
@@ -1208,8 +1230,10 @@ export class ChatMessage {
             content.scrollTop = content.scrollHeight;
         }
 
-        setTimeout(() => item.classList.add("faded"), ChatMessage.FADE_AFTER);
-        setTimeout(() => item.classList.add("gone"), ChatMessage.FADE_AFTER + 600);
+        const life = message.actions ? 30000 : ChatMessage.FADE_AFTER;
+
+        setTimeout(() => item.classList.add("faded"), life);
+        setTimeout(() => item.classList.add("gone"), life + 600);
 
         return item;
     }
@@ -2282,6 +2306,9 @@ export class ClientSocket extends WebSocket {
       
           break;
       }
+      case CLIENT_BOUND.TRADE:
+          state.onTrade?.(JSON.parse(reader.getStringUTF8()));
+          break;
       case CLIENT_BOUND.SQUAD:
           updateSquad(JSON.parse(reader.getStringUTF8()));
           break;
@@ -2556,6 +2583,9 @@ export class ClientSocket extends WebSocket {
                     writer.setUint8(drop.rarity);
                     writer.setUint8(drop.petalIndex);
                 }
+                break;
+            case SERVER_BOUND.TRADE_ACTION:
+                writer.setStringUTF8(JSON.stringify(data));
                 break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 writer.setUint8(data.rarity);

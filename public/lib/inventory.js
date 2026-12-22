@@ -896,3 +896,319 @@ if (menu) {
         toggleInventory();
     });
 }
+
+const tradeStyle = document.createElement("style");
+tradeStyle.textContent = `
+#tradeWindow { position: fixed; left: 50%; top: 50%; z-index: 90; display: none; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 10px; width: max-content; max-width: 96vw; transform: translate(-50%, -50%); color: #fff; text-align: center; font-family: "Ubuntu", "Segoe UI", Arial, sans-serif; font-weight: 700; }
+#tradeWindow.active { display: flex; }
+#tradeWindow, #tradeWindow * { box-sizing: border-box; transition: none; }
+.trade-panel { position: relative; display: flex; flex-direction: column; height: min(400px, 90vh); padding: 5px 0 12px; border: 5px solid #4981b1; border-radius: 4px; background: #5a9fdb; }
+.trade-main { width: min(480px, 94vw); }
+.trade-side { width: 285px; }
+#tradeWindow .inv-title, #tradeWindow .inv-sub { flex: 0 0 auto; }
+#tradeWindow .inv-slot { cursor: pointer; }
+#tradeWindow .inv-slots { padding: 6px 8px; }
+.trade-cols { display: flex; flex: 1 1 auto; gap: 8px; min-height: 0; padding: 10px 12px 0; }
+.trade-col { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.trade-name { flex: 0 0 auto; margin-bottom: 4px; font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trade-box { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: 3px; background: rgba(0, 0, 0, 0.15); scrollbar-width: none; }
+.trade-box::-webkit-scrollbar { display: none; }
+.trade-box .inv-slots { align-content: flex-start; justify-content: flex-start; }
+.trade-status { flex: 0 0 auto; margin-top: 6px; font-size: 11px; line-height: 14px; }
+.trade-status.ready { color: #7eef6d; }
+.trade-timer { flex: 0 0 auto; height: 16px; margin-top: 8px; font-size: 12px; line-height: 16px; color: #ffd75a; }
+.trade-buttons { display: flex; flex: 0 0 auto; justify-content: center; gap: 10px; margin-top: 6px; }
+.trade-btn { min-width: 100px; height: 30px; padding: 0 14px; border: 3px solid; border-radius: 4px; color: #fff; font: inherit; font-size: 14px; cursor: pointer; -webkit-text-stroke: 3px #1b2a3a; paint-order: stroke fill; }
+.trade-btn:hover { filter: brightness(1.1); }
+.trade-btn.accept { background: #55b865; border-color: #409050; }
+.trade-btn.accept.on { background: #7eef6d; border-color: #5fc050; }
+.trade-btn.cancel { background: #bb5555; border-color: #974545; }
+`;
+document.head.appendChild(tradeStyle);
+
+const tradeEl = document.createElement("div");
+tradeEl.id = "tradeWindow";
+(document.body ?? document.documentElement).appendChild(tradeEl);
+
+for (const type of ["mousedown", "mouseup", "contextmenu", "wheel"]) {
+    tradeEl.addEventListener(type, (e) => e.stopPropagation());
+}
+
+let tradeVersion = -1;
+let tradeEnds = 0;
+let timerEl = null;
+let pendingRequest = null;
+let tradeTerms = [];
+
+const tradeMain = document.createElement("div");
+tradeMain.className = "trade-panel trade-main";
+
+const tradeSide = document.createElement("div");
+tradeSide.className = "trade-panel trade-side";
+
+const tradeSearch = document.createElement("input");
+tradeSearch.type = "text";
+tradeSearch.className = "inv-search";
+tradeSearch.placeholder = "Search petals...";
+tradeSearch.setAttribute("aria-label", "Search petals");
+tradeSearch.tabIndex = -1;
+tradeSearch.autocomplete = "off";
+tradeSearch.spellcheck = false;
+
+tradeSearch.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") tradeSearch.blur();
+});
+tradeSearch.addEventListener("keyup", (e) => e.stopPropagation());
+tradeSearch.addEventListener("input", () => {
+    tradeTerms = tradeSearch.value.trim().toLowerCase().replace(/_/g, " ").split(/\s+/).filter(Boolean);
+    renderTrade();
+    tradeList.scrollTop = 0;
+});
+
+const tradeRow = document.createElement("div");
+tradeRow.className = "inv-row";
+tradeRow.appendChild(tradeSearch);
+
+const tradeList = document.createElement("div");
+tradeList.className = "inv-list";
+
+tradeSide.append(tradeText("inv-title inv-txt", "Inventory"), tradeText("inv-sub inv-txt", "Click a petal to offer it"), tradeRow, tradeList);
+tradeEl.append(tradeMain, tradeSide);
+
+function tradeSend(data) {
+    net.state.socket?.talk(SERVER_BOUND.TRADE_ACTION, data);
+}
+
+function tradeText(className, text) {
+    const el = document.createElement("div");
+    el.className = className;
+    el.textContent = text;
+    return el;
+}
+
+function onPress(el, fn) {
+    el.addEventListener("mousedown", (e) => {
+        if (e.button === 0) fn(e);
+    });
+}
+
+function tradeSlot(petalId, rarity, count, onClick) {
+    const el = document.createElement("div");
+    el.className = "inv-slot";
+
+    const canvas = document.createElement("canvas");
+    const countEl = tradeText("inv-count", count > 1 ? "x" + formatAmount(count) : "");
+    el.append(canvas, countEl);
+
+    const rec = { key: rarity + "_" + petalId, petalId, rarity, el, canvas, drawn: false };
+    drawSlotIcon(rec);
+
+    onPress(el, (e) => onClick(e.shiftKey));
+    el.addEventListener("mouseenter", () => showTooltip(rec));
+    el.addEventListener("mouseleave", hideTooltip);
+
+    return el;
+}
+
+function tradeColumn(title, side, onClick) {
+    const col = document.createElement("div");
+    col.className = "trade-col";
+
+    const box = document.createElement("div");
+    box.className = "trade-box";
+
+    const slotsEl = document.createElement("div");
+    slotsEl.className = "inv-slots";
+
+    for (const o of side.offer) {
+        slotsEl.appendChild(tradeSlot(o.id, o.rarity, o.count, (all) => onClick(o, all)));
+    }
+
+    box.appendChild(slotsEl);
+
+    const status = tradeText("trade-status inv-txt" + (side.ready ? " ready" : ""), side.ready ? "Accepted" : "Waiting...");
+
+    col.append(tradeText("trade-name inv-txt", title), box, status);
+    return col;
+}
+
+function closeTrade() {
+    hideTooltip();
+    tradeEnds = 0;
+    timerEl = null;
+    tradeSearch.blur();
+    tradeSearch.value = "";
+    tradeTerms = [];
+    tradeEl.classList.remove("active");
+    tradeMain.replaceChildren();
+    tradeList.replaceChildren();
+}
+
+function tickTrade() {
+    if (!timerEl) return;
+    timerEl.textContent = tradeEnds > 0 ? "Trading in " + Math.max(1, Math.ceil((tradeEnds - performance.now()) / 1000)) + "..." : "";
+}
+
+function renderTrade() {
+    const trade = net.state.trade;
+
+    if (!trade?.open) {
+        closeTrade();
+        return;
+    }
+
+    hideTooltip();
+    tradeVersion = net.state._inventoryVersion || 0;
+
+    const wasOpen = tradeEl.classList.contains("active");
+    const scroll = tradeList.scrollTop;
+
+    const title = tradeText("inv-title inv-txt", "Trade with " + trade.them.name);
+    const sub = tradeText("inv-sub inv-txt", "Both players must accept");
+
+    const close = document.createElement("div");
+    close.className = "inv-close";
+    close.setAttribute("role", "button");
+    close.setAttribute("aria-label", "Cancel trade");
+    onPress(close, cancelTrade);
+
+    const offered = new Map(trade.you.offer.map((o) => [o.rarity + "_" + o.id, o.count]));
+
+    const cols = document.createElement("div");
+    cols.className = "trade-cols";
+    cols.append(
+        tradeColumn("Your offer", trade.you, (o, all) => tradeSend({ a: "remove", rarity: o.rarity, id: o.id, count: all ? 1e9 : 1 })),
+        tradeColumn(trade.them.name + "'s offer", trade.them, () => {})
+    );
+
+    const list = document.createDocumentFragment();
+    const groups = new Map();
+    const tiers = net.state.tiers ?? [];
+
+    for (const [tierName, petals] of Object.entries(net.state.inventory ?? {})) {
+        const rarity = tiers.findIndex((t) => t.name === tierName);
+        if (rarity === -1) continue;
+
+        for (const [id, count] of Object.entries(petals)) {
+            const left = count - (offered.get(rarity + "_" + id) ?? 0);
+            const name = petalName(Number(id));
+            if (left <= 0 || !tradeTerms.every((t) => (name + " " + tierName).toLowerCase().includes(t))) continue;
+
+            if (!groups.has(rarity)) groups.set(rarity, []);
+            groups.get(rarity).push({ petalId: Number(id), count: left, name });
+        }
+    }
+
+    const order = [...groups.keys()].sort((a, b) => (HIGHEST_RARITY_FIRST ? b - a : a - b));
+
+    for (const rarity of order) {
+        const section = createSection(rarity);
+
+        for (const p of groups.get(rarity).sort((a, b) => a.name.localeCompare(b.name))) {
+            section.slotsEl.appendChild(tradeSlot(p.petalId, rarity, p.count, (all) => tradeSend({ a: "add", rarity, id: p.petalId, count: all ? 1e9 : 1 })));
+        }
+
+        list.appendChild(section.el);
+    }
+
+    if (order.length === 0) {
+        list.appendChild(tradeText("inv-empty", tradeTerms.length ? "No petals found" : "No petals left to offer"));
+    }
+
+    const counting = tradeEnds > 0;
+
+    const accept = document.createElement("button");
+    accept.className = counting ? "trade-btn cancel" : "trade-btn accept" + (trade.you.ready ? " on" : "");
+    accept.textContent = counting ? "Decline" : trade.you.ready ? "Accepted" : "Accept";
+    accept.tabIndex = -1;
+    onPress(accept, () => tradeSend({ a: "ready", value: !trade.you.ready }));
+
+    const cancel = document.createElement("button");
+    cancel.className = "trade-btn cancel";
+    cancel.textContent = "Cancel";
+    cancel.tabIndex = -1;
+    onPress(cancel, cancelTrade);
+
+    const buttons = document.createElement("div");
+    buttons.className = "trade-buttons";
+    buttons.append(accept, cancel);
+
+    timerEl = tradeText("trade-timer inv-txt", "");
+
+    tradeMain.replaceChildren(title, sub, close, cols, timerEl, buttons);
+    tradeList.replaceChildren(list);
+    tradeEl.classList.add("active");
+    tradeList.scrollTop = scroll;
+    tickTrade();
+
+    if (!wasOpen && typeof tradeEl.animate === "function") {
+        tradeEl.animate(
+            [
+                { transform: "translate(-50%, -50%) scale(0.8)", opacity: 0 },
+                { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+            ],
+            { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" }
+        );
+    }
+}
+
+function cancelTrade() {
+    tradeSend({ a: "cancel" });
+    net.state.trade = null;
+    closeTrade();
+}
+
+function stripActions(el) {
+    el?.querySelectorAll(".chat-action").forEach((action) => action.remove());
+}
+
+function showTradeRequest(name) {
+    stripActions(pendingRequest);
+    pendingRequest = null;
+
+    if (!name) return;
+
+    const reply = (a, item) => {
+        stripActions(item);
+        tradeSend({ a, name });
+    };
+
+    pendingRequest = new net.ChatMessage(1, name + " wants to trade with you.", "#5a9fdb", [
+        { label: "[Accept]", color: "#7eef6d", onClick: (item) => reply("accept", item) },
+        { label: "[Decline]", color: "#ff5555", onClick: (item) => reply("decline", item) },
+    ]).element;
+}
+
+function handleTrade(data) {
+    try {
+        if ("request" in data) {
+            showTradeRequest(data.request);
+            return;
+        }
+
+        net.state.trade = data;
+        tradeEnds = data.countdown > 0 ? performance.now() + data.countdown : 0;
+        renderTrade();
+    } catch (e) {
+        console.error("[trade]", e);
+    }
+}
+
+function bindTrade() {
+    try {
+        net.state.onTrade = handleTrade;
+    } catch {
+        setTimeout(bindTrade, 50);
+    }
+}
+
+bindTrade();
+
+setInterval(() => {
+    try {
+        if (!tradeEl.classList.contains("active")) return;
+        if ((net.state._inventoryVersion || 0) !== tradeVersion) renderTrade();
+        else tickTrade();
+    } catch {}
+}, 100);
