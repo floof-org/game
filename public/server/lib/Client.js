@@ -80,7 +80,7 @@ const VALID_COMMANDS = new Set([
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
     "/transfersquad", "/unbansquad", "/memberlist", "/sinfo",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
-    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads"
+    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads", "/deleteaccount"
 ]);
 
 function normalizeName(str) {
@@ -1024,15 +1024,7 @@ class Trade {
     static requests = new Map();
 
     static find(name) {
-        const lowercase = name.toLowerCase();
-
-        for (const client of state.clients.values()) {
-            if (client.verified && client.username.toLowerCase() === lowercase) {
-                return client;
-            }
-        }
-
-        return null;
+        return findTargetClient(name);
     }
 
     static handleCommand(client, message) {
@@ -1062,6 +1054,12 @@ class Trade {
 
         if (!target || target === client) {
             return client.systemMessage("Player not found.", TRADE.ERROR_COLOR);
+        }
+
+        // Prevent trading if either player has blocked the other
+        if (target.blockedUsers.has(String(client.userId)) ||
+            client.blockedUsers.has(String(target.userId))) {
+            return client.systemMessage("You cannot trade with this player.", TRADE.ERROR_COLOR);
         }
 
         if (client.trade) {
@@ -1384,6 +1382,9 @@ export default class Client {
 
         this.trade = null;
         this.lastTradeCommand = 0;
+
+        this.deleteAccountConfirmUntil = 0;
+        this.deletingAccount = false;
     }
 
     sendMobsKilled() {
@@ -2288,7 +2289,9 @@ export default class Client {
                 "/pity <rarity> <petal> - Shows the craft chance of every rarity and how much pity each failure adds.",
                 "/online - Shows all currently online players.",
                 "/die - Kills you.",
-                "/block [player] - Prevents the selected player from sending messages to you.",
+                "/deleteaccount - This deletes your account completely; please read the warning and do not let others influence you.",
+                "/trade [player] - Trade petals with another player.",
+                "/block [player] - Prevents the selected player from sending messages and trading to you.",
                 "/xp - Shows your current xp and required xp for next level.",
                 "/disableannouncements - Disables all in-game announcements for you only. (alias /da )",
                 "/infocommands - Shows all related commands that give info of something.",
@@ -3158,6 +3161,52 @@ export default class Client {
             return;
         }
 
+        // /deleteaccount
+        if (commandCheck("/deleteaccount")) {
+            const now = Date.now();
+
+            if (now > this.deleteAccountConfirmUntil) {
+                this.deleteAccountConfirmUntil = now + 30000;
+
+                this.systemMessage(
+                    "WARNING: This will permanently delete your account, including ALL progress, inventory, and saved data. Type /deleteaccount again within 30 seconds to confirm.",
+                    "#ff5555"
+                );
+
+                return;
+            }
+
+            const discordId = String(this.userId ?? "");
+
+            if (!discordId) {
+                this.systemMessage("Unable to identify your account.", "#ff5555");
+                return;
+            }
+
+            // Find every active session belonging to this Discord account
+            const sessions = [...state.clients.values()].filter(
+                client => String(client.userId ?? "") === discordId
+            );
+
+            // Mark all sessions before kicking to prevent onClose() from saving
+            for (const client of sessions) {
+                client.deletingAccount = true;
+                client.deleteAccountConfirmUntil = 0;
+            }
+
+            // Kick every session first
+            for (const client of sessions) {
+                client.kick("Your account has been permanently deleted.");
+            }
+
+            // Delete and persist both account profiles
+            accounts.deleteAccount(discordId).catch(err => {
+                console.error("[Accounts] Account deletion failed:", err);
+            });
+
+            return;
+        }
+
         // /block
         if (commandCheck("/block")) {
             const playerName = e.slice(6).trim();
@@ -3238,7 +3287,9 @@ export default class Client {
                 let count = 0;
                 for (const client of state.clients.values()) {
                     if (!client?.verified) continue;
-                    accounts.saveClient(client);
+                    if (!client.deletingAccount) {
+                        Accounts.saveClient(client);
+                    }
                     count++;
                 }
 
