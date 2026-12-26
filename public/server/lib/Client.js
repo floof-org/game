@@ -2127,7 +2127,7 @@ export default class Client {
 
                     message = message.slice(6).trim();
                     squadOnly = true;
-                } else if (Squad.handleCommand(this, message) || Trade.handleCommand(this, message)) {
+                } else if (Trade.handleCommand(this, message)) {
                     return;
                 }
 
