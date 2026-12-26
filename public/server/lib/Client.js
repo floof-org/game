@@ -974,6 +974,14 @@ export default class Client {
 
                 this.username = reader.getStringUTF8();
                 const lowercase = this.username.toLowerCase();
+                for (const room of listRooms()) {
+                    room.state.clients.forEach(other => {
+                        if (other !== this && other.verified && (other.userId === this.userId || other.username?.toLowerCase() === lowercase)) {
+                            saveClient(other);
+                            other.kick("Logged in from another page");
+                        }
+                    });
+                }
                 this.verified = true;
                 console.log(`Client ${this.id} verified as ${this.username}`);
                 this.talk(CLIENT_BOUND.READY);
