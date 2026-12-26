@@ -148,10 +148,11 @@ const COMMANDS = [
     { name: "find_public_squad", usage: "", description: "Finds a public squad", example: "/find_public_squad" },
     { name: "set_squad_public", usage: "", description: "Makes your squad public.", example: "/set_squad_public" },
     { name: "set_squad_private", usage: "", description: "Makes your squad private.", example: "/set_squad_private" },
-    { name: "kick_squad", usage: "[username]", description: "Kicks a squad member.", example: "/kick_squad Bob" }
+    { name: "kick_squad", usage: "[username]", description: "Kicks a squad member.", example: "/kick_squad Bob" },
+    { name: "trade", usage: "[username]", description: "Trade petals with another player.", example: "/trade Bob" }
 ];
 
-const COMMAND_COLORS = ["#ff7a7a", "#ffb35c", "#ffe066", "#8ce99a", "#66d9e8", "#74a7ff", "#d0a2ff", "#ff9ed2", "#c0eb75"];
+const COMMAND_COLORS = ["#ff7a7a", "#ffb35c", "#ffe066", "#8ce99a", "#66d9e8", "#74a7ff", "#d0a2ff", "#ff9ed2", "#c0eb75", "#ffa94d"];
 
 export function setupChatCommands(chat, chatInput, commandList) {
     const commandRows = new Map();

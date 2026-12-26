@@ -1,3 +1,10 @@
+# Update (12/22/2026)
+- Added trading.
+
+# Update (12/11/2026)
+- Fixed the issue where the craft menu rendered every petal, causing lag when opening.
+- The menus are now movable.
+
 # Update (12/08/2026)
 - Reworked the settings and crafting menus.
 - Added icons for the menus.
