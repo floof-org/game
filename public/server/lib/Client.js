@@ -2361,7 +2361,7 @@ export default class Client {
             const arg = e.substring(9).trim();
 
             if (!arg) {
-                this.systemMessage("Usage: /bansquad [memberID]", "#ffaa00");
+                this.systemMessage("Usage: /bansquad [playerID]", "#ffaa00");
                 return;
             }
 
@@ -2386,8 +2386,8 @@ export default class Client {
 
             const targetUserId = getUserId(target);
 
-            if (!targetUserId || !squad.members.has(targetUserId)) {
-                this.systemMessage("That player is not in your squad.", "#ff5555");
+            if (!targetUserId) {
+                this.systemMessage("Cannot blacklist guests.", "#ff5555");
                 return;
             }
 
@@ -2396,14 +2396,33 @@ export default class Client {
                 return;
             }
 
-            squad.startVotes?.clear();
             squad.blacklistedMembers ??= new Set();
 
-            squad.blacklistedMembers.add(targetUserId);
-            squad.members.delete(targetUserId);
+            if (squad.blacklistedMembers.has(targetUserId)) {
+                this.systemMessage("That player is already blacklisted.", "#ff5555");
+                return;
+            }
 
-            target.systemMessage("You were banned from the squad.", "#ff5555");
-            squadBroadcast(squad, `${target.username} was banned from the squad.`, "#ff5555");
+            squad.startVotes?.clear();
+
+            squad.blacklistedMembers.add(targetUserId);
+
+            const wasMember = squad.members.has(targetUserId);
+
+            if (wasMember) {
+                squad.members.delete(targetUserId);
+            }
+
+            target.systemMessage("You were blacklisted from the squad.", "#ff5555");
+
+            squadBroadcast(
+                squad,
+                wasMember
+                    ? `${target.username} was banned from the squad.`
+                    : `${target.username} was blacklisted from joining the squad.`,
+                "#ff5555"
+            );
+
             return;
         }
 
