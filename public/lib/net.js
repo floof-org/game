@@ -1060,6 +1060,18 @@ const CHAT_STYLE = `
         transition: opacity 0.6s;
     }
 
+    .chat-action {
+        margin-left: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .chat-action:hover {
+        text-decoration: underline;
+        filter: brightness(1.15);
+    }
+
     .chat-item.faded {
         opacity: 0;
     }
@@ -1174,6 +1186,7 @@ export class ChatMessage {
             case 1: // System
                 this.message = args[0];
                 this.color = args[1];
+                this.actions = args[2];
                 break;
         }
 
@@ -1201,6 +1214,15 @@ export class ChatMessage {
         } else {
             item.textContent = message.message;
             ChatMessage.paint(item, message.color);
+
+            for (const action of message.actions ?? []) {
+                const button = document.createElement("span");
+                button.className = "chat-action";
+                button.textContent = action.label;
+                button.style.color = action.color;
+                button.addEventListener("click", () => action.onClick(item));
+                item.appendChild(button);
+            }
         }
 
         const content = ChatMessage.content;
@@ -1212,8 +1234,10 @@ export class ChatMessage {
             content.scrollTop = content.scrollHeight;
         }
 
-        setTimeout(() => item.classList.add("faded"), ChatMessage.FADE_AFTER);
-        setTimeout(() => item.classList.add("gone"), ChatMessage.FADE_AFTER + 600);
+        const life = message.actions ? 30000 : ChatMessage.FADE_AFTER;
+
+        setTimeout(() => item.classList.add("faded"), life);
+        setTimeout(() => item.classList.add("gone"), life + 600);
 
         return item;
     }
@@ -1380,7 +1404,7 @@ export function sendChatMessage(m) {
 }
 
 export function onChatMessage(cb) {
-    if (typeof cb !== "function") return function () {};
+    if (typeof cb !== "function") return function () { };
     _chatListeners.add(cb);
     return function () { _chatListeners.delete(cb); };
 }
@@ -2128,7 +2152,7 @@ export class ClientSocket extends WebSocket {
 
                 break;
             }
-case 251: {
+            case 251: {
                 const allies = [];
                 const count = reader.getUint8();
 
@@ -2282,195 +2306,198 @@ case 251: {
 
                 break;
             }
-      case CLIENT_BOUND.TERRAIN_SCORES: {
-          if (!state.terrain?.blocks) {
-              break;
-          }
-      
-          const count = reader.getUint32();
-      
-          state.terrainScores = new Map();
-      
-          for (let i = 0; i < count; i++) {
-              const x = reader.getUint32();
-              const y = reader.getUint32();
-              const score = reader.getFloat32();
-      
-              state.terrainScores.set(`${x},${y}`, score);
-          }
-      
-          state.minimapImgWalls = renderTerrainForMap(
-              state.terrain.width,
-              state.terrain.blocks,
-              state.tiers,
-              state.terrainScores,
-              false,
-          );
-      
-          state.minimapImgTerrain = renderTerrainForMap(
-              state.terrain.width,
-              state.terrain.blocks,
-              state.tiers,
-              state.terrainScores,
-              true,
-          );
-      
-          state.minimapImg = state.minimapImgWalls;
-      
-          break;
-      }
-      case CLIENT_BOUND.DROP_TABLES: {
-          state.DROP_TABLES = JSON.parse(reader.getStringUTF8());
-      
-          console.log(
-              `Client: Received ${Object.keys(state.DROP_TABLES).length} dropTables.`
-          );
-      
-          break;
-      }
-      case CLIENT_BOUND.ORACLE_CONFIG: {
-          const costs = [];
-          const count = reader.getUint8();
-      
-          for (let i = 0; i < count; i++) {
-              costs.push(reader.getUint32());
-          }
-      
-          state.oracleConfig = {
-              costs,
-              cooldown: reader.getUint32(),
-          };
-      
-          break;
-      }
-      case CLIENT_BOUND.ORACLE_NEARBY: {
-          const nearby = reader.getUint8() === 1;
-      
-          state.oracleMenu?.setAvailable(nearby);
-      
-          break;
-      }
-case CLIENT_BOUND.ASSEMBLER_CONFIG: {
-    const recipeId = reader.getUint8();
-    const rarity = reader.getUint8();
+            case CLIENT_BOUND.TERRAIN_SCORES: {
+                if (!state.terrain?.blocks) {
+                    break;
+                }
 
-    const inputCount = reader.getUint8();
-    const inputs = [];
+                const count = reader.getUint32();
 
-    for (let i = 0; i < inputCount; i++) {
-        inputs.push({
-            petalId: reader.getUint8(),
-            amount: reader.getUint32(),
-        });
-    }
+                state.terrainScores = new Map();
 
-    const outputCount = reader.getUint8();
-    const outputs = [];
+                for (let i = 0; i < count; i++) {
+                    const x = reader.getUint32();
+                    const y = reader.getUint32();
+                    const score = reader.getFloat32();
 
-    for (let i = 0; i < outputCount; i++) {
-        outputs.push({
-            petalId: reader.getUint8(),
-            amount: reader.getUint32(),
-        });
-    }
+                    state.terrainScores.set(`${x},${y}`, score);
+                }
 
-    state.assemblerRecipe = {
-        recipeId,
-        rarity,
-        inputs,
-        outputs,
-    };
+                state.minimapImgWalls = renderTerrainForMap(
+                    state.terrain.width,
+                    state.terrain.blocks,
+                    state.tiers,
+                    state.terrainScores,
+                    false,
+                );
 
-    state.assemblerMenu?.setRecipe(state.assemblerRecipe);
-    break;
-}
-case CLIENT_BOUND.ASSEMBLER_NEARBY: {
-    const nearby = reader.getUint8() === 1;
-    const recipeId = reader.getUint8();
+                state.minimapImgTerrain = renderTerrainForMap(
+                    state.terrain.width,
+                    state.terrain.blocks,
+                    state.tiers,
+                    state.terrainScores,
+                    true,
+                );
 
-    state.assemblerRecipeId = nearby ? recipeId : null;
-    state.assemblerMenu?.setAvailable(nearby);
+                state.minimapImg = state.minimapImgWalls;
 
-    break;
-}
-      case CLIENT_BOUND.SQUAD:
-          updateSquad(JSON.parse(reader.getStringUTF8()));
-          break;
-      case CLIENT_BOUND.MOBS_KILLED: {
-          state.MOBS_KILLED = JSON.parse(reader.getStringUTF8());
-      
-          if (typeof window.refreshMobGallery === 'function') {
-              window.refreshMobGallery();
-          }
-      
-          break;
-      }
-      case CLIENT_BOUND.ROOM_UPDATE:
-        state.room.width = reader.getFloat32();
-        state.room.height = reader.getFloat32();
-        state.room.isRadial = reader.getUint8() === 1;
-        state.room.biome = reader.getUint8();
-        break;
-      case CLIENT_BOUND.DEATH:
-        state.isDead = true;
-        state.killMessage = reader.getStringUTF8();
-        break;
-      case CLIENT_BOUND.UPDATE_ASSETS:
-        console.warn("Server is asking us to update assets");
-        loadAssets(this.lobbyID);
-        break;
-      case CLIENT_BOUND.JSON_MESSAGE:
-        if (this.devCheatListener) {
-          const data = JSON.parse(reader.getStringUTF8());
-          if (
-            !this.devCheatListener.handle(
-              data.promiseID,
-              (() => {
-                delete data.promiseID;
-                return data;
-              })(),
-            )
-          ) {
-            console.warn("Unhandled JSON message", data);
-          }
-        } else {
-          console.warn(
-            "Received JSON message without a listener:",
-            reader.getStringUTF8(),
-          );
-        }
-        break;
-      case CLIENT_BOUND.PONG:
-        state.ping = performance.now() - this.pingStart;
-        setTimeout(() => this.ping(), 1e3);
-        break;
-      case CLIENT_BOUND.TERRAIN:
-        state.terrain = {
-        width: reader.getUint32(),
-        height: reader.getUint32(),
-        blocks: ((blocks = []) => {
-            for (let i = reader.getUint32(); i > 0; i--) {
-                blocks.push({
-                    x: reader.getInt32(),
-                    y: reader.getInt32(),
-                    type: [
-                        reader.getUint8(),
-                        reader.getUint8(),
-                        reader.getUint8()
-                    ],
-                    blockType: reader.getUint8(),
-                    terrain: [],
-                });
-                
-                const block = blocks[blocks.length - 1];
-
-                block.terrain =
-                    terrains[block.blockType]?.[block.type[0]]?.[block.type[1]] ??
-                    terrains[0]?.[block.type[0]]?.[block.type[1]] ??
-                    terrains[0]?.["0"]?.[0];
+                break;
             }
+            case CLIENT_BOUND.DROP_TABLES: {
+                state.DROP_TABLES = JSON.parse(reader.getStringUTF8());
 
-            return blocks;
+                console.log(
+                    `Client: Received ${Object.keys(state.DROP_TABLES).length} dropTables.`
+                );
+
+                break;
+            }
+            case CLIENT_BOUND.ORACLE_CONFIG: {
+                const costs = [];
+                const count = reader.getUint8();
+
+                for (let i = 0; i < count; i++) {
+                    costs.push(reader.getUint32());
+                }
+
+                state.oracleConfig = {
+                    costs,
+                    cooldown: reader.getUint32(),
+                };
+
+                break;
+            }
+            case CLIENT_BOUND.ORACLE_NEARBY: {
+                const nearby = reader.getUint8() === 1;
+
+                state.oracleMenu?.setAvailable(nearby);
+
+                break;
+            }
+            case CLIENT_BOUND.ASSEMBLER_CONFIG: {
+                const recipeId = reader.getUint8();
+                const rarity = reader.getUint8();
+
+                const inputCount = reader.getUint8();
+                const inputs = [];
+
+                for (let i = 0; i < inputCount; i++) {
+                    inputs.push({
+                        petalId: reader.getUint8(),
+                        amount: reader.getUint32(),
+                    });
+                }
+
+                const outputCount = reader.getUint8();
+                const outputs = [];
+
+                for (let i = 0; i < outputCount; i++) {
+                    outputs.push({
+                        petalId: reader.getUint8(),
+                        amount: reader.getUint32(),
+                    });
+                }
+
+                state.assemblerRecipe = {
+                    recipeId,
+                    rarity,
+                    inputs,
+                    outputs,
+                };
+
+                state.assemblerMenu?.setRecipe(state.assemblerRecipe);
+                break;
+            }
+            case CLIENT_BOUND.ASSEMBLER_NEARBY: {
+                const nearby = reader.getUint8() === 1;
+                const recipeId = reader.getUint8();
+
+                state.assemblerRecipeId = nearby ? recipeId : null;
+                state.assemblerMenu?.setAvailable(nearby);
+
+                break;
+            }
+            case CLIENT_BOUND.TRADE:
+                state.onTrade?.(JSON.parse(reader.getStringUTF8()));
+                break;
+            case CLIENT_BOUND.SQUAD:
+                updateSquad(JSON.parse(reader.getStringUTF8()));
+                break;
+            case CLIENT_BOUND.MOBS_KILLED: {
+                state.MOBS_KILLED = JSON.parse(reader.getStringUTF8());
+
+                if (typeof window.refreshMobGallery === 'function') {
+                    window.refreshMobGallery();
+                }
+
+                break;
+            }
+            case CLIENT_BOUND.ROOM_UPDATE:
+                state.room.width = reader.getFloat32();
+                state.room.height = reader.getFloat32();
+                state.room.isRadial = reader.getUint8() === 1;
+                state.room.biome = reader.getUint8();
+                break;
+            case CLIENT_BOUND.DEATH:
+                state.isDead = true;
+                state.killMessage = reader.getStringUTF8();
+                break;
+            case CLIENT_BOUND.UPDATE_ASSETS:
+                console.warn("Server is asking us to update assets");
+                loadAssets(this.lobbyID);
+                break;
+            case CLIENT_BOUND.JSON_MESSAGE:
+                if (this.devCheatListener) {
+                    const data = JSON.parse(reader.getStringUTF8());
+                    if (
+                        !this.devCheatListener.handle(
+                            data.promiseID,
+                            (() => {
+                                delete data.promiseID;
+                                return data;
+                            })(),
+                        )
+                    ) {
+                        console.warn("Unhandled JSON message", data);
+                    }
+                } else {
+                    console.warn(
+                        "Received JSON message without a listener:",
+                        reader.getStringUTF8(),
+                    );
+                }
+                break;
+            case CLIENT_BOUND.PONG:
+                state.ping = performance.now() - this.pingStart;
+                setTimeout(() => this.ping(), 1e3);
+                break;
+            case CLIENT_BOUND.TERRAIN:
+                state.terrain = {
+                    width: reader.getUint32(),
+                    height: reader.getUint32(),
+                    blocks: ((blocks = []) => {
+                        for (let i = reader.getUint32(); i > 0; i--) {
+                            blocks.push({
+                                x: reader.getInt32(),
+                                y: reader.getInt32(),
+                                type: [
+                                    reader.getUint8(),
+                                    reader.getUint8(),
+                                    reader.getUint8()
+                                ],
+                                blockType: reader.getUint8(),
+                                terrain: [],
+                            });
+
+                            const block = blocks[blocks.length - 1];
+
+                            block.terrain =
+                                terrains[block.blockType]?.[block.type[0]]?.[block.type[1]] ??
+                                terrains[0]?.[block.type[0]]?.[block.type[1]] ??
+                                terrains[0]?.["0"]?.[0];
+                        }
+
+                        return blocks;
                     })(),
                     overlay: null,
                 };
@@ -2731,6 +2758,9 @@ case CLIENT_BOUND.ASSEMBLER_NEARBY: {
                     writer.setUint8(drop.rarity);
                     writer.setUint8(drop.petalIndex);
                 }
+                break;
+            case SERVER_BOUND.TRADE_ACTION:
+                writer.setStringUTF8(JSON.stringify(data));
                 break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 writer.setUint8(data.rarity);

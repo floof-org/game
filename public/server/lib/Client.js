@@ -94,7 +94,7 @@ const VALID_COMMANDS = new Set([
     "/createsquad", "/joinsquad", "/leavesquad", "/kicksquad", "/bansquad",
     "/transfersquad", "/unbansquad", "/memberlist", "/sinfo",
     "/mute", "/kick", "/ban", "/unban", "/unmute", "/coords",
-    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads"
+    "/title", "/setxp", "/xp", "/disableannouncements", "/da", "/block", "/setsquadpublic", "/setsquadprivate", "/findpublicsquad", "/publicsquads", "/deleteaccount"
 ]);
 
 function normalizeName(str) {
@@ -996,6 +996,344 @@ export class Camera {
     }
 }
 
+class Disconnect {
+    /** @param {Client} client  */
+    constructor(client) {
+        this.userId = client.userId;
+        this.username = client.username;
+        this.level = client.level;
+        this.xp = client.xp;
+        this.slots = client.slots;
+        this.secondarySlots = client.secondarySlots;
+        this.body = client.body;
+        this.team = client.team;
+        this.inventory = client.inventory;
+        this.craftAttempts = client.craftAttempts;
+        this.mobsKilled = client.mobsKilled;
+
+        Client.disconnects.set(this.userId, this);
+
+        if (this.body) {
+            this.body.client = null;
+        }
+
+        this.timeout = setTimeout(() => {
+            Client.disconnects.delete(this.userId);
+
+            if (this.body && !this.body.health.isDead) {
+                this.body.destroy();
+            }
+        }, 1000 * 3600 * 24);
+    }
+}
+
+const TRADE = {
+    COLOR: "#5a9fdb",
+    SUCCESS_COLOR: "#7eef6d",
+    ERROR_COLOR: "#ff5555",
+    INFO_COLOR: "#ffaa00",
+    REQUEST_MS: 30_000,
+    COMMAND_COOLDOWN_MS: 500,
+    CONFIRM_MS: 5_000,
+    MAX_STACKS: 30
+};
+
+class Trade {
+    static requests = new Map();
+
+    static find(name) {
+        return findTargetClient(name);
+    }
+
+    static handleCommand(client, message) {
+        const match = /^\/trade(?:\s+([\s\S]*))?$/i.exec(message);
+
+        if (!match) {
+            return false;
+        }
+
+        const now = performance.now();
+
+        if (now - client.lastTradeCommand < TRADE.COMMAND_COOLDOWN_MS) {
+            return true;
+        }
+
+        client.lastTradeCommand = now;
+        Trade.request(client, (match[1] ?? "").trim());
+        return true;
+    }
+
+    static request(client, name) {
+        if (!name) {
+            return client.systemMessage("Usage: /trade [username]", TRADE.INFO_COLOR);
+        }
+
+        const target = Trade.find(name);
+
+        if (!target || target === client) {
+            return client.systemMessage("Player not found.", TRADE.ERROR_COLOR);
+        }
+
+        // Prevent trading if either player has blocked the other
+        if (target.blockedUsers.has(String(client.userId)) ||
+            client.blockedUsers.has(String(target.userId))) {
+            return client.systemMessage("You cannot trade with this player.", TRADE.ERROR_COLOR);
+        }
+
+        if (client.trade) {
+            return client.systemMessage("You are already in a trade.", TRADE.ERROR_COLOR);
+        }
+
+        if (target.trade) {
+            return client.systemMessage(`${target.username} is busy.`, TRADE.ERROR_COLOR);
+        }
+
+        const incoming = `${target.id}>${client.id}`;
+
+        if (Trade.requests.delete(incoming)) {
+            client.talk(CLIENT_BOUND.TRADE, { request: null });
+            return new Trade(target, client);
+        }
+
+        const key = `${client.id}>${target.id}`;
+        const request = {};
+
+        Trade.requests.set(key, request);
+        setTimeout(() => {
+            if (Trade.requests.get(key) === request) {
+                Trade.requests.delete(key);
+
+                if (state.clients.get(target.id) === target) {
+                    target.talk(CLIENT_BOUND.TRADE, { request: null });
+                }
+            }
+        }, TRADE.REQUEST_MS);
+
+        client.systemMessage(`Trade request sent to ${target.username}.`, TRADE.COLOR);
+        target.talk(CLIENT_BOUND.TRADE, { request: client.username });
+    }
+
+    static respond(client, name, accept) {
+        const from = Trade.find(name);
+        const key = from && `${from.id}>${client.id}`;
+
+        client.talk(CLIENT_BOUND.TRADE, { request: null });
+
+        if (!from || !Trade.requests.has(key)) {
+            return client.systemMessage("That trade request has expired.", TRADE.ERROR_COLOR);
+        }
+
+        if (accept) {
+            return Trade.request(client, from.username);
+        }
+
+        Trade.requests.delete(key);
+        from.systemMessage(`${client.username} declined your trade request.`, TRADE.ERROR_COLOR);
+    }
+
+    static handleAction(client, raw) {
+        let data;
+
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            return;
+        }
+
+        if (data?.a === "accept" || data?.a === "decline") {
+            return Trade.respond(client, String(data.name ?? ""), data.a === "accept");
+        }
+
+        client.trade?.act(client, data ?? {});
+    }
+
+    static leave(client) {
+        client.trade?.close(`${client.username} cancelled the trade.`, client);
+    }
+
+    static move(offer, from, to) {
+        for (const [key, count] of offer) {
+            const [rarity, id] = key.split(":").map(Number);
+            const name = tiers[rarity].name;
+
+            from.inventory[name][id] -= count;
+            to.inventory[name][id] = (to.inventory[name][id] ?? 0) + count;
+        }
+    }
+
+    constructor(a, b) {
+        this.sides = [a, b].map(client => ({ client, offer: new Map(), ready: false }));
+        this.timer = null;
+        this.endsAt = 0;
+        a.trade = b.trade = this;
+        this.sync();
+    }
+
+    side(client) {
+        return this.sides.find(side => side.client === client);
+    }
+
+    other(client) {
+        return this.sides.find(side => side.client !== client);
+    }
+
+    serialize(viewer) {
+        const pack = side => ({
+            name: side.client.username,
+            ready: side.ready,
+            offer: [...side.offer].map(([key, count]) => {
+                const [rarity, id] = key.split(":").map(Number);
+                return { rarity, id, count };
+            })
+        });
+
+        return {
+            open: true,
+            countdown: this.timer ? Math.max(0, this.endsAt - Date.now()) : 0,
+            you: pack(this.side(viewer)),
+            them: pack(this.other(viewer))
+        };
+    }
+
+    sync() {
+        for (const { client } of this.sides) {
+            client.talk(CLIENT_BOUND.TRADE, this.serialize(client));
+        }
+    }
+
+    close(notice = null, except = null) {
+        this.stop();
+
+        for (const { client } of this.sides) {
+            client.trade = null;
+
+            if (client === except) {
+                continue;
+            }
+
+            client.talk(CLIENT_BOUND.TRADE, { open: false });
+
+            if (notice) {
+                client.systemMessage(notice, TRADE.ERROR_COLOR);
+            }
+        }
+    }
+
+    start() {
+        this.stop();
+        this.endsAt = Date.now() + TRADE.CONFIRM_MS;
+        this.timer = setTimeout(() => this.complete(), TRADE.CONFIRM_MS);
+    }
+
+    stop() {
+        clearTimeout(this.timer);
+        this.timer = null;
+    }
+
+    covered(side) {
+        for (const [key, count] of side.offer) {
+            const [rarity, id] = key.split(":").map(Number);
+
+            if ((side.client.inventory[tiers[rarity].name]?.[id] ?? 0) < count) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    act(client, { a: action, rarity, id, count, value }) {
+        switch (action) {
+            case "add":
+            case "remove":
+                this.change(client, action === "add", rarity, id, count);
+                break;
+            case "ready":
+                this.setReady(client, !!value);
+                break;
+            case "cancel":
+                this.close(`${client.username} cancelled the trade.`, client);
+                client.talk(CLIENT_BOUND.TRADE, { open: false });
+                break;
+        }
+    }
+
+    change(client, add, rarity, id, count) {
+        const tier = tiers[rarity];
+
+        if (!tier || !Number.isInteger(id) || id < 0 || id >= petalConfigs.length) {
+            return;
+        }
+
+        const side = this.side(client);
+        const key = `${rarity}:${id}`;
+        const offered = side.offer.get(key) ?? 0;
+        const have = client.inventory[tier.name]?.[id] ?? 0;
+        const amount = Math.min(Math.max(1, Math.floor(count) || 1), add ? have - offered : offered);
+
+        if (amount < 1) {
+            return;
+        }
+
+        if (add && !side.offer.has(key) && side.offer.size >= TRADE.MAX_STACKS) {
+            return client.systemMessage("You are offering too many different petals.", TRADE.ERROR_COLOR);
+        }
+
+        const next = offered + (add ? amount : -amount);
+
+        if (next > 0) {
+            side.offer.set(key, next);
+        } else {
+            side.offer.delete(key);
+        }
+
+        this.sides.forEach(s => s.ready = false);
+        this.stop();
+        this.sync();
+    }
+
+    setReady(client, value) {
+        if (value && this.sides.every(side => side.offer.size === 0)) {
+            return client.systemMessage("Offer at least one petal first.", TRADE.ERROR_COLOR);
+        }
+
+        if (this.side(client).ready === value) {
+            return;
+        }
+
+        this.side(client).ready = value;
+
+        if (this.sides.every(side => side.ready)) {
+            this.start();
+        } else {
+            this.stop();
+        }
+
+        this.sync();
+    }
+
+    complete() {
+        this.stop();
+
+        const [a, b] = this.sides;
+
+        if (!this.sides.every(side => this.covered(side))) {
+            this.sides.forEach(side => {
+                side.ready = false;
+                side.client.systemMessage("One of the offers is no longer available.", TRADE.ERROR_COLOR);
+            });
+            return this.sync();
+        }
+
+        Trade.move(a.offer, a.client, b.client);
+        Trade.move(b.offer, b.client, a.client);
+        this.close();
+
+        a.client.systemMessage(`Trade with ${b.client.username} complete.`, TRADE.SUCCESS_COLOR);
+        b.client.systemMessage(`Trade with ${a.client.username} complete.`, TRADE.SUCCESS_COLOR);
+    }
+}
+
 export default class Client {
     /** @type {Map<number, Client>} */
     static clients = new Map();
@@ -1060,6 +1398,12 @@ export default class Client {
         this.squad = null;
         this.lastSquadCommand = 0;
         this.frownyMessages = 0;
+
+        this.trade = null;
+        this.lastTradeCommand = 0;
+
+        this.deleteAccountConfirmUntil = 0;
+        this.deletingAccount = false;
     }
 
     sendMobsKilled() {
@@ -1824,6 +2168,8 @@ export default class Client {
 
                     message = message.slice(6).trim();
                     squadOnly = true;
+                } else if (Trade.handleCommand(this, message)) {
+                    return;
                 }
 
                 if (accounts) {
@@ -1932,6 +2278,13 @@ export default class Client {
                     });
                 }
             } break;
+            case SERVER_BOUND.TRADE_ACTION:
+                if (!this.verified) {
+                    return this.kick("Not verified");
+                }
+
+                Trade.handleAction(this, reader.getStringUTF8());
+                break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!state.useCraftingProtocol) {
                     return this.systemMessage("Error: This lobby has crafting disabled!", colors.legendary);
@@ -1994,7 +2347,9 @@ export default class Client {
                 "/pity <rarity> <petal> - Shows the craft chance of every rarity and how much pity each failure adds.",
                 "/online - Shows all currently online players.",
                 "/die - Kills you.",
-                "/block [player] - Prevents the selected player from sending messages to you.",
+                "/deleteaccount - This deletes your account completely; please read the warning and do not let others influence you.",
+                "/trade [player] - Trade petals with another player.",
+                "/block [player] - Prevents the selected player from sending messages and trading to you.",
                 "/xp - Shows your current xp and required xp for next level.",
                 "/disableannouncements - Disables all in-game announcements for you only. (alias /da )",
                 "/infocommands - Shows all related commands that give info of something.",
@@ -2419,7 +2774,7 @@ export default class Client {
             const arg = e.substring(9).trim();
 
             if (!arg) {
-                this.systemMessage("Usage: /bansquad [memberID]", "#ffaa00");
+                this.systemMessage("Usage: /bansquad [playerID]", "#ffaa00");
                 return;
             }
 
@@ -2444,8 +2799,8 @@ export default class Client {
 
             const targetUserId = getUserId(target);
 
-            if (!targetUserId || !squad.members.has(targetUserId)) {
-                this.systemMessage("That player is not in your squad.", "#ff5555");
+            if (!targetUserId) {
+                this.systemMessage("Cannot blacklist guests.", "#ff5555");
                 return;
             }
 
@@ -2454,14 +2809,33 @@ export default class Client {
                 return;
             }
 
-            squad.startVotes?.clear();
             squad.blacklistedMembers ??= new Set();
 
-            squad.blacklistedMembers.add(targetUserId);
-            squad.members.delete(targetUserId);
+            if (squad.blacklistedMembers.has(targetUserId)) {
+                this.systemMessage("That player is already blacklisted.", "#ff5555");
+                return;
+            }
 
-            target.systemMessage("You were banned from the squad.", "#ff5555");
-            squadBroadcast(squad, `${target.username} was banned from the squad.`, "#ff5555");
+            squad.startVotes?.clear();
+
+            squad.blacklistedMembers.add(targetUserId);
+
+            const wasMember = squad.members.has(targetUserId);
+
+            if (wasMember) {
+                squad.members.delete(targetUserId);
+            }
+
+            target.systemMessage("You were blacklisted from the squad.", "#ff5555");
+
+            squadBroadcast(
+                squad,
+                wasMember
+                    ? `${target.username} was banned from the squad.`
+                    : `${target.username} was blacklisted from joining the squad.`,
+                "#ff5555"
+            );
+
             return;
         }
 
@@ -2845,6 +3219,52 @@ export default class Client {
             return;
         }
 
+        // /deleteaccount
+        if (commandCheck("/deleteaccount")) {
+            const now = Date.now();
+
+            if (now > this.deleteAccountConfirmUntil) {
+                this.deleteAccountConfirmUntil = now + 30000;
+
+                this.systemMessage(
+                    "WARNING: This will permanently delete your account, including ALL progress, inventory, and saved data. Type /deleteaccount again within 30 seconds to confirm.",
+                    "#ff5555"
+                );
+
+                return;
+            }
+
+            const discordId = String(this.userId ?? "");
+
+            if (!discordId) {
+                this.systemMessage("Unable to identify your account.", "#ff5555");
+                return;
+            }
+
+            // Find every active session belonging to this Discord account
+            const sessions = [...state.clients.values()].filter(
+                client => String(client.userId ?? "") === discordId
+            );
+
+            // Mark all sessions before kicking to prevent onClose() from saving
+            for (const client of sessions) {
+                client.deletingAccount = true;
+                client.deleteAccountConfirmUntil = 0;
+            }
+
+            // Kick every session first
+            for (const client of sessions) {
+                client.kick("Your account has been permanently deleted.");
+            }
+
+            // Delete and persist both account profiles
+            accounts.deleteAccount(discordId).catch(err => {
+                console.error("[Accounts] Account deletion failed:", err);
+            });
+
+            return;
+        }
+
         // /block
         if (commandCheck("/block")) {
             const playerName = e.slice(6).trim();
@@ -2925,7 +3345,9 @@ export default class Client {
                 let count = 0;
                 for (const client of state.clients.values()) {
                     if (!client?.verified) continue;
-                    accounts.saveClient(client);
+                    if (!client.deletingAccount) {
+                        Accounts.saveClient(client);
+                    }
                     count++;
                 }
 
@@ -5587,6 +6009,7 @@ export default class Client {
                 writer.setFloat32(data.duration);
                 break;
             case CLIENT_BOUND.SQUAD:
+            case CLIENT_BOUND.TRADE:
             case CLIENT_BOUND.MOBS_KILLED:
                 writer.setStringUTF8(JSON.stringify(data));
                 break;
@@ -5686,6 +6109,8 @@ export default class Client {
     }
 
     onClose() {
+        Trade.leave(this);
+
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
 

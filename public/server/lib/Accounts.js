@@ -109,6 +109,7 @@ class Accounts {
         this.lastError = null;
         this.pending = Promise.resolve();
         this.ready = this.load();
+        this.deletingAccounts = new Set();
     }
 
     get saves() {
@@ -373,6 +374,27 @@ class Accounts {
         return this.getSave(String(discordId ?? ""), "owner");
     }
 
+    async deleteAccount(discordId) {
+        const id = String(discordId ?? "");
+        if (!id) return false;
+
+        // Prevent any further saves for this Discord ID
+        this.deletingAccounts.add(id);
+
+        // Remove both account profiles
+        this.saves.delete(saveKey(id, "owner"));
+        this.saves.delete(saveKey(id, "player"));
+
+        // Queue the deletion after existing writes and wait for disk persistence
+        await this.persist();
+        await this.flush();
+
+        console.log(`[Accounts] Deleted account ${id}`);
+
+        return true;
+    }
+
+    /** which account the next connection loads, "owner" unless the player switched */
     activeProfile(discordId) {
         const owner = this.getSave(String(discordId ?? ""), "owner");
         return owner?.activeProfile === "player" ? "player" : "owner";
@@ -474,8 +496,8 @@ class Accounts {
     }
 
     saveClient(client) {
-        const id = toDiscordId(client?.userId);
-        if (!id) return;
+        const id = String(client?.userId ?? "");
+        if (!id || this.deletingAccounts.has(id) || client.deletingAccount) return;
 
         const profile = client.accountProfile === "player" ? "player" : "owner";
         const save = this.profileRecord(id, profile);
