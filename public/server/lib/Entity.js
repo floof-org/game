@@ -2,6 +2,7 @@ import { CLIENT_BOUND, ENTITY_TYPES, getTerrain, PetalTier, tiers, WEARABLES } f
 import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, quickDiff, xpForLevel } from "../../lib/util.js";
 import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPossiblePetal } from "./config.js";
 import Vector2D from "./Vector2D.js";
+import Squad from "./Squad.js";
 
 const EMPTY_PETAL_CONFIG = new PetalConfig("Empty", 0, 0, 0);
 PetalConfig.idAccumulator--;
@@ -3433,16 +3434,17 @@ export class Mob extends Entity {
         const topDamagers = this.getTopDamagers(999, ENTITY_TYPES.PLAYER);
         const lootThreshold = this.rarity >= 7 ? 0.03 : 0.12;
         const eligibleIDs = new Set(topDamagers.filter(d => d.clientID > 0 && d.damage / this.health.maxHealth >= lootThreshold).map(d => d.clientID));
-        this.state.squads?.forEach(squad => {
-            if (squad.members.some(member => eligibleIDs.has(member.id))) {
-                squad.members.forEach(member => {
-                    if (!eligibleIDs.has(member.id) && this.state.clients.has(member.id)) {
-                        eligibleIDs.add(member.id);
-                        topDamagers.push({ damage: this.health.maxHealth * lootThreshold, type: ENTITY_TYPES.PLAYER, name: member.username, clientID: member.id });
+        for (const damager of [...topDamagers]) {
+            const member = this.state.clients.get(damager.clientID);
+            if (member?.squad && eligibleIDs.has(member.id)) {
+                member.squad.members.forEach(squadmate => {
+                    if (!eligibleIDs.has(squadmate.id) && this.state.clients.has(squadmate.id)) {
+                        eligibleIDs.add(squadmate.id);
+                        topDamagers.push({ damage: this.health.maxHealth * lootThreshold, type: ENTITY_TYPES.PLAYER, name: squadmate.username, clientID: squadmate.id });
                     }
                 });
             }
-        });
+        }
         let killText = '';
         topDamagers.forEach(damager => {
             if (damager.clientID > 0) {
@@ -3495,7 +3497,6 @@ export class Mob extends Entity {
 
             }
         });
-
         if (
             this.config.isSystem === false &&
             !this.friendly &&

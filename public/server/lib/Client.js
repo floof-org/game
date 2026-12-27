@@ -6,6 +6,7 @@ import craftManager from "./CraftManager.js";
 import { broadcastPetalEvent, broadcastRareSpawn, createMazeRoom, createRoom, deleteRoom, getMainRoom, joinRoom, listRooms, pickupAnnounceRarity, roomOfClient, switchRoom } from "./rooms.js";
 import { loadClient, saveAll, saveClient } from "./save.js";
 import initTerrain from "./initTerrain.js";
+import Squad, { SQUAD_CONFIG } from "./Squad.js";
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -761,6 +762,319 @@ function skillKeyFromName(name) {
     return null;
 }
 
+const TRADE = {
+    COLOR: "#5a9fdb",
+    SUCCESS_COLOR: "#7eef6d",
+    ERROR_COLOR: "#ff5555",
+    INFO_COLOR: "#ffaa00",
+    REQUEST_MS: 30_000,
+    COMMAND_COOLDOWN_MS: 500,
+    CONFIRM_MS: 5_000,
+    MAX_STACKS: 30
+};
+
+class Trade {
+    static requests = new Map();
+
+    static find(name) {
+        const lowercase = name.toLowerCase();
+
+        for (const room of listRooms()) {
+            for (const client of room.state.clients.values()) {
+                if (client.verified && client.username && client.username.toLowerCase() === lowercase) {
+                    return client;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    static handleCommand(client, message) {
+        const match = /^\/trade(?:\s+([\s\S]*))?$/i.exec(message);
+
+        if (!match) {
+            return false;
+        }
+
+        const now = performance.now();
+
+        if (now - client.lastTradeCommand < TRADE.COMMAND_COOLDOWN_MS) {
+            return true;
+        }
+
+        client.lastTradeCommand = now;
+        Trade.request(client, (match[1] ?? "").trim());
+        return true;
+    }
+
+    static request(client, name) {
+        if (!name) {
+            return client.systemMessage("Usage: /trade [username]", TRADE.INFO_COLOR);
+        }
+
+        const target = Trade.find(name);
+
+        if (!target || target === client) {
+            return client.systemMessage("Player not found.", TRADE.ERROR_COLOR);
+        }
+
+        if (client.trade) {
+            return client.systemMessage("You are already in a trade.", TRADE.ERROR_COLOR);
+        }
+
+        if (target.trade) {
+            return client.systemMessage(`${target.username} is busy.`, TRADE.ERROR_COLOR);
+        }
+
+        const incoming = `${target.id}>${client.id}`;
+
+        if (Trade.requests.delete(incoming)) {
+            client.talk(CLIENT_BOUND.TRADE, { request: null });
+            return new Trade(target, client);
+        }
+
+        const key = `${client.id}>${target.id}`;
+        const request = {};
+
+        Trade.requests.set(key, request);
+        setTimeout(() => {
+            if (Trade.requests.get(key) === request) {
+                Trade.requests.delete(key);
+
+                if (listRooms().some(room => room.state.clients.get(target.id) === target)) {
+                    target.talk(CLIENT_BOUND.TRADE, { request: null });
+                }
+            }
+        }, TRADE.REQUEST_MS);
+
+        client.systemMessage(`Trade request sent to ${target.username}.`, TRADE.COLOR);
+        target.talk(CLIENT_BOUND.TRADE, { request: client.username });
+    }
+
+    static respond(client, name, accept) {
+        const from = Trade.find(name);
+        const key = from && `${from.id}>${client.id}`;
+
+        client.talk(CLIENT_BOUND.TRADE, { request: null });
+
+        if (!from || !Trade.requests.has(key)) {
+            return client.systemMessage("That trade request has expired.", TRADE.ERROR_COLOR);
+        }
+
+        if (accept) {
+            return Trade.request(client, from.username);
+        }
+
+        Trade.requests.delete(key);
+        from.systemMessage(`${client.username} declined your trade request.`, TRADE.ERROR_COLOR);
+    }
+
+    static handleAction(client, raw) {
+        let data;
+
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            return;
+        }
+
+        if (data?.a === "accept" || data?.a === "decline") {
+            return Trade.respond(client, String(data.name ?? ""), data.a === "accept");
+        }
+
+        client.trade?.act(client, data ?? {});
+    }
+
+    static leave(client) {
+        client.trade?.close(`${client.username} cancelled the trade.`, client);
+    }
+
+    static move(offer, from, to) {
+        for (const [key, count] of offer) {
+            const [rarity, id] = key.split(":").map(Number);
+            const name = tiers[rarity].name;
+
+            from.inventory[name][id] -= count;
+            to.inventory[name][id] = (to.inventory[name][id] ?? 0) + count;
+        }
+    }
+
+    constructor(a, b) {
+        this.sides = [a, b].map(client => ({ client, offer: new Map(), ready: false }));
+        this.timer = null;
+        this.endsAt = 0;
+        a.trade = b.trade = this;
+        this.sync();
+    }
+
+    side(client) {
+        return this.sides.find(side => side.client === client);
+    }
+
+    other(client) {
+        return this.sides.find(side => side.client !== client);
+    }
+
+    serialize(viewer) {
+        const pack = side => ({
+            name: side.client.username,
+            ready: side.ready,
+            offer: [...side.offer].map(([key, count]) => {
+                const [rarity, id] = key.split(":").map(Number);
+                return { rarity, id, count };
+            })
+        });
+
+        return {
+            open: true,
+            countdown: this.timer ? Math.max(0, this.endsAt - Date.now()) : 0,
+            you: pack(this.side(viewer)),
+            them: pack(this.other(viewer))
+        };
+    }
+
+    sync() {
+        for (const { client } of this.sides) {
+            client.talk(CLIENT_BOUND.TRADE, this.serialize(client));
+        }
+    }
+
+    close(notice = null, except = null) {
+        this.stop();
+
+        for (const { client } of this.sides) {
+            client.trade = null;
+
+            if (client === except) {
+                continue;
+            }
+
+            client.talk(CLIENT_BOUND.TRADE, { open: false });
+
+            if (notice) {
+                client.systemMessage(notice, TRADE.ERROR_COLOR);
+            }
+        }
+    }
+
+    start() {
+        this.stop();
+        this.endsAt = Date.now() + TRADE.CONFIRM_MS;
+        this.timer = setTimeout(() => this.complete(), TRADE.CONFIRM_MS);
+    }
+
+    stop() {
+        clearTimeout(this.timer);
+        this.timer = null;
+    }
+
+    covered(side) {
+        for (const [key, count] of side.offer) {
+            const [rarity, id] = key.split(":").map(Number);
+
+            if ((side.client.inventory[tiers[rarity].name]?.[id] ?? 0) < count) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    act(client, { a: action, rarity, id, count, value }) {
+        switch (action) {
+            case "add":
+            case "remove":
+                this.change(client, action === "add", rarity, id, count);
+                break;
+            case "ready":
+                this.setReady(client, !!value);
+                break;
+            case "cancel":
+                this.close(`${client.username} cancelled the trade.`, client);
+                client.talk(CLIENT_BOUND.TRADE, { open: false });
+                break;
+        }
+    }
+
+    change(client, add, rarity, id, count) {
+        const tier = tiers[rarity];
+
+        if (!tier || !Number.isInteger(id) || id < 0 || id >= petalConfigs.length) {
+            return;
+        }
+
+        const side = this.side(client);
+        const key = `${rarity}:${id}`;
+        const offered = side.offer.get(key) ?? 0;
+        const have = client.inventory[tier.name]?.[id] ?? 0;
+        const amount = Math.min(Math.max(1, Math.floor(count) || 1), add ? have - offered : offered);
+
+        if (amount < 1) {
+            return;
+        }
+
+        if (add && !side.offer.has(key) && side.offer.size >= TRADE.MAX_STACKS) {
+            return client.systemMessage("You are offering too many different petals.", TRADE.ERROR_COLOR);
+        }
+
+        const next = offered + (add ? amount : -amount);
+
+        if (next > 0) {
+            side.offer.set(key, next);
+        } else {
+            side.offer.delete(key);
+        }
+
+        this.sides.forEach(s => s.ready = false);
+        this.stop();
+        this.sync();
+    }
+
+    setReady(client, value) {
+        if (value && this.sides.every(side => side.offer.size === 0)) {
+            return client.systemMessage("Offer at least one petal first.", TRADE.ERROR_COLOR);
+        }
+
+        if (this.side(client).ready === value) {
+            return;
+        }
+
+        this.side(client).ready = value;
+
+        if (this.sides.every(side => side.ready)) {
+            this.start();
+        } else {
+            this.stop();
+        }
+
+        this.sync();
+    }
+
+    complete() {
+        this.stop();
+
+        const [a, b] = this.sides;
+
+        if (!this.sides.every(side => this.covered(side))) {
+            this.sides.forEach(side => {
+                side.ready = false;
+                side.client.systemMessage("One of the offers is no longer available.", TRADE.ERROR_COLOR);
+            });
+            return this.sync();
+        }
+
+        Trade.move(a.offer, a.client, b.client);
+        Trade.move(b.offer, b.client, a.client);
+        saveClient(a.client);
+        saveClient(b.client);
+        this.close();
+
+        a.client.systemMessage(`Trade with ${b.client.username} complete.`, TRADE.SUCCESS_COLOR);
+        b.client.systemMessage(`Trade with ${a.client.username} complete.`, TRADE.SUCCESS_COLOR);
+    }
+}
+
 export default class Client {
     /** @type {Map<number, Client>} */
     static clients = new Map();
@@ -813,8 +1127,13 @@ export default class Client {
         this.devCheats = { petalHP: 1, petalDamage: 1, useTime: 1, reload: 1, moveSpeed: 1, damageTaken: 1, eggHP: 1, eggDamage: 1 };
 
         this.lastChat = 0;
+
+        this.squad = null;
+        this.lastSquadCommand = 0;
         this.frownyMessages = 0;
         this._profileLoaded = false;
+        this.trade = null;
+        this.lastTradeCommand = 0;
     }
 
     addXP(x) {
@@ -1090,6 +1409,7 @@ export default class Client {
                 if (this.state.isTDM || this.state.isHoleRoom) {
                     this.body.team = -this.team;
                 }
+                Squad.applyTeam(this);
                 this.state.alivePlayers.push(this);
                 break;
             case SERVER_BOUND.INPUTS: {
@@ -1467,183 +1787,26 @@ export default class Client {
                     return;
                 }
 
-                const message = reader.getStringUTF8();
-                if (message.includes("squad") && message.startsWith("/")) {
-                    const ssplit = message.split(" ");
-                    const _split = message.split("_");
-                    let msg = null;
-                    function findSquad(t) {
-                        let found = null
-                        this.state.squads.forEach((data, key) => {
-                            if (data.members.includes(t)) {
-                                found = {key: data, key: data}
-                            }
-                        })
-                        return found
-                    }
-                    if (message.startsWith("/new_squad")) {
-                        let found = false;
-                        this.state.squads.forEach((data, key) => {
-                            if (data.members.includes(this)) {
-                                found = true;
-                            }
-                        })
-                        if (found) {
-                            return this.systemMessage("You are already in a squad.", "#de00cb");
-                        }
-                        function randomString() {
-                            const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-                            let result = "";
+                let message = reader.getStringUTF8();
+                let squadOnly = false;
 
-                            for (let i = 0; i < 6; i++) {
-                                result += chars[Math.floor(Math.random() * chars.length)];
-                            }
+                const squadText = Squad.parseChat(message);
 
-                            return result;
-                        }
-                        const string = randomString();
-                        this.state.squads.set(string, {leader: this.username, members: [this], public: false, kicks: []})
-                        this.systemMessage(`Squad ${string} created.`, "#de00cb");
+                if (squadText !== null) {
+                    if (!this.squad) {
+                        return this.systemMessage("You are not in any squad.", "#ff5555");
                     }
-                    if (message.startsWith("/set_squad_public")) {
-                        let found = false;
-                        this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    found = true;
-                                    if (data.leader === this.username) {
-                                        data.public = true;
-                                        this.systemMessage("Squad is now public.", "#de00cb")
-                                    }
-                                    else {
-                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
-                                    }
-                                }
-                            })
-                        found === false && this.systemMessage("You are not in a squad.", "#de00cb")
+
+                    if (!squadText) {
+                        return this.systemMessage("Usage: /squad [msg]", "#ffaa00");
                     }
-                    if (message.startsWith("/squad_code")) {
-                        let found = false;
-                        this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    this.systemMessage(`Squad code: ${key}`, "#de00cb")
-                                    found = true;
-                                }
-                            })
-                        found === false && this.systemMessage("You are not in a squad.", "#de00cb")
-                    }
-                    if (message.startsWith("/find_public_squad")) {
-                        let found = false;
-                        this.state.squads.forEach((data, key) => {
-                            if (data.members.includes(this)) {
-                                found = true;
-                            }
-                        })
-                        if (found) {
-                            return this.systemMessage("You are already in a squad.", "#de00cb");
-                        }
-                        this.state.squads.forEach((data, key) => {
-                                if (data.public === true && !data.kicks.includes(this.username) && !data.members.includes(this)) {
-                                    data.members.push(this);
-                                    data.members.forEach( c => {
-                                        c.systemMessage(`${this.username} has joined the squad.`, "#de00cb")
-                                    })
-                                    found = true;
-                                }
-                                else if (data.kicks.includes(this.username)) {
-                                    this.systemMessage(`You have been kicked from squad ${key} already.`, "#de00cb")
-                                }
-                                else if (data.members.includes(this)) {
-                                    this.systemMessage(`You are in the squad ${key} already.`, "#de00cb")
-                                }
-                            })
-                        found === false && this.systemMessage("No public squads found.", "#de00cb")
-                    }
-                    if (message.startsWith("/set_squad_private")) {
-                        let found = false;
-                        this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    found = true;
-                                    if (data.leader === this.username) {
-                                        data.public = false;
-                                        this.systemMessage("Squad is now private.", "#de00cb")  
-                                    }
-                                    else {
-                                        this.systemMessage("You are not the leader of this squad.", "#de00cb")
-                                    }
-                                }
-                            })
-                            found === false && this.systemMessage("You are not in a squad.", "#de00cb")
-                    }
-                    if (message.startsWith("/leave_squad")) {
-                        this.leaveSquad();
-                    }
-                    if (ssplit.length > 1) {
-                        msg = ssplit[1];
-                        if (message.startsWith("/squad ")) {
-                            this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    data.members.forEach( c => {
-                                        c.chatMessage(`[Squad] ${this.username}`, ssplit.slice(1).join(" "), "#de00cb")
-                                    })
-                                }
-                            });
-                        }
-                        if (message.startsWith("/join_squad ")) {
-                            let found = false;
-                            this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    found = true;
-                                }
-                            })
-                            if (found) {
-                                return this.systemMessage("You are already in a squad.", "#de00cb");
-                            }
-                            this.state.squads.forEach((data, key) => {
-                                if (key === msg && !data.members.includes(this) && !data.kicks.includes(this.username)) {
-                                    data.members.push(this);
-                                    data.members.forEach( c => {
-                                        c.systemMessage(`${this.username} has joined the squad.`, "#de00cb")
-                                    })
-                                    found = true;
-                                }
-                            })
-                            if (found === false) {
-                                this.systemMessage(`Squad ${msg} not found.`, "#de00cb")
-                            }
-                        }
-                        if (message.startsWith("/kick_squad ")) {
-                            this.state.squads.forEach((data, key) => {
-                                if (data.members.includes(this)) {
-                                    if (data.leader === this.username) {
-                                        const target = data.members.find(c => c.username === msg);
-                                        if (target) {
-                                            data.members = data.members.filter(c => c !== target);
-                                            if (data.members.length === 0) {
-                                                this.state.squads.delete(key);
-                                            } else if (data.leader === target.username) {
-                                                data.leader = data.members[0].username;
-                                                data.members.forEach(c => {
-                                                    c.systemMessage(`${data.leader} is now the squad leader.`, "#de00cb");
-                                                });
-                                            }
-                                            data.kicks.push(target.username);
-                                            target.systemMessage(`You have been kicked from the squad.`, "#de00cb");
-                                            this.systemMessage(`Kicked ${target.username}.`, "#de00cb");
-                                            data.members.forEach(c => {
-                                                c.systemMessage(`${target.username} has been kicked from the squad.`, "#de00cb");
-                                            });
-                                        } else {
-                                            this.systemMessage(`${msg} is not in your squad.`, "#de00cb");
-                                        }
-                                    }
-                                    else {
-                                        this.systemMessage("You are not the leader of this squad.", "#de00cb");
-                                    }
-                                }
-                            });
-                        }
-                    }
+
+                    message = squadText;
+                    squadOnly = true;
+                } else if (Squad.handleCommand(this, message) || Trade.handleCommand(this, message)) {
+                    return;
                 }
+
                 if (message.startsWith("/token ")) {
                     const token = message.slice(7).trim();
                     if ((process.env.ADMIN_KEYS ?? "").split(",").filter(e => e.length > 3).includes(token)) {
@@ -2022,8 +2185,19 @@ export default class Client {
                 }
 
                 this.lastChat = performance.now();
-                !message.startsWith("/") && listRooms().forEach(room => room.state.clients.forEach(c => c.chatMessage(this.username, message, this.nameColor)));
+                if (squadOnly) {
+                    this.squad.members.forEach(c => c.chatMessage("[Squad] " + this.username, message, SQUAD_CONFIG.COLOR));
+                } else if (!message.startsWith("/")) {
+                    listRooms().forEach(room => room.state.clients.forEach(c => c.chatMessage(this.username, message, this.squad && c.squad === this.squad ? SQUAD_CONFIG.COLOR : this.nameColor)));
+                }
             } break;
+            case SERVER_BOUND.TRADE_ACTION:
+                if (!this.verified) {
+                    return this.kick("Not verified");
+                }
+
+                Trade.handleAction(this, reader.getStringUTF8());
+                break;
             case SERVER_BOUND.CRAFT_REQUEST:
                 if (!this.state.useCraftingProtocol) {
                     return this.systemMessage("Error: This lobby has crafting disabled!", colors.legendary);
@@ -2108,6 +2282,8 @@ export default class Client {
                 writer.setStringUTF8(data.color);
                 writer.setFloat32(data.duration);
                 break;
+            case CLIENT_BOUND.SQUAD:
+            case CLIENT_BOUND.TRADE:
             case CLIENT_BOUND.MOBS_KILLED:
                 writer.setStringUTF8(JSON.stringify(data));
                 break;
@@ -2149,28 +2325,8 @@ export default class Client {
     }
 
     leaveSquad() {
-        this.state.squads.forEach((data, key) => {
-            if (data.members.includes(this)) {
-                this.systemMessage(`You have left the squad ${key}.`, "#de00cb");
-                data.members = data.members.filter(c => c !== this);
-                if (data.members.length === 0) {
-                    this.state.squads.delete(key);
-                    this.systemMessage("Squad disbanded.", "#de00cb");
-                } else {
-                    if (data.leader === this.username) {
-                        data.leader = data.members[0].username;
-                        data.members.forEach(c => {
-                            c.systemMessage(`${data.leader} is now the squad leader.`, "#de00cb");
-                        });
-                    }
-                    data.members.forEach(c => {
-                        c.systemMessage(`${this.username} has left the squad.`, "#de00cb");
-                    })
-                }
-            }
-        });
+        Squad.leave(this);
     }
-
     exitHoleRoom() {
         if (!this.state.isHoleRoom || !this.holeEntry) return false;
         const entry = this.holeEntry;
@@ -2179,6 +2335,9 @@ export default class Client {
     }
 
     onClose() {
+        Trade.leave(this);
+        Squad.leave(this, true);
+
         if (this.verified) {
             console.log(`Client ${this.id} (${this.username}) disconnected.`);
             saveClient(this);
