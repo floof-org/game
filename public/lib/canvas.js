@@ -135,10 +135,10 @@ function getTile(name) {
     }
 
     const img = new Image();
-img.src = name.startsWith("data:")
-    ? name
-    : `./assets/${name}`;
-    
+    img.src = name.startsWith("data:")
+        ? name
+        : `./assets/${name}`;
+
     img.onload = () => {
         img.ready = true;
     }
@@ -990,53 +990,53 @@ export function renderTerrain(mapWidth, mapHeight, gridWidth, blocks, biomeInfo)
         let palette;
         let pattern;
 
-if (blockType === 1) {
-    palette = {
-        wallDark: iceTerrain.outline,
-        shadow: iceTerrain.shadow
-    };
+        if (blockType === 1) {
+            palette = {
+                wallDark: iceTerrain.outline,
+                shadow: iceTerrain.shadow
+            };
 
-    pattern = imgCtx.createPattern(createIceTiles(4, 4), "repeat");
-} else if (blockType === 5) {
-    palette = {
-        wallDark: iceBricksTerrain.outline,
-        shadow: iceBricksTerrain.shadow
-    };
+            pattern = imgCtx.createPattern(createIceTiles(4, 4), "repeat");
+        } else if (blockType === 5) {
+            palette = {
+                wallDark: iceBricksTerrain.outline,
+                shadow: iceBricksTerrain.shadow
+            };
 
-    pattern = imgCtx.createPattern(createIceBrickTiles(4, 4), "repeat");
-} else if (blockType === 3) {
-    palette = {
-        wallDark: waterTerrain.outline,
-        shadow: waterTerrain.shadow
-    };
+            pattern = imgCtx.createPattern(createIceBrickTiles(4, 4), "repeat");
+        } else if (blockType === 3) {
+            palette = {
+                wallDark: waterTerrain.outline,
+                shadow: waterTerrain.shadow
+            };
 
-    pattern = imgCtx.createPattern(createWaterTiles(4, 4), "repeat");
-} else if (blockType === 4) {
-    palette = {
-        wallDark: lavaTerrain.outline,
-        shadow: lavaTerrain.shadow
-    };
+            pattern = imgCtx.createPattern(createWaterTiles(4, 4), "repeat");
+        } else if (blockType === 4) {
+            palette = {
+                wallDark: lavaTerrain.outline,
+                shadow: lavaTerrain.shadow
+            };
 
-    pattern = imgCtx.createPattern(createLavaTiles(4, 4), "repeat");
-} else {
-    palette = blockType === 2
-        ? defaultTerrain
-        : {
-            wallBrown: wallBrown[biomeInfo],
-            wallDark: wallDark[biomeInfo],
-            shadow: terrainShadows[biomeInfo]
-        };
+            pattern = imgCtx.createPattern(createLavaTiles(4, 4), "repeat");
+        } else {
+            palette = blockType === 2
+                ? defaultTerrain
+                : {
+                    wallBrown: wallBrown[biomeInfo],
+                    wallDark: wallDark[biomeInfo],
+                    shadow: terrainShadows[biomeInfo]
+                };
 
-    pattern = imgCtx.createPattern(
-        createTiles(4, 4, palette.wallBrown, palette.wallDark),
-        "repeat"
-    );
-}
+            pattern = imgCtx.createPattern(
+                createTiles(4, 4, palette.wallBrown, palette.wallDark),
+                "repeat"
+            );
+        }
 
-if (blockType === 5) {
-    imgCtx.save();
-    imgCtx.globalAlpha = 0.8;
-}
+        if (blockType === 5) {
+            imgCtx.save();
+            imgCtx.globalAlpha = 0.8;
+        }
 
         // Shadow
         imgCtx.strokeStyle = palette.shadow;
@@ -1050,10 +1050,10 @@ if (blockType === 5) {
 
         imgCtx.stroke(path);
         imgCtx.fill(path);
-        
-if (blockType === 5) {
-    imgCtx.restore();
-}
+
+        if (blockType === 5) {
+            imgCtx.restore();
+        }
     }
 
     return img;
@@ -1065,7 +1065,11 @@ export function renderTerrainForMap(
     tiers,
     terrainScores,
     showTerrainScores = false,
+    maxRarity = null,
 ) {
+    maxRarity ??= (tiers?.length ?? 1) - 1;
+    maxRarity = Math.max(0, Math.min((tiers?.length ?? 1) - 1, maxRarity));
+
     const img = document.createElement("canvas");
     const imgCtx = img.getContext("2d");
 
@@ -1113,8 +1117,6 @@ export function renderTerrainForMap(
     ) {
         return img;
     }
-
-    const maxRarity = tiers.length - 1;
 
     const groups = new Map();
 

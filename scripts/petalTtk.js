@@ -132,7 +132,7 @@ knockback cannot push it out of range.`);
     process.exit(0);
 }
 
-const clampRarity = value => Math.max(0, Math.min(29, Math.floor(Number(value) || 0)));
+const clampRarity = value => Math.max(0, Math.min(10, Math.floor(Number(value) || 0)));
 const mobName = String(flag("--mob", "Rock"));
 const mobRarity = clampRarity(flag("--mob-rarity", 10));
 const petalRarity = clampRarity(flag("--petal-rarity", mobRarity));

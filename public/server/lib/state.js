@@ -535,7 +535,7 @@ const state = {
 
             const baseRarity = Math.min(playerRarity, spawnRarity);
 
-            const clamped = Math.max(0, Math.min(tiers.length - 1, Number.isFinite(baseRarity) ? baseRarity : 0));
+            const clamped = Math.max(0, Math.min(state.mapData.maxRarity, Number.isFinite(baseRarity) ? baseRarity : 0));
             const low = Math.max(0, clamped - 1);
             rarity = low + Math.floor(Math.random() * (clamped - low + 1));
 
@@ -862,6 +862,7 @@ const state = {
 
         writer.setUint32(state.terrainGridWidth);
         writer.setUint32(state.terrainGridHeight);
+        writer.setUint32(state.maxTerrainRarity);
 
         writer.setUint32(state.terrain.size);
         state.terrain.forEach(terrain => {

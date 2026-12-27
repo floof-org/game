@@ -1513,7 +1513,8 @@ window.addEventListener("keydown", e => {
         net.state.terrain.blocks,
         net.state.tiers,
         net.state.terrainScores,
-        true
+        true,
+        net.state.mapData?.maxRarity,
     );
 });
 
@@ -1531,7 +1532,8 @@ window.addEventListener("keyup", e => {
         net.state.terrain.blocks,
         net.state.tiers,
         net.state.terrainScores,
-        false
+        false,
+        net.state.mapData?.maxRarity,
     );
 });
 
