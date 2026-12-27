@@ -352,6 +352,7 @@ sendTerrain: id => {
 
     writer.setUint32(state.terrainGridWidth);
     writer.setUint32(state.terrainGridHeight);
+    writer.setUint32(state.maxTerrainRarity);
 
     writer.setUint32(state.terrain.size);
     state.terrain.forEach(terrain => {

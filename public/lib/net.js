@@ -2288,6 +2288,7 @@ export class ClientSocket extends WebSocket {
               state.tiers,
               state.terrainScores,
               false,
+              state.terrain.maxRarity,
           );
       
           state.minimapImgTerrain = renderTerrainForMap(
@@ -2296,6 +2297,7 @@ export class ClientSocket extends WebSocket {
               state.tiers,
               state.terrainScores,
               true,
+              state.terrain.maxRarity,
           );
       
           state.minimapImg = state.minimapImgWalls;
@@ -2434,6 +2436,8 @@ case CLIENT_BOUND.ASSEMBLER_NEARBY: {
         state.terrain = {
         width: reader.getUint32(),
         height: reader.getUint32(),
+        maxRarity: reader.getUint32(),
+
         blocks: ((blocks = []) => {
             for (let i = reader.getUint32(); i > 0; i--) {
                 blocks.push({
