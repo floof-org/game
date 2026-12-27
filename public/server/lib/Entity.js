@@ -534,6 +534,7 @@ export class PetalSlot {
                     petal.moveStrength = Math.max(1, Math.cbrt(dx * dx + dy * dy) / petal.speed);
                     petal.moveAngle = Math.atan2(dy, dx);
                     if (this.config.name === "Wax") { petal.moveStrength = 0; petal.moveAngle = 0; petal.spinSpeed = 0; petal.pushability = 0; }
+                    if (this.config.name === "Moon") petal.pushability = 0;
                     if (this.config.name === "Moon") petal.size = [2, 5, 8, 11, 14, 16, 19, 22, 22, 22, 22, 22][this.rarity] * 7.5;
                     if (this.config.name === "Wax") petal.size = [2, 4, 6, 8, 10, 12, 14, 16, 18, 18, 18, 18][this.rarity] * 7.5;
                     if (this.config.name === "Mecha Antennae") {
@@ -1699,6 +1700,7 @@ export class Petal extends Entity {
             return super.update();
         }
 
+        if (this.config?.name === "Wax" || this.config?.name === "Moon") { this.pushability = 0; this.velocity.x = 0; this.velocity.y = 0; }
         this.velocity.x += Math.cos(this.moveAngle) * this.speed * this.moveStrength;
         this.velocity.y += Math.sin(this.moveAngle) * this.speed * this.moveStrength;
         this.facing += this.spinSpeed;
