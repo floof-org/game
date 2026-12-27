@@ -17,7 +17,8 @@ const MAP_TYPES = {
     allMobs: "/server/maps/allMobs.json",
     sleepyMaze: "/server/maps/sleepyMaze.json",
     sleepyMazeOmega: "/server/maps/sleepyMazeOmega.json",
-    crypt: "/server/maps/crypt_map.json"
+    crypt: "/server/maps/crypt_map.json",
+    hive: "/server/maps/hive.json"
 };
 
 
@@ -56,6 +57,9 @@ export default async function initTerrain(state, type, mapFile) {
                 break;
             case BIOME_TYPES.FACTORY:
                 mapSrc = MAP_TYPES.factory;
+                break;
+            case BIOME_TYPES.HIVE:
+                mapSrc = MAP_TYPES.hive;
                 break;
             default:
                 throw new Error("Invalid biome type");

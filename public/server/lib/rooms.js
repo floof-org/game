@@ -60,6 +60,7 @@ const START_ROOMS = [
     { name: "eventMap", biome: 0, id: 5 },
     { name: "sewers", biome: 6, id: 6 },
     { name: "factory", biome: 10, id: 7 },
+    { name: "hive", biome: 11, id: 8 },
 ];
 const isModded = typeof Bun !== "undefined" && Bun.env.MODDED === "true";
 const useCrafting = true;
@@ -249,6 +250,7 @@ export function movePlayer(client, targetRoom, pos) {
     client.body.health.set(client.healthAdjustement);
     client.body.damage = client.bodyDamageAdjustment;
     client.addXP(0);
+    client.enforceSingleYggdrasil();
     client.body.initSlots(client.slots.length);
     for (let i = 0; i < client.slots.length; i++) {
         if (client.slots[i]) {
@@ -317,6 +319,9 @@ const HOLE_FAMILIES = {
     "Ant Hole": { queen: "Queen Ant", soldier: "Soldier Ant", worker: "Worker Ant", baby: "Baby Ant" },
     "Fire Ant Hole": { queen: "Queen Fire Ant", soldier: "Soldier Fire Ant", worker: "Worker Fire Ant", baby: "Baby Fire Ant" },
     "Termite Mound": { queen: "Termite Overmind", soldier: "Soldier Termite", worker: "Worker Termite", baby: "Baby Termite" },
+    "Beehive": { queen: "Queen Bee", soldier: "Hornet", worker: "Bee", baby: "Bumblebee" },
+    "Wasp Nest": { queen: "Queen Wasp", soldier: "Wasp", worker: "Worker Wasp", baby: "Baby Wasp" },
+    "Yellowjacket Nest": { queen: "Queen Yellowjacket", soldier: "Soldier Yellowjacket", worker: "Yellowjacket", baby: "Baby Yellowjacket" },
 };
 function holeFamilyOf(mob) {
     return mob?.config?.name ? HOLE_FAMILIES[mob.config.name] ?? null : null;

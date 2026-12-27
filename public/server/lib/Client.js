@@ -1894,7 +1894,10 @@ export default class Client {
                     }
 
                     const targetRoom = listRooms().find(r => r.id === id);
-                    if (targetRoom && (targetRoom.name.toLowerCase() === "eventmap" || targetRoom.id > 7) && !this.isDev()) {
+                    if (targetRoom && targetRoom.name.toLowerCase() === "hive" && this.username.toLowerCase() !== "exists2402") {
+                        return this.systemMessage("Hive is not open yet.", "#ff5555");
+                    }
+                    if (targetRoom && (targetRoom.name.toLowerCase() === "eventmap" || targetRoom.id > 7) && targetRoom.name.toLowerCase() !== "hive" && !this.isDev()) {
                         return this.systemMessage("eventMap is dev-only.", "#ff5555");
                     }
 
@@ -2262,7 +2265,7 @@ export default class Client {
                 writer.setFloat32(data.width);
                 writer.setFloat32(data.height);
                 writer.setUint8(data.isRadial ? 1 : 0);
-                writer.setUint8(data.biome === 10 ? 0 : data.biome);
+                writer.setUint8(data.biome === 10 ? 0 : data.biome === 11 ? 4 : data.biome);
                 break;
             case CLIENT_BOUND.JSON_MESSAGE: // JSON message packet
                 writer.setStringUTF8(JSON.stringify(data));

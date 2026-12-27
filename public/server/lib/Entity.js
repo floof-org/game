@@ -58,6 +58,14 @@ function laserWallDistance(state, x, y, angle, range) {
 const FLORR_MOB_XP = [1, 2, 6, 50, 450, 6000, 260000, 14000000, 140000000, 1400000000, 14000000000, 140000000000];
 const MOB_XP = {
     "Soldier Ant": [1, 2, 6, 44, 400, 5400, 46000, 5100000, 51000000],
+    "Beehive": [5, 10, 30, 250, 2250, 30000, 1300000, 70000000, 700000000, 7000000000, 70000000000, 700000000000],
+    "Wasp Nest": [5, 10, 30, 250, 2250, 30000, 1300000, 70000000, 700000000, 7000000000, 70000000000, 700000000000],
+    "Yellowjacket Nest": [5, 10, 30, 250, 2250, 30000, 1300000, 70000000, 700000000, 7000000000, 70000000000, 700000000000],
+    "Queen Bee": [4, 8, 24, 200, 1800, 24000, 1040000, 56000000, 560000000, 5600000000, 56000000000, 560000000000],
+    "Queen Wasp": [4, 8, 24, 200, 1800, 24000, 1040000, 56000000, 560000000, 5600000000, 56000000000, 560000000000],
+    "Queen Yellowjacket": [4, 8, 24, 200, 1800, 24000, 1040000, 56000000, 560000000, 5600000000, 56000000000, 560000000000],
+    "Wasp": [2, 4, 12, 100, 900, 12000, 520000, 28000000, 280000000, 2800000000, 28000000000, 280000000000],
+    "Soldier Yellowjacket": [2, 4, 12, 100, 900, 12000, 520000, 28000000, 280000000, 2800000000, 28000000000, 280000000000],
 };
 
 export class HealthComponent {
@@ -2376,7 +2384,7 @@ export class Mob extends Entity {
                     }
 
                     if (!!!spawn.minHealthRatio || this.health.ratio <= spawn.minHealthRatio) {
-                        while (spawn.count > 0 && (spawn.minHealthRatio < 1 || this.health.ratio <= (spawn.count + 1) / spawn.maxCount)) {
+                        while (spawn.count > 0 && this.state.livingMobCount < (this.state.maxMobs ?? 180) * 2 && (spawn.minHealthRatio < 1 || this.health.ratio <= (spawn.count + 1) / spawn.maxCount)) {
                             const rarity = spawn.maxCount === 1 ? this.rarity : Math.max(0, this.rarity - (Math.random() * 2 | 0));
                             const mob = new Mob(this.state, sp(mobConfigs[spawn.index].tiers[rarity].size));
                             mob.define(mobConfigs[spawn.index], rarity);
@@ -2804,7 +2812,11 @@ export class Mob extends Entity {
                 const ename = this.config.name;
                 if (ename.includes("Spider") && !ename.startsWith("Mecha")) { this.specialWeb = 90; this.webCenter = { x: this.x - (this.baseSize ?? this.size) * 4, y: this.y }; }
                 else if (ename === "Fly" && !this.burstChild) this.specialBurst = 50;
-                else if (ename.includes("Hornet") || ename.includes("Wasp") || ename.includes("Bee") || ename.includes("Yellowjacket")) missileBarrage("Wasp Missile.projectile", 26, 10, 0.55);
+                else if (ename === "Fly") {}
+                else if (["Beehive", "Wasp Nest", "Yellowjacket Nest", "Bee Larva", "Wasp Larva", "Yellowjacket Larva"].includes(ename)) { pulseField(900, 2.2, 20, 3); queue(50, () => convergingRing("Wasp Missile.projectile", 24, 10, 0.5)); }
+                else if (ename === "Queen Bee" || ename === "Bee" || ename === "Bumblebee" || ename.includes("Hornet")) { near(950, e => { applySlow(e, 0.4, 100); }); orbitingMissiles("Wasp Missile.projectile", 22, 10, 0.5); queue(75, () => convergingRing("Wasp Missile.projectile", 24, 10, 0.5)); }
+                else if (ename.includes("Wasp") && !ename.startsWith("Mecha")) { near(900, e => { applyPoison(e, this.damage / 4, 140); }); missileBarrage("Wasp Missile.projectile", 24, 10, 0.55); }
+                else if (ename.includes("Yellowjacket")) { startZigzag(90); crossWave("Wasp Missile.projectile", 10, 11, 0.5); queue(60, () => fanSpread("Wasp Missile.projectile", 24, 11, 0.5)); }
                 else if (ename.startsWith("Mecha") || ename === "Assembler") missileBarrage("Bullet.projectile", 28, 12, 0.55);
                 else if (ename === "Scorpion" || ename.includes("Centipede")) missileBarrage("Scorpion Missile.projectile", 24, 9, 0.5);
                 else { pulseField(800, 2.2, 20, 3); queue(30, () => doubleWave("Pea.projectile", 26, 9, 0.45)); if (this.config.speed > 0) queue(90, () => chainDash(2)); }
@@ -2844,7 +2856,22 @@ export class Mob extends Entity {
                 const name = this.config.name;
                 this.specialPhase = ((this.specialPhase ?? 0) + 1) % 3;
                 const ph = this.specialPhase === 2;
-                if (ph && (name.startsWith("Queen") || name === "Termite Overmind")) { near(1100, e => { e.stunTimer = 33; }); queue(20, () => chainDash(2)); queue(140, () => slam(900, 2.5, 18)); }
+                if (ph && name === "Beehive") { pulseField(950, 2.2, -14, 3); queue(45, () => { near(950, e => { applySlow(e, 0.35, 110); }); convergingRing("projectile.grape", 26, 8, 0.45); }); }
+                else if (ph && name === "Wasp Nest") { pulseField(900, 2.2, 20, 3); queue(45, () => homingWave("Wasp Missile.projectile", 24, 10, 0.5)); }
+                else if (ph && name === "Yellowjacket Nest") { pulseField(900, 2.2, 20, 3); queue(45, () => crossWave("Wasp Missile.projectile", 12, 11, 0.5)); }
+                else if (ph && name === "Bee Larva") { pulseField(750, 1.8, -14, 3); near(800, e => { applySlow(e, 0.4, 100); }); }
+                else if (ph && name === "Wasp Larva") { pulseField(750, 1.8, 14, 3); near(800, e => { applyPoison(e, this.damage / 5, 130); }); }
+                else if (ph && name === "Yellowjacket Larva") { pulseField(750, 1.8, 14, 3); near(800, e => { applySlow(e, 0.5, 90); applyPoison(e, this.damage / 6, 110); }); }
+                else if (ph && name === "Queen Bee") { near(1100, e => { applyStun(e, 30); applySlow(e, 0.4, 110); }); orbitingMissiles("Wasp Missile.projectile", 22, 10, 0.5); queue(80, () => convergingRing("Wasp Missile.projectile", 26, 10, 0.5)); }
+                else if (ph && name === "Queen Wasp") { near(1000, e => { applyPoison(e, this.damage / 4, 150); }); homingWave("Wasp Missile.projectile", 26, 10, 0.55); queue(70, () => chainDash(1)); }
+                else if (ph && name === "Queen Yellowjacket") { startZigzag(100); crossWave("Wasp Missile.projectile", 12, 11, 0.55); queue(65, () => fanSpread("Wasp Missile.projectile", 26, 11, 0.55)); }
+                else if (ph && name === "Wasp") missileBarrage("Wasp Missile.projectile", 22, 10, 0.55);
+                else if (ph && name === "Worker Wasp") { fanSpread("Wasp Missile.projectile", 24, 10, 0.5, 1.8); near(850, e => { applyPoison(e, this.damage / 5, 120); }); }
+                else if (ph && name === "Baby Wasp") { chainDash(1); queue(58, () => fanSpread("Wasp Missile.projectile", 16, 10, 0.45)); }
+                else if (ph && name === "Soldier Yellowjacket") { crossWave("Wasp Missile.projectile", 11, 11, 0.55); queue(60, () => orbitingMissiles("Wasp Missile.projectile", 20, 11, 0.5)); }
+                else if (ph && name === "Yellowjacket") { startZigzag(90); queue(50, () => fanSpread("Wasp Missile.projectile", 22, 11, 0.5)); }
+                else if (ph && name === "Baby Yellowjacket") { chainDash(1); queue(58, () => crossWave("Wasp Missile.projectile", 8, 11, 0.45)); }
+                else if (ph && (name.startsWith("Queen") || name === "Termite Overmind")) { near(1100, e => { applyStun(e, 33); }); queue(20, () => chainDash(2)); queue(140, () => slam(900, 2.5, 18)); }
                 else if (ph && name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => doubleWave("Pea.projectile", 29, 9, 0.5)); }
                 else if (ph && name === "Diver Ant") { this.phases = true; setTimeout(() => this.phases = false, 2500); chainDash(2); queue(170, () => slam(750, 3, 18)); }
                 else if (ph && name === "Hell Spider") { this.specialWeb = 90; this.webCenter = { x: this.x - (this.baseSize ?? this.size) * 4, y: this.y }; near(700, e => { e.poison.damage = this.damage / 5; e.poison.timer = 112; }); }
@@ -2886,7 +2913,20 @@ export class Mob extends Entity {
                 else if (ph && name === "Spirit") { this.phases = true; setTimeout(() => this.phases = false, 3000); chainDash(2); queue(115, () => { slam(850, 2.5, 18); doubleWave("projectile.grape", 29, 8, 0.4); }); }
                 else if (ph && name === "Pupa") { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => doubleWave("Web.projectile", 20, 6, 0.3)); }
                 else { this.specialAlt = !this.specialAlt;
-                if (this.specialAlt && name.includes("Spider") && !name.startsWith("Mecha")) { chainDash(2); queue(115, () => slam(650, 2.5, 18)); }
+                if (this.specialAlt && name === "Beehive") { fireWave("projectile.grape", 28, 8, 0.45); near(900, e => { applySlow(e, 0.4, 90); }); }
+                else if (this.specialAlt && name === "Wasp Nest") { fireWave("Wasp Missile.projectile", 26, 10, 0.5); queue(40, () => fanSpread("Wasp Missile.projectile", 20, 10, 0.5)); }
+                else if (this.specialAlt && name === "Yellowjacket Nest") { fireWave("Wasp Missile.projectile", 26, 11, 0.5); queue(40, () => crossWave("Wasp Missile.projectile", 10, 11, 0.5)); }
+                else if (this.specialAlt && ["Bee Larva", "Wasp Larva", "Yellowjacket Larva"].includes(name)) { slam(750, 2, 14); near(800, e => { if (name === "Bee Larva") applySlow(e, 0.45, 90); else applyPoison(e, this.damage / 5, 120); }); }
+                else if (this.specialAlt && name === "Queen Bee") { chainDash(1); queue(58, () => { slam(850, 2.5, 18); near(900, e => { applySlow(e, 0.4, 100); }); }); }
+                else if (this.specialAlt && name === "Queen Wasp") { fanSpread("Wasp Missile.projectile", 26, 10, 0.5, 1.8); queue(60, () => homingWave("Wasp Missile.projectile", 22, 10, 0.5)); }
+                else if (this.specialAlt && name === "Queen Yellowjacket") { chainDash(2); queue(115, () => { slam(850, 2.5, 18); crossWave("Wasp Missile.projectile", 10, 11, 0.5); }); }
+                else if (this.specialAlt && name === "Wasp") { chainDash(1); queue(58, () => homingWave("Wasp Missile.projectile", 22, 10, 0.5)); }
+                else if (this.specialAlt && name === "Worker Wasp") orbitingMissiles("Wasp Missile.projectile", 18, 10, 0.45);
+                else if (this.specialAlt && name === "Baby Wasp") chainDash(2);
+                else if (this.specialAlt && name === "Soldier Yellowjacket") { chainDash(1); queue(58, () => crossWave("Wasp Missile.projectile", 10, 11, 0.5)); }
+                else if (this.specialAlt && name === "Yellowjacket") orbitingMissiles("Wasp Missile.projectile", 18, 11, 0.45);
+                else if (this.specialAlt && name === "Baby Yellowjacket") startZigzag(90);
+                else if (this.specialAlt && name.includes("Spider") && !name.startsWith("Mecha")) { chainDash(2); queue(115, () => slam(650, 2.5, 18)); }
                 else if (this.specialAlt && name === "Rock") { slam(950, 2, 24); this.specialExpand = this.specialExpandTotal = 45; queue(45, () => fireWave("Pea.projectile", 29, 9, 0.4)); }
                 else if (this.specialAlt && (name === "Jellyfish" || name === "Bubble" || name === "Sponge")) { figureEight(); queue(55, () => near(850, e => { e.stunTimer = 36; e.health.damage(this.damage * 1.5); })); }
                 else if (this.specialAlt && name === "Firefly") { this.specialOrbit = 110; for (let i = 0; i < 4; i++) queue(i * 28, () => near(850, e => { e.stunTimer = 24; e.health.damage(this.damage * 1.5); })); }
@@ -2899,7 +2939,7 @@ export class Mob extends Entity {
                 else if (this.specialAlt && name.includes("Ladybug")) { slam(850, 2, 22); queue(16, () => chainDash(2)); }
                 else if (this.specialAlt && (name.includes("Ant") || name.includes("Termite")) && !name.includes("Hole") && !name.includes("Mound") && !name.includes("Egg")) chainDash(2);
                 else if (this.specialAlt && name.includes("Hornet")) { chainDash(1); queue(58, () => { orbitingMissiles("Wasp Missile.projectile", 20, 10, 0.5); queue(75, () => convergingRing("Wasp Missile.projectile", 24, 10, 0.5)); }); }
-                else if (this.specialAlt && name.includes("Wasp")) { chainDash(1); queue(58, () => { fanSpread("Wasp Missile.projectile", 26, 10, 0.5, 1.8); queue(55, () => homingWave("Wasp Missile.projectile", 22, 10, 0.5)); }); }
+                else if (this.specialAlt && name.includes("Wasp") && !name.startsWith("Mecha")) { chainDash(1); queue(58, () => { fanSpread("Wasp Missile.projectile", 26, 10, 0.5, 1.8); queue(55, () => homingWave("Wasp Missile.projectile", 22, 10, 0.5)); }); }
                 else if (this.specialAlt && name === "Sandstorm") { figureEight(); pulseField(950, 2, -16, 3); }
                 else if (this.specialAlt && (name === "Pumpkin" || name === "Jack O' Lantern")) { slam(800, 2, 18); doubleWave("projectile.grape", 26, 7, 0.4); }
                 else if (this.specialAlt && name === "Garbage") { rainWave("projectile.grape", 40, 7, 0.45); queue(45, () => slam(850, 2.5, 22)); }
@@ -2907,7 +2947,18 @@ export class Mob extends Entity {
                 else if (this.specialAlt && (name.startsWith("Mecha") || name === "Assembler")) { orbitingMissiles("Bullet.projectile", 26, 12, 0.5); queue(80, () => fanSpread("Bullet.projectile", 30, 12, 0.5, 1.6)); }
                 else if (this.specialAlt && (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell")) chainDash(2);
                 else if (this.specialAlt && (name.includes("Leafbug") || name === "Shrub" || name === "Wilt" || name === "Cactus" || name === "Dandelion")) spiralWave("Pea.projectile", 39, 8, 0.4);
-                else if (name.startsWith("Queen") || name === "Termite Overmind") { near(1150, e => { e.stunTimer = 40; }); queue(30, () => slam(900, 2, 16)); }
+                else if (["Beehive", "Wasp Nest", "Yellowjacket Nest"].includes(name)) pulseField(850, 2, name === "Beehive" ? -12 : 16, 2);
+                else if (["Bee Larva", "Wasp Larva", "Yellowjacket Larva"].includes(name)) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => slam(750, 2, 14)); }
+                else if (name === "Queen Bee") { near(1050, e => { applyStun(e, 33); applySlow(e, 0.45, 90); }); queue(35, () => orbitingMissiles("Wasp Missile.projectile", 18, 10, 0.45)); }
+                else if (name === "Queen Wasp") { near(950, e => { applyPoison(e, this.damage / 4, 140); }); queue(25, () => fanSpread("Wasp Missile.projectile", 24, 10, 0.5, 1.8)); }
+                else if (name === "Queen Yellowjacket") { startZigzag(90); queue(40, () => crossWave("Wasp Missile.projectile", 10, 11, 0.5)); }
+                else if (name === "Wasp") missileBarrage("Wasp Missile.projectile", 18, 10, 0.5);
+                else if (name === "Worker Wasp") fanSpread("Wasp Missile.projectile", 20, 10, 0.45, 1.8);
+                else if (name === "Baby Wasp") { chainDash(1); queue(58, () => slam(650, 1.8, 12)); }
+                else if (name === "Soldier Yellowjacket") crossWave("Wasp Missile.projectile", 10, 11, 0.5);
+                else if (name === "Yellowjacket") { startZigzag(90); queue(50, () => fanSpread("Wasp Missile.projectile", 18, 11, 0.45)); }
+                else if (name === "Baby Yellowjacket") chainDash(2);
+                else if (name.startsWith("Queen") || name === "Termite Overmind") { near(1150, e => { applyStun(e, 40); }); queue(30, () => slam(900, 2, 16)); }
                 else if (name.includes("Egg")) { this.specialExpand = this.specialExpandTotal = 45; queue(45, () => { slam(800, 2.5, 18); fireWave("Pea.projectile", 26, 9, 0.4); }); }
                 else if (name === "Spirit") { this.phases = true; setTimeout(() => this.phases = false, 2500); this.specialZigzag = 90; chainDash(1); }
                 else if (name === "Diver Ant") chainDash(1);
@@ -2921,7 +2972,7 @@ export class Mob extends Entity {
                 else if (name.includes("Centipede")) { chainDash(2); this.specialExpand = this.specialExpandTotal = 22; }
                 else if (name.includes("Spider")) { this.specialWeb = 90; this.webCenter = { x: this.x - (this.baseSize ?? this.size) * 4, y: this.y }; }
                 else if (name.includes("Hornet")) missileBarrage("Wasp Missile.projectile", 24, 9, 0.5);
-                else if (name.includes("Wasp")) missileBarrage("Wasp Missile.projectile", 18, 10, 0.5);
+                else if (name.includes("Wasp") && !name.startsWith("Mecha")) missileBarrage("Wasp Missile.projectile", 18, 10, 0.5);
                 else if (name.includes("Bee") || name === "Bumblebee" || name.includes("Yellowjacket")) { chainDash(2); queue(115, () => { orbitingMissiles("Wasp Missile.projectile", 16, 10, 0.4); queue(70, () => fanSpread("Wasp Missile.projectile", 20, 10, 0.4)); }); }
                 else if (name === "Rock") { this.specialExpand = this.specialExpandTotal = 67; queue(67, () => slam(1000, 3, 26)); }
                 else if (name === "Beetle" || name === "Hell Beetle" || name === "Crab" || name === "Shell") { slam(850, 2.5, 24); queue(24, () => chainDash(1)); }
@@ -2948,9 +2999,10 @@ export class Mob extends Entity {
             }
         }
 
-        if (this.config.assembles && !this.friendly) {
+        if (this.config.assembles && !this.friendly && (this.assembledCount ?? 0) < 3) {
             this.assembleTimer = (this.assembleTimer ?? 22.5 * 10) - 1;
             if (this.assembleTimer <= 0) {
+                this.assembledCount = (this.assembledCount ?? 0) + 1;
                 this.assembleTimer = 22.5 * 10;
                 const assembled = ["Mecha Wasp", "Mecha Spider", "Mecha Crab"];
                 const mob = new Mob(this.state);
@@ -3004,7 +3056,7 @@ export class Mob extends Entity {
             this.health.health = Math.min(this.health.maxHealth, this.health.health + this.health.maxHealth * this.healing);
         }
 
-        if (this.hatchable !== null) {
+        if (this.hatchable !== null && ["Queen Ant Egg", "Queen Fire Ant Egg", "Termite Overmind Egg"].includes(this.config.name)) {
             this.hatchable.time--;
 
             if (this.hatchable.time <= 0) {
@@ -3012,7 +3064,7 @@ export class Mob extends Entity {
 
                 const mob = new Mob(this.state, this);
                 mob.define(mobConfigs[this.hatchable.index], Math.min(7, this.rarity));
-                mob.target = this.parent.target;
+                mob.target = this.parent?.target ?? null;
                 mob.team = this.team;
                 mob.friendly = this.friendly;
                 if (this.poopParent?.poopable) {
@@ -3021,7 +3073,7 @@ export class Mob extends Entity {
                     mob.poopParent = this.poopParent;
                 }
                 if (this.state.isWaves && !mob.friendly) {
-                    this.state.aliveMobs.push(mob)
+                    this.state.aliveMobs.push(mob);
                 }
                 this.hatchable = null;
                 return;
@@ -3409,6 +3461,22 @@ export class Mob extends Entity {
     }
 
     destroy() {
+        if (this.hatchable && !["Queen Ant Egg", "Queen Fire Ant Egg", "Termite Overmind Egg"].includes(this.config.name) && this.health.isDead && Object.keys(this.damagedBy ?? {}).length > 0 && Math.random() < 0.5) {
+            const mob = new Mob(this.state, this);
+            mob.define(mobConfigs[this.hatchable.index], Math.min(7, this.rarity));
+            mob.target = this.parent?.target ?? null;
+            mob.team = this.team;
+            mob.friendly = this.friendly;
+            if (this.poopParent?.poopable) {
+                this.poopParent.poopable.children.delete(this);
+                this.poopParent.poopable.children.add(mob);
+                mob.poopParent = this.poopParent;
+            }
+            if (this.state.isWaves && !mob.friendly) {
+                this.state.aliveMobs.push(mob);
+            }
+            this.hatchable = null;
+        }
         if (this.carriedGarbage) {
             if (this.carriedGarbage.carriedBy === this) this.carriedGarbage.carriedBy = null;
             this.carriedGarbage = null;

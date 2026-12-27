@@ -1016,7 +1016,8 @@ export const BIOME_TYPES = {
     DARK_FOREST: 7,
     HALLOWEEN: 8,
     CRYPT: 9,
-    FACTORY: 10
+    FACTORY: 10,
+    HIVE: 11
 };
 
 export const BIOME_BACKGROUNDS = {
@@ -1076,6 +1077,11 @@ export const BIOME_BACKGROUNDS = {
         name: "Factory",
         color: "#5A5A5A",
         tile: "tiles/factory.svg"
+    },
+    [BIOME_TYPES.HIVE]: {
+        name: "Hive",
+        color: "#8E603F",
+        tile: "tiles/antHell.svg"
     }
 };
 

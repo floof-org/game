@@ -148,6 +148,23 @@ function applyBiome(s, int) {
             [mobIDOf("Mecha Crab")]: 5,
             [mobIDOf("Assembler")]: 2
         }),
+        [BIOME_TYPES.HIVE]: createTable({
+            [mobIDOf("Bee Larva")]: 3,
+            [mobIDOf("Bumblebee")]: 5,
+            [mobIDOf("Bee")]: 10,
+            [mobIDOf("Hornet")]: 5,
+            [mobIDOf("Queen Bee")]: 1,
+            [mobIDOf("Wasp Larva")]: 3,
+            [mobIDOf("Baby Wasp")]: 5,
+            [mobIDOf("Worker Wasp")]: 10,
+            [mobIDOf("Wasp")]: 5,
+            [mobIDOf("Queen Wasp")]: 1,
+            [mobIDOf("Yellowjacket Larva")]: 3,
+            [mobIDOf("Baby Yellowjacket")]: 5,
+            [mobIDOf("Yellowjacket")]: 10,
+            [mobIDOf("Soldier Yellowjacket")]: 5,
+            [mobIDOf("Queen Yellowjacket")]: 1
+        }),
     }[int];
 
     if (mobTable) {
