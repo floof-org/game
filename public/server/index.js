@@ -235,6 +235,7 @@ function tickRoom(room) {
                 cfg = zone.cfg;
                 if (zone.rarityId !== -1 && zone.rarityId !== undefined) {
                     info.rarity = Math.min(zone.rarityId, state.mapData.maxRarity ?? tiers.length - 1);
+                    if (info.rarity >= 9 && !state.etherealAllowedNear(info.position.x, info.position.y)) info.rarity = 8;
                 }
             }
             const mob = new Mob(state, info.position);
@@ -291,6 +292,7 @@ function tickRoom(room) {
         if (rarity === 8 && Math.random() < 0.05) rarity = 9;
         if (rarity === 9 && Math.random() < 0.2) rarity = 10;
         if (rarity === 10 && Math.random() < 0.2) rarity = 11;
+        if (rarity >= 9 && !state.etherealAllowedNear(pos.x, pos.y)) rarity = 8;
         const mob = new Mob(state, pos);
         mob.define(cfg, rarity);
         if (rarity >= state.announceRarity && state.announceRarity > -1) {

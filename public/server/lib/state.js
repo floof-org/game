@@ -15,6 +15,19 @@ export class Zone {
     }
 }
 
+export function qualifiesForEthereal(client) {
+    const inventory = client?.inventory ?? {};
+    let supers = 0;
+    for (const id in inventory.Super ?? {}) supers += inventory.Super[id] ?? 0;
+    if (supers >= 20) return true;
+    for (const name of ["Unique", "Ethereal", "Primordial", "Abyssal"]) {
+        for (const id in inventory[name] ?? {}) {
+            if ((inventory[name][id] ?? 0) >= 1) return true;
+        }
+    }
+    return false;
+}
+
 export function createState(options = {}) {
 const state = {
         /** @type {import("./Router.js").default} */
@@ -194,6 +207,17 @@ const state = {
             };
         },
 
+        etherealAllowedNear: (x, y, radius = 2048) => {
+            let allowed = false;
+            state.clients.forEach(c => {
+                if (allowed || !c.body || !qualifiesForEthereal(c)) return;
+                const dx = c.body.x - x;
+                const dy = c.body.y - y;
+                if (dx * dx + dy * dy <= radius * radius) allowed = true;
+            });
+            return allowed;
+        },
+
         spawnNearPlayer: config => {
             const bodies = [];
 
@@ -201,6 +225,7 @@ const state = {
                 if (c.body) {
                     bodies.push({
                         highestRarity: c.highestRarity,
+                        qualifies: qualifiesForEthereal(c),
                         x: c.body.x,
                         y: c.body.y,
                         size: c.body.size
@@ -233,6 +258,7 @@ const state = {
                 if (r === 8 && Math.random() < 0.05) r++;
                 if (r === 9 && Math.random() < 0.2) r++;
                 if (r === 10 && Math.random() < 0.2) r++;
+                if (!body.qualifies) r = Math.min(r, 8);
                 return r;
             };
 
