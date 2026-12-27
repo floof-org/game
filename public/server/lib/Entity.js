@@ -466,7 +466,7 @@ export class PetalSlot {
                     }
                 }
 
-                if (this.config.tiers[this.rarity].shield > 0) {
+                if (this.config.tiers[this.rarity].shield > 0 && this.config.name !== "Larva Silk") {
                     let targets = [];
                     
                     this.state.spatialHash.retrieve({
@@ -595,6 +595,7 @@ export class PetalSlot {
 
                     if ((this.player.defend && this.config.launchedSpeed == 0 || this.player.attack) && petal.range <= 0) {
                         petal.launched = true;
+                        if (this.config.name === "Pollen") petal.placedOrder = this.state.pollenPlacedCounter = (this.state.pollenPlacedCounter ?? 0) + 1;
                         petal.speed *= this.config.launchedSpeed;
                         petal.range = this.config.launchedRange;
                         let [ang, targ] = petal.findTargetAngleWithinRadianArc(petal.facing, Math.PI * 2 / (7.5 - (.4 * this.rarity)));
@@ -680,22 +681,32 @@ export class PetalSlot {
 
                 if (this.config.name === "Pollen Basket" && !petal.health.isDead && this.player.health.ratio > 0) {
                     petal.pollenCount ??= 0;
-                    petal.pollenTimer ??= 0;
                     const capacity = 10 + 5 * this.rarity;
-                    if (petal.pollenCount < capacity) {
-                        petal.pollenTimer = Math.min(22.5, petal.pollenTimer + 1);
-                        if (petal.pollenTimer >= 22.5) {
-                            let absorbed = null;
-                            for (const slot of this.player.petalSlots) {
-                                if (slot.config?.name !== "Pollen") continue;
-                                absorbed = slot.petals.find(p => p && !p.health.isDead && !p.launched) ?? null;
-                                if (absorbed) break;
+                    const baskets = [];
+                    for (const slot of this.player.petalSlots) {
+                        if (slot.config?.name !== "Pollen Basket") continue;
+                        for (const p of slot.petals) {
+                            if (p && !p.health.isDead) {
+                                p.pollenCount ??= 0;
+                                baskets.push({ petal: p, capacity: 10 + 5 * slot.rarity });
                             }
-                            if (absorbed) {
-                                absorbed.destroy();
-                                petal.pollenCount++;
-                                petal.pollenTimer = 0;
+                        }
+                    }
+                    if (baskets[0]?.petal === petal) {
+                        const placed = [...this.state.entities.values()].filter(entity => entity.type === ENTITY_TYPES.PETAL && entity.config?.name === "Pollen" && entity.parent === this.player && entity.launched && !entity.health.isDead).sort((a, b) => (a.placedOrder ?? a.id) - (b.placedOrder ?? b.id));
+                        for (const absorbed of placed) {
+                            let assigned = null;
+                            for (let tries = 0; tries < baskets.length; tries++) {
+                                const candidate = baskets[(this.player.pollenBasketTurn ?? 0) % baskets.length];
+                                this.player.pollenBasketTurn = (this.player.pollenBasketTurn ?? 0) + 1;
+                                if (candidate.petal.pollenCount < candidate.capacity) {
+                                    assigned = candidate;
+                                    break;
+                                }
                             }
+                            if (!assigned) break;
+                            absorbed.destroy();
+                            assigned.petal.pollenCount++;
                         }
                     }
                     if (petal.pollenCount >= capacity) {
