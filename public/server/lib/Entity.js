@@ -301,6 +301,47 @@ export class PetalSlot {
                     }
                 }
 
+                if (this.config.name === "Larva Silk" && this.player.health.ratio > 0) {
+                    this.player.health.shield = Math.max(this.player.health.shield, Math.min(this.player.health.maxHealth, this.config.tiers[this.rarity].shield));
+                }
+
+                if (this.config.name === "Honey Dipper" && this.player.health.ratio > 0) {
+                    const leechRadius = 250 + 50 * this.rarity;
+                    const leechPerTick = 10 / 22.5 * PetalTier.HEAL_SCALE[this.rarity];
+                    this.state.spatialHash.retrieve({
+                        _AABB: {
+                            x1: this.player.x - leechRadius,
+                            y1: this.player.y - leechRadius,
+                            x2: this.player.x + leechRadius,
+                            y2: this.player.y + leechRadius
+                        }
+                    }).forEach(entity => {
+                        if (entity.type !== ENTITY_TYPES.MOB || entity.rarity !== this.rarity || entity.health.isDead || entity.team === this.player.team) {
+                            return;
+                        }
+                        if (Math.hypot(entity.x - this.player.x, entity.y - this.player.y) > leechRadius + entity.size) {
+                            return;
+                        }
+                        const dealt = entity.health.damage(leechPerTick);
+                        if (dealt <= 0) {
+                            return;
+                        }
+                        entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
+                        entity.damagedBy[this.player.id][0] += dealt;
+                        if (entity.neutral) entity.target = this.player;
+                        this.player.health.health = Math.min(this.player.health.maxHealth, this.player.health.health + dealt);
+                    });
+                }
+
+                if (this.config.name === "Pollen" && !petal.health.isDead) {
+                    let basketMult = 1;
+                    for (const slot of this.player.petalSlots) {
+                        if (slot.config?.name !== "Pollen Basket") continue;
+                        if (slot.petals.some(p => p && !p.health.isDead)) basketMult = Math.max(basketMult, 1.2 * Math.pow(7 / 1.2, slot.rarity / 11));
+                    }
+                    petal.damage = this.config.tiers[this.rarity].damage * (this.player.client?.petalDamageMult ?? 1) * basketMult;
+                }
+
                 if (this.config.healSpit) {
                     petal.range -= this.useTimeRate();
 
@@ -636,6 +677,55 @@ export class PetalSlot {
                     });
                 }
 
+
+                if (this.config.name === "Pollen Basket" && !petal.health.isDead && this.player.health.ratio > 0) {
+                    petal.pollenCount ??= 0;
+                    petal.pollenTimer ??= 0;
+                    const capacity = 10 + 5 * this.rarity;
+                    if (petal.pollenCount < capacity) {
+                        petal.pollenTimer = Math.min(22.5, petal.pollenTimer + 1);
+                        if (petal.pollenTimer >= 22.5) {
+                            let absorbed = null;
+                            for (const slot of this.player.petalSlots) {
+                                if (slot.config?.name !== "Pollen") continue;
+                                absorbed = slot.petals.find(p => p && !p.health.isDead && !p.launched) ?? null;
+                                if (absorbed) break;
+                            }
+                            if (absorbed) {
+                                absorbed.destroy();
+                                petal.pollenCount++;
+                                petal.pollenTimer = 0;
+                            }
+                        }
+                    }
+                    if (petal.pollenCount >= capacity) {
+                        const touching = this.state.spatialHash.retrieve({
+                            _AABB: { x1: petal.x - petal.size - 200, y1: petal.y - petal.size - 200, x2: petal.x + petal.size + 200, y2: petal.y + petal.size + 200 }
+                        }).some(entity => entity.type === ENTITY_TYPES.MOB && !entity.health.isDead && entity.team !== this.player.team && Math.hypot(entity.x - petal.x, entity.y - petal.y) <= petal.size + entity.size);
+                        if (touching) {
+                            const burstRadius = 180;
+                            const burstDamage = petal.pollenCount * petalConfigs.find(config => config.name === "Pollen").tiers[this.rarity].damage * 1.2 * Math.pow(7 / 1.2, this.rarity / 11);
+                            this.state.spatialHash.retrieve({
+                                _AABB: { x1: petal.x - burstRadius - 200, y1: petal.y - burstRadius - 200, x2: petal.x + burstRadius + 200, y2: petal.y + burstRadius + 200 }
+                            }).forEach(entity => {
+                                if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.team === this.player.team) return;
+                                const dist = Math.hypot(entity.x - petal.x, entity.y - petal.y);
+                                if (dist > burstRadius + entity.size) return;
+                                const dealt = entity.health.damage(burstDamage);
+                                if (dealt <= 0) return;
+                                entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
+                                entity.damagedBy[this.player.id][0] += dealt;
+                                if (entity.neutral) entity.target = this.player;
+                                const angle = Math.atan2(entity.y - petal.y, entity.x - petal.x);
+                                entity.velocity.x += Math.cos(angle) * 8 * entity.pushability;
+                                entity.velocity.y += Math.sin(angle) * 8 * entity.pushability;
+                            });
+                            petal.pollenCount = 0;
+                            petal.destroy();
+                            continue;
+                        }
+                    }
+                }
 
                 if (this.config.name === "Stick") {
                     this.stickTimer = (this.stickTimer ?? 0) + 1;
