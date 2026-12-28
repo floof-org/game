@@ -337,7 +337,7 @@ export class PetalSlot {
                     let basketMult = 1;
                     for (const slot of this.player.petalSlots) {
                         if (slot.config?.name !== "Pollen Basket") continue;
-                        if (slot.petals.some(p => p && !p.health.isDead)) basketMult = Math.max(basketMult, 1.2 * Math.pow(7 / 1.2, slot.rarity / 11));
+                        if (slot.petals.some(p => p && !p.health.isDead)) basketMult = Math.max(basketMult, 1.2 * Math.pow(17 / 1.2, slot.rarity / 11));
                     }
                     petal.damage = this.config.tiers[this.rarity].damage * (this.player.client?.petalDamageMult ?? 1) * basketMult;
                 }
@@ -681,14 +681,14 @@ export class PetalSlot {
 
                 if (this.config.name === "Pollen Basket" && !petal.health.isDead && this.player.health.ratio > 0) {
                     petal.pollenCount ??= 0;
-                    const capacity = 10 + 5 * this.rarity;
+                    const capacity = 20 + 10 * this.rarity;
                     const baskets = [];
                     for (const slot of this.player.petalSlots) {
                         if (slot.config?.name !== "Pollen Basket") continue;
                         for (const p of slot.petals) {
                             if (p && !p.health.isDead) {
                                 p.pollenCount ??= 0;
-                                baskets.push({ petal: p, capacity: 10 + 5 * slot.rarity, rarity: slot.rarity });
+                                baskets.push({ petal: p, capacity: 20 + 10 * slot.rarity, rarity: slot.rarity });
                             }
                         }
                     }
@@ -710,31 +710,26 @@ export class PetalSlot {
                         }
                     }
                     if (petal.pollenCount >= capacity) {
-                        const touching = this.state.spatialHash.retrieve({
-                            _AABB: { x1: petal.x - petal.size - 200, y1: petal.y - petal.size - 200, x2: petal.x + petal.size + 200, y2: petal.y + petal.size + 200 }
-                        }).some(entity => entity.type === ENTITY_TYPES.MOB && !entity.health.isDead && entity.team !== this.player.team && Math.hypot(entity.x - petal.x, entity.y - petal.y) <= petal.size + entity.size);
-                        if (touching) {
-                            const burstRadius = 180;
-                            const burstDamage = petal.pollenCount * petalConfigs.find(config => config.name === "Pollen").tiers[this.rarity].damage * 1.2 * Math.pow(7 / 1.2, this.rarity / 11);
-                            this.state.spatialHash.retrieve({
-                                _AABB: { x1: petal.x - burstRadius - 200, y1: petal.y - burstRadius - 200, x2: petal.x + burstRadius + 200, y2: petal.y + burstRadius + 200 }
-                            }).forEach(entity => {
-                                if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.team === this.player.team) return;
-                                const dist = Math.hypot(entity.x - petal.x, entity.y - petal.y);
-                                if (dist > burstRadius + entity.size) return;
-                                const dealt = entity.health.damage(burstDamage);
-                                if (dealt <= 0) return;
-                                entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
-                                entity.damagedBy[this.player.id][0] += dealt;
-                                if (entity.neutral) entity.target = this.player;
-                                const angle = Math.atan2(entity.y - petal.y, entity.x - petal.x);
-                                entity.velocity.x += Math.cos(angle) * 8 * entity.pushability;
-                                entity.velocity.y += Math.sin(angle) * 8 * entity.pushability;
-                            });
-                            petal.pollenCount = 0;
-                            petal.destroy();
-                            continue;
-                        }
+                        const burstRadius = 180;
+                        const burstDamage = petal.pollenCount * petalConfigs.find(config => config.name === "Pollen").tiers[this.rarity].damage * 1.2 * Math.pow(17 / 1.2, this.rarity / 11);
+                        this.state.spatialHash.retrieve({
+                            _AABB: { x1: petal.x - burstRadius - 200, y1: petal.y - burstRadius - 200, x2: petal.x + burstRadius + 200, y2: petal.y + burstRadius + 200 }
+                        }).forEach(entity => {
+                            if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.team === this.player.team) return;
+                            const dist = Math.hypot(entity.x - petal.x, entity.y - petal.y);
+                            if (dist > burstRadius + entity.size) return;
+                            const dealt = entity.health.damage(burstDamage);
+                            if (dealt <= 0) return;
+                            entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
+                            entity.damagedBy[this.player.id][0] += dealt;
+                            if (entity.neutral) entity.target = this.player;
+                            const angle = Math.atan2(entity.y - petal.y, entity.x - petal.x);
+                            entity.velocity.x += Math.cos(angle) * 8 * entity.pushability;
+                            entity.velocity.y += Math.sin(angle) * 8 * entity.pushability;
+                        });
+                        petal.pollenCount = 0;
+                        petal.destroy();
+                        continue;
                     }
                 }
 
@@ -2804,6 +2799,9 @@ export class Mob extends Entity {
         }
 
         if (this.rarity >= 9 && !this.friendly && !this.health.isDead && this.config.name !== "Demon" && this.config.name !== "Tank") {
+            const applyStun = (e, ticks) => { if ((e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.MOB) && !(e.stunImmuneTimer > 0)) e.stunTimer = Math.max(e.stunTimer ?? 0, ticks); };
+            const applyPoison = (e, damage, ticks) => { if (e.type !== ENTITY_TYPES.PLAYER && e.type !== ENTITY_TYPES.MOB) return; if (e.poison.timer <= 0 || damage > e.poison.damage) { e.poison.damage = damage; e.poison.timer = ticks; } else if (damage === e.poison.damage) e.poison.timer = Math.max(e.poison.timer, ticks); };
+            const applySlow = (e, multiplier, ticks) => { if (e.type !== ENTITY_TYPES.PLAYER && e.type !== ENTITY_TYPES.MOB) return; if (e.speedDebuff.timer <= 0 || multiplier < e.speedDebuff.multiplier) { e.speedDebuff.multiplier = multiplier; e.speedDebuff.timer = ticks; } else if (multiplier === e.speedDebuff.multiplier) e.speedDebuff.timer = Math.max(e.speedDebuff.timer, ticks); };
             if (this.bigWeb && !this.bigWeb.health.isDead) { const bw = this.bigWeb; this.state.spatialHash.retrieve({ _AABB: { x1: bw.x - bw.size, y1: bw.y - bw.size, x2: bw.x + bw.size, y2: bw.y + bw.size } }).forEach(e => { if (!e.health.isDead && e.team !== this.team && Math.hypot(e.x - bw.x, e.y - bw.y) < bw.size) { e.speedDebuff.multiplier = 0.15; e.speedDebuff.timer = 5; } }); }
             if (this.specialWeb > 0) {
                 this.specialWeb--;
