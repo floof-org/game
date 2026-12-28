@@ -258,18 +258,16 @@ const state = {
                 if (r === 8 && Math.random() < 0.05) r++;
                 if (r === 9 && Math.random() < 0.2) r++;
                 if (r === 10 && Math.random() < 0.2) r++;
-                if (!bodies.some(b => b.qualifies && (b.x - x) ** 2 + (b.y - y) ** 2 <= 2048 ** 2)) r = Math.min(r, 8);
                 return r;
             };
+            let rarity = rollRarityAt(body.x, body.y);
 
             let position,
                 k = 0,
                 minDist = body.size + 512,
                 distLength = 512 + 128,
                 isGood = false,
-                rarity = 0,
                 bestPosition = null,
-                bestRarity = 0,
                 bestGap = -Infinity;
 
             do {
@@ -289,7 +287,6 @@ const state = {
                     continue;
                 }
 
-                rarity = rollRarityAt(position.x, position.y);
                 const mobSize = config.tiers[rarity].size;
 
                 let gap = Infinity;
@@ -302,7 +299,6 @@ const state = {
                 if (gap > bestGap) {
                     bestGap = gap;
                     bestPosition = position;
-                    bestRarity = rarity;
                 }
 
                 if (gap <= 256) {
@@ -326,7 +322,6 @@ const state = {
 
             if (!isGood) {
                 position = bestPosition;
-                rarity = bestRarity;
                 if (!position) {
                     for (let i = 0; i < 100 && !position; i++) {
                         const angle = Math.random() * Math.PI * 2;
@@ -337,13 +332,13 @@ const state = {
                         };
                         if (state.isValidMapSpawn(candidate.x, candidate.y) && !state.raycastBlocked(body.x, body.y, candidate.x, candidate.y)) {
                             position = candidate;
-                            rarity = rollRarityAt(candidate.x, candidate.y);
                         }
                     }
                     position ??= { x: body.x, y: body.y };
                 }
             }
 
+            if (rarity >= 9 && !bodies.some(b => b.qualifies && (b.x - position.x) ** 2 + (b.y - position.y) ** 2 <= 2048 ** 2)) rarity = 8;
             return {
                 position: position,
                 rarity: rarity,

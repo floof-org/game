@@ -11,6 +11,15 @@ EMPTY_PETAL_CONFIG.tiers.forEach(tier => {
     tier.count = 0;
 });
 export const devEggCheats = { hp: 1, damage: 1 };
+const isBlocker = entity => entity?.type === ENTITY_TYPES.PETAL && !entity.health.isDead && (entity.config?.name === "Wax" || entity.config?.name === "Moon");
+const isMissile = entity => entity?.type === ENTITY_TYPES.PETAL && entity.launched && !entity.health.isDead && (entity.isSpecialMissile || entity.parent?.type === ENTITY_TYPES.MOB || (entity.parent?.type === ENTITY_TYPES.PLAYER && entity.config?.launchable && entity.config.launchedSpeed > 0));
+const insideBlocker = (entity, enemyTeam) => {
+    if (!entity || isBlocker(entity)) return isBlocker(entity);
+    for (const blocker of entity.state.entities.values()) {
+        if (isBlocker(blocker) && blocker.team === entity.team && blocker.team !== enemyTeam && Math.hypot(entity.x - blocker.x, entity.y - blocker.y) <= blocker.size) return true;
+    }
+    return false;
+};
 
 function positionInWall(state, x, y, size) {
     let blocked = false;
@@ -1168,7 +1177,20 @@ export class Entity {
             const distSqr = dx * dx + dy * dy;
 
             const combined = this.size + other.size;
-            if (distSqr === 0 || combined * combined < distSqr) {
+            if (combined * combined < distSqr) {
+                return;
+            }
+
+            const missile = isMissile(this) ? this : isMissile(other) ? other : null;
+            if (missile) {
+                const target = missile === this ? other : this;
+                if (target.team !== missile.team && insideBlocker(target, missile.team)) {
+                    missile.destroy();
+                    return;
+                }
+            }
+
+            if (distSqr === 0) {
                 return;
             }
 
@@ -2809,7 +2831,7 @@ export class Mob extends Entity {
             const applyStun = (e, ticks) => { if ((e.type === ENTITY_TYPES.PLAYER || e.type === ENTITY_TYPES.MOB) && !(e.stunImmuneTimer > 0)) e.stunTimer = Math.max(e.stunTimer ?? 0, ticks); };
             const applyPoison = (e, damage, ticks) => { if (e.type !== ENTITY_TYPES.PLAYER && e.type !== ENTITY_TYPES.MOB) return; if (e.poison.timer <= 0 || damage > e.poison.damage) { e.poison.damage = damage; e.poison.timer = ticks; } else if (damage === e.poison.damage) e.poison.timer = Math.max(e.poison.timer, ticks); };
             const applySlow = (e, multiplier, ticks) => { if (e.type !== ENTITY_TYPES.PLAYER && e.type !== ENTITY_TYPES.MOB) return; if (e.speedDebuff.timer <= 0 || multiplier < e.speedDebuff.multiplier) { e.speedDebuff.multiplier = multiplier; e.speedDebuff.timer = ticks; } else if (multiplier === e.speedDebuff.multiplier) e.speedDebuff.timer = Math.max(e.speedDebuff.timer, ticks); };
-            if (this.bigWeb && !this.bigWeb.health.isDead) { const bw = this.bigWeb; this.state.spatialHash.retrieve({ _AABB: { x1: bw.x - bw.size, y1: bw.y - bw.size, x2: bw.x + bw.size, y2: bw.y + bw.size } }).forEach(e => { if (!e.health.isDead && e.team !== this.team && Math.hypot(e.x - bw.x, e.y - bw.y) < bw.size) { e.speedDebuff.multiplier = 0.15; e.speedDebuff.timer = 5; } }); }
+            if (this.bigWeb && !this.bigWeb.health.isDead) { const bw = this.bigWeb; this.state.spatialHash.retrieve({ _AABB: { x1: bw.x - bw.size, y1: bw.y - bw.size, x2: bw.x + bw.size, y2: bw.y + bw.size } }).forEach(e => { if (!e.health.isDead && e.team !== this.team && !insideBlocker(e, this.team) && Math.hypot(e.x - bw.x, e.y - bw.y) < bw.size) { e.speedDebuff.multiplier = 0.15; e.speedDebuff.timer = 5; } }); }
             if (this.specialWeb > 0) {
                 this.specialWeb--;
                 const t = (90 - this.specialWeb) / 90;
@@ -2859,7 +2881,7 @@ export class Mob extends Entity {
                 this.velocity.x = Math.cos(a) * this.speed * 4;
                 this.velocity.y = Math.sin(a) * this.speed * 4;
             }
-            const near = (range, fn) => this.state.spatialHash.retrieve({ _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range } }).forEach(e => { if (!e.health.isDead && e.team !== this.team) fn(e); });
+            const near = (range, fn) => this.state.spatialHash.retrieve({ _AABB: { x1: this.x - range, y1: this.y - range, x2: this.x + range, y2: this.y + range } }).forEach(e => { if (!e.health.isDead && e.team !== this.team && !insideBlocker(e, this.team)) fn(e); });
             if (this.specialMissiles?.length) {
                 this.specialMissiles = this.specialMissiles.filter(m => {
                     const petal = m.petal;

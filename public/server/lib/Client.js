@@ -1196,7 +1196,7 @@ export default class Client {
 
     get petalHPMult() {
         let mult = Math.pow(1.15, effLevel(this.skills.petalHP)) * this.devCheats.petalHP;
-        for (const slot of this.slots) if (slot?.config?.name === "Dead Leaf") mult *= 1 + (-60 + 15 * slot.rarity) / 100;
+        for (const slot of this.slots) if (petalConfigs[slot?.id]?.name === "Dead Leaf") mult *= 1 + (-60 + 15 * slot.rarity) / 100;
         return Math.max(0.01, mult);
     }
 
@@ -1211,8 +1211,8 @@ export default class Client {
     get reloadMult() {
         let mult = Math.pow(0.8425, effLevel(this.skills.reload)) * this.devCheats.reload;
         for (const slot of this.slots) {
-            if (slot?.config?.name === "Golden Leaf") mult *= 1 - (2.5 + 2.5 * slot.rarity) / 100;
-            if (slot?.config?.name === "Dead Leaf") mult *= 1.05;
+            if (petalConfigs[slot?.id]?.name === "Golden Leaf") mult *= 1 - (2.5 + 2.5 * slot.rarity) / 100;
+            if (petalConfigs[slot?.id]?.name === "Dead Leaf") mult *= 1.05;
         }
         return Math.max(0.01, mult);
     }
