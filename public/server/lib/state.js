@@ -258,7 +258,7 @@ const state = {
                 if (r === 8 && Math.random() < 0.05) r++;
                 if (r === 9 && Math.random() < 0.2) r++;
                 if (r === 10 && Math.random() < 0.2) r++;
-                if (!body.qualifies) r = Math.min(r, 8);
+                if (!bodies.some(b => b.qualifies && (b.x - x) ** 2 + (b.y - y) ** 2 <= 2048 ** 2)) r = Math.min(r, 8);
                 return r;
             };
 

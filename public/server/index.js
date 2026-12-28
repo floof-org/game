@@ -234,7 +234,7 @@ function tickRoom(room) {
             if (zone) {
                 cfg = zone.cfg;
                 if (zone.rarityId !== -1 && zone.rarityId !== undefined) {
-                    info.rarity = Math.min(zone.rarityId, state.mapData.maxRarity ?? tiers.length - 1);
+                    info.rarity = Math.max(info.rarity, Math.min(zone.rarityId, state.mapData.maxRarity ?? tiers.length - 1));
                     if (info.rarity >= 9 && !state.etherealAllowedNear(info.position.x, info.position.y)) info.rarity = 8;
                 }
             }
