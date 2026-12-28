@@ -289,7 +289,7 @@ function tickRoom(room) {
         if (zone) cfg = zone.cfg;
         let rarity = 7;
         if (Math.random() < 1 / 50) rarity = 8;
-        if (rarity === 8 && Math.random() < 0.05) rarity = 9;
+        if (rarity === 8 && Math.random() < 0.05 / 3) rarity = 9;
         if (rarity === 9 && Math.random() < 0.2) rarity = 10;
         if (rarity === 10 && Math.random() < 0.2) rarity = 11;
         if (rarity >= 9 && !state.etherealAllowedNear(pos.x, pos.y)) rarity = 8;
