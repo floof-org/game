@@ -790,7 +790,7 @@ export class PetalSlot {
                         }
                         mob.health.set(mob.health.maxHealth * 1.5, false);
                         mob.damage *= 2.5;
-                        if (this.config.name === "Soldier Wasp Egg" && mob.projectile) { mob.projectile.damage *= 10; mob.projectile.health *= 10; }
+                        if (this.config.name === "Soldier Wasp Egg" && mob.projectile) { mob.projectile.damage *= 100; mob.projectile.health *= 100; }
                         mob.size /= 1.5;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
