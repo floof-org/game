@@ -60,6 +60,7 @@ function applyBiome(s, int) {
             [mobIDOf("Spider")]: 40,
             [mobIDOf("Centipede")]: 20,
             [mobIDOf("Ant Hole")]: 3,
+            [mobIDOf("Beehive")]: 3,
             [mobIDOf("Dandelion")]: 20,
             [mobIDOf("Bubble")]: 5
         }),
@@ -70,6 +71,7 @@ function applyBiome(s, int) {
             [mobIDOf("Beetle")]: 60,
             [mobIDOf("Desert Centipede")]: 30,
             [mobIDOf("Fire Ant Hole")]: 3,
+            [mobIDOf("Yellowjacket Nest")]: 3,
             [mobIDOf("Cactus")]: 40
         }),
         [BIOME_TYPES.OCEAN]: createTable({
@@ -135,6 +137,7 @@ function applyBiome(s, int) {
             [mobIDOf("Evil Centipede")]: 54,
             [mobIDOf("Evil Ladybug")]: 162,
             [mobIDOf("Termite Mound")]: 18,
+            [mobIDOf("Wasp Nest")]: 18,
             [mobIDOf("Wasp")]: 576,
             [mobIDOf("Mantis")]: 576,
             [mobIDOf("Bush")]: 162,
@@ -163,7 +166,7 @@ function applyBiome(s, int) {
             [mobIDOf("Baby Yellowjacket")]: 5,
             [mobIDOf("Yellowjacket")]: 10,
             [mobIDOf("Soldier Yellowjacket")]: 5,
-            [mobIDOf("Queen Yellowjacket")]: 1
+            [mobIDOf("Queen Yellowjacket")]: 1,
         }),
     }[int];
 

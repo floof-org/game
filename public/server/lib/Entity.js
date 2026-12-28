@@ -1,4 +1,4 @@
-import { CLIENT_BOUND, ENTITY_TYPES, getTerrain, PetalTier, tiers, WEARABLES } from "../../lib/protocol.js";
+import { CLIENT_BOUND, ENTITY_TYPES, getTerrain, MobTier, PetalTier, tiers, WEARABLES } from "../../lib/protocol.js";
 import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, quickDiff, xpForLevel } from "../../lib/util.js";
 import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPossiblePetal } from "./config.js";
 import Vector2D from "./Vector2D.js";
@@ -321,6 +321,66 @@ export class PetalSlot {
                     this.player.health.health = Math.min(this.player.health.maxHealth, this.player.health.health + dealt);
                 });
             }
+
+        if (this.config.name === "Pollen Basket" && this.player.health.ratio > 0) {
+            this.pollenCount ??= 0;
+            const capacity = 20 + 10 * this.rarity;
+            const basketSlots = this.player.petalSlots.filter(slot => slot.config?.name === "Pollen Basket");
+            basketSlots.forEach(slot => slot.pollenCount ??= 0);
+            if (basketSlots[0] === this) {
+                const placed = [...this.state.entities.values()].filter(entity => entity.type === ENTITY_TYPES.PETAL && entity.config?.name === "Pollen" && entity.parent === this.player && entity.launched && !entity.health.isDead && !entity.basketBurst).sort((a, b) => (a.placedOrder ?? a.id) - (b.placedOrder ?? b.id));
+                for (const absorbed of placed) {
+                    let assigned = null;
+                    for (let tries = 0; tries < basketSlots.length; tries++) {
+                        const candidate = basketSlots[(this.player.pollenBasketTurn ?? 0) % basketSlots.length];
+                        this.player.pollenBasketTurn = (this.player.pollenBasketTurn ?? 0) + 1;
+                        if (candidate.pollenCount < 20 + 10 * candidate.rarity && absorbed.rarity <= candidate.rarity) { assigned = candidate; break; }
+                    }
+                    if (!assigned) continue;
+                    absorbed.destroy();
+                    assigned.pollenCount++;
+                }
+            }
+            if (this.pollenCount >= capacity) {
+                const basketPetal = this.petals.find(p => p && !p.health.isDead);
+                const bx = basketPetal ? basketPetal.x : this.player.x;
+                const by = basketPetal ? basketPetal.y : this.player.y;
+                const burstRadius = 180;
+                const burstDamage = this.pollenCount * petalConfigs.find(config => config.name === "Pollen").tiers[this.rarity].damage * 1.2 * Math.pow(17 / 1.2, this.rarity / 11);
+                const circleCount = Math.min(this.pollenCount, 36);
+                for (let i = 0; i < circleCount; i++) {
+                    const angle = i / circleCount * Math.PI * 2;
+                    const burstPetal = new Petal(this.player, -1, -1);
+                    burstPetal.define(petalConfigs.find(config => config.name === "Pollen"), this.rarity);
+                    burstPetal.x = bx + Math.cos(angle) * 70;
+                    burstPetal.y = by + Math.sin(angle) * 70;
+                    burstPetal.velocity.x = Math.cos(angle) * 6;
+                    burstPetal.velocity.y = Math.sin(angle) * 6;
+                    burstPetal.moveAngle = angle;
+                    burstPetal.facing = angle;
+                    burstPetal.launched = true;
+                    burstPetal.range = 18;
+                    burstPetal.nullCollision = true;
+                    burstPetal.basketBurst = true;
+                    burstPetal.damage = 0;
+                    burstPetal.team = this.player.team;
+                }
+                this.state.spatialHash.retrieve({ _AABB: { x1: bx - burstRadius - 200, y1: by - burstRadius - 200, x2: bx + burstRadius + 200, y2: by + burstRadius + 200 } }).forEach(entity => {
+                    if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.team === this.player.team) return;
+                    if (Math.hypot(entity.x - bx, entity.y - by) > burstRadius + entity.size) return;
+                    const dealt = entity.health.damage(burstDamage);
+                    if (dealt <= 0) return;
+                    entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
+                    entity.damagedBy[this.player.id][0] += dealt;
+                    if (entity.neutral) entity.target = this.player;
+                    const angle = Math.atan2(entity.y - by, entity.x - bx);
+                    entity.velocity.x += Math.cos(angle) * 8 * entity.pushability;
+                    entity.velocity.y += Math.sin(angle) * 8 * entity.pushability;
+                });
+                this.pollenCount = 0;
+                if (basketPetal) basketPetal.destroy();
+            }
+        }
 
         for (let j = 0; j < this.amount; j++) {
             const petal = this.petals[j];
@@ -679,60 +739,6 @@ export class PetalSlot {
                 }
 
 
-                if (this.config.name === "Pollen Basket" && !petal.health.isDead && this.player.health.ratio > 0) {
-                    petal.pollenCount ??= 0;
-                    const capacity = 20 + 10 * this.rarity;
-                    const baskets = [];
-                    for (const slot of this.player.petalSlots) {
-                        if (slot.config?.name !== "Pollen Basket") continue;
-                        for (const p of slot.petals) {
-                            if (p && !p.health.isDead) {
-                                p.pollenCount ??= 0;
-                                baskets.push({ petal: p, capacity: 20 + 10 * slot.rarity, rarity: slot.rarity });
-                            }
-                        }
-                    }
-                    if (baskets[0]?.petal === petal) {
-                        const placed = [...this.state.entities.values()].filter(entity => entity.type === ENTITY_TYPES.PETAL && entity.config?.name === "Pollen" && entity.parent === this.player && entity.launched && !entity.health.isDead).sort((a, b) => (a.placedOrder ?? a.id) - (b.placedOrder ?? b.id));
-                        for (const absorbed of placed) {
-                            let assigned = null;
-                            for (let tries = 0; tries < baskets.length; tries++) {
-                                const candidate = baskets[(this.player.pollenBasketTurn ?? 0) % baskets.length];
-                                this.player.pollenBasketTurn = (this.player.pollenBasketTurn ?? 0) + 1;
-                                if (candidate.petal.pollenCount < candidate.capacity && absorbed.rarity <= candidate.rarity) {
-                                    assigned = candidate;
-                                    break;
-                                }
-                            }
-                            if (!assigned) continue;
-                            absorbed.destroy();
-                            assigned.petal.pollenCount++;
-                        }
-                    }
-                    if (petal.pollenCount >= capacity) {
-                        const burstRadius = 180;
-                        const burstDamage = petal.pollenCount * petalConfigs.find(config => config.name === "Pollen").tiers[this.rarity].damage * 1.2 * Math.pow(17 / 1.2, this.rarity / 11);
-                        this.state.spatialHash.retrieve({
-                            _AABB: { x1: petal.x - burstRadius - 200, y1: petal.y - burstRadius - 200, x2: petal.x + burstRadius + 200, y2: petal.y + burstRadius + 200 }
-                        }).forEach(entity => {
-                            if (entity.type !== ENTITY_TYPES.MOB || entity.health.isDead || entity.team === this.player.team) return;
-                            const dist = Math.hypot(entity.x - petal.x, entity.y - petal.y);
-                            if (dist > burstRadius + entity.size) return;
-                            const dealt = entity.health.damage(burstDamage);
-                            if (dealt <= 0) return;
-                            entity.damagedBy[this.player.id] ??= [0, ENTITY_TYPES.PLAYER, this.player.name, this.player.client ? this.player.client.id : null];
-                            entity.damagedBy[this.player.id][0] += dealt;
-                            if (entity.neutral) entity.target = this.player;
-                            const angle = Math.atan2(entity.y - petal.y, entity.x - petal.x);
-                            entity.velocity.x += Math.cos(angle) * 8 * entity.pushability;
-                            entity.velocity.y += Math.sin(angle) * 8 * entity.pushability;
-                        });
-                        petal.pollenCount = 0;
-                        petal.destroy();
-                        continue;
-                    }
-                }
-
                 if (this.config.name === "Stick") {
                     this.stickTimer = (this.stickTimer ?? 0) + 1;
                     this.boundMobs[j] = this.boundMobs[j].filter(mob => mob && !mob.health.isDead);
@@ -784,6 +790,7 @@ export class PetalSlot {
                         }
                         mob.health.set(mob.health.maxHealth * 1.5, false);
                         mob.damage *= 2.5;
+                        if (this.config.name === "Soldier Wasp Egg" && mob.projectile) { mob.projectile.damage *= 10; mob.projectile.health *= 10; }
                         mob.size /= 1.5;
                         if (spawnPastWall(this.state, this.player.x, this.player.y, mob.x, mob.y, mob.size)) {
                             const clear = findClearSpawn(this.state, this.player.x, this.player.y, mob.size);
@@ -2874,21 +2881,23 @@ export class Mob extends Entity {
                         petal.speed = m.speed * 1.5;
                         petal.range = 340;
                         if (tgt) petal.moveAngle = Math.atan2(tgt.y - petal.y, tgt.x - petal.x);
-                        petal.velocity.x = Math.cos(petal.moveAngle) * m.speed;
-                        petal.velocity.y = Math.sin(petal.moveAngle) * m.speed;
+                        const slowMult = petal.speedDebuff.timer > 0 ? petal.speedDebuff.multiplier : 1;
+                        petal.velocity.x = Math.cos(petal.moveAngle) * m.speed * slowMult;
+                        petal.velocity.y = Math.sin(petal.moveAngle) * m.speed * slowMult;
                     }
                     if (m.t > m.delay && tgt && !tgt.health.isDead) {
                         const desired = Math.atan2(tgt.y - petal.y, tgt.x - petal.x);
                         const diff = angleDiff(desired, petal.moveAngle);
                         petal.moveAngle += Math.max(-m.turn, Math.min(m.turn, diff));
                         petal.facing = petal.moveAngle;
-                        petal.velocity.x = Math.cos(petal.moveAngle) * m.speed;
-                        petal.velocity.y = Math.sin(petal.moveAngle) * m.speed;
+                        const slowMult = petal.speedDebuff.timer > 0 ? petal.speedDebuff.multiplier : 1;
+                        petal.velocity.x = Math.cos(petal.moveAngle) * m.speed * slowMult;
+                        petal.velocity.y = Math.sin(petal.moveAngle) * m.speed * slowMult;
                     }
                     return true;
                 });
             }
-            const fireOne = (petalName, angle, speed, damageMult, mode = null, opts = {}) => { const idx = petalConfigs.findIndex(c => c.name === petalName); if (idx < 0) return null; const petal = new Petal(this, -1, -1); petal.define(petalConfigs[idx], this.rarity); petal.index = idx; petal.size = this.size * 0.3; petal.health.set(1); petal.damage = this.damage * damageMult * 3; petal.speed = speed * 1.5; petal.launched = true; petal.range = mode ? 340 : 200; petal.spinSpeed = 0; petal.x = opts.x ?? this.x; petal.y = opts.y ?? this.y; petal.facing = petal.moveAngle = angle; petal.velocity.x = Math.cos(angle) * speed; petal.velocity.y = Math.sin(angle) * speed; petal.team = this.team; if (mode) (this.specialMissiles ??= []).push({ petal, mode, t: 0, speed, angle, target: this.target, delay: opts.delay ?? 12, turn: opts.turn ?? 0.05, orbitTime: opts.orbitTime ?? 45 }); return petal; };
+            const fireOne = (petalName, angle, speed, damageMult, mode = null, opts = {}) => { const idx = petalConfigs.findIndex(c => c.name === petalName); if (idx < 0) return null; const petal = new Petal(this, -1, -1); petal.define(petalConfigs[idx], this.rarity); petal.index = idx; petal.size = this.size * 0.3; petal.health.set(0.0015 * MobTier.HEALTH_SCALE[this.rarity]); petal.isSpecialMissile = true; petal.damage = this.damage * damageMult * 3; petal.speed = speed * 1.5; petal.launched = true; petal.range = mode ? 340 : 200; petal.spinSpeed = 0; petal.x = opts.x ?? this.x; petal.y = opts.y ?? this.y; petal.facing = petal.moveAngle = angle; petal.velocity.x = Math.cos(angle) * speed; petal.velocity.y = Math.sin(angle) * speed; petal.team = this.team; if (mode) (this.specialMissiles ??= []).push({ petal, mode, t: 0, speed, angle, target: this.target, delay: opts.delay ?? 12, turn: opts.turn ?? 0.05, orbitTime: opts.orbitTime ?? 45 }); return petal; };
             const fireWave = (petalName, count, speed, damageMult, offset = 0) => { for (let i = 0; i < count; i++) fireOne(petalName, offset + (i / count) * Math.PI * 2, speed, damageMult); };
             const homingWave = (petalName, count, speed, damageMult, offset = 0) => { for (let i = 0; i < count; i++) fireOne(petalName, offset + (i / count) * Math.PI * 2, speed, damageMult, "homing", { delay: 14, turn: 0.045 }); };
             const fanSpread = (petalName, count, speed, damageMult, spread = 1.4) => { const base = this.target ? Math.atan2(this.target.y - this.y, this.target.x - this.x) : Math.random() * Math.PI * 2; for (let i = 0; i < count; i++) queue(i * 2, () => fireOne(petalName, base + (count > 1 ? (i / (count - 1) - 0.5) * spread : 0), speed, damageMult, "fan", { delay: 10, turn: 0.06 })); };
