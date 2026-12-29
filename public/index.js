@@ -20,6 +20,14 @@ import { initAssemblerMenu } from "./lib/assemblerMenu.js";
 import { formatAmount } from "./lib/inventory.js";
 export { formatAmount } from "./lib/inventory.js";
 
+<<<<<<< HEAD
+=======
+// Screen Effects
+if (options.fancyGraphics && net.state.room.biome === BIOME_TYPES.TUNDRA) {
+    ScreenEffects.setSnow(true);
+}
+
+>>>>>>> origin/custom-stats/asssembler-oracle
 function initializeMenus() {
     const buttonContainer = document.getElementById("bottomButtons");
 
@@ -1514,7 +1522,11 @@ window.addEventListener("keydown", e => {
         net.state.tiers,
         net.state.terrainScores,
         true,
+<<<<<<< HEAD
         net.state.mapData?.maxRarity,
+=======
+        net.state.terrain.maxRarity,
+>>>>>>> origin/custom-stats/asssembler-oracle
     );
 });
 
@@ -1533,7 +1545,11 @@ window.addEventListener("keyup", e => {
         net.state.tiers,
         net.state.terrainScores,
         false,
+<<<<<<< HEAD
         net.state.mapData?.maxRarity,
+=======
+        net.state.terrain.maxRarity,
+>>>>>>> origin/custom-stats/asssembler-oracle
     );
 });
 

@@ -1220,7 +1220,9 @@ export class ChatMessage {
                 button.className = "chat-action";
                 button.textContent = action.label;
                 button.style.color = action.color;
-                button.addEventListener("click", () => action.onClick(item));
+                button.addEventListener("mousedown", (e) => {
+                    if (e.button === 0) action.onClick(item);
+                });
                 item.appendChild(button);
             }
         }

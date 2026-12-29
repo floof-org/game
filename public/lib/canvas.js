@@ -1069,7 +1069,7 @@ export function renderTerrainForMap(
 ) {
     maxRarity ??= (tiers?.length ?? 1) - 1;
     maxRarity = Math.max(0, Math.min((tiers?.length ?? 1) - 1, maxRarity));
-
+    
     const img = document.createElement("canvas");
     const imgCtx = img.getContext("2d");
 

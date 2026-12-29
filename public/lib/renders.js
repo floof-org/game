@@ -4881,6 +4881,80 @@ function drawFly(ctx, color, id, attack = false, hit = false, date) {
     drawFlyWings(-0.25, 0, 1.25, id, 0.0025 + attack * 0.0125, hit, ctx, date);
 }
 
+function drawSnowMoth(ctx, color, id, attack = false, hit = false, date) {
+    const tint = c => mixColors(c, "#FF0000", hit * 0.5);
+    const flap = Math.sin(date * (0.004 + attack * 0.012) + id / 5) * 0.22;
+
+    ctx.save();
+    ctx.fillStyle = tint("#ffffff");
+    const alpha = ctx.globalAlpha;
+    for (let i = 0; i < 5; i++) {
+        const life = (date * 0.0006 + i * 0.2 + id * 0.13) % 1;
+        const x = -1.2 - life * 1.5;
+        const y = Math.sin(i * 2.4 + life * 3) * (0.25 + life * 0.45);
+
+        ctx.globalAlpha = alpha * (1 - life) * 0.8;
+        ctx.beginPath();
+        ctx.arc(x, y, 0.16 - life * 0.09, 0, TAU);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    setStyle(ctx, tint(color), 0.275);
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, TAU);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.globalAlpha *= 0.55;
+    ctx.fillStyle = tint("#eaf8ff");
+    ctx.strokeStyle = tint("#a9d3ea");
+    ctx.lineWidth = 0.1;
+    for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(1, side);
+        ctx.translate(-0.1, 0.2);
+        ctx.rotate(flap);
+
+        ctx.beginPath();
+        ctx.ellipse(-0.95, 0.35, 0.6, 0.38, -0.35, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0.15, 0);
+        ctx.quadraticCurveTo(0.35, 1.75, -0.65, 1.65);
+        ctx.quadraticCurveTo(-1.45, 1.45, -0.2, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+    }
+    ctx.restore();
+
+    const sway = 1 + Math.sin(date * 0.0025 * (1 + attack * 1.5) + id * 0.2) * 0.1;
+
+    const antenna = tint("#8fb3cc");
+
+    setStyle(ctx, antenna, 0.11, 0);
+    ctx.beginPath();
+    for (const side of [-1, 1]) {
+        ctx.moveTo(0.75, 0.3 * side);
+        ctx.quadraticCurveTo(1.3, 0.35 * side, 1.5, 0.68 * sway * side);
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (const side of [-1, 1]) {
+        ctx.moveTo(1.63, 0.68 * sway * side);
+        ctx.arc(1.5, 0.68 * sway * side, 0.13, 0, TAU);
+    }
+    ctx.fill();
+}
+
 function drawMoth(ctx, color, id, attack = false, hit = false, date) {
     setStyle(ctx, mixColors(color, "#FF0000", hit * 0.5), 0.275);
     ctx.beginPath();
@@ -5952,6 +6026,9 @@ function mobRender(ctx, id, index, rarity, hit, attack, friend, rot, extra, date
             break;
         case 83:
             drawWinterAntHole(hit, friend ? colors.playerYellow : colors.antHole, ctx);
+            break;
+        case 84: // Snow Moth
+            drawSnowMoth(ctx, friend ? colors.playerYellow : "#dce9f5", id, attack, hit, date);
             break;
     }
 }

@@ -868,9 +868,15 @@ const state = {
         writer.setUint16(id > 0 ? id : 0);
         writer.setUint8(CLIENT_BOUND.TERRAIN);
 
+<<<<<<< HEAD
         writer.setUint32(state.terrainGridWidth);
         writer.setUint32(state.terrainGridHeight);
         writer.setUint32(state.maxTerrainRarity);
+=======
+    writer.setUint32(state.terrainGridWidth);
+    writer.setUint32(state.terrainGridHeight);
+    writer.setUint32(state.maxTerrainRarity);
+>>>>>>> origin/custom-stats/asssembler-oracle
 
         writer.setUint32(state.terrain.size);
         state.terrain.forEach(terrain => {

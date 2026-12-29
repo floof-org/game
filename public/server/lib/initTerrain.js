@@ -133,7 +133,6 @@ export default async function initTerrain(type) {
     state.terrainGridWidth = generator.width;
     state.terrainGridHeight = generator.height;
     state.maxTerrainRarity = map.maxRarity ?? 11;
-
     const size = state.width / state.terrainGridWidth / 2;
 
     const spawns = {

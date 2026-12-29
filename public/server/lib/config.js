@@ -208,7 +208,7 @@ const freezeIndicatorDrawing = () => new Drawing()
     .addAction("beginPath").addAction("moveTo", -0.225, -0.675).addAction("lineTo", 0.225, -0.675).addAction("lineTo", 0.225, 0).addAction("lineTo", 0.625, 0).addAction("lineTo", 0, 0.675).addAction("lineTo", -0.625, 0).addAction("lineTo", -0.225, 0).addAction("closePath").addAction("fill", "#b1d8eb").addAction("stroke", "#65a4bd", 0.1, 0)
 
 export const petalConfigs = [
-    new PetalConfig("Basic", 22.5 * 1, 12.5, 12.5)
+    new PetalConfig("Basic", 22.5 * 1, 10, 10)
         .setDescription("A simple petal. Not too strong, not too weak."),
     new PetalConfig("Light", 22.5 * .3, 6.5, 24)
         .setMulti([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], 0)
