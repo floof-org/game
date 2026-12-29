@@ -1725,10 +1725,13 @@ export const mobConfigs = [
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setPushability(0),
+    new MobConfig("Snow Moth", 30, 15, 15, 4.5, 10, 12, 8).setAggressive(1)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
     new MobConfig("Sandstone", 75, 5, 32, 0, 15)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1, .3, 0).addAction("paint", "#d4be94", .225, .2).addAction("beginPath").addAction("dipPolygon", 8, .6, .3, 0).addAction("fill", "#dbc9a6").addAction("beginPath").addAction("dipPolygon", 8, .4, .3, 0).addAction("fill", "#d4be94")
-        )
-    ,
+        ),
     new MobConfig("Beetle Pod", 40, 2, 30, 0, 11)
         .setDrawing(new Drawing().addAction("beginPath").addAction("dipPolygon", 7, 1.1, 1, Math.PI).addAction("paint", "#7e519a", .2, .2).addAction("beginPath").addAction("circle", 0, 0, 1).addAction("paint", "#7e519a", .2, .2).addAction("beginPath").addAction("circle", 0, 0, .5).addAction("fill", "#915db0")
         ),
@@ -1931,22 +1934,22 @@ export const mobConfigs = [
             .addAction("stroke", "#6b45bc", .15, 0)
             .addAction("beginPath").addAction("circle", .55, .50, .20).addAction("fill", "#000000").addAction("beginPath").addAction("circle", .55, -.50, .20).addAction("fill", "#000000")
         ),
-    new MobConfig("Blizzard", 135, 45, 35, 3, 48, 64, 64).setSandstormMovement(1).setThornSpawn(0.3, "icicle.projectile", 14)
+    new MobConfig("Blizzard", 70, 66, 53, 3, 48, 64, 64).setSandstormMovement(1).setThornSpawn(0.3, "icicle.projectile", 14)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
         ),
-    new MobConfig("Blizzard (Summon)", 135, 45, 35, 3, 40).setSandstormMovement(1)
+    new MobConfig("Blizzard (Summon)", 70, 66, 53, 3, 48, 64, 64).setSandstormMovement(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#fce803", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#e3d642", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#c9bf47", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#999243", .3, 0)
         ),
-    new MobConfig("Glacier", 135, 45, 35, 0, 20, 4, 70)
+    new MobConfig("Glacier", 88, 30, 33, 0, 20, 4, 70)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.95, -0.325).addAction("lineTo", -0.75, -0.675).addAction("lineTo", -0.4, -0.925).addAction("lineTo", -0.05, -1.025).addAction("lineTo", 0.3, -0.9).addAction("lineTo", 0.65, -0.775).addAction("lineTo", 0.925, -0.425).addAction("lineTo", 1.05, -0.05).addAction("lineTo", 0.95, 0.35).addAction("lineTo", 0.75, 0.7).addAction("lineTo", 0.375, 0.95).addAction("lineTo", -0.025, 1.05).addAction("lineTo", -0.4, 0.925).addAction("lineTo", -0.775, 0.7).addAction("lineTo", -1, 0.325).addAction("lineTo", -1.075, -0.025).addAction("lineTo", -0.95, -0.325).addAction("fill", "#cbe7ec").addAction("stroke", "#add6dd", 0.1, 0).addAction("closePath")
         ),
-    new MobConfig("Sleet", 135, 45, 35, 0, 26, 31, 107)
+    new MobConfig("Sleet", 44, 13, 30, 0, 26, 31, 107)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
@@ -1999,26 +2002,26 @@ export const mobConfigs = [
             .addAction("fill", "#FFFFFF")
             .addAction("closePath")
         ),
-    new MobConfig("Ice Cube", 135, 45, 35, 0, 25, 76, 90)
+    new MobConfig("Ice Cube", 99, 52, 33, 0, 25, 76, 90)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5cb3ce").addAction("stroke", "#4594b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#ccedfc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92d1e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5cb3ce").addAction("closePath")
         ),
-    new MobConfig("Cryogen", 135, 45, 35, 0, 68, 108, 42)
+    new MobConfig("Cryogen", 160, 63, 66, 0, 68, 108, 42)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5c97ce").addAction("stroke", "#4587b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#bddafc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92c3e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5c91ce").addAction("closePath")
         ),
-    new MobConfig("Snowy Shrub", 135, 45, 35, 0, 10, 42, 60)
+    new MobConfig("Snowy Shrub", 63, 45, 45, 0, 10, 42, 60)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", -0.9751, 0.6972).addAction("bezierCurveTo", -1.0473, 0.5969, -0.8773, 0.4078, -0.9148, 0.2902).addAction("bezierCurveTo", -0.9524, 0.1725, -1.2008, 0.1161, -1.2, -0.0073).addAction("bezierCurveTo", -1.1992, -0.1308, -0.9502, -0.1842, -0.9112, -0.3013).addAction("bezierCurveTo", -0.8722, -0.4185, -1.0399, -0.6097, -0.9665, -0.7091).addAction("bezierCurveTo", -0.8931, -0.8085, -0.6601, -0.7058, -0.5595, -0.7777).addAction("bezierCurveTo", -0.4589, -0.8496, -0.4818, -1.1026, -0.3638, -1.14).addAction("bezierCurveTo", -0.2458, -1.1774, -0.1179, -0.9578, 0.0059, -0.957).addAction("bezierCurveTo", 0.1297, -0.9563, 0.2603, -1.1743, 0.3778, -1.1355).addAction("bezierCurveTo", 0.4954, -1.0966, 0.4693, -0.844, 0.569, -0.7708).addAction("bezierCurveTo", 0.6688, -0.6976, 0.903, -0.7975, 0.9751, -0.6972).addAction("bezierCurveTo", 1.0473, -0.5969, 0.8773, -0.4078, 0.9148, -0.2902).addAction("bezierCurveTo", 0.9524, -0.1725, 1.2008, -0.1161, 1.2, 0.0073).addAction("bezierCurveTo", 1.1992, 0.1308, 0.9502, 0.1842, 0.9112, 0.3013).addAction("bezierCurveTo", 0.8722, 0.4185, 1.0399, 0.6097, 0.9665, 0.7091).addAction("bezierCurveTo", 0.8931, 0.8085, 0.6601, 0.7058, 0.5595, 0.7777).addAction("bezierCurveTo", 0.4589, 0.8496, 0.4818, 1.1026, 0.3638, 1.14).addAction("bezierCurveTo", 0.2458, 1.1774, 0.1179, 0.9578, -0.0059, 0.957).addAction("bezierCurveTo", -0.1297, 0.9563, -0.2603, 1.1743, -0.3778, 1.1355).addAction("bezierCurveTo", -0.4954, 1.0966, -0.4693, 0.844, -0.569, 0.7708).addAction("bezierCurveTo", -0.6688, 0.6976, -0.903, 0.7975, -0.9751, 0.6972).addAction("closePath").addAction("fill", "#56aa5e").addAction("stroke", "#44884a", 0.144, 0).addAction("beginPath").addAction("moveTo", -0.7021, 0.5045).addAction("bezierCurveTo", -0.7541, 0.4319, -0.6316, 0.2951, -0.6587, 0.21).addAction("bezierCurveTo", -0.6857, 0.1248, -0.8645, 0.084, -0.864, -0.0053).addAction("bezierCurveTo", -0.8635, -0.0946, -0.6841, -0.1333, -0.6561, -0.218).addAction("bezierCurveTo", -0.628, -0.3028, -0.7487, -0.4412, -0.6959, -0.5131).addAction("bezierCurveTo", -0.643, -0.585, -0.4753, -0.5107, -0.4028, -0.5627).addAction("bezierCurveTo", -0.3304, -0.6148, -0.3469, -0.7978, -0.262, -0.8249).addAction("bezierCurveTo", -0.177, -0.852, -0.0849, -0.693, 0.0042, -0.6925).addAction("bezierCurveTo", 0.0934, -0.6919, 0.1874, -0.8497, 0.272, -0.8216).addAction("bezierCurveTo", 0.3567, -0.7935, 0.3379, -0.6107, 0.4097, -0.5577).addAction("bezierCurveTo", 0.4815, -0.5048, 0.6501, -0.5771, 0.7021, -0.5045).addAction("bezierCurveTo", 0.7541, -0.4319, 0.6316, -0.2951, 0.6587, -0.21).addAction("bezierCurveTo", 0.6857, -0.1248, 0.8645, -0.084, 0.864, 0.0053).addAction("bezierCurveTo", 0.8635, 0.0946, 0.6841, 0.1333, 0.6561, 0.218).addAction("bezierCurveTo", 0.628, 0.3028, 0.7487, 0.4412, 0.6959, 0.5131).addAction("bezierCurveTo", 0.643, 0.585, 0.4753, 0.5107, 0.4028, 0.5627).addAction("bezierCurveTo", 0.3304, 0.6148, 0.3469, 0.7978, 0.262, 0.8249).addAction("bezierCurveTo", 0.177, 0.852, 0.0849, 0.693, -0.0042, 0.6925).addAction("bezierCurveTo", -0.0934, 0.6919, -0.1874, 0.8497, -0.272, 0.8216).addAction("bezierCurveTo", -0.3567, 0.7935, -0.3379, 0.6107, -0.4097, 0.5577).addAction("bezierCurveTo", -0.4815, 0.5048, -0.6501, 0.5771, -0.7021, 0.5045).addAction("closePath").addAction("fill", "#e3f5f5").addAction("stroke", "#448848", 0.048, 0)
         ),
-    new MobConfig("Pine Tree", 135, 45, 35, 0, 32, 10, 22)
+    new MobConfig("Pine Tree", 135, 33, 65, 0, 32, 10, 22)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
@@ -2027,6 +2030,12 @@ export const mobConfigs = [
         ),
     new MobConfig("sap.explosion", 135, 45, 35, 0, 40).setSystem(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#e0bd52", .1, .2).addAction("opacity", 1).addAction("closePath")
+        ),
+    new MobConfig("Frozen Lichen", 135, 45, 30, 0, 90, 521, 30)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -1, -0.2).addAction("lineTo", -0.72, -0.78).addAction("lineTo", -0.15, -1.02).addAction("lineTo", 0.5, -0.9).addAction("lineTo", 0.95, -0.42).addAction("lineTo", 1.06, 0.22).addAction("lineTo", 0.72, 0.8).addAction("lineTo", 0.08, 1.04).addAction("lineTo", -0.6, 0.88).addAction("lineTo", -1.02, 0.4).addAction("closePath").addAction("fill", "#9aaab8").addAction("stroke", "#7d8a95", 0.18, 0).addAction("beginPath").addAction("moveTo", -0.5, -0.5).addAction("lineTo", 0.1, -0.68).addAction("lineTo", 0.6, -0.3).addAction("lineTo", 0.5, 0.3).addAction("lineTo", -0.05, 0.55).addAction("lineTo", -0.58, 0.2).addAction("closePath").addAction("fill", "#a9b8c4").addAction("beginPath").addAction("circle", -0.56, 0.34, 0.32).addAction("fill", "#779b84").addAction("beginPath").addAction("circle", -0.33, 0.52, 0.27).addAction("fill", "#779b84").addAction("beginPath").addAction("circle", -0.66, 0.1, 0.23).addAction("fill", "#779b84").addAction("beginPath").addAction("circle", -0.56, 0.34, 0.25).addAction("fill", "#93bfa3").addAction("beginPath").addAction("circle", -0.33, 0.52, 0.2).addAction("fill", "#93bfa3").addAction("beginPath").addAction("circle", -0.66, 0.1, 0.16).addAction("fill", "#93bfa3").addAction("beginPath").addAction("circle", 0.54, 0.18, 0.29).addAction("fill", "#89a888").addAction("beginPath").addAction("circle", 0.64, -0.08, 0.22).addAction("fill", "#89a888").addAction("beginPath").addAction("circle", 0.38, 0.38, 0.21).addAction("fill", "#89a888").addAction("beginPath").addAction("circle", 0.54, 0.18, 0.22).addAction("fill", "#a9cfa8").addAction("beginPath").addAction("circle", 0.64, -0.08, 0.15).addAction("fill", "#a9cfa8").addAction("beginPath").addAction("circle", 0.38, 0.38, 0.14).addAction("fill", "#a9cfa8").addAction("beginPath").addAction("circle", 0.12, -0.56, 0.24).addAction("fill", "#779b84").addAction("beginPath").addAction("circle", 0.33, -0.47, 0.2).addAction("fill", "#779b84").addAction("beginPath").addAction("circle", 0.12, -0.56, 0.17).addAction("fill", "#93bfa3").addAction("beginPath").addAction("circle", 0.33, -0.47, 0.13).addAction("fill", "#93bfa3").addAction("beginPath").addAction("circle", -0.55, 0.33, 0.055).addAction("fill", "#d6ead0").addAction("beginPath").addAction("circle", -0.34, 0.53, 0.055).addAction("fill", "#d6ead0").addAction("beginPath").addAction("circle", 0.54, 0.17, 0.055).addAction("fill", "#d6ead0").addAction("beginPath").addAction("circle", 0.14, -0.57, 0.055).addAction("fill", "#d6ead0").addAction("beginPath").addAction("moveTo", -0.9, -0.36).addAction("lineTo", -0.7, -0.76).addAction("lineTo", -0.15, -0.99).addAction("lineTo", 0.12, -0.94).addAction("lineTo", -0.02, -0.7).addAction("lineTo", -0.3, -0.68).addAction("lineTo", -0.42, -0.44).addAction("lineTo", -0.68, -0.47).addAction("closePath").addAction("fill", "#f1f8fb").addAction("stroke", "#c5d6df", 0.09, 0)
         ),
 ];
 

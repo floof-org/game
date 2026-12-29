@@ -147,6 +147,25 @@ function nonBossLightningRange(mob) {
     return Math.min(lightning.range, size * 12 + 50);
 }
 
+// Passive healing for mobs of any rarity, boss or not. Poison blocks it,
+// the same way it blocks a boss's regen.
+const MOB_REGEN = {
+    "Frozen Lichen": { kind: "heal", healRatio: .05, interval: 10 * 1000 }
+};
+
+function updateMobRegen(mob, now) {
+    const regen = MOB_REGEN[mob.config?.name];
+
+    if (!regen || mob.health.isDead) return;
+
+    mob.nextRegen ??= now + regen.interval;
+
+    if (now < mob.nextRegen) return;
+
+    mob.nextRegen = now + regen.interval;
+    triggerBossAbility(mob, regen);
+}
+
 function triggerBossAbility(mob, ability, state) {
     if (ability.kind === "lightning") {
         const range = nonBossLightningRange(mob) ?? mob.size * (ability.rangeMultiplier ?? 10);
@@ -4895,6 +4914,8 @@ export class Mob extends Entity {
         if (this.isBoss) {
             bossAbilityActive = updateBossAbilities(this, now);
         }
+
+        updateMobRegen(this, now);
 
         const frozen = this.freezeUntil > now
             || this.elementalFreezeUntil > now
