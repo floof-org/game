@@ -51,5 +51,27 @@ export const ASSEMBLER_CONFIG = {
                 { name: "Hail", amount: 1 },
             ],
         },
+
+        {
+            inputs: [
+                { name: "Ice Shard", amount: 4 },
+                { name: "Frostflower", amount: 1 },
+            ],
+
+            outputs: [
+                { name: "Glacial Core", amount: 1 },
+            ],
+        },
+
+        {
+            inputs: [
+                { name: "Ice Shard", amount: 3 },
+                { name: "Frozen Pinecone", amount: 2 },
+            ],
+
+            outputs: [
+                { name: "Permafrost", amount: 1 },
+            ],
+        },
     ],
 };

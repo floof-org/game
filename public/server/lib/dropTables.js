@@ -21408,6 +21408,17 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "1": [
@@ -21440,6 +21451,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Icicle",
                             "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 42.64,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 6.75,
                             "rarity": 1,
                             "amount": 1
                         }
@@ -21488,6 +21516,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Icicle",
                             "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 60.84,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 34.06,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 4.31,
                             "rarity": 2,
                             "amount": 1
                         }
@@ -21552,6 +21603,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.44,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 66.28,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 31.53,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 1.59,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "4": [
@@ -21612,6 +21692,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 6.35,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 83.51,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 9.24,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.82,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "5": [
@@ -21660,6 +21769,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 9.97,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 71.23,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 18.72,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "6": [
@@ -21703,6 +21835,29 @@ export const DROP_TABLES = {
                         },
                         {
                             "petal": "Icicle",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 71.89,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 28.02,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
                             "chance": 0.09,
                             "rarity": 6,
                             "amount": 1
@@ -21756,6 +21911,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 58.9,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 38.18,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 2.92,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "8": [
@@ -21800,6 +21978,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Icicle",
                             "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 66.06,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 32.5,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 1.44,
                             "rarity": 6,
                             "amount": 5
                         }
@@ -21852,6 +22053,29 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 38.9,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 60.55,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.55,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -21884,6 +22108,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Icicle",
                             "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 44.78,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 55.22,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -21936,6 +22177,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 36.94,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 62.55,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.51,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
                 }
             ]
         }
@@ -21948,6 +22212,17 @@ export const DROP_TABLES = {
                     "drops": [
                         {
                             "petal": "Sleet",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
                             "chance": 21.5,
                             "rarity": 0,
                             "amount": 1
@@ -21972,6 +22247,23 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 59.4,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 10.6,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "2": [
@@ -21993,6 +22285,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Sleet",
                             "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 40.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 52.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 6.5,
                             "rarity": 2,
                             "amount": 1
                         }
@@ -22028,6 +22343,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 47.06,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 49.85,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 2.97,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "4": [
@@ -22059,6 +22403,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 1.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 81.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 15.88,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 1.63,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "5": [
@@ -22080,6 +22453,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Sleet",
                             "chance": 27.8,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 1.68,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 70.82,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 27.38,
                             "rarity": 4,
                             "amount": 1
                         }
@@ -22109,6 +22505,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 63.3,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 36.51,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 0.19,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "7": [
@@ -22130,6 +22549,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Sleet",
                             "chance": 6.05,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 38.04,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 55.38,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 6.58,
                             "rarity": 6,
                             "amount": 1
                         }
@@ -22159,6 +22601,29 @@ export const DROP_TABLES = {
                             "amount": 5
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 34.58,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 63.28,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 2.14,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
                 }
             ],
             "9": [
@@ -22184,6 +22649,29 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 18.94,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 80.18,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 0.88,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -22199,6 +22687,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Sleet",
                             "chance": 72.25,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 28.5,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 71.5,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -22228,6 +22733,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Hailstone",
+                            "chance": 19.65,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 79.44,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Hailstone",
+                            "chance": 0.91,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
                 }
             ]
         }
@@ -22240,6 +22768,28 @@ export const DROP_TABLES = {
                     "drops": [
                         {
                             "petal": "Ice Crystal",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
                             "chance": 12.8,
                             "rarity": 0,
                             "amount": 1
@@ -22260,6 +22810,40 @@ export const DROP_TABLES = {
                         {
                             "petal": "Ice Crystal",
                             "chance": 6.79,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 42.45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 6.94,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 43.4,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 5.99,
                             "rarity": 1,
                             "amount": 1
                         }
@@ -22285,6 +22869,52 @@ export const DROP_TABLES = {
                         {
                             "petal": "Ice Crystal",
                             "chance": 4.01,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 58.44,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 36.78,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 3.99,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 59.24,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 35.87,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 4.1,
                             "rarity": 2,
                             "amount": 1
                         }
@@ -22320,6 +22950,64 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 0.47,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 63.15,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 34.46,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 1.76,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.52,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 63.33,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 34.03,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 1.96,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "4": [
@@ -22351,6 +23039,64 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 6.86,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 81.38,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 10.79,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 0.89,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 6.55,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 82.35,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 10.11,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.91,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "5": [
@@ -22376,6 +23122,52 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 8.79,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 74.64,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 16.49,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 8.34,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 72.59,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 18.99,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "6": [
@@ -22396,6 +23188,52 @@ export const DROP_TABLES = {
                         },
                         {
                             "petal": "Ice Crystal",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 76.31,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 23.6,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 75,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 24.91,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
                             "chance": 0.09,
                             "rarity": 6,
                             "amount": 1
@@ -22426,6 +23264,52 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 59.53,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 37.56,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 2.91,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 59.92,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 36.92,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 3.16,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "8": [
@@ -22447,6 +23331,52 @@ export const DROP_TABLES = {
                         {
                             "petal": "Ice Crystal",
                             "chance": 1.42,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 63.36,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 35.2,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 1.44,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 64.74,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 33.9,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 1.36,
                             "rarity": 6,
                             "amount": 5
                         }
@@ -22476,6 +23406,52 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 39.37,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 60.14,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 0.49,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 41.55,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 57.95,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.5,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -22491,6 +23467,40 @@ export const DROP_TABLES = {
                         {
                             "petal": "Ice Crystal",
                             "chance": 53.65,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 46.02,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 53.98,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 47.7,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 52.3,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -22516,6 +23526,52 @@ export const DROP_TABLES = {
                         {
                             "petal": "Ice Crystal",
                             "chance": 0.52,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 38.93,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 60.52,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Mirror",
+                            "chance": 0.55,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 38.13,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 61.3,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Ice Shard",
+                            "chance": 0.57,
                             "rarity": 10,
                             "amount": 1
                         }
@@ -22823,6 +23879,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 61.24,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 38.48,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 0.28,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "6": [
@@ -22889,6 +23968,29 @@ export const DROP_TABLES = {
                         },
                         {
                             "petal": "Twig",
+                            "chance": 0.01,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 86.23,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 13.76,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Aurora",
                             "chance": 0.01,
                             "rarity": 6,
                             "amount": 1
@@ -22965,6 +24067,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 75.1,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 23.4,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 1.5,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "8": [
@@ -23032,6 +24157,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Twig",
                             "chance": 0.8,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 78.91,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 20.38,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 0.71,
                             "rarity": 6,
                             "amount": 5
                         }
@@ -23107,6 +24255,29 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 51.31,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 48.14,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 0.55,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -23156,6 +24327,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Twig",
                             "chance": 9.75,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 90.56,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 9.44,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -23226,6 +24414,29 @@ export const DROP_TABLES = {
                         },
                         {
                             "petal": "Twig",
+                            "chance": 0.1,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Aurora",
+                            "chance": 87.89,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Aurora",
+                            "chance": 12.01,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Aurora",
                             "chance": 0.1,
                             "rarity": 10,
                             "amount": 1
@@ -27156,6 +28367,17 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "1": [
@@ -27205,6 +28427,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 6.71,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 42.98,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 6.41,
                             "rarity": 1,
                             "amount": 1
                         }
@@ -27276,6 +28515,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 3.55,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 59.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 36.18,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 3.53,
                             "rarity": 2,
                             "amount": 1
                         }
@@ -27369,6 +28631,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.51,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 65.52,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 32.14,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 1.67,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "4": [
@@ -27458,6 +28749,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 6.12,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 84.4,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 8.47,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.93,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "5": [
@@ -27525,6 +28845,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 17.76,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 8.81,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 73.66,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 17.45,
                             "rarity": 4,
                             "amount": 1
                         }
@@ -27600,6 +28943,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 71.95,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 27.94,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.11,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "7": [
@@ -27667,6 +29033,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 3,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 54.56,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 42.23,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 3.21,
                             "rarity": 6,
                             "amount": 1
                         }
@@ -27742,6 +29131,29 @@ export const DROP_TABLES = {
                             "amount": 5
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 64.71,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 33.78,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 1.51,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
                 }
             ],
             "9": [
@@ -27813,6 +29225,29 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 36.59,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 62.91,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.5,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -27862,6 +29297,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 52.09,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 49.19,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 50.81,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -27937,6 +29389,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 40.6,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 58.97,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.43,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
                 }
             ]
         }
@@ -27960,6 +29435,17 @@ export const DROP_TABLES = {
                     "drops": [
                         {
                             "petal": "Snow",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
                             "chance": 12.8,
                             "rarity": 0,
                             "amount": 1
@@ -27997,6 +29483,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 7.25,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 42.26,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 7.13,
                             "rarity": 1,
                             "amount": 1
                         }
@@ -28045,6 +29548,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 3.64,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 56.93,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 38.21,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 4.07,
                             "rarity": 2,
                             "amount": 1
                         }
@@ -28109,6 +29635,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 0.51,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 62.49,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 34.73,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 2.11,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "4": [
@@ -28169,6 +29724,35 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 8.06,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 82.52,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 8.46,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 0.88,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "5": [
@@ -28213,6 +29797,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 17.47,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 10.21,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 71.98,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 17.73,
                             "rarity": 4,
                             "amount": 1
                         }
@@ -28265,6 +29872,29 @@ export const DROP_TABLES = {
                             "amount": 1
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 75.11,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 24.79,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
                 }
             ],
             "7": [
@@ -28309,6 +29939,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 2.98,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 59.44,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 37.47,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 3.09,
                             "rarity": 6,
                             "amount": 1
                         }
@@ -28361,6 +30014,29 @@ export const DROP_TABLES = {
                             "amount": 5
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 63.66,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 35.08,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 1.26,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
                 }
             ],
             "9": [
@@ -28409,6 +30085,29 @@ export const DROP_TABLES = {
                             "amount": 10
                         }
                     ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 33.68,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 65.8,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 0.52,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
                 }
             ],
             "10": [
@@ -28441,6 +30140,23 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 55.13,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 47.7,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 52.3,
                             "rarity": 8,
                             "amount": 2
                         }
@@ -28489,6 +30205,29 @@ export const DROP_TABLES = {
                         {
                             "petal": "Snow",
                             "chance": 0.58,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 35.79,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 63.59,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frozen Pinecone",
+                            "chance": 0.62,
                             "rarity": 10,
                             "amount": 1
                         }

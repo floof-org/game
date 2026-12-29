@@ -268,6 +268,10 @@ const state = {
         });
 
         for (const terrain of terrains.values()) {
+            if (terrain.blockType === 1 || terrain.blockType === 4) {
+                continue;
+            }
+
             if (terrain.polygon.segmentIntersects(sx, sy, ex, ey)) {
                 return false;
             }
@@ -360,7 +364,11 @@ const state = {
             }
 
             if (solid[gridY * width + gridX]) {
-                return false;
+                const cell = state.mapCellLookup?.get(gridY * width + gridX);
+
+                if (cell?.blockType !== 1 && cell?.blockType !== 4) {
+                    return false;
+                }
             }
         }
 

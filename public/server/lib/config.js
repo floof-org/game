@@ -8,6 +8,9 @@ export { Drawing, WEARABLES, PetalTier, MobTier, PetalConfig, MobDrop, MobConfig
 // Line of sight uses the same center point so hits and visibility agree.
 export const MOB_CENTER_RADIUS = .5;
 
+export const HAILSTONE_EXTRA_DAMAGE = Array.from({ length: 30 }, (_, i) => 5 * 3 ** i);
+export const HAILSTONE_MAX_DAMAGE = Array.from({ length: 30 }, (_, i) => 80 * 3 ** i);
+
 // Armor reduction per Zinc rarity, in percent. Nerfed by 20% across the board
 // from the previous values.
 globalThis.ZINC_TABLE = {
@@ -43,11 +46,6 @@ globalThis.ZINC_TABLE = {
     29: 48
 };
 
-const ZINC_DESCRIPTIONS = Object.entries(globalThis.ZINC_TABLE).map(
-    ([rarity, reduction]) =>
-        `Decreases armor of affected mob by ${reduction}% for your squad. Effect lasts 60s. Does not stack with itself.`
-);
-
 globalThis.DARK_SPINE_TABLE = {
     0: 0.01,
     1: 0.02,
@@ -81,10 +79,116 @@ globalThis.DARK_SPINE_TABLE = {
     29: 0.5
 };
 
-const DARK_SPINE_DESCRIPTIONS = Object.entries(globalThis.DARK_SPINE_TABLE).map(
-    ([rarity, threshold]) =>
-        `With centuries of evolution, this petal carries a deadly omen. Instantly kills bosses at or below ${(threshold * 100).toFixed(2).replace(/\.?0+$/, "")}% health.`
-);
+globalThis.SHADE_TIMEOUT_TABLE = {
+    0: 0.5, 1: 1, 2: 1.2, 3: 1.4, 4: 1.6, 5: 2, 6: 2.3, 7: 2.6,
+    8: 3, 9: 3.4, 10: 3.8, 11: 4, 12: 4.9, 13: 5.2, 14: 6, 15: 6.5,
+    16: 7, 17: 7.5,
+};
+
+globalThis.DIAMOND_TABLE = {
+    4: 0.05,
+    5: 0.08,
+    6: 0.12,
+    7: 0.15,
+    8: 0.18,
+    9: 0.21,
+    10: 0.24,
+    11: 0.27,
+    12: 0.30,
+    13: 0.33,
+    14: 0.36,
+};
+
+// Gemstones are Legendary+ (petal rarity 4 and up). Edit these tables only:
+// the abilities and the descriptions are both built from them.
+// Ruby steps: [mob rarity, summon rarity] = from that mob rarity upward.
+const RUBY_TABLE = {
+    4: { lifetime: 10, steps: [[2, 4], [6, 5]] },
+    5: { lifetime: 11, steps: [[5, 5], [8, 6]] },
+    6: { lifetime: 20, steps: [[6, 6], [11, 7]] },
+    7: { lifetime: 40, steps: [[7, 7]] },
+    8: { lifetime: 60, steps: [[8, 8]] },
+    9: { lifetime: 70, steps: [[9, 9]] },
+    10: { lifetime: 80, steps: [[10, 10]] },
+    11: { lifetime: 90, steps: [[11, 11]] },
+};
+
+const EMERALD_TABLE = {
+    4: { min: 2, max: 7 },
+    5: { min: 4, max: 9 },
+    6: { min: 6, max: 11 },
+    7: { min: 7, max: 11 },
+    8: { min: 8, max: 11 },
+    9: { min: 9, max: 11 },
+    10: { min: 10, max: 11 },
+    11: { min: 11, max: 11 },
+};
+
+// duration in seconds
+const URANIUM_TABLE = {
+    4: { duration: 7, min: 2, max: 9 },
+    5: { duration: 7.5, min: 4, max: 10 },
+    6: { duration: 8, min: 5, max: 11 },
+    7: { duration: 8.5, min: 7, max: 11 },
+    8: { duration: 9, min: 8, max: 11 },
+    9: { duration: 9.5, min: 9, max: 11 },
+    10: { duration: 10, min: 10, max: 11 },
+    11: { duration: 10.5, min: 11, max: 11 },
+};
+
+const CLOVER_TABLE = {
+    2: 0.0001,
+    3: 0.00025,
+    4: 0.0005,
+    5: 0.001,
+    6: 0.005,
+    7: 0.01,
+    8: 0.0125,
+    9: 0.0150,
+    10: 0.0175,
+    11: 0.02,
+    12: 0.0225,
+    13: 0.0250,
+    14: 0.0275,
+    15: 0.03,
+    16: 0.0325,
+    17: 0.0350,
+    18: 0.0375,
+    19: 0.04,
+    20: 0.0425,
+    21: 0.0450,
+    22: 0.0475,
+    23: 0.05,
+    24: 0.0525,
+    25: 0.0550,
+    26: 0.0575,
+    27: 0.06,
+    28: 0.08,
+    29: 0.1,
+};
+
+const HORN_TABLE = {
+    5: { upTo: "Ultra", maxMobs: 10 },
+    6: { upTo: "Ancient", maxMobs: 20 },
+    7: { upTo: "Omega", maxMobs: 30 },
+    8: { upTo: "Unique", maxMobs: 40 },
+    9: { upTo: "Galaxium", maxMobs: 50 },
+    10: { upTo: "Fictional", maxMobs: 70 },
+    11: { upTo: "Chaos", maxMobs: 80 },
+    12: { upTo: "Absiorcadinary", maxMobs: 100 },
+    13: { upTo: "Nullified", maxMobs: 150 },
+    14: { upTo: "Atlantical", maxMobs: 225 },
+    15: { upTo: "Finalist", maxMobs: 300 },
+    16: { upTo: "Improbable", maxMobs: 450 },
+    17: { upTo: "Chronodynamic", maxMobs: 600 },
+};
+
+const CARD_SPEED_TABLE = [1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.05, 1.10, 1.15, 1.20, 1.25, 1.50, 2.00, 3.00, 4.00, 6.00, 8.00];
+
+const GOLDEN_LEAF_RELOAD = { base: -5, step: -1 };
+const DICE_CRIT = { chance: 0.10, multiplier: 10 };
+const STARFISH_HEAL_BELOW = 0.7;
+const RESIN_PACIFY_CHANCE = 0.0001;
 
 const formatScaledNumber = value => {
     const units = [
@@ -354,11 +458,11 @@ export const petalConfigs = [
         .setDescription("Literally nothing at all, but it puffs you up."),
     new PetalConfig("Starfish", 22.5 * 1.5, 9, 11)
         .setSize(1.4)
-        .setConstantHeal(9, false, .7)
-        .setDescription("A leg of a starfish. It will heal you quite effectively while you are under 70% health."),
+        .setConstantHeal(9, false, STARFISH_HEAL_BELOW)
+        ,
     new PetalConfig("Fang", 22.5 * 1.25, 8, 10)
         .setSize(1.15)
-        .setHealBack([.2, .25, .3, .35, .4, .45, -.5, .55, .6, .65, .7, .75])
+        .setHealBack([.2, .25, .3, .35, .4, .45, .5, .55, .6, .65, .7, .75])
         .setDescription("The fang of a dangerous Leech. It will heal back the damage it causes."),
     new PetalConfig("Goo", 22.5 * 1.75, 10, 10)
         .setSize(1.3)
@@ -457,8 +561,8 @@ export const petalConfigs = [
         .setSize(1.8)
         .setHuddles(1)
         .setDescription("This isn't from this world..."),
-    new PetalConfig("Dice", 20.5, 5, [17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 23, 23, 25]).setDiceAbility(0.10, 10).setSize(1.5).setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 4, 1, 0).addAction("paint", "#FFFFFF", .2, .2).addAction("beginPath")
-        .addAction("circle", 0, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", .4, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", 0, .4, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", -.4, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", 0, -.4, 0).addAction("paint", "#FFFFFF", .275, .2)).setDescription("Has a 10% chance of dealing 10x damage, crit chance can be effected by clovers dupe chance, stacks (For example a Dice with 3 Eternal Clover ; 10%+(1.75x3)% = 15.25% crit chance)"),
+    new PetalConfig("Dice", 20.5, 5, [17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 17.5, 23, 23, 25]).setDiceAbility(DICE_CRIT.chance, DICE_CRIT.multiplier).setSize(1.5).setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 4, 1, 0).addAction("paint", "#FFFFFF", .2, .2).addAction("beginPath")
+        .addAction("circle", 0, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", .4, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", 0, .4, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", -.4, 0, 0).addAction("paint", "#FFFFFF", .275, .2).addAction("beginPath").addAction("circle", 0, -.4, 0).addAction("paint", "#FFFFFF", .275, .2)),
     new PetalConfig("Fire Sand", 22.5 * .8, 5, 50).setIcon(0.575, [4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], "Sand", 0).setSize(.85).setMulti([4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], 1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("closePath").addAction("paint", "#e86d48", .445, .2)
         ).setDescription("Some fine grains of sand on fire. They deal 2x damage than normal sand."),
@@ -475,168 +579,17 @@ export const petalConfigs = [
         .setDrawing(new Drawing().addAction("beginPath").addAction("ellipse", 0, 0, .775, 1, 0).addAction("opacity", .4).addAction("fill", "#ffffff").addAction("opacity", .6).addAction("stroke", "#ffffff", .2, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("circle", -.175, .4, .275).addAction("moveTo", 0, 0).addAction("circle", .3, 0, .225).addAction("moveTo", 0, 0).addAction("circle", -.25, -.25, .175).addAction("moveTo", 0, 0).addAction("circle", .125, -.55, .13).addAction("fill", "#ffffff").addAction("closePath")
         ).setDescription(["May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "May be op idk.", "Dude how"]),
     new PetalConfig("Ruby", 22.5, 5, 17.5).setSize(1.5)
-        .setTierRubyAbility(7)
-        .SummonLifetime(10 * 1000)
-        .MinimumSummonRarity(5, 7)
-        .SummonRarity(6, 7)
-        .SummonRarity(7, 7)
-        .SummonRarity(8, 7)
-        .SummonRarity(9, 8)
-        .MaximumSummonRarity(10, 8)
-        .endTierRubyAbility()
-        .setTierRubyAbility(8)
-        .SummonLifetime(11 * 1000)
-        .MinimumSummonRarity(8, 8)
-        .SummonRarity(9, 8)
-        .SummonRarity(10, 8)
-        .SummonRarity(11, 9)
-        .SummonRarity(12, 9)
-        .MaximumSummonRarity(13, 9)
-        .endTierRubyAbility()
-        .setTierRubyAbility(9)
-        .SummonLifetime(20 * 1000)
-        .MinimumSummonRarity(10, 9)
-        .SummonRarity(11, 9)
-        .SummonRarity(12, 9)
-        .SummonRarity(13, 9)
-        .SummonRarity(14, 10)
-        .MaximumSummonRarity(15, 10)
-        .endTierRubyAbility()
-        .setTierRubyAbility(10)
-        .SummonLifetime(40 * 1000)
-        .MinimumSummonRarity(13, 10)
-        .SummonRarity(14, 10)
-        .SummonRarity(15, 11)
-        .SummonRarity(16, 11)
-        .MaximumSummonRarity(17, 11)
-        .endTierRubyAbility()
-        .setTierRubyAbility(11)
-        .SummonLifetime(60 * 1000)
-        .MinimumSummonRarity(14, 11)
-        .SummonRarity(15, 11)
-        .SummonRarity(16, 12)
-        .SummonRarity(17, 12)
-        .MaximumSummonRarity(18, 12)
-        .endTierRubyAbility()
-        .setTierRubyAbility(12)
-        .SummonLifetime(70 * 1000)
-        .MinimumSummonRarity(15, 12)
-        .SummonRarity(16, 12)
-        .SummonRarity(17, 12)
-        .SummonRarity(18, 13)
-        .SummonRarity(19, 13)
-        .MaximumSummonRarity(20, 13)
-        .endTierRubyAbility()
-        .setTierRubyAbility(13)
-        .SummonLifetime(80 * 1000)
-        .MinimumSummonRarity(17, 13)
-        .SummonRarity(18, 13)
-        .SummonRarity(19, 14)
-        .SummonRarity(20, 14)
-        .MaximumSummonRarity(21, 14)
-        .endTierRubyAbility()
-        .setTierRubyAbility(14)
-        .SummonLifetime(90 * 1000)
-        .MinimumSummonRarity(19, 14)
-        .SummonRarity(20, 14)
-        .SummonRarity(21, 15)
-        .SummonRarity(22, 15)
-        .MaximumSummonRarity(23, 15)
-        .endTierRubyAbility()
-        .setTierRubyAbility(15)
-        .SummonLifetime(100 * 1000)
-        .MinimumSummonRarity(21, 15)
-        .SummonRarity(22, 15)
-        .SummonRarity(23, 16)
-        .SummonRarity(24, 16)
-        .MaximumSummonRarity(25, 16)
-        .endTierRubyAbility()
-        .setTierRubyAbility(16)
-        .SummonLifetime(105 * 1000)
-        .MinimumSummonRarity(22, 16)
-        .SummonRarity(23, 16)
-        .SummonRarity(24, 16)
-        .SummonRarity(25, 17)
-        .MaximumSummonRarity(26, 17)
-        .endTierRubyAbility()
-        .setTierRubyAbility(17)
-        .SummonLifetime(110 * 1000)
-        .MinimumSummonRarity(24, 17)
-        .SummonRarity(25, 17)
-        .SummonRarity(26, 17)
-        .SummonRarity(27, 18)
-        .MaximumSummonRarity(28, 18)
-        .endTierRubyAbility()
+        
         .setDrawing(new Drawing().addAction("rotate", 45).addAction("beginPath").addAction("polygon", 3, 1, 0).addAction("paint", "#e85a5a", .3, .2).addAction("dipPolygon", 3, .3, 1.1, 0).addAction("fill", "#f3acac").addAction("closePath")
-        ).setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Mythic dont get converted to summons at all.\nMobs below Omega get converted into Super summons.\nMobs above Ancient get converted into Ancient summons.\nSummons Lifetime: 10s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Ancient dont get converted to summons at all.\nMobs below Unique get converted into Ancient summons.\nMobs above Eternal get converted into Omega summons.\nSummons Lifetime: 11s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Eternal dont get converted to summons at all.\nMobs below Millom get converted into Omega summons.\nMobs above Galaxium get converted into Eternal summons.\nSummons Lifetime: 20s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Galaxium dont get converted to summons at all.\nMobs below Fictional get converted into Eternal summons.\nMobs above Millom get converted into Unique summons.\nSummons Lifetime: 40s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Millom dont get converted to summons at all.\nMobs below Transcestrial get converted into Unique summons.\nMobs above Fictional get converted into Hyper summons.\nSummons Lifetime: 60s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Fictional dont get converted to summons at all.\nMobs below Absiorcadinary get converted into Hyper summons.\nMobs above Chaos get converted into Galaxium summons.\nSummons Lifetime: 70s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Chaos dont get converted to summons at all.\nMobs below Absolute Fictional get converted into Galaxium summons.\nMobs above Absiorcadinary get converted into Millom summons.\nSummons Lifetime: 80s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Absolute Fictional dont get converted to summons at all.\nMobs below Hyperfixation get converted into Millom summons.\nMobs above Nullified get converted into Fictional summons.\nSummons Lifetime: 90s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Hyperfixation dont get converted to summons at all.\nMobs below Alpha get converted into Fictional summons.\nMobs above Atlantical get converted into Transcestrial summons.\nSummons Lifetime: 100s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Atlantical dont get converted to summons at all.\nMobs below Epsilation get converted into Transcestrial summons.\nMobs above Finalist get converted into Chaos summons.\nSummons Lifetime: 105s"
-            , "Turns everything you kill into summons with the power of friendship. Check /info\nMobs below Finalist dont get converted to summons at all.\nMobs below Izolational get converted into Chaos summons.\nMobs above Improbable get converted into Absiorcadinary summons.\nSummons Lifetime: 110s"
-        ]),
+        ),
     new PetalConfig("Emerald", 675, 1, 0.01).setSize(1.5)
         .setEmeraldAbility(30000, 10)
-        .setTierEmeraldAbility(7)
-        .MinimumMobRarity(5)
-        .MaximumMobRarity(10)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(8)
-        .MinimumMobRarity(7)
-        .MaximumMobRarity(12)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(9)
-        .MinimumMobRarity(9)
-        .MaximumMobRarity(15)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(10)
-        .MinimumMobRarity(12)
-        .MaximumMobRarity(17)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(11)
-        .MinimumMobRarity(13)
-        .MaximumMobRarity(19)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(12)
-        .MinimumMobRarity(15)
-        .MaximumMobRarity(21)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(13)
-        .MinimumMobRarity(18)
-        .MaximumMobRarity(23)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(14)
-        .MinimumMobRarity(20)
-        .MaximumMobRarity(25)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(15)
-        .MinimumMobRarity(23)
-        .MaximumMobRarity(27)
-        .endTierEmeraldAbility()
-        .setTierEmeraldAbility(16)
-        .MinimumMobRarity(25)
-        .MaximumMobRarity(29)
-        .endTierEmeraldAbility()
+        
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 5, 1, 0).addAction("paint", "#76de82", .3, .2).addAction("dipPolygon", 5, .4, 10, 0).addAction("fill", "#baeec0").addAction("closePath")
-        ).setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Mythic\nMaximum mob rarity (capped): Eternal"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Super\nMaximum mob rarity (capped): Hyper"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Omega\nMaximum mob rarity (capped): Fictional"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Hyper\nMaximum mob rarity (capped): Chaos"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Galaxium\nMaximum mob rarity (capped): Absolute Fictional"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Fictional\nMaximum mob rarity (capped): Hyperfixation"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Absiorcadinary\nMaximum mob rarity (capped): Alpha"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Nullified\nMaximum mob rarity (capped): Epsilation"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Alpha\nMaximum mob rarity (capped): Izolational"
-            , "Dupes mobs, pretty magical if you ask me. Check /info\nMinimum mob rarity required: Epsilation\nMaximum mob rarity (capped): Multiversal"
-        ]),
+        ),
     new PetalConfig("Diamond", 60, 1, 9).setSize(1.5)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 4, 1, 0).addAction("paint", "#78cdff", .3, .2).addAction("dipPolygon", 4, .4, 7.2, 0).addAction("fill", "#bbe6ff").addAction("closePath")
-        ).setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 5%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 8%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 12%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 15%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 18%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 21%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 24%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 27%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 30%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 33%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: 36%", "Reduces incoming damage. Note: Does not reduce poison or lightning damage. Check /info\nDamage Reduction: undefined%"]),
+        ),
     new PetalConfig("Coin", 30, 5, 16.85).setSize(1.5)
         .setDrawing(new Drawing()
             .addAction("beginPath")
@@ -644,13 +597,13 @@ export const petalConfigs = [
         ).setDescription("Coin."),
     new PetalConfig("Blood Light", 22.5 * .3, 20, 82).setIcon(.6, [1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 15], "Light", 0).setBloodLight(0.01).setMulti([1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 15], 0, true)
         .setDrawing(new Drawing().addAction("beginPath").addAction("circle", 0, 0, 1).addAction("closePath").addAction("paint", "#a82f2f", .4, .2)
-        ).setDescription(["Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 0.05", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 0.31", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 1.04", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 3.33", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 8.32", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 33.28", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 249.6", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 1.25k", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 10.48k", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 53.91k", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 431.31k", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 2.59m", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 38.82m", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 139.74m", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 1.4b", "Deals high damage but with the cost of dealing damage to the player. Check /petalinfo [rarity] bloodlight\nSelf Damage: 8.38b"]),
+        ),
     new PetalConfig("Fire Missile", 15.5, 6, 150.5).setIcon(1, 1, "Missile", -45).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setPoison(44.5, 5).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1 * .8, 0).addAction("lineTo", -.9 * .8, -.667 * .8).addAction("lineTo", -.9 * .8, .667 * .8).addAction("closePath").addAction("paint", "#862100", .6, 0)
         ).setDescription("You can actually shoot this one and now with an extra ingredient: poison!"),
     new PetalConfig("Shovel", 30, 1, 1).setIcon(.8, 1, "Shovel", -45)
         .setDrawing(new Drawing().addAction("beginPath").addAction("line", -.65, 0, 1, 0).addAction("stroke", "#614c39", .225, 0).addAction("beginPath").addAction("moveTo", .6, .65).addAction("lineTo", .6, -.65).addAction("lineTo", 1.35, -.55).addAction("lineTo", 1.7, -.15).addAction("lineTo", 1.7, .15).addAction("lineTo", 1.35, .55).addAction("lineTo", .6, .65).addAction("closePath").addAction("paint", "#c7ccd1", .225, .2).addAction("beginPath").addAction("moveTo", .6, -.1).addAction("lineTo", 1.2, 0).addAction("lineTo", .6, .1).addAction("closePath").addAction("fill", "#9fa3a7").addAction("beginPath").addAction("moveTo", -1.2, .35).addAction("lineTo", -1, .35).addAction("quadraticCurveTo", -.35, 0, -1, -.35).addAction("lineTo", -1.2, -.35).addAction("closePath").addAction("stroke", "#4a3f35", .252, 0)
-        ).setDescription("Disables colliding with mobs for 5s, cooldown of 70s after using. Note: Renders kind of broken and buggy but main logic actually works."),
+        ).setDescription("Lets you pass through mobs for a short time. Note: Renders kind of broken and buggy but main logic actually works."),
     new PetalConfig("Blood Leaf", 12.5, 18, 65.5).setSize(2).setIcon(1, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7], "Blood Leaf", 0).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7], 1)
         .setTierMinimumMobRarityForBloodLeafDamage(0, 0)
         .setTierMinimumMobRarityForBloodLeafDamage(1, 0)
@@ -676,140 +629,13 @@ export const petalConfigs = [
         .setDrawing(new Drawing().addAction("rotate", 45).addAction("beginPath").addAction("arc", 0, 0, 1, -0.63, 3.7699111843077517).addAction("quadraticCurveTo", 0, .6, .77, -.63).addAction("closePath").addAction("paint", "#fff991", .2, .2)).setDescription("It comes and it goes, bonus damage depending on how fast its going, check /petalinfo [rarity] shinywing"),
     new PetalConfig("Uranium", 225, 1, 9)
         .setSize(1.5)
-        .setTierUraniumAbility(7)
-        .setUraniumAbility(7 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(5)
-        .setMaximumMobForUraniumAbility(12)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(8)
-        .setUraniumAbility(7.5 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(7)
-        .setMaximumMobForUraniumAbility(13)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(9)
-        .setUraniumAbility(8 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(8)
-        .setMaximumMobForUraniumAbility(14)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(10)
-        .setUraniumAbility(8.5 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(10)
-        .setMaximumMobForUraniumAbility(18)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(11)
-        .setUraniumAbility(9 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(12)
-        .setMaximumMobForUraniumAbility(20)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(12)
-        .setUraniumAbility(9.5 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(14)
-        .setMaximumMobForUraniumAbility(22)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(13)
-        .setUraniumAbility(10 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(16)
-        .setMaximumMobForUraniumAbility(24)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(14)
-        .setUraniumAbility(10.5 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(18)
-        .setMaximumMobForUraniumAbility(26)
-        .setEndTierUraniumAbility()
-        .setTierUraniumAbility(15)
-        .setUraniumAbility(11 * 1000, 1000)
-        .setMinimumMobForUraniumAbility(19)
-        .setMaximumMobForUraniumAbility(28)
-        .setEndTierUraniumAbility()
+        
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 6, 1, 0).addAction("paint", "#76de7f", .3, .2).addAction("dipPolygon", 6, .4, 10, 0).addAction("fill", "#acecb4").addAction("closePath"))
-        .setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 7s\nMinimum mob rarity required: Mythic\nMaximum mob rarity (if above no freeze): Hyper",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 7.5s\nMinimum mob rarity required: Super\nMaximum mob rarity (if above no freeze): Galaxium",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 8s\nMinimum mob rarity required: Ancient\nMaximum mob rarity (if above no freeze): Millom",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 8.5s\nMinimum mob rarity required: Eternal\nMaximum mob rarity (if above no freeze): Absiorcadinary",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 9s\nMinimum mob rarity required: Hyper\nMaximum mob rarity (if above no freeze): Nullified",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 9.5s\nMinimum mob rarity required: Millom\nMaximum mob rarity (if above no freeze): Atlantical",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 10s\nMinimum mob rarity required: Transcestrial\nMaximum mob rarity (if above no freeze): Finalist",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 10.5s\nMinimum mob rarity required: Absiorcadinary\nMaximum mob rarity (if above no freeze): Improbable",
-            "Freezes mobs and stops them from firing projectiles for an amount of time. Check /info\nFreeze duration: 11s\nMinimum mob rarity required: Absolute Fictional\nMaximum mob rarity (if above no freeze): Chronodynamic",
-        ]),
+        ,
     new PetalConfig("Clover", 52, 11, 11)
-        .setTierCloverAbility(5)
-        .setCloverChance(0.001)
-        .endTierCloverAbility()
-        .setTierCloverAbility(6)
-        .setCloverChance(0.005)
-        .endTierCloverAbility()
-        .setTierCloverAbility(7)
-        .setCloverChance(0.01)
-        .endTierCloverAbility()
-        .setTierCloverAbility(8)
-        .setCloverChance(0.0125)
-        .endTierCloverAbility()
-        .setTierCloverAbility(9)
-        .setCloverChance(0.0150)
-        .endTierCloverAbility()
-        .setTierCloverAbility(10)
-        .setCloverChance(0.0175)
-        .endTierCloverAbility()
-        .setTierCloverAbility(11)
-        .setCloverChance(0.02)
-        .endTierCloverAbility()
-        .setTierCloverAbility(12)
-        .setCloverChance(0.0225)
-        .endTierCloverAbility()
-        .setTierCloverAbility(13)
-        .setCloverChance(0.0250)
-        .endTierCloverAbility()
-        .setTierCloverAbility(14)
-        .setCloverChance(0.0275)
-        .endTierCloverAbility()
-        .setTierCloverAbility(15)
-        .setCloverChance(0.03)
-        .endTierCloverAbility()
-        .setTierCloverAbility(16)
-        .setCloverChance(0.0325)
-        .endTierCloverAbility()
-        .setTierCloverAbility(17)
-        .setCloverChance(0.0350)
-        .endTierCloverAbility()
-        .setTierCloverAbility(18)
-        .setCloverChance(0.0375)
-        .endTierCloverAbility()
-        .setTierCloverAbility(19)
-        .setCloverChance(0.04)
-        .endTierCloverAbility()
-        .setTierCloverAbility(20)
-        .setCloverChance(0.0425)
-        .endTierCloverAbility()
-        .setTierCloverAbility(21)
-        .setCloverChance(0.0450)
-        .endTierCloverAbility()
-        .setTierCloverAbility(22)
-        .setCloverChance(0.0475)
-        .endTierCloverAbility()
-        .setTierCloverAbility(23)
-        .setCloverChance(0.05)
-        .endTierCloverAbility()
-        .setTierCloverAbility(24)
-        .setCloverChance(0.0525)
-        .endTierCloverAbility()
-        .setTierCloverAbility(25)
-        .setCloverChance(0.0550)
-        .endTierCloverAbility()
-        .setTierCloverAbility(26)
-        .setCloverChance(0.0575)
-        .endTierCloverAbility()
-        .setTierCloverAbility(27)
-        .setCloverChance(0.06)
-        .endTierCloverAbility()
-        .setTierCloverAbility(28)
-        .setCloverChance(0.08)
-        .endTierCloverAbility()
-        .setTierCloverAbility(29)
-        .setCloverChance(0.1)
-        .endTierCloverAbility()
+        
         .setDrawing(new Drawing().addAction("rotate", 15).addAction("beginPath").addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("moveTo", 0, 0).addAction("quadraticCurveTo", .825, -.56, 1, -.225).addAction("quadraticCurveTo", 1.105, 0, 1, .225).addAction("quadraticCurveTo", .825, .56, 0, 0).addAction("rotate", 360 / 6).addAction("paint", "#3AB54A", .225, .2).addAction("closePath")
-        ).setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 0.1%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 0.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 1%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 1.25%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 1.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 1.75%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 2%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 2.25%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 2.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 2.75%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 3%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 3.25%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 3.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 3.75%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 4%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 4.25%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 4.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 4.75%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 5.25%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 5.5%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 5.75%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 6%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 8%", "Has a chance of duping when collecting drops if this petal is on main slots. Does not stack. Check /petalinfo [rarity] clover\nDupe chance: 10%"]),
+        ),
     new PetalConfig("Rock.projectile", 2250, 0.0001, 0.0000005)
         .setIsProjectile()
         .setDrawing(new Drawing()
@@ -856,8 +682,8 @@ export const petalConfigs = [
         ).setDescription("[object null object]"),
     new PetalConfig("Resin", 185, 6, 30).setSize(1.1).setEnemySpeedMultiplier(.45, 5)
         .setDrawing(new Drawing().addAction("opacity", .45).addAction("beginPath").addAction("dipPolygon", 5, 1, -1.3, 0).addAction("fill", "#fcebff").addAction("opacity", 1).addAction("stroke", "#fcebff", .2, 0).addAction("opacity", .6).addAction("beginPath").addAction("dipPolygon", 5, .45, -1.6, Math.PI).addAction("fill", "#fcebff")
-        ).setDescription("It's sticky and will slow your enemies down. Each resin projectile collision with a mob has a 0.01% chance of temporary pacifying for 5 minutes that mob."),
-    new PetalConfig("Resin.projectile", 2250, 1e5, 15).setSize(35).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1).setPacifyAbility(0.0001)
+        ),
+    new PetalConfig("Resin.projectile", 2250, 1e5, 15).setSize(35).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1).setPacifyAbility(RESIN_PACIFY_CHANCE)
         .setDrawing(new Drawing().addAction("opacity", .45).addAction("beginPath").addAction("dipPolygon", 5, 1, -1.3, 0).addAction("fill", "#fcebff").addAction("opacity", 1).addAction("stroke", "#fcebff", .2, 0).addAction("opacity", .6).addAction("beginPath").addAction("dipPolygon", 5, .45, -1.6, Math.PI).addAction("fill", "#fcebff")
         ).setDescription("[object null object]"),
     new PetalConfig("Thorn", 25, 88, [60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 74.275, 60, 60, 60, 114]).setSize(1.1).setIcon(1, 1, "Thorn", -45).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize(1.35)
@@ -891,25 +717,7 @@ export const petalConfigs = [
     new PetalConfig("fire.aura", 15, 9000, [520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 520, 5200, 1200]).setSize(0.25).setDescription("[object null object]")
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#fc4503", .1, .2).addAction("opacity", 1).addAction("closePath")
         ),
-    new PetalConfig("Shade", 105, 95, 1.1).setSize(0.85).setDescription(["The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 0.5s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 1s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 1.2s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 1.4s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 1.6s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 2s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 2.3s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 2.6s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 3s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 3.4s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 3.8s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 4s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 4.9s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 5.2s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 6s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 6.5s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 7s",
-        "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.\nShadow time: 7.5s"
-    ])
+    new PetalConfig("Shade", 105, 95, 1.1).setSize(0.85)
         .setDrawing(new Drawing().addAction("opacity", .3).addAction("beginPath").addAction("dipPolygon", 5, 1, -0.825, 0).addAction("fill", "#000000").addAction("beginPath").addAction("dipPolygon", 5, .5, -0.825, 0).addAction("fill", "#000000")
         ),
     new PetalConfig("Amulet of Grace", 225, 1.1, 1.1).setIcon(1, 1, "Amulet", 0).setSize(1.1).setDescription("A rare relic believed to have the power of delaying the inevitable, costing more mana if the wave is higher. Only works in Waves. Check /waveinfo on wave state timeout.")
@@ -925,52 +733,17 @@ export const petalConfigs = [
     new PetalConfig("fire.projectile", 15, 0.0005, 0.000005).setSize(0.25).setIsProjectile().setDescription("[object null object]")
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#fc4503", .1, .2).addAction("opacity", 1).addAction("closePath")
         ),
-    new PetalConfig("Horn", 92, 1.1, 1.1).setSize(1.1).setDescription(["How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?", "How did you get this?",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Ultra mobs.\nMaximum Mobs: 10",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Ancient mobs.\nMaximum Mobs: 20",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Omega mobs.\nMaximum Mobs: 30",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Unique mobs.\nMaximum Mobs: 40",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Galaxium mobs.\nMaximum Mobs: 50",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Fictional mobs.\nMaximum Mobs: 70",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Chaos mobs.\nMaximum Mobs: 80",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Absiorcadinary mobs.\nMaximum Mobs: 100",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Nullified mobs.\nMaximum Mobs: 150",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Atlantical mobs.\nMaximum Mobs: 225",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Finalist mobs.\nMaximum Mobs: 300",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Improbable mobs.\nMaximum Mobs: 450",
-        "If the current wave has ended, this petal calls for the next wave to start if there are under a certain number of mobs remaining. It also instantly vanquishes all remaining mobs under some rarity without drops. Horns up to Chronodynamic mobs.\nMaximum Mobs: 600"
-    ])
+    new PetalConfig("Horn", 92, 1.1, 1.1).setSize(1.1)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("beginPath").addAction("moveTo", 1.16, -0.83).addAction("lineTo", 0.54, -0.37).addAction("lineTo", -0.16, -0.23).addAction("lineTo", -0.86, -0.53).addAction("lineTo", -1.38, -0.99).addAction("lineTo", -1.23, -0.3).addAction("lineTo", -0.76, 0.22).addAction("lineTo", -0.18, 0.64).addAction("lineTo", 0.52, 0.72).addAction("lineTo", 1.28, 0.37).addAction("fill", "#af997e").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.38, -0.99).addAction("lineTo", -0.91, -0.33).addAction("stroke", "#bdab95", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.91, -0.33).addAction("lineTo", -0.27, 0.03).addAction("stroke", "#bdab95", 0.16, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.27, 0.03).addAction("lineTo", 0.33, -0.03).addAction("stroke", "#bdab95", 0.18, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0.33, -0.03).addAction("lineTo", 1, -0.37).addAction("stroke", "#bdab95", 0.2, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 1.16, -0.83).addAction("quadraticCurveTo", 0.69, -0.15, 1.28, 0.37).addAction("quadraticCurveTo", 1.67, -0.29, 1.16, -0.83).addAction("fill", "#706150").addAction("stroke", "#8f7d67", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", -0.86, -0.53).addAction("quadraticCurveTo", -1.01, -0.26, -0.76, 0.22).addAction("moveTo", -0.16, -0.23).addAction("quadraticCurveTo", -0.53, 0.15, -0.18, 0.64).addAction("moveTo", 0.54, -0.37).addAction("quadraticCurveTo", 0.17, 0.25, 0.52, 0.72).addAction("stroke", "#8f7d67", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 1.16, -0.83).addAction("lineTo", 0.54, -0.37).addAction("lineTo", -0.16, -0.23).addAction("lineTo", -0.86, -0.53).addAction("lineTo", -1.38, -0.99).addAction("lineTo", -1.23, -0.3).addAction("lineTo", -0.76, 0.22).addAction("lineTo", -0.18, 0.64).addAction("lineTo", 0.52, 0.72).addAction("lineTo", 1.28, 0.37).addAction("stroke", "#8f7d67", 0.15, 0).addAction("closePath")
         ),
-    new PetalConfig("Card", 22, 1.1, 1.1).setSize(1.1).setDescription(["Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.05",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.10",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.15",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.20",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.25",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x1.50",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x2.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x3.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x4.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x6.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: x8.00",
-        "Speeds up the wave. Does not stack.\nSpeed Multiplier: xundefined"
-    ])
+    new PetalConfig("Card", 22, 1.1, 1.1).setSize(1.1)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("rect", -1.2, -0.8, 2.4, 1.6).addAction("fill", "#ffffff").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.1, 0.35).addAction("lineTo", 1.1, 0.35).addAction("stroke", "#202020", 0.3, 0).addAction("closePath").addAction("beginPath").addAction("rect", -1.2, -0.8, 2.4, 1.6).addAction("stroke", "#cfcfcf", 0.3, 0).addAction("closePath").addAction("beginPath").addAction("rect", -0.9, -0.45, 0.8, 0.5).addAction("fill", "#d4af37").addAction("closePath").addAction("beginPath").addAction("circle", 0.4, -0.2, 0.25).addAction("fill", "#ff9500").addAction("beginPath").addAction("circle", 0.7, -0.2, 0.25).addAction("closePath").addAction("fill", "#ff1500").addAction("closePath")
         ),
     new PetalConfig("Golden Leaf", 12.5, 18, 35.5).setSize(2).setIcon(1, 1, "Leaf", 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -.531, .801).addAction("lineTo", -.634, .534).addAction("lineTo", -.688, .286).addAction("lineTo", -.692, .057).addAction("lineTo", -.647, -.153).addAction("lineTo", -.552, -.343).addAction("lineTo", -.408, -.514).addAction("lineTo", -.214, -.665).addAction("lineTo", .030, -.798).addAction("lineTo", .323, -.911).addAction("lineTo", .666, -1.005).addAction("lineTo", .713, -.653).addAction("lineTo", .723, -.338).addAction("lineTo", .696, -.062).addAction("lineTo", .586, .280).addAction("lineTo", .393, .537).addAction("lineTo", .116, .707).addAction("lineTo", -.245, .792).addAction("lineTo", -.531, .801).addAction("paint", "#d9a62e", .2, .2).addAction("closePath").addAction("beginPath").addAction("moveTo", -.558, .842).addAction("lineTo", -.727, 1.096).addAction("stroke", "#d9a62e", .2, .2).addAction("closePath").addAction("beginPath").addAction("moveTo", -.272, .410).addAction("lineTo", -.221, .302).addAction("lineTo", -.167, .198).addAction("lineTo", -.110, .095).addAction("lineTo", -.051, -.005).addAction("lineTo", .012, -.102).addAction("lineTo", .077, -.197).addAction("lineTo", .145, -.289).addAction("lineTo", .215, -.379).addAction("lineTo", .289, -.466).addAction("lineTo", .365, -.551).addAction("stroke", "#d9a62e", .2, .2).addAction("closePath")
-        ).setReloadReduction(-5, -1).setDescription(Array.from({ length: 29 }, (_, i) =>
-            `A golden leaf with a mystical regenerational power.\nReload Reduction: ${-5 + (-1 * i)}%`
-        )),
+        ).setReloadReduction(GOLDEN_LEAF_RELOAD.base, GOLDEN_LEAF_RELOAD.step),
 
     new PetalConfig("Zinc", 22.5 * 100, 1, 4)
         .setSize(1.2)
@@ -1027,7 +800,7 @@ export const petalConfigs = [
             .addAction("lineTo", -1.14, 0.47)
             .addAction("closePath")
             .addAction("stroke", "#728ca1", 0.085, 0))
-        .setDescription(ZINC_DESCRIPTIONS),
+        .setDescription("Weakens the armor of mobs for your squad. Does not stack with itself."),
 
     new PetalConfig("Dark Spine", 22.5 * 100, 1, 3)
         .setSize(1.2)
@@ -1065,7 +838,7 @@ export const petalConfigs = [
             .addAction("bezierCurveTo", -0.20, 0.10, -0.10, -0.55, 0, -1.18)
             .addAction("closePath")
             .addAction("fill", "#625969"))
-        .setDescription(DARK_SPINE_DESCRIPTIONS),
+        .setDescription("With centuries of evolution, this petal carries a deadly omen."),
 
     new PetalConfig("Copper", 22.5 * 3, 54, 48)
         .setSize(1.2)
@@ -1103,7 +876,7 @@ export const petalConfigs = [
             .addAction("lineTo", -0.04, -0.53)
             .addAction("closePath")
             .addAction("fill", "#d39667"))
-        .setDescription("Sharp. Deals x15 more damage to mobs below 50% health."),
+        .setDescription("Sharp. Finishes off wounded mobs."),
     new PetalConfig("Icicle", 22.5 * 1.2, 7.9, 62.4, 24.5).setIcon(1, 1, "Icicle", -45).setLaunchable(.3, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#8ad8fc", 30).addAction("moveTo", 0.8, 0).addAction("lineTo", -.72, -.533).addAction("lineTo", -.72, .533).addAction("lineTo", 0.8, 0).addAction("closePath").addAction("paint", "#7ec9e0", .6, 0)
         ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
@@ -1156,7 +929,7 @@ export const petalConfigs = [
         .setDescription("A burning flame that damages enemies and reduces their Freeze buildup. Gradually reduces the owner Freeze buildup every second. The reduction increases with rarity."),
     new PetalConfig("Twig", 22.5 * 4.25, 61.04, 2.2).setSize(1.4)
         .setDrawing(new Drawing()
-            .addAction("beginPath").addAction("moveTo", -0.8777, 0.8192).addAction("lineTo", 0.2256, -0.0176).addAction("lineTo", 0.3975, -0.9167).addAction("stroke", "#726231", 0.45, 0).addAction("beginPath").addAction("moveTo", 1.0301, 0.5078).addAction("lineTo", 0.2256, -0.0176).addAction("stroke", "#726231", 0.45, 0).addAction("beginPath").addAction("moveTo", -0.8777, 0.8192).addAction("lineTo", 0.2256, -0.0176).addAction("lineTo", 0.3975, -0.9167).addAction("stroke", "#8f7b3d", 0.45, 0).addAction("beginPath").addAction("moveTo", 1.0301, 0.5078).addAction("lineTo", 0.2256, -0.0176).addAction("stroke", "#8f7b3d", 0.45, 0)
+            .addAction("beginPath").addAction("moveTo", -0.9293, 0.8674).addAction("lineTo", 0.2389, -0.0186).addAction("lineTo", 0.4208, -0.9706).addAction("stroke", "#726231", 0.4608, 0).addAction("beginPath").addAction("moveTo", 1.0907, 0.5377).addAction("lineTo", 0.2389, -0.0186).addAction("stroke", "#726231", 0.4608, 0).addAction("beginPath").addAction("moveTo", -0.9293, 0.8674).addAction("lineTo", 0.2389, -0.0186).addAction("lineTo", 0.4208, -0.9706).addAction("stroke", "#8f7b3d", 0.2304, 0).addAction("beginPath").addAction("moveTo", 1.0907, 0.5377).addAction("lineTo", 0.2389, -0.0186).addAction("stroke", "#8f7b3d", 0.2304, 0)
         ).setDescription("A bundle of sticks... I wonder what'll happen if you spin them around..."),
     new PetalConfig("Amulet of Ice", 15, 95, 1.1, 100).setIcon(1, 1, "Amulet", 0).setSize(1.55).setDescription("An ancient relic said to harbor the very essence of an eternal winter. Its dormant power awakens upon being worn, enveloping its bearer in a chilling aura that inflicts immense Freeze upon nearby mobs. Legends tell of its ability to transform even the fiercest sandstorms into relentless blizzards, bending the elements to the will of its wielder. Its power cannot be amplified by wearing multiple amulets. For more info, type /info [rarity] amuletofice.")
         .setDrawing(new Drawing().addAction("rotate", 45).addAction("beginPath").addAction("polygon", 3, 1.1, 0).addAction("paint", "#f4c952", .3, .2).addAction("closePath").addAction("beginPath").addAction("polygon", 3, .4, 0).addAction("paint", "#75d7f5", .1, .2).addAction("closePath")
@@ -1170,22 +943,13 @@ export const petalConfigs = [
         ).setDescription("How did you even get this?"),
     new PetalConfig("Sapphire", 22.5 * 30, 1, 0.01).setSize(1.5)
 
-        .setTierSapphireAbility(0, 0, 1)
-        .setTierSapphireAbility(1, 0, 1)
-        .setTierSapphireAbility(2, 0, 1)
-        .setTierSapphireAbility(3, 0, 1)
-        .setTierSapphireAbility(4, 0, 1)
-        .setTierSapphireAbility(5, 0, 1)
-        .setTierSapphireAbility(6, 0, 1)
-        .setTierSapphireAbility(7, 0, 1)
-        .setTierSapphireAbility(8, 0, 1)
-        .setTierSapphireAbility(9, 0, 1)
+        
 
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 7, 1, 0).addAction("paint", "#76a0de", .3, .2).addAction("dipPolygon", 7, 1.3, 10, 0).addAction("fill", "#acb7ec").addAction("closePath")
         ).setDescription("This Gemstone turns mobs into their boss version if there are no bosses alive. Note: This ability is not available for now."),
     new PetalConfig("Pine Needle", 22.5 * 0.2, 9, 70.4).setIcon(1, 1, "Needle", -40).setLaunchable(.7, 45).setAutoLock(Math.PI * .15).setSize([1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3]).setMulti([3], 0)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1.68, 0).addAction("lineTo", -1.2, 0.48).addAction("lineTo", -1.2, -0.48).addAction("closePath").addAction("fill", "#4e8360").addAction("stroke", "#40694d", 0.192, 0)
-        ).setDescription("Summons 3 pine needles that orbit around you."),
+        ),
     new PetalConfig("Blackberries", 10.125, 67, [44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 54]).setIcon(.85, 1, "Blackberries", -10).setSize(1.25).setPoison(68.1, 5)
         .setDrawing(new Drawing().addAction("beginPath").addAction("circle", .75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, .75, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", -.75, 0, .75).addAction("paint", "#402d58", .25, .2).addAction("beginPath").addAction("circle", 0, -.75, .75).addAction("paint", "#402d58", .25, .2)
         ).setDescription("Splits into 4 and deals Poison damage."),
@@ -1214,18 +978,64 @@ export const petalConfigs = [
         .setDrawing(freezeIndicatorDrawing()),
     new PetalConfig("Freeze Indicator 4", 1, 1, 0).setSize(0.45)
         .setDrawing(freezeIndicatorDrawing()),
+
+    new PetalConfig("Aurora", 22.5 * 1.5, 15, 5.1, 60).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#10d8fc", 25).addAction("moveTo", -0.725, -1.3).addAction("lineTo", -0.525, -0.525).addAction("lineTo", 0.225, -0.3).addAction("lineTo", -0.525, -0.075).addAction("lineTo", -0.725, 0.675).addAction("lineTo", -0.925, -0.075).addAction("lineTo", -1.425, -0.3).addAction("lineTo", -0.925, -0.525).addAction("closePath").addAction("fill", "#79d7ef").addAction("beginPath").addAction("moveTo", 0.45, -0.475).addAction("lineTo", 0.6, 0.05).addAction("lineTo", 1.1, 0.2).addAction("lineTo", 0.6, 0.35).addAction("lineTo", 0.45, 0.875).addAction("lineTo", 0.3, 0.35).addAction("lineTo", -0.2, 0.2).addAction("lineTo", 0.3, 0.05).addAction("closePath").addAction("fill", "#65d8d4").addAction("beginPath").addAction("moveTo", 1, -1.375).addAction("lineTo", 1.1, -1.05).addAction("lineTo", 1.425, -0.95).addAction("lineTo", 1.1, -0.85).addAction("lineTo", 1, -0.525).addAction("lineTo", 0.9, -0.85).addAction("lineTo", 0.575, -0.95).addAction("lineTo", 0.9, -1.05).addAction("closePath").addAction("fill", "#8bdcf1").addAction("beginPath").addAction("moveTo", 0.125, -1.125).addAction("lineTo", 0.2, -0.9).addAction("lineTo", 0.425, -0.825).addAction("lineTo", 0.2, -0.75).addAction("lineTo", 0.125, -0.525).addAction("lineTo", 0.05, -0.75).addAction("lineTo", -0.175, -0.825).addAction("lineTo", 0.05, -0.9).addAction("closePath").addAction("fill", "#a7eaf5")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .addCustomStat("#6171ff", "Range", 600)
+        .setDescription("Weak on its own, but its freeze leaps between enemies, fading with each jump."),
+
+    new PetalConfig("Ice Shard", 22.5 * 2.25, 14, 34.1, 5.5).setIcon(1, 1, "Shard", 0).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("blur", "#10d8fc", 25).addAction("moveTo", 0.558, -1.008).addAction("lineTo", 0.612, 0.468).addAction("lineTo", -0.36, 0.99).addAction("lineTo", -0.594, -0.342).addAction("closePath").addAction("fill", "#5cc8f7").addAction("beginPath").addAction("moveTo", 0.558, -1.008).addAction("lineTo", -0.594, -0.342).addAction("lineTo", -0.36, 0.99).addAction("closePath").addAction("fill", "#a5e4fc").addAction("beginPath").addAction("moveTo", 0.558, -1.008).addAction("lineTo", -0.36, 0.99).addAction("lineTo", 0.612, 0.468).addAction("closePath").addAction("fill", "#3db2f2").addAction("beginPath").addAction("moveTo", 0.558, -1.008).addAction("lineTo", -0.036, 0.27).addAction("lineTo", -0.36, 0.99).addAction("lineTo", -0.594, -0.342).addAction("closePath").addAction("fill", "#8ddafb").addAction("beginPath").addAction("moveTo", 0.558, -1.008).addAction("lineTo", 0.612, 0.468).addAction("lineTo", -0.36, 0.99).addAction("lineTo", -0.594, -0.342).addAction("closePath").addAction("stroke", "#4e92d3", 0.126, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("Brittle and blunt, until it hits something frozen. Then it shatters the ice."),
+
+    new PetalConfig("Frozen Pinecone", 22.5 * 1.1, 22, 22, 42.5).setIcon(1, 1, "Pinecone", 0).setSize(1.6).setLaunchable(.7, 45)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0.27, 0.792).addAction("bezierCurveTo", 0.27, 0.9212, 0.1491, 1.026, 0, 1.026).addAction("bezierCurveTo", -0.1491, 1.026, -0.27, 0.9212, -0.27, 0.792).addAction("bezierCurveTo", -0.27, 0.6628, -0.1491, 0.558, 0, 0.558).addAction("bezierCurveTo", 0.1491, 0.558, 0.27, 0.6628, 0.27, 0.792).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", -0.0913, 0.7695).addAction("bezierCurveTo", -0.1655, 0.8754, -0.3378, 0.8826, -0.4762, 0.7857).addAction("bezierCurveTo", -0.6147, 0.6887, -0.6668, 0.5243, -0.5927, 0.4185).addAction("bezierCurveTo", -0.5185, 0.3126, -0.3462, 0.3054, -0.2078, 0.4023).addAction("bezierCurveTo", -0.0693, 0.4993, -0.0172, 0.6637, -0.0913, 0.7695).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.5927, 0.4185).addAction("bezierCurveTo", 0.6668, 0.5243, 0.6147, 0.6887, 0.4762, 0.7857).addAction("bezierCurveTo", 0.3378, 0.8826, 0.1655, 0.8754, 0.0913, 0.7695).addAction("bezierCurveTo", 0.0172, 0.6637, 0.0693, 0.4993, 0.2078, 0.4023).addAction("bezierCurveTo", 0.3462, 0.3054, 0.5185, 0.3126, 0.5927, 0.4185).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.288, 0.486).addAction("bezierCurveTo", 0.288, 0.6351, 0.1591, 0.756, 0, 0.756).addAction("bezierCurveTo", -0.1591, 0.756, -0.288, 0.6351, -0.288, 0.486).addAction("bezierCurveTo", -0.288, 0.3369, -0.1591, 0.216, 0, 0.216).addAction("bezierCurveTo", 0.1591, 0.216, 0.288, 0.3369, 0.288, 0.486).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", -0.3245, 0.3387).addAction("bezierCurveTo", -0.3721, 0.4694, -0.5394, 0.5286, -0.6982, 0.4708).addAction("bezierCurveTo", -0.857, 0.413, -0.9471, 0.2601, -0.8995, 0.1293).addAction("bezierCurveTo", -0.8519, -0.0014, -0.6846, -0.0606, -0.5258, -0.0028).addAction("bezierCurveTo", -0.367, 0.055, -0.2769, 0.2079, -0.3245, 0.3387).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.8995, 0.1293).addAction("bezierCurveTo", 0.9471, 0.2601, 0.857, 0.413, 0.6982, 0.4708).addAction("bezierCurveTo", 0.5394, 0.5286, 0.3721, 0.4694, 0.3245, 0.3387).addAction("bezierCurveTo", 0.2769, 0.2079, 0.367, 0.055, 0.5258, -0.0028).addAction("bezierCurveTo", 0.6846, -0.0606, 0.8519, -0.0014, 0.8995, 0.1293).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.0082, 0.2365).addAction("bezierCurveTo", -0.0356, 0.3998, -0.1956, 0.4987, -0.3492, 0.4576).addAction("bezierCurveTo", -0.5028, 0.4164, -0.5919, 0.2507, -0.5482, 0.0875).addAction("bezierCurveTo", -0.5044, -0.0758, -0.3444, -0.1747, -0.1908, -0.1336).addAction("bezierCurveTo", -0.0372, -0.0924, 0.0519, 0.0733, 0.0082, 0.2365).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.5482, 0.0875).addAction("bezierCurveTo", 0.5919, 0.2507, 0.5028, 0.4164, 0.3492, 0.4576).addAction("bezierCurveTo", 0.1956, 0.4987, 0.0356, 0.3998, -0.0082, 0.2365).addAction("bezierCurveTo", -0.0519, 0.0733, 0.0372, -0.0924, 0.1908, -0.1336).addAction("bezierCurveTo", 0.3444, -0.1747, 0.5044, -0.0758, 0.5482, 0.0875).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", -0.2681, -0.0508).addAction("bezierCurveTo", -0.3536, 0.0713, -0.5286, 0.0964, -0.6589, 0.0052).addAction("bezierCurveTo", -0.7892, -0.0861, -0.8254, -0.259, -0.7399, -0.3812).addAction("bezierCurveTo", -0.6544, -0.5033, -0.4794, -0.5284, -0.3491, -0.4372).addAction("bezierCurveTo", -0.2188, -0.3459, -0.1826, -0.173, -0.2681, -0.0508).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.7399, -0.3812).addAction("bezierCurveTo", 0.8254, -0.259, 0.7892, -0.0861, 0.6589, 0.0052).addAction("bezierCurveTo", 0.5286, 0.0964, 0.3536, 0.0713, 0.2681, -0.0508).addAction("bezierCurveTo", 0.1826, -0.173, 0.2188, -0.3459, 0.3491, -0.4372).addAction("bezierCurveTo", 0.4794, -0.5284, 0.6544, -0.5033, 0.7399, -0.3812).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.288, -0.18).addAction("bezierCurveTo", 0.288, 0.0089, 0.1591, 0.162, 0, 0.162).addAction("bezierCurveTo", -0.1591, 0.162, -0.288, 0.0089, -0.288, -0.18).addAction("bezierCurveTo", -0.288, -0.3689, -0.1591, -0.522, 0, -0.522).addAction("bezierCurveTo", 0.1591, -0.522, 0.288, -0.3689, 0.288, -0.18).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", -0.0416, -0.4155).addAction("bezierCurveTo", -0.1088, -0.2713, -0.2656, -0.2022, -0.3917, -0.261).addAction("bezierCurveTo", -0.5179, -0.3198, -0.5656, -0.4843, -0.4984, -0.6285).addAction("bezierCurveTo", -0.4312, -0.7727, -0.2744, -0.8418, -0.1483, -0.783).addAction("bezierCurveTo", -0.0221, -0.7242, 0.0256, -0.5597, -0.0416, -0.4155).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.4984, -0.6285).addAction("bezierCurveTo", 0.5656, -0.4843, 0.5179, -0.3198, 0.3917, -0.261).addAction("bezierCurveTo", 0.2656, -0.2022, 0.1088, -0.2713, 0.0416, -0.4155).addAction("bezierCurveTo", -0.0256, -0.5597, 0.0221, -0.7242, 0.1483, -0.783).addAction("bezierCurveTo", 0.2744, -0.8418, 0.4312, -0.7727, 0.4984, -0.6285).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.234, -0.774).addAction("bezierCurveTo", 0.234, -0.6249, 0.1292, -0.504, 0, -0.504).addAction("bezierCurveTo", -0.1292, -0.504, -0.234, -0.6249, -0.234, -0.774).addAction("bezierCurveTo", -0.234, -0.9231, -0.1292, -1.044, 0, -1.044).addAction("bezierCurveTo", 0.1292, -1.044, 0.234, -0.9231, 0.234, -0.774).addAction("closePath").addAction("fill", "#1b4f86").addAction("stroke", "#51abfa", 0.18, 0).addAction("beginPath").addAction("moveTo", 0.27, 0.792).addAction("bezierCurveTo", 0.27, 0.9212, 0.1491, 1.026, 0, 1.026).addAction("bezierCurveTo", -0.1491, 1.026, -0.27, 0.9212, -0.27, 0.792).addAction("bezierCurveTo", -0.27, 0.6628, -0.1491, 0.558, 0, 0.558).addAction("bezierCurveTo", 0.1491, 0.558, 0.27, 0.6628, 0.27, 0.792).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.0945, 0.72).addAction("bezierCurveTo", 0.0945, 0.7782, 0.028, 0.8253, -0.054, 0.8253).addAction("bezierCurveTo", -0.136, 0.8253, -0.2025, 0.7782, -0.2025, 0.72).addAction("bezierCurveTo", -0.2025, 0.6618, -0.136, 0.6147, -0.054, 0.6147).addAction("bezierCurveTo", 0.028, 0.6147, 0.0945, 0.6618, 0.0945, 0.72).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", -0.0913, 0.7695).addAction("bezierCurveTo", -0.1655, 0.8754, -0.3378, 0.8826, -0.4762, 0.7857).addAction("bezierCurveTo", -0.6147, 0.6887, -0.6668, 0.5243, -0.5927, 0.4185).addAction("bezierCurveTo", -0.5185, 0.3126, -0.3462, 0.3054, -0.2078, 0.4023).addAction("bezierCurveTo", -0.0693, 0.4993, -0.0172, 0.6637, -0.0913, 0.7695).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", -0.2277, 0.522).addAction("bezierCurveTo", -0.2277, 0.5802, -0.3031, 0.6273, -0.396, 0.6273).addAction("bezierCurveTo", -0.4889, 0.6273, -0.5643, 0.5802, -0.5643, 0.522).addAction("bezierCurveTo", -0.5643, 0.4638, -0.4889, 0.4167, -0.396, 0.4167).addAction("bezierCurveTo", -0.3031, 0.4167, -0.2277, 0.4638, -0.2277, 0.522).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.5927, 0.4185).addAction("bezierCurveTo", 0.6668, 0.5243, 0.6147, 0.6887, 0.4762, 0.7857).addAction("bezierCurveTo", 0.3378, 0.8826, 0.1655, 0.8754, 0.0913, 0.7695).addAction("bezierCurveTo", 0.0172, 0.6637, 0.0693, 0.4993, 0.2078, 0.4023).addAction("bezierCurveTo", 0.3462, 0.3054, 0.5185, 0.3126, 0.5927, 0.4185).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.4563, 0.522).addAction("bezierCurveTo", 0.4563, 0.5802, 0.3809, 0.6273, 0.288, 0.6273).addAction("bezierCurveTo", 0.1951, 0.6273, 0.1197, 0.5802, 0.1197, 0.522).addAction("bezierCurveTo", 0.1197, 0.4638, 0.1951, 0.4167, 0.288, 0.4167).addAction("bezierCurveTo", 0.3809, 0.4167, 0.4563, 0.4638, 0.4563, 0.522).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.288, 0.486).addAction("bezierCurveTo", 0.288, 0.6351, 0.1591, 0.756, 0, 0.756).addAction("bezierCurveTo", -0.1591, 0.756, -0.288, 0.6351, -0.288, 0.486).addAction("bezierCurveTo", -0.288, 0.3369, -0.1591, 0.216, 0, 0.216).addAction("bezierCurveTo", 0.1591, 0.216, 0.288, 0.3369, 0.288, 0.486).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.1044, 0.414).addAction("bezierCurveTo", 0.1044, 0.4811, 0.0335, 0.5355, -0.054, 0.5355).addAction("bezierCurveTo", -0.1415, 0.5355, -0.2124, 0.4811, -0.2124, 0.414).addAction("bezierCurveTo", -0.2124, 0.3469, -0.1415, 0.2925, -0.054, 0.2925).addAction("bezierCurveTo", 0.0335, 0.2925, 0.1044, 0.3469, 0.1044, 0.414).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", -0.3245, 0.3387).addAction("bezierCurveTo", -0.3721, 0.4694, -0.5394, 0.5286, -0.6982, 0.4708)
+        .addAction("bezierCurveTo", -0.857, 0.413, -0.9471, 0.2601, -0.8995, 0.1293).addAction("bezierCurveTo", -0.8519, -0.0014, -0.6846, -0.0606, -0.5258, -0.0028).addAction("bezierCurveTo", -0.367, 0.055, -0.2769, 0.2079, -0.3245, 0.3387).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", -0.4977, 0.162).addAction("bezierCurveTo", -0.4977, 0.2246, -0.5731, 0.2754, -0.666, 0.2754).addAction("bezierCurveTo", -0.7589, 0.2754, -0.8343, 0.2246, -0.8343, 0.162).addAction("bezierCurveTo", -0.8343, 0.0994, -0.7589, 0.0486, -0.666, 0.0486).addAction("bezierCurveTo", -0.5731, 0.0486, -0.4977, 0.0994, -0.4977, 0.162).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.8995, 0.1293).addAction("bezierCurveTo", 0.9471, 0.2601, 0.857, 0.413, 0.6982, 0.4708).addAction("bezierCurveTo", 0.5394, 0.5286, 0.3721, 0.4694, 0.3245, 0.3387).addAction("bezierCurveTo", 0.2769, 0.2079, 0.367, 0.055, 0.5258, -0.0028).addAction("bezierCurveTo", 0.6846, -0.0606, 0.8519, -0.0014, 0.8995, 0.1293).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.7263, 0.162).addAction("bezierCurveTo", 0.7263, 0.2246, 0.6509, 0.2754, 0.558, 0.2754).addAction("bezierCurveTo", 0.4651, 0.2754, 0.3897, 0.2246, 0.3897, 0.162).addAction("bezierCurveTo", 0.3897, 0.0994, 0.4651, 0.0486, 0.558, 0.0486).addAction("bezierCurveTo", 0.6509, 0.0486, 0.7263, 0.0994, 0.7263, 0.162).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.0082, 0.2365).addAction("bezierCurveTo", -0.0356, 0.3998, -0.1956, 0.4987, -0.3492, 0.4576).addAction("bezierCurveTo", -0.5028, 0.4164, -0.5919, 0.2507, -0.5482, 0.0875).addAction("bezierCurveTo", -0.5044, -0.0758, -0.3444, -0.1747, -0.1908, -0.1336).addAction("bezierCurveTo", -0.0372, -0.0924, 0.0519, 0.0733, 0.0082, 0.2365).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", -0.1656, 0.09).addAction("bezierCurveTo", -0.1656, 0.166, -0.2365, 0.2277, -0.324, 0.2277).addAction("bezierCurveTo", -0.4115, 0.2277, -0.4824, 0.166, -0.4824, 0.09).addAction("bezierCurveTo", -0.4824, 0.014, -0.4115, -0.0477, -0.324, -0.0477).addAction("bezierCurveTo", -0.2365, -0.0477, -0.1656, 0.014, -0.1656, 0.09).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.5482, 0.0875).addAction("bezierCurveTo", 0.5919, 0.2507, 0.5028, 0.4164, 0.3492, 0.4576).addAction("bezierCurveTo", 0.1956, 0.4987, 0.0356, 0.3998, -0.0082, 0.2365).addAction("bezierCurveTo", -0.0519, 0.0733, 0.0372, -0.0924, 0.1908, -0.1336).addAction("bezierCurveTo", 0.3444, -0.1747, 0.5044, -0.0758, 0.5482, 0.0875).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.3744, 0.09).addAction("bezierCurveTo", 0.3744, 0.166, 0.3035, 0.2277, 0.216, 0.2277).addAction("bezierCurveTo", 0.1285, 0.2277, 0.0576, 0.166, 0.0576, 0.09).addAction("bezierCurveTo", 0.0576, 0.014, 0.1285, -0.0477, 0.216, -0.0477).addAction("bezierCurveTo", 0.3035, -0.0477, 0.3744, 0.014, 0.3744, 0.09).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", -0.2681, -0.0508).addAction("bezierCurveTo", -0.3536, 0.0713, -0.5286, 0.0964, -0.6589, 0.0052).addAction("bezierCurveTo", -0.7892, -0.0861, -0.8254, -0.259, -0.7399, -0.3812).addAction("bezierCurveTo", -0.6544, -0.5033, -0.4794, -0.5284, -0.3491, -0.4372).addAction("bezierCurveTo", -0.2188, -0.3459, -0.1826, -0.173, -0.2681, -0.0508).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", -0.3996, -0.288).addAction("bezierCurveTo", -0.3996, -0.2209, -0.4705, -0.1665, -0.558, -0.1665).addAction("bezierCurveTo", -0.6455, -0.1665, -0.7164, -0.2209, -0.7164, -0.288).addAction("bezierCurveTo", -0.7164, -0.3551, -0.6455, -0.4095, -0.558, -0.4095).addAction("bezierCurveTo", -0.4705, -0.4095, -0.3996, -0.3551, -0.3996, -0.288).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.7399, -0.3812).addAction("bezierCurveTo", 0.8254, -0.259, 0.7892, -0.0861, 0.6589, 0.0052).addAction("bezierCurveTo", 0.5286, 0.0964, 0.3536, 0.0713, 0.2681, -0.0508).addAction("bezierCurveTo", 0.1826, -0.173, 0.2188, -0.3459, 0.3491, -0.4372).addAction("bezierCurveTo", 0.4794, -0.5284, 0.6544, -0.5033, 0.7399, -0.3812).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.6084, -0.288).addAction("bezierCurveTo", 0.6084, -0.2209, 0.5375, -0.1665, 0.45, -0.1665).addAction("bezierCurveTo", 0.3625, -0.1665, 0.2916, -0.2209, 0.2916, -0.288).addAction("bezierCurveTo", 0.2916, -0.3551, 0.3625, -0.4095, 0.45, -0.4095).addAction("bezierCurveTo", 0.5375, -0.4095, 0.6084, -0.3551, 0.6084, -0.288).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.288, -0.18).addAction("bezierCurveTo", 0.288, 0.0089, 0.1591, 0.162, 0, 0.162).addAction("bezierCurveTo", -0.1591, 0.162, -0.288, 0.0089, -0.288, -0.18).addAction("bezierCurveTo", -0.288, -0.3689, -0.1591, -0.522, 0, -0.522).addAction("bezierCurveTo", 0.1591, -0.522, 0.288, -0.3689, 0.288, -0.18).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.1044, -0.252).addAction("bezierCurveTo", 0.1044, -0.167, 0.0335, -0.0981, -0.054, -0.0981).addAction("bezierCurveTo", -0.1415, -0.0981, -0.2124, -0.167, -0.2124, -0.252).addAction("bezierCurveTo", -0.2124, -0.337, -0.1415, -0.4059, -0.054, -0.4059).addAction("bezierCurveTo", 0.0335, -0.4059, 0.1044, -0.337, 0.1044, -0.252).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", -0.0416, -0.4155).addAction("bezierCurveTo", -0.1088, -0.2713, -0.2656, -0.2022, -0.3917, -0.261).addAction("bezierCurveTo", -0.5179, -0.3198, -0.5656, -0.4843, -0.4984, -0.6285).addAction("bezierCurveTo", -0.4312, -0.7727, -0.2744, -0.8418, -0.1483, -0.783).addAction("bezierCurveTo", -0.0221, -0.7242, 0.0256, -0.5597, -0.0416, -0.4155).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", -0.1854, -0.594).addAction("bezierCurveTo", -0.1854, -0.5224, -0.2475, -0.4644, -0.324, -0.4644).addAction("bezierCurveTo", -0.4005, -0.4644, -0.4626, -0.5224, -0.4626, -0.594).addAction("bezierCurveTo", -0.4626, -0.6656, -0.4005, -0.7236, -0.324, -0.7236).addAction("bezierCurveTo", -0.2475, -0.7236, -0.1854, -0.6656, -0.1854, -0.594).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.4984, -0.6285).addAction("bezierCurveTo", 0.5656, -0.4843, 0.5179, -0.3198, 0.3917, -0.261).addAction("bezierCurveTo", 0.2656, -0.2022, 0.1088, -0.2713, 0.0416, -0.4155).addAction("bezierCurveTo", -0.0256, -0.5597, 0.0221, -0.7242, 0.1483, -0.783).addAction("bezierCurveTo", 0.2744, -0.8418, 0.4312, -0.7727, 0.4984, -0.6285).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.3546, -0.594).addAction("bezierCurveTo", 0.3546, -0.5224, 0.2925, -0.4644, 0.216, -0.4644).addAction("bezierCurveTo", 0.1395, -0.4644, 0.0774, -0.5224, 0.0774, -0.594).addAction("bezierCurveTo", 0.0774, -0.6656, 0.1395, -0.7236, 0.216, -0.7236).addAction("bezierCurveTo", 0.2925, -0.7236, 0.3546, -0.6656, 0.3546, -0.594).addAction("closePath").addAction("fill", "#7fcdf8").addAction("beginPath").addAction("moveTo", 0.234, -0.774).addAction("bezierCurveTo", 0.234, -0.6249, 0.1292, -0.504, 0, -0.504).addAction("bezierCurveTo", -0.1292, -0.504, -0.234, -0.6249, -0.234, -0.774).addAction("bezierCurveTo", -0.234, -0.9231, -0.1292, -1.044, 0, -1.044).addAction("bezierCurveTo", 0.1292, -1.044, 0.234, -0.9231, 0.234, -0.774).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#51abfa", 0.063, 0).addAction("beginPath").addAction("moveTo", 0.0747, -0.846).addAction("bezierCurveTo", 0.0747, -0.7789, 0.0171, -0.7245, -0.054, -0.7245).addAction("bezierCurveTo", -0.1251, -0.7245, -0.1827, -0.7789, -0.1827, -0.846).addAction("bezierCurveTo", -0.1827, -0.9131, -0.1251, -0.9675, -0.054, -0.9675).addAction("bezierCurveTo", 0.0171, -0.9675, 0.0747, -0.9131, 0.0747, -0.846).addAction("closePath").addAction("fill", "#7fcdf8")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("Launch it and it bursts into five icy scales."),
+
+    new PetalConfig("Glacial Core", 22.5 * 3, 120, 12, 44).setIcon(1, 1, "Glacial", 0).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.3872, -0.9592).addAction("bezierCurveTo", -0.3421, -1.1423, -0.1772, -1.2705, 0.0114, -1.269).addAction("bezierCurveTo", 0.2, -1.2674, 0.3628, -1.1365, 0.4048, -0.9526).addAction("bezierCurveTo", 0.5663, -1.0498, 0.7733, -1.0234, 0.9053, -0.8888).addAction("bezierCurveTo", 1.0372, -0.7543, 1.0595, -0.5467, 0.9592, -0.3872).addAction("bezierCurveTo", 1.1423, -0.3421, 1.2705, -0.1772, 1.269, 0.0114).addAction("bezierCurveTo", 1.2674, 0.2, 1.1365, 0.3628, 0.9526, 0.4048).addAction("bezierCurveTo", 1.0498, 0.5663, 1.0234, 0.7733, 0.8888, 0.9053).addAction("bezierCurveTo", 0.7543, 1.0372, 0.5467, 1.0595, 0.3872, 0.9592).addAction("bezierCurveTo", 0.3421, 1.1423, 0.1772, 1.2705, -0.0114, 1.269).addAction("bezierCurveTo", -0.2, 1.2674, -0.3628, 1.1365, -0.4048, 0.9526).addAction("bezierCurveTo", -0.5663, 1.0498, -0.7733, 1.0234, -0.9053, 0.8888).addAction("bezierCurveTo", -1.0372, 0.7543, -1.0595, 0.5467, -0.9592, 0.3872).addAction("bezierCurveTo", -1.1423, 0.3421, -1.2705, 0.1772, -1.269, -0.0114).addAction("bezierCurveTo", -1.2674, -0.2, -1.1365, -0.3628, -0.9526, -0.4048).addAction("bezierCurveTo", -1.0498, -0.5663, -1.0234, -0.7733, -0.8888, -0.9053).addAction("bezierCurveTo", -0.7543, -1.0372, -0.5467, -1.0595, -0.3872, -0.9592).addAction("closePath").addAction("fill", "#b4eefd").addAction("stroke", "#5ea9e7", 0.154, 0).addAction("beginPath").addAction("moveTo", 0, -0.682).addAction("lineTo", 0.55, -0.33).addAction("lineTo", 0.594, 0.264).addAction("lineTo", 0.088, 0.682).addAction("lineTo", -0.484, 0.418).addAction("lineTo", -0.594, -0.198).addAction("closePath").addAction("fill", "#c9f5fe").addAction("beginPath").addAction("moveTo", 0, -0.682).addAction("lineTo", 0.044, -0.066).addAction("lineTo", -0.594, -0.198).addAction("closePath").addAction("fill", "#ffffff").addAction("beginPath").addAction("moveTo", 0.044, -0.066).addAction("lineTo", 0.594, 0.264).addAction("lineTo", 0.088, 0.682).addAction("closePath").addAction("fill", "#83d8f8").addAction("beginPath").addAction("moveTo", 0.044, -0.066).addAction("lineTo", 0.55, -0.33).addAction("lineTo", 0.594, 0.264).addAction("closePath").addAction("fill", "#e8fcff")
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .addCustomStat("#6171ff", "Range", "x16 the size of this petal")
+        .setDescription("The heart of a glacier. Defend to chill the enemies around you."),
+
+    new PetalConfig("Frostflower", 22.5 * 1.3, 11, 11, 22).setSize(1.6).setHealing(10)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0.048).addAction("bezierCurveTo", -0.336, -0.192, -0.72, -0.72, -0.504, -1.032).addAction("bezierCurveTo", -0.36, -1.272, -0.144, -1.152, 0, -1.08).addAction("bezierCurveTo", 0.144, -1.152, 0.36, -1.272, 0.504, -1.032).addAction("bezierCurveTo", 0.72, -0.72, 0.336, -0.192, 0, 0.048).addAction("closePath").addAction("fill", "#ffffff").addAction("stroke", "#8fb8dc", 0.07, 0).addAction("beginPath").addAction("moveTo", 0, -0.048).addAction("bezierCurveTo", -0.168, -0.288, -0.168, -0.528, 0, -0.672).addAction("bezierCurveTo", 0.168, -0.528, 0.168, -0.288, 0, -0.048).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", 0, 0.048).addAction("bezierCurveTo", 0.1244, -0.3457, 0.5079, -0.8741, 0.8714, -0.7651).addAction("bezierCurveTo", 1.1441, -0.7023, 1.0968, -0.4598, 1.0728, -0.3006).addAction("bezierCurveTo", 1.1858, -0.1859, 1.3666, -0.0175, 1.1829, 0.1936).addAction("bezierCurveTo", 0.9529, 0.4954, 0.3321, 0.2934, 0, 0.048).addAction("closePath").addAction("fill", "#ffffff").addAction("stroke", "#8fb8dc", 0.07, 0).addAction("beginPath").addAction("moveTo", 0.0913, 0.0183).addAction("bezierCurveTo", 0.2676, -0.2156, 0.4959, -0.2898, 0.6848, -0.1745).addAction("bezierCurveTo", 0.5997, 0.0298, 0.3715, 0.1039, 0.0913, 0.0183).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", 0, 0.048).addAction("bezierCurveTo", 0.4129, 0.0447, 1.0339, 0.2461, 1.0426, 0.6255).addAction("bezierCurveTo", 1.0671, 0.9043, 0.8218, 0.9342, 0.663, 0.9606).addAction("bezierCurveTo", 0.5888, 1.1035, 0.4846, 1.3275, 0.2271, 1.218).addAction("bezierCurveTo", -0.1311, 1.0925, -0.1308, 0.4397, 0, 0.048).addAction("closePath").addAction("fill", "#ffffff").addAction("stroke", "#8fb8dc", 0.07, 0).addAction("beginPath").addAction("moveTo", 0.0564, 0.1257).addAction("bezierCurveTo", 0.3334, 0.2211, 0.4745, 0.4152, 0.4232, 0.6305).addAction("bezierCurveTo", 0.2026, 0.6127, 0.0616, 0.4186, 0.0564, 0.1257).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", 0, 0.048).addAction("bezierCurveTo", 0.1308, 0.4397, 0.1311, 1.0925, -0.2271, 1.218).addAction("bezierCurveTo", -0.4846, 1.3275, -0.5888, 1.1035, -0.663, 0.9606).addAction("bezierCurveTo", -0.8218, 0.9342, -1.0671, 0.9043, -1.0426, 0.6255).addAction("bezierCurveTo", -1.0339, 0.2461, -0.4129, 0.0447, 0, 0.048).addAction("closePath").addAction("fill", "#ffffff").addAction("stroke", "#8fb8dc", 0.07, 0).addAction("beginPath").addAction("moveTo", -0.0564, 0.1257).addAction("bezierCurveTo", -0.0616, 0.4186, -0.2026, 0.6127, -0.4232, 0.6305).addAction("bezierCurveTo", -0.4745, 0.4152, -0.3334, 0.2211, -0.0564, 0.1257).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", 0, 0.048).addAction("bezierCurveTo", -0.3321, 0.2934, -0.9529, 0.4954, -1.1829, 0.1936).addAction("bezierCurveTo", -1.3666, -0.0175, -1.1858, -0.1859, -1.0728, -0.3006).addAction("bezierCurveTo", -1.0968, -0.4598, -1.1441, -0.7023, -0.8714, -0.7651).addAction("bezierCurveTo", -0.5079, -0.8741, -0.1244, -0.3457, 0, 0.048).addAction("closePath").addAction("fill", "#ffffff").addAction("stroke", "#8fb8dc", 0.07, 0).addAction("beginPath").addAction("moveTo", -0.0913, 0.0183).addAction("bezierCurveTo", -0.3715, 0.1039, -0.5997, 0.0298, -0.6848, -0.1745).addAction("bezierCurveTo", -0.4959, -0.2898, -0.2676, -0.2156, -0.0913, 0.0183).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", 0.264, 0.048).addAction("bezierCurveTo", 0.264, 0.1938, 0.1458, 0.312, 0, 0.312).addAction("bezierCurveTo", -0.1458, 0.312, -0.264, 0.1938, -0.264, 0.048).addAction("bezierCurveTo", -0.264, -0.0978, -0.1458, -0.216, 0, -0.216).addAction("bezierCurveTo", 0.1458, -0.216, 0.264, -0.0978, 0.264, 0.048).addAction("closePath").addAction("fill", "#72c4f1").addAction("stroke", "#3d8fcc", 0.048, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .addCustomStat("#6171ff", "Range", 600)
+        .setDescription("Heals you while you defend. Heals far more around frozen mobs."),
+
+    // Each scale carries a fifth of the Pinecone's health, damage and freeze.
+    new PetalConfig("Frozen Pinecone.projectile", 22.5 * 100, 4.4, 4.4, 8.5).setSize(.8)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 1, 0).addAction("bezierCurveTo", 1, 0.55, 0.55, 0.8, 0, 0.8).addAction("bezierCurveTo", -0.55, 0.8, -1, 0.4, -1, 0).addAction("bezierCurveTo", -1, -0.4, -0.55, -0.8, 0, -0.8).addAction("bezierCurveTo", 0.55, -0.8, 1, -0.55, 1, 0).addAction("closePath").addAction("fill", "#74c5fa").addAction("stroke", "#5896d8", 0.18, 0)
+        )
+        .setDescription("[object null object]"),
+
+    new PetalConfig("Permafrost", 22.5 * 3.25, 1, 1).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -1.08, 0.56).addAction("quadraticCurveTo", -1.12, 0.2, -0.68, 0.2).addAction("lineTo", -0.44, -0.32).addAction("lineTo", -0.2, 0.12).addAction("lineTo", 0.08, -0.96).addAction("lineTo", 0.4, 0.12).addAction("lineTo", 0.72, -0.24).addAction("lineTo", 0.8, 0.2).addAction("quadraticCurveTo", 1.16, 0.24, 1.08, 0.6).addAction("quadraticCurveTo", 1, 0.96, 0, 0.96).addAction("quadraticCurveTo", -1, 0.96, -1.08, 0.56).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#4e92d3", 0.14, 0).addAction("beginPath").addAction("moveTo", 0.08, -0.96).addAction("lineTo", 0.08, 0.32).addAction("lineTo", -0.2, 0.12).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", -0.44, -0.32).addAction("lineTo", -0.4, 0.32).addAction("lineTo", -0.68, 0.2).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", 0.72, -0.24).addAction("lineTo", 0.68, 0.32).addAction("lineTo", 0.4, 0.12).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", -0.72, 0.6).addAction("quadraticCurveTo", 0, 0.84, 0.72, 0.6).addAction("stroke", "#b4eefd", 0.12, 0)
+        )
+        .setDescription("It's sticky and will slow your enemies down."),
+
+    new PetalConfig("Hailstone", 22.5 * 3, 64.2, 33.3, 82.5).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.44, -0.8).addAction("lineTo", 0.24, -1.04).addAction("lineTo", 0.84, -0.56).addAction("lineTo", 0.96, 0.28).addAction("lineTo", 0.44, 0.96).addAction("lineTo", -0.36, 0.88).addAction("lineTo", -0.96, 0.32).addAction("lineTo", -0.88, -0.44).addAction("closePath").addAction("fill", "#a5e4fc").addAction("beginPath").addAction("moveTo", -0.88, -0.44).addAction("lineTo", -0.04, -0.04).addAction("lineTo", -0.44, -0.8).addAction("closePath").addAction("fill", "#8ddafb").addAction("beginPath").addAction("moveTo", 0.24, -1.04).addAction("lineTo", -0.04, -0.04).addAction("lineTo", 0.84, -0.56).addAction("closePath").addAction("fill", "#e8fcff").addAction("beginPath").addAction("moveTo", -0.04, -0.04).addAction("lineTo", 0.96, 0.28).addAction("lineTo", 0.44, 0.96).addAction("closePath").addAction("fill", "#5cc8f7").addAction("beginPath").addAction("moveTo", -0.96, 0.32).addAction("lineTo", -0.04, -0.04).addAction("lineTo", -0.36, 0.88).addAction("closePath").addAction("fill", "#c9f5fe").addAction("beginPath").addAction("moveTo", -0.44, -0.8).addAction("lineTo", 0.24, -1.04).addAction("lineTo", 0.84, -0.56).addAction("lineTo", 0.96, 0.28).addAction("lineTo", 0.44, 0.96).addAction("lineTo", -0.36, 0.88).addAction("lineTo", -0.96, 0.32).addAction("lineTo", -0.88, -0.44).addAction("closePath").addAction("stroke", "#4e92d3", 0.14, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .addCustomStat("#9fffc7", "Bonus Damage", HAILSTONE_EXTRA_DAMAGE)
+        .addCustomStat("#4afa99", "Max Bonus Damage", HAILSTONE_MAX_DAMAGE)
+        .setDescription("Grows stronger the longer it orbits without striking anything, building up bonus damage every second until it reaches its limit. The accumulated damage is consumed upon hitting an enemy."),
+
+    new PetalConfig("Ice Mirror", 22.5 * 1.5, 51, 3).setIcon(1, 1, "Mirror", 0).setSize(1.6)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, 0.68).addAction("lineTo", 0, 1.04).addAction("stroke", "#4e92d3", 0.28, 0).addAction("beginPath").addAction("moveTo", 0.74, -0.18).addAction("bezierCurveTo", 0.74, 0.3391, 0.4087, 0.76, 0, 0.76).addAction("bezierCurveTo", -0.4087, 0.76, -0.74, 0.3391, -0.74, -0.18).addAction("bezierCurveTo", -0.74, -0.6991, -0.4087, -1.12, 0, -1.12).addAction("bezierCurveTo", 0.4087, -1.12, 0.74, -0.6991, 0.74, -0.18).addAction("closePath").addAction("fill", "#b4eefd").addAction("stroke", "#4e92d3", 0.14, 0).addAction("beginPath").addAction("moveTo", 0.52, -0.18).addAction("bezierCurveTo", 0.52, 0.2176, 0.2872, 0.54, 0, 0.54).addAction("bezierCurveTo", -0.2872, 0.54, -0.52, 0.2176, -0.52, -0.18).addAction("bezierCurveTo", -0.52, -0.5776, -0.2872, -0.9, 0, -0.9).addAction("bezierCurveTo", 0.2872, -0.9, 0.52, -0.5776, 0.52, -0.18).addAction("closePath").addAction("fill", "#d6ecfb").addAction("beginPath").addAction("moveTo", -0.36, 0).addAction("lineTo", 0.2, -0.78).addAction("moveTo", -0.08, 0.36).addAction("lineTo", 0.4, -0.32).addAction("stroke", "#ffffff", 0.16, 0)
+        )
+        .setDescription("Reflects incoming projectiles, sending them back in the opposite direction at the cost of destroying an equipped Ice Mirror."),
+
+    new PetalConfig("Permafrost.projectile", 2250, 1e5, 15, 5).setSize(45).setEnemySpeedMultiplier(.334, .05).setIgnoreWalls(1)
+        .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -1.08, 0.56).addAction("quadraticCurveTo", -1.12, 0.2, -0.68, 0.2).addAction("lineTo", -0.44, -0.32).addAction("lineTo", -0.2, 0.12).addAction("lineTo", 0.08, -0.96).addAction("lineTo", 0.4, 0.12).addAction("lineTo", 0.72, -0.24).addAction("lineTo", 0.8, 0.2).addAction("quadraticCurveTo", 1.16, 0.24, 1.08, 0.6).addAction("quadraticCurveTo", 1, 0.96, 0, 0.96).addAction("quadraticCurveTo", -1, 0.96, -1.08, 0.56).addAction("closePath").addAction("fill", "#46acee").addAction("stroke", "#4e92d3", 0.14, 0).addAction("beginPath").addAction("moveTo", 0.08, -0.96).addAction("lineTo", 0.08, 0.32).addAction("lineTo", -0.2, 0.12).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", -0.44, -0.32).addAction("lineTo", -0.4, 0.32).addAction("lineTo", -0.68, 0.2).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", 0.72, -0.24).addAction("lineTo", 0.68, 0.32).addAction("lineTo", 0.4, 0.12).addAction("closePath").addAction("fill", "#b4eefd").addAction("beginPath").addAction("moveTo", -0.72, 0.6).addAction("quadraticCurveTo", 0, 0.84, 0.72, 0.6).addAction("stroke", "#b4eefd", 0.12, 0)
+        ).addCustomStat("#abcef1", "Freeze Power", tier => tier.freezeAccumulation)
+        .setDescription("[object null object]"),
 ];
-
-// Salt shows its per-tier body damage bonus in the petal description.
-{
-    const salt = petalConfigs.find(p => p.name === "Salt");
-
-    if (salt) {
-        for (const tier of salt.tiers) {
-            tier.description = `${tier.description}\nBody Damage: +${formatScaledNumber(tier.bodyDamageBonus ?? 0)}`;
-        }
-    }
-}
 
 // desert-maze balance: every sub-petal of a multi-petal flower deals 25% more
 // damage (Fire Missile is exempt since its damage scales through setMulti too,
@@ -1266,17 +1076,127 @@ for (const petal of petalConfigs) {
     }
 }
 
+
 export const petalIDOf = name => petalConfigs.findIndex(p => p.name === name);
 
 // After references are set
 petalConfigs[petalIDOf("Web")].setShootOut(petalIDOf("web.player.launched"));
 petalConfigs[petalIDOf("Resin")].setShootOut(petalIDOf("Resin.projectile"));
+petalConfigs[petalIDOf("Permafrost")].setShootOut(petalIDOf("Permafrost.projectile"));
 petalConfigs[petalIDOf("Peas")].setSplits(petalIDOf("Pea.projectile"), 4);
 petalConfigs[petalIDOf("Grapes")].setSplits(petalIDOf("projectile.grape"), 4);
 petalConfigs[petalIDOf("Pomegranate")].setSplits(petalIDOf("projectile.pomegranate"), 4);
 petalConfigs[petalIDOf("Fiberglass")].setSplits(petalIDOf("Fiberglass.projectile"), 8);
 petalConfigs[petalIDOf("Ice Crystal")].setSplits(petalIDOf("crystal.projectile"), 8);
 petalConfigs[petalIDOf("Blackberries")].setSplits(petalIDOf("projectile.blackberries"), 4);
+
+// Stats for custom petals, built from the values above. This runs after the
+// balance passes, so numbers based on petal damage are final.
+{
+    const petal = name => petalConfigs.find(p => p.name === name);
+    const rarityName = i => tiers[Math.min(i, tiers.length - 1)].name;
+    const percent = value => `${formatScaledNumber(value * 100)}%`;
+    const unlocked = table => Object.keys(table).map(Number);
+    const describe = (name, text, table = null) => petal(name).tiers.forEach((tier, i) => {
+        tier.description = !table || table[i] !== undefined ? text : "How did you get this?";
+    });
+    const stat = (name, label, value, table = null, color = "#a7f8f1") =>
+        petal(name).addCustomStat(color, label, value, table && unlocked(table));
+
+    const ruby = petal("Ruby");
+    for (const [tier, { lifetime, steps }] of Object.entries(RUBY_TABLE)) {
+        const min = steps[0][0];
+        const top = tiers.length - 1;
+        const summonFor = mob => steps.findLast(([from]) => mob >= from)[1];
+
+        ruby.setTierRubyAbility(Number(tier)).SummonLifetime(lifetime * 1000).MinimumSummonRarity(min, summonFor(min));
+        for (let mob = min + 1; mob < top; mob++) ruby.SummonRarity(mob, summonFor(mob));
+        ruby.MaximumSummonRarity(top, summonFor(top)).endTierRubyAbility();
+    }
+    describe("Ruby", "Turns everything you kill into summons with the power of friendship.", RUBY_TABLE);
+    stat("Ruby", "Converts Mobs From", (_, i) => rarityName(RUBY_TABLE[i].steps[0][0]), RUBY_TABLE);
+    stat("Ruby", "Summon Rarity", (_, i) => RUBY_TABLE[i].steps.map(([from, summon], n, steps) => {
+        if (steps.length === 1) return rarityName(summon);
+
+        const next = steps[n + 1];
+        const range = next ? `${rarityName(from)} to ${rarityName(next[0] - 1)}` : `${rarityName(from)}+`;
+        return `${rarityName(summon)} (${range})`;
+    }).join(", "), RUBY_TABLE);
+    stat("Ruby", "Summon Lifetime", (_, i) => `${RUBY_TABLE[i].lifetime}s`, RUBY_TABLE);
+
+    const emerald = petal("Emerald");
+    for (const [tier, { min, max }] of Object.entries(EMERALD_TABLE)) {
+        emerald.setTierEmeraldAbility(Number(tier)).MinimumMobRarity(min).MaximumMobRarity(max).endTierEmeraldAbility();
+    }
+    describe("Emerald", "Dupes mobs, pretty magical if you ask me.", EMERALD_TABLE);
+    stat("Emerald", "Min Mob Rarity", (_, i) => rarityName(EMERALD_TABLE[i].min), EMERALD_TABLE);
+    stat("Emerald", "Max Mob Rarity (capped)", (_, i) => rarityName(EMERALD_TABLE[i].max), EMERALD_TABLE);
+
+    const uranium = petal("Uranium");
+    for (const [tier, { duration, min, max }] of Object.entries(URANIUM_TABLE)) {
+        uranium.setTierUraniumAbility(Number(tier)).setUraniumAbility(duration * 1000, 1000)
+            .setMinimumMobForUraniumAbility(min).setMaximumMobForUraniumAbility(max).setEndTierUraniumAbility();
+    }
+    describe("Uranium", "Freezes mobs and stops them from firing projectiles for an amount of time.", URANIUM_TABLE);
+    stat("Uranium", "Freeze Duration", (_, i) => `${URANIUM_TABLE[i].duration}s`, URANIUM_TABLE);
+    stat("Uranium", "Min Mob Rarity", (_, i) => rarityName(URANIUM_TABLE[i].min), URANIUM_TABLE);
+    stat("Uranium", "Max Mob Rarity", (_, i) => rarityName(URANIUM_TABLE[i].max), URANIUM_TABLE);
+
+    for (let tier = 4; tier < tiers.length; tier++) {
+        petal("Sapphire").setTierSapphireAbility(tier, 0, 1);
+    }
+    describe("Sapphire", petal("Sapphire").tiers[0].description, petal("Sapphire").sapphireTiers);
+
+    describe("Diamond", "Reduces incoming damage, affecting petals too. Does not reduce poison or lightning damage.", globalThis.DIAMOND_TABLE);
+    stat("Diamond", "Damage Reduction", (_, i) => percent(globalThis.DIAMOND_TABLE[i]), globalThis.DIAMOND_TABLE);
+
+    const clover = petal("Clover");
+    for (const [tier, chance] of Object.entries(CLOVER_TABLE)) {
+        clover.setTierCloverAbility(Number(tier)).setCloverChance(chance).endTierCloverAbility();
+    }
+    describe("Clover", "Has a chance of duping collected drops while in your main slots. Does not stack.", CLOVER_TABLE);
+    stat("Clover", "Dupe Chance", (_, i) => percent(CLOVER_TABLE[i]), CLOVER_TABLE);
+
+    describe("Horn", "If the current wave has ended and few enough mobs remain, calls the next wave and vanquishes the weaker ones without drops.", HORN_TABLE);
+    stat("Horn", "Horns Up To", (_, i) => HORN_TABLE[i].upTo, HORN_TABLE);
+    stat("Horn", "Maximum Mobs", (_, i) => HORN_TABLE[i].maxMobs, HORN_TABLE);
+
+    describe("Card", "Speeds up the wave. Does not stack.");
+    stat("Card", "Wave Speed", (_, i) => `x${(CARD_SPEED_TABLE[i] ?? CARD_SPEED_TABLE.at(-1)).toFixed(2)}`);
+
+    describe("Shade", "The remains of a dark soul. Upon being killed, hold on to life for just a bit longer. Does not stack.");
+    stat("Shade", "Shadow Time", (_, i) => `${globalThis.SHADE_TIMEOUT_TABLE[i]}s`);
+
+    describe("Blood Light", "Deals high damage, but at the cost of damaging you.");
+    stat("Blood Light", "Self Damage", tier => formatScaledNumber(tier.damage * tier.bloodLight.ratio), null, "#ff7755");
+
+    describe("Golden Leaf", "A golden leaf with a mystical regenerational power.");
+    stat("Golden Leaf", "Reload Reduction", tier => `${tier.reloadReduction}%`);
+
+    describe("Starfish", `A leg of a starfish. It will heal you quite effectively while you are under ${percent(STARFISH_HEAL_BELOW)} health.`);
+
+    describe("Dice", "Sometimes hits far harder. Clover's dupe chance raises the crit chance, and Clovers stack.");
+    stat("Dice", "Crit Chance", percent(DICE_CRIT.chance));
+    stat("Dice", "Crit Damage", `x${DICE_CRIT.multiplier}`);
+
+    describe("Resin", "It's sticky and will slow your enemies down. Each collision with its projectiles can rarely pacify a mob.");
+    stat("Resin", "Pacify Chance", percent(RESIN_PACIFY_CHANCE));
+    stat("Resin", "Pacify Duration", "5 min");
+
+    describe("Pine Needle", "Summons 3 pine needles that orbit around you.");
+
+    stat("Zinc", "Armor Reduction", (_, i) => `${globalThis.ZINC_TABLE[i]}%`);
+    stat("Zinc", "Debuff Duration", "60s");
+    stat("Dark Spine", "Boss Instakill Below", (_, i) => `${percent(globalThis.DARK_SPINE_TABLE[i])} health`);
+    stat("Salt", "Body Damage", tier => `+${formatScaledNumber(tier.bodyDamageBonus ?? 0)}`, null, "#ff7755");
+    stat("Shovel", "Pass Through Mobs", "5s");
+    stat("Shovel", "Ability Cooldown", "70s");
+    stat("Copper", "Damage Below 50% Health", "x15");
+    stat("Aurora", "Extra Targets", 3);
+    stat("Aurora", "Freeze Passed On", "75%, 50%, 25%");
+    stat("Ice Shard", "Damage To Frozen", "x10");
+    stat("Frostflower", "Healing Near Frozen Mobs", "x10");
+}
 
 export const mobConfigs = [
     new MobConfig("Ladybug", 25, 10, 25, 2.5)
@@ -2012,6 +1932,8 @@ export const mobConfigs = [
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#fce803", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#e3d642", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#c9bf47", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#999243", .3, 0)
         ),
     new MobConfig("Glacier", 135, 45, 35, 0, 20, 4, 70)
+        .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
+        .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.95, -0.325).addAction("lineTo", -0.75, -0.675).addAction("lineTo", -0.4, -0.925).addAction("lineTo", -0.05, -1.025).addAction("lineTo", 0.3, -0.9).addAction("lineTo", 0.65, -0.775).addAction("lineTo", 0.925, -0.425).addAction("lineTo", 1.05, -0.05).addAction("lineTo", 0.95, 0.35).addAction("lineTo", 0.75, 0.7).addAction("lineTo", 0.375, 0.95).addAction("lineTo", -0.025, 1.05).addAction("lineTo", -0.4, 0.925).addAction("lineTo", -0.775, 0.7).addAction("lineTo", -1, 0.325).addAction("lineTo", -1.075, -0.025).addAction("lineTo", -0.95, -0.325).addAction("fill", "#cbe7ec").addAction("stroke", "#add6dd", 0.1, 0).addAction("closePath")
         ),
     new MobConfig("Sleet", 135, 45, 35, 0, 26, 31, 107)
@@ -2459,37 +2381,38 @@ globalThis._mobList = mobConfigs;
 globalThis.RARITY_ORDER = tiers.slice(0, 30).map(tier => tier.name);
 globalThis.SUMMON_STATS = SUMMON_STATS;
 globalThis.RARITY_TABLE = RARITY_TABLE;
+// Waves: RARITY_TABLE health and damage, with health at 15% from Mythic up.
 globalThis.WAVES_RARITY_TABLE = {
-    0: { health: 2.25, damage: 0.01, size: 1 },
-    1: { health: 6.7, damage: 0.1, size: 1.05 },
-    2: { health: 17.5, damage: 0.5, size: 1.10 },
-    3: { health: 53.7, damage: 1, size: 1.15 },
-    4: { health: 114.6, damage: 2.85, size: 1.40 },
-    5: { health: 160.4, damage: 4, size: 1.80 },
-    6: { health: 460.7, damage: 6.7, size: 2.25 },
-    7: { health: 800.9, damage: 18.95, size: 3.10 },
-    8: { health: 1300.3, damage: 30.2, size: 3.65 },
-    9: { health: 4600.2, damage: 44.24, size: 4 },
-    10: { health: 19600, damage: 55.85, size: 4.25 },
-    11: { health: 51200, damage: 110, size: 4.4 },
-    12: { health: 304000, damage: 320, size: 4.6 },
-    13: { health: 921600, damage: 1200, size: 4.8 },
-    14: { health: 8440000, damage: 3100, size: 5 },
-    15: { health: 31880000, damage: 22000, size: 5.2 },
-    16: { health: 92076056, damage: 91000, size: 5.4 },
-    17: { health: 338190014, damage: 560000, size: 5.6 },
-    18: { health: 21312000000, damage: 3400000, size: 5.8 },
-    19: { health: 122280000000, damage: 5497500, size: 6 },
-    20: { health: 1504500000000, damage: 7750000, size: 6.2 },
-    21: { health: 3135000000000, damage: 12175000, size: 6.4 },
-    22: { health: 8600000000000, damage: 79717500, size: 6.6 },
-    23: { health: 43160000000000, damage: 291000000, size: 6.8 },
-    24: { health: 136000000000000, damage: 4900000000, size: 7 },
-    25: { health: 728000000000000, damage: 6000000000, size: 7.2 },
-    26: { health: 1850000000000000, damage: 34000000000, size: 7.4 },
-    27: { health: 560000000000000000, damage: 51000000000, size: 7.6 },
-    28: { health: 1072000000000000000, damage: 252000000000, size: 8 },
-    29: { health: 1700000000000000000, damage: 3700000000000, size: 10 },
+    0: { health: 1, damage: 1, size: 1 },
+    1: { health: 3.75, damage: 3, size: 1.05 },
+    2: { health: 13.5, damage: 9, size: 1.10 },
+    3: { health: 54, damage: 27, size: 1.15 },
+    4: { health: 324, damage: 81, size: 1.40 },
+    5: { health: 473.85, damage: 243, size: 1.80 },
+    6: { health: 29524.5, damage: 729, size: 2.25 },
+    7: { health: 656100, damage: 2187, size: 3.10 },
+    8: { health: 3936600, damage: 6561, size: 3.65 },
+    9: { health: 23619600, damage: 19683, size: 4 },
+    10: { health: 141717600, damage: 59049, size: 4.25 },
+    11: { health: 850305600, damage: 177147, size: 4.4 },
+    12: { health: 5101833600, damage: 531441, size: 4.6 },
+    13: { health: 3.06110016e+10, damage: 1594323, size: 4.8 },
+    14: { health: 1.836660096e+11, damage: 4782969, size: 5 },
+    15: { health: 1.101996058e+12, damage: 14348907, size: 5.2 },
+    16: { health: 6.611976346e+12, damage: 43046721, size: 5.4 },
+    17: { health: 3.967185807e+13, damage: 129140163, size: 5.6 },
+    18: { health: 2.380311484e+14, damage: 387420489, size: 5.8 },
+    19: { health: 1.428186891e+15, damage: 1162261467, size: 6 },
+    20: { health: 8.569121344e+15, damage: 3486784401, size: 6.2 },
+    21: { health: 5.141472806e+16, damage: 1.04603532e+10, size: 6.4 },
+    22: { health: 3.084883684e+17, damage: 3.138105961e+10, size: 6.6 },
+    23: { health: 1.85093021e+18, damage: 9.414317883e+10, size: 6.8 },
+    24: { health: 1.110558126e+19, damage: 2.824295365e+11, size: 7 },
+    25: { health: 6.663348757e+19, damage: 8.472886094e+11, size: 7.2 },
+    26: { health: 3.99801e+20, damage: 2.541865828e+12, size: 7.4 },
+    27: { health: 2.3988e+21, damage: 7.625597485e+12, size: 7.6 },
+    28: { health: 1.439283e+22, damage: 2.287679245e+13, size: 8 },
+    29: { health: 8.635695e+22, damage: 6.863037736e+13, size: 10 },
 };
 globalThis.BLOOD_LEAF_TABLE = {
     0: { perKill: 0.00015, cap: 0.075 },
@@ -2536,7 +2459,7 @@ globalThis.SHINY_WING_TABLE = {
     7: { perSpeed: 0.08, cap: 0.33 },
     8: { perSpeed: 0.09, cap: 0.35 },
     9: { perSpeed: 0.1, cap: 0.37 },
-    10: { perSpeed: 0.9, cap: 1.29 },
+    10: { perSpeed: 0.2, cap: 0.59 },
     11: { perSpeed: 0.3, cap: 0.81 },
     12: { perSpeed: 0.4, cap: 0.93 },
     13: { perSpeed: 0.5, cap: 1.25 },
@@ -2545,25 +2468,6 @@ globalThis.SHINY_WING_TABLE = {
     16: { perSpeed: 1.2, cap: 2.41 },
     17: { perSpeed: 1.4, cap: 2.61 },
 };
-globalThis.SHADE_TIMEOUT_TABLE = {
-    0: 0.5, 1: 1, 2: 1.2, 3: 1.4, 4: 1.6, 5: 2, 6: 2.3, 7: 2.6,
-    8: 3, 9: 3.4, 10: 3.8, 11: 4, 12: 4.9, 13: 5.2, 14: 6, 15: 6.5,
-    16: 7, 17: 7.5,
-};
-globalThis.DIAMOND_TABLE = {
-    4: 0.05,
-    5: 0.08,
-    6: 0.12,
-    7: 0.15,
-    8: 0.18,
-    9: 0.21,
-    10: 0.24,
-    11: 0.27,
-    12: 0.30,
-    13: 0.33,
-    14: 0.36,
-};
-
 globalThis.PETAL_RARITY_SIZES = [
     30, 50, 100, 130, 140, 150, 160, 170, 180, 190,
     200, 230, 240, 250, 260, 270, 280, 300,

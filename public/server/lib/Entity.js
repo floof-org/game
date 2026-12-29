@@ -1,6 +1,6 @@
 import { BIOME_TYPES, CLIENT_BOUND, ENTITY_TYPES, getTerrain, GAMEMODES, petalTierMultiplier, RARITY_SIZE_MULTIPLIERS, RARITY_TABLE, SUMMON_STATS, tiers, WEARABLES } from "../../lib/protocol.js";
 import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, pickWeighted, quickDiff, xpForLevel } from "../../lib/util.js";
-import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, mobIDOf, randomPossiblePetal, DROP_LOOKUP, BOSS_ABILITIES, BOSS_STAT_MULTIPLIER, BOSS_SIZE_MULTIPLIER, BOSS_DROP_MULTIPLIER, BOSS_MASS_MULTIPLIER, BOSS_ABILITY_RATE_MULTIPLIER, BOSS_PROJECTILE_DAMAGE_MULTIPLIER } from "./config.js";
+import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, mobIDOf, randomPossiblePetal, DROP_LOOKUP, BOSS_ABILITIES, BOSS_STAT_MULTIPLIER, BOSS_SIZE_MULTIPLIER, BOSS_DROP_MULTIPLIER, BOSS_MASS_MULTIPLIER, BOSS_ABILITY_RATE_MULTIPLIER, BOSS_PROJECTILE_DAMAGE_MULTIPLIER, HAILSTONE_EXTRA_DAMAGE, HAILSTONE_MAX_DAMAGE } from "./config.js";
 import { inSquad, getSquadKey, clientByUserId } from "./squads.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
@@ -443,6 +443,25 @@ const getDamageCreditEntity = entity => {
 
     return entity;
 };
+
+const FROSTFLOWER_RANGE = 600;
+const FROSTFLOWER_BONUS = 10;
+
+// True if a slowed or frozen enemy is near the player.
+function hasChilledEnemy(player) {
+    const now = Date.now();
+
+    for (const entity of state.entities.values()) {
+        if (entity.type !== ENTITY_TYPES.MOB && entity.type !== ENTITY_TYPES.PLAYER) continue;
+        if (entity.parent.team === player.team || entity.health.isDead) continue;
+        if (Math.hypot(entity.x - player.x, entity.y - player.y) > FROSTFLOWER_RANGE + entity.size) continue;
+
+        if (entity.freezeAccumulation > 0 || entity.elementalFreezeUntil > now ||
+            entity.freezeUntil > now || entity.speedDebuff.timer > 0) return true;
+    }
+
+    return false;
+}
 
 export class HealthComponent {
     constructor(x) {
@@ -945,8 +964,12 @@ export class PetalSlot {
                     });
 
                     let target = null;
+                    const isFrostflower = this.config.name === "Frostflower";
 
-                    if (this.player.health.ratio < 1) {
+                    // Frostflower only heals while defending.
+                    if (isFrostflower && (!this.player.defend || this.player.attack)) {
+                        target = null;
+                    } else if (this.player.health.ratio < 1) {
                         target = this.player;
                     } else {
                         let teammates = targets.filter(t => t !== this.player && t.health?.ratio < 1);
@@ -963,7 +986,11 @@ export class PetalSlot {
 
                         if (petal.range <= 0) {
                             if (quickDiff(petal, target) < target.size) {
-                                target.health.health = Math.min(target.health.maxHealth, target.health.health + this.config.tiers[this.rarity].healing);
+                                let healing = this.config.tiers[this.rarity].healing;
+
+                                if (isFrostflower && hasChilledEnemy(this.player)) healing *= FROSTFLOWER_BONUS;
+
+                                target.health.health = Math.min(target.health.maxHealth, target.health.health + healing);
                                 petal.destroy();
                             }
                             continue;
@@ -1444,6 +1471,21 @@ export class Entity {
         }
     }
 
+    addFreeze(amount, source) {
+        if (this.type !== ENTITY_TYPES.MOB && this.type !== ENTITY_TYPES.PLAYER) return;
+        if (!Number.isFinite(amount) || amount === 0) return;
+        if (!Number.isFinite(this.freezeThreshold) || this.freezeThreshold <= 0) return;
+        if (this.health.isDead) return;
+        if (this.elementalFreezeUntil > Date.now()) return;
+
+        this.freezeAccumulation = Math.max(
+            -this.freezeThreshold,
+            Math.min(this.freezeAccumulation + amount, this.freezeThreshold)
+        );
+
+        this.applyElementalFreeze(source);
+    }
+
     applyElementalFreeze(source) {
         const now = Date.now();
 
@@ -1773,6 +1815,55 @@ export class Entity {
                 return;
             }
 
+            // Ice Mirror deflects incoming projectiles.
+            const getPlayerOwner = entity => {
+                let owner = entity;
+                const visited = new Set();
+
+                while (owner && owner.type !== ENTITY_TYPES.PLAYER) {
+                    if (visited.has(owner)) return null;
+                    visited.add(owner);
+
+                    owner = owner.parent;
+                }
+
+                return owner ?? null;
+            };
+
+            const tryIceMirror = (projectile, target) => {
+                if (
+                    projectile.type !== ENTITY_TYPES.PETAL ||
+                    !projectile.launched
+                ) return false;
+
+                const owner = getPlayerOwner(target);
+                if (!owner) return false;
+
+                const mirror = [...state.entities.values()].find(entity =>
+                    entity.type === ENTITY_TYPES.PETAL &&
+                    entity.config?.name === "Ice Mirror" &&
+                    !entity.health.isDead &&
+                    getPlayerOwner(entity)?.id === owner.id
+                );
+
+                if (!mirror) return false;
+
+                mirror.destroy();
+
+                projectile.velocity.x *= -1;
+                projectile.velocity.y *= -1;
+
+                projectile.moveAngle = Math.atan2(projectile.velocity.y, projectile.velocity.x);
+                projectile.facing = projectile.moveAngle;
+                projectile.launchedAt = null;
+
+                return true;
+            };
+
+            if (tryIceMirror(this, other) || tryIceMirror(other, this)) {
+                return;
+            }
+
             // Sapphire transforms a mob into its boss version if no boss is alive.
             const trySapphire = (source, target) => {
                 if (
@@ -1864,6 +1955,8 @@ export class Entity {
             tryPacify(other, this);
 
             if (this.parent.team !== other.parent.team && !this.spawnInvincibility && !other.spawnInvincibility) {
+                let shattered = null;
+
                 // A petal or projectile cannot hurt anything on the far side of a
                 // wall. This runs before any damage math so armor, reflection and
                 // lifesteal all stay consistent with the skipped hit.
@@ -1907,6 +2000,13 @@ export class Entity {
                     const otherCrit = rollDiceCrit(other);
                     if (otherCrit !== null) otherDamageDone = otherCrit;
 
+                    if (this.hailstone) {
+                        thisDamageDone += this.hailstone.bonusDamage;
+                    }
+
+                    if (other.hailstone) {
+                        otherDamageDone += other.hailstone.bonusDamage;
+                    }
 
 
                     if (this.extraDamage) if (other.health.ratio > this.extraDamage.minHp && other.health.ratio < this.extraDamage.maxHp) {
@@ -1978,6 +2078,17 @@ export class Entity {
                     if (thisWingBonus > 0) thisDamageDone *= (1 + thisWingBonus);
                     if (otherWingBonus > 0) otherDamageDone *= (1 + otherWingBonus);
 
+                    const canShatter = (source, target) =>
+                        source.type === ENTITY_TYPES.PETAL &&
+                        source.config?.name === "Ice Shard" &&
+                        target.elementalFreezeUntil > Date.now();
+
+                    const thisShatters = canShatter(this, other);
+                    const otherShatters = canShatter(other, this);
+
+                    if (thisShatters) thisDamageDone *= 10;
+                    if (otherShatters) otherDamageDone *= 10;
+
                     // If invincible then deal no damage.
                     if (isInvincible(this)) otherDamageDone = 0;
                     if (isInvincible(other)) thisDamageDone = 0;
@@ -2017,6 +2128,33 @@ export class Entity {
                     } else {
                         otherDealt = other.health.damage(thisDamageDone, this);
                     }
+
+                    if (this.hailstone && otherDealt > 0) {
+                        this.hailstone.bonusDamage = 0;
+                    }
+
+                    if (other.hailstone && thisDealt > 0) {
+                        other.hailstone.bonusDamage = 0;
+                    }
+
+                    // End the freeze only if damage landed. Setting it to now (not 0) lets Mob#update still apply frozenDamage.
+                    if (thisShatters && otherDealt > 0) {
+                        other.elementalFreezeUntil = Date.now();
+                        shattered = other;
+                    }
+
+                    if (otherShatters && thisDealt > 0) {
+                        this.elementalFreezeUntil = Date.now();
+                        shattered = this;
+                    }
+
+                    // A launched Frozen Pinecone breaks on its first hit.
+                    if (this.config?.name === "Frozen Pinecone" && this.launched && otherDealt > 0) this.health.health = 0;
+                    if (other.config?.name === "Frozen Pinecone" && other.launched && thisDealt > 0) other.health.health = 0;
+
+                    // Aurora chains freeze onward from whatever it hits.
+                    if (this.config?.name === "Aurora" && otherDealt > 0) this.chainFreeze(other);
+                    if (other.config?.name === "Aurora" && thisDealt > 0) other.chainFreeze(this);
 
                     if (this.config?.name === "Starfish" && this.type === ENTITY_TYPES.MOB && other.config?.name === "Dandelion") {
                         this.dandelionCooldown = 1 + (0.5 * other.rarity)
@@ -2401,29 +2539,10 @@ export class Entity {
 
 
                 const applyFreezeAccumulation = (source, target) => {
-                    if (
-                        source.type !== ENTITY_TYPES.PETAL ||
-                        (target.type !== ENTITY_TYPES.MOB && target.type !== ENTITY_TYPES.PLAYER)
-                    ) return;
+                    // A hit that just shattered a freeze adds none back.
+                    if (source.type !== ENTITY_TYPES.PETAL || target === shattered) return;
 
-                    const amount = source.freezeAccumulation;
-                    const threshold = target.freezeThreshold;
-
-                    if (!Number.isFinite(amount) || amount === 0) return;
-                    if (!Number.isFinite(threshold) || threshold <= 0) return;
-                    if (target.health.isDead) return;
-                    if ((target.elementalFreezeUntil ?? 0) > Date.now()) return;
-
-                    target.freezeAccumulation = Math.max(
-                        -threshold,
-                        Math.min(
-                            target.freezeAccumulation + amount,
-                            threshold
-                        )
-                    );
-
-                    target.applyElementalFreeze(source);
-
+                    target.addFreeze(source.freezeAccumulation, source);
                 };
 
                 applyFreezeAccumulation(this, other);
@@ -3038,6 +3157,15 @@ export class Petal extends Entity {
             this.extraDamage = config.extraDamage
         }
 
+        if (config.name === "Hailstone") {
+            this.hailstone = {
+                extraDamage: HAILSTONE_EXTRA_DAMAGE[rarity] ?? HAILSTONE_EXTRA_DAMAGE.at(-1),
+                maxDamage: HAILSTONE_MAX_DAMAGE[rarity] ?? HAILSTONE_MAX_DAMAGE.at(-1),
+                bonusDamage: 0,
+                lastDamageIncrease: Date.now()
+            };
+        }
+
         // Mob#define sets both, and the armor gate actually lives on the Health object:
         // Health#damage reads this.armor, so setting only the entity field here left
         // Bone's armor inert and the petal still broke to hits it should have blocked.
@@ -3224,6 +3352,27 @@ export class Petal extends Entity {
             this.x = this.dandelionBind.x + Math.cos(this.facing) * (this.size + this.dandelionBind.size * 1.2);
             this.y = this.dandelionBind.y + Math.sin(this.facing) * (this.size + this.dandelionBind.size * 1.2);
             return super.update();
+        }
+
+        if (this.hailstone) {
+            const now = Date.now();
+            const isOrbiting = !this.launched && !this.placedDown && !(this.placeDown && this.parent.attack);
+
+            if (isOrbiting) {
+                const elapsed = now - this.hailstone.lastDamageIncrease;
+                const increases = Math.floor(elapsed / 1000);
+
+                if (increases > 0) {
+                    this.hailstone.bonusDamage = Math.min(
+                        this.hailstone.maxDamage,
+                        this.hailstone.bonusDamage + increases * this.hailstone.extraDamage
+                    );
+
+                    this.hailstone.lastDamageIncrease += increases * 1000;
+                }
+            } else {
+                this.hailstone.lastDamageIncrease = now;
+            }
         }
 
         if (this.burst !== false) {
@@ -3418,7 +3567,67 @@ export class Petal extends Entity {
         super.collide();
     }
 
+    // Jumps to the nearest unfrozen enemy, then on from that one. Each jump passes on a smaller share of this petal's freeze.
+    chainFreeze(first) {
+        if (first.type !== ENTITY_TYPES.MOB && first.type !== ENTITY_TYPES.PLAYER) return;
+
+        const range = 600;
+        const shares = [.75, .5, .25]; // one entry per jump
+        const reached = new Set([first]);
+        let from = first;
+
+        for (const share of shares) {
+            let next = null;
+            let best = Infinity;
+
+            for (const target of state.entities.values()) {
+                if (target.type !== ENTITY_TYPES.MOB && target.type !== ENTITY_TYPES.PLAYER) continue;
+                if (reached.has(target) || target.parent.team === this.parent.team) continue;
+                if (target.health.isDead || target.spawnInvincibility) continue;
+                if (target.elementalFreezeUntil > Date.now() || !(target.freezeThreshold > 0)) continue;
+
+                const distance = Math.hypot(target.x - from.x, target.y - from.y) - target.size;
+
+                if (distance <= range && distance < best && petalCanReachTarget(this, target)) {
+                    next = target;
+                    best = distance;
+                }
+            }
+
+            if (!next) break;
+
+            next.addFreeze(this.freezeAccumulation * share, this);
+
+
+            reached.add(next);
+            from = next;
+        }
+    }
+
+    burstIntoScales() {
+        const conf = petalConfigs.find(p => p.name === "Frozen Pinecone.projectile");
+        const count = 5;
+
+        for (let i = 0; i < count; i++) {
+            const scale = new Petal(this.parent, -1, -1);
+            scale.define(conf, this.rarity);
+
+            scale.x = this.x;
+            scale.y = this.y;
+            scale.launched = true;
+            scale.speed = this.speed * .8;
+            scale.moveStrength = 1;
+            scale.range = 45;
+            scale.facing = scale.moveAngle = this.moveAngle + Math.PI * 2 / count * i;
+        }
+    }
+
     destroy() {
+        if (this.config?.name === "Frozen Pinecone" && this.launched && !this.hasBurst && !this.parent.health.isDead) {
+            this.hasBurst = true;
+            this.burstIntoScales();
+        }
+
         if (this.slotIndex > -1) {
             const slot = this.parent?.petalSlots?.[this.slotIndex];
 
@@ -3638,6 +3847,38 @@ export class Player extends Entity {
         }
     }
 
+    // Glacial Core: while defending, adds freeze to nearby enemies. Only the highest rarity Core works, so several do not stack.
+    applyGlacialAura() {
+        if (!this.defend || this.attack || this.spawnInvincibility) return;
+
+        let core = null;
+
+        for (const slot of this.petalSlots) {
+            if (slot.config?.name !== "Glacial Core") continue;
+
+            for (const petal of slot.petals) {
+                if (petal && !petal.health.isDead && (!core || petal.rarity > core.rarity)) {
+                    core = petal;
+                }
+            }
+        }
+
+        if (!core) return;
+
+        const radius = core.size * 16;
+        // freezeAccumulation is per second here; the game runs 22.5 ticks a second.
+        const amount = core.freezeAccumulation / 22.5;
+
+        for (const target of state.entities.values()) {
+            if (target.type !== ENTITY_TYPES.MOB && target.type !== ENTITY_TYPES.PLAYER) continue;
+            if (target.parent.team === this.team || target.spawnInvincibility || target.health.isDead) continue;
+            if (Math.hypot(target.x - core.x, target.y - core.y) > radius + target.size) continue;
+            if (!petalCanReachTarget(core, target)) continue;
+
+            target.addFreeze(amount, core);
+        }
+    }
+
     collide() {
         super.collide();
         this.collideTerrain();
@@ -3700,6 +3941,8 @@ export class Player extends Entity {
         const maxRotationStep = 0.60;
         this.rotationSpeed = Math.abs(Math.max(-maxRotationStep, Math.min(this.petalRotation - (this.lastPetalRotation ?? this.petalRotation), maxRotationStep)) || 0.125 * spin);
         this.lastPetalRotation = this.petalRotation;
+
+        this.applyGlacialAura();
 
         // Stick pull burst: each reloaded Stick is consumed on its own to yank
         // nearby mobs toward the player, no attack input needed. Radius grows

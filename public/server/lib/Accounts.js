@@ -24,7 +24,7 @@ const PLAYER_SUFFIX = "#player";
 const PROFILES = new Set(["owner", "player"]);
 
 const SESSION_HEARTBEAT_INTERVAL = 10_000;
-const SESSION_TIMEOUT = 60_000;
+const SESSION_TIMEOUT = 90_000;
 
 const PERMANENT = Infinity;
 const MAX_BAN_SECONDS = 10 * 365 * 24 * 3600;

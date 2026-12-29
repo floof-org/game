@@ -1,53 +1,55 @@
 globalThis._mobList ??= [];
 globalThis._itemList ??= [];
-
+ 
+// Matches petal damage: x3 per rarity.
 globalThis.POISON_TIER_TABLE = {
     0: 1,
-    1: 2,
-    2: 4,
-    3: 8,
-    4: 16,
-    5: 32,
-    6: 160,
-    7: 80,
-    8: 2880,
-    9: 17280,
-    10: 103680,
-    11: 1244160,
-    12: 14929920,
-    13: 89579520,
-    14: 1074954240,
-    15: 6449725440,
-    16: 154793410560,
-    17: 193491763200,
-    18: 161243136000,
-    19: 161243136000,
-    20: 161243136000,
-    21: 1612431360000,
-    22: 4837294080000,
-    23: 14511882240000,
-    24: 43535646720000,
-    25: 130606940160000,
-    26: 391820820480000,
-    27: 1175462461440000,
-    28: 3526387384320000,
-    29: 10579162152960000,
+    1: 3,
+    2: 9,
+    3: 27,
+    4: 81,
+    5: 243,
+    6: 729,
+    7: 2187,
+    8: 6561,
+    9: 19683,
+    10: 59049,
+    11: 177147,
+    12: 531441,
+    13: 1594323,
+    14: 4782969,
+    15: 14348907,
+    16: 43046721,
+    17: 129140163,
+    18: 387420489,
+    19: 1162261467,
+    20: 3486784401,
+    21: 10460353203,
+    22: 31381059609,
+    23: 94143178827,
+    24: 282429536481,
+    25: 847288609443,
+    26: 2541865828329,
+    27: 7625597484987,
+    28: 22876792454961,
+    29: 68630377364883,
 };
-
+ 
 function getPoisonTierMultiplier(tier) {
     return POISON_TIER_TABLE[tier] ?? 1;
 }
-
+ 
 globalThis.BLOOD_LIGHT_TABLE = [
     0.01, 0.03, 0.05, 0.08, 0.1, 0.2, 0.3, 0.5,
-    0.7, 0.6, 0.8, 0.4, 0.5, 0.6, 1, 1
+    0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1
 ];
-
+ 
 globalThis.POMEGRANATE_TABLE = [
     0.01, 0.03, 0.05, 0.08, 0.1, 0.2, 0.3, 0.5,
-    0.7, 0.6, 0.8, 0.4, 0.5, 0.6, 1, 1
+    0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1
 ];
-
+ 
+// x3 per rarity from Ultra.
 globalThis.SUMMON_HEALING_TABLE = {
     0: 0.05,
     1: 0.4,
@@ -55,20 +57,20 @@ globalThis.SUMMON_HEALING_TABLE = {
     3: 2,
     4: 4,
     5: 6,
-    6: 8,
-    7: 10,
-    8: 13,
-    9: 900,
-    10: 5050,
-    11: 2400,
-    12: 2800,
-    13: 3150,
-    14: 4455,
-    15: 4985,
-    16: 6985,
-    17: 7985
+    6: 18,
+    7: 54,
+    8: 162,
+    9: 486,
+    10: 1458,
+    11: 4374,
+    12: 13122,
+    13: 39366,
+    14: 118098,
+    15: 354294,
+    16: 1062882,
+    17: 3188646,
 };
-
+ 
 export const tiers = [{
     name: "Common",
     color: "#7EEF6D"
@@ -107,10 +109,10 @@ export const tiers = [{
         base: "#e6d857",
         mid: "#dbd59a",
         glow: "#dbd27f",
-
+ 
         border: "#c9bf61",
         back: "#b3b536",
-
+ 
         particlecount: 3,
         particleglowcolor: "rgba(255,255,255,0.25)",
         particledotcolor: "rgba(255,255,255,0.95)",
@@ -124,10 +126,10 @@ export const tiers = [{
         base: "#c9c9c9",
         mid: "#d9d4d4",
         glow: "#FFFFFF",
-
+ 
         border: "#d9d4d4",
         back: "#bfbdbd",
-
+ 
         particlecount: 3,
         particleglowcolor: "rgba(255,255,255,0.25)",
         particledotcolor: "rgba(255,255,255,0.95)",
@@ -473,109 +475,109 @@ export const tiers = [{
             particleshadowcolor: "rgba(0,0,0,0.35)"
         }*/
 }];
-
+ 
 export const RARITY_SIZE_MULTIPLIERS = [
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1,
     1.16,
     1.26, 1.30, 1.44, 1.51, 1.58, 1.65, 1.63, 1.87, 1.92,
     2.04,
-    2.16, 2.3, 2.5, 2.61, 2.7, 2.9, 3.1, 3.3, 3.5
+    2.16, 2.3, 2.5, 2.61, 2.7, 2.9, 3.1, 3.3, 3.5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
 ];
-
+ 
 globalThis.PETAL_TIER_TABLE = {
-    0: { health: 1, damage: 1, freezeAccumulation: 1, freezeThreshold: 1 },
-    1: { health: 2, damage: 2 },
-    2: { health: 4, damage: 4 },
-    3: { health: 8, damage: 8 },
-    4: { health: 16, damage: 16 },
-    5: { health: 32, damage: 32 },
-    6: { health: 160, damage: 160 },
-    7: { health: 480, damage: 480 },
-    8: { health: 2880, damage: 2880 },
-    9: { health: 17280, damage: 17280 },
-    10: { health: 103680, damage: 103680 },
-    11: { health: 1244160, damage: 1244160 },
-    12: { health: 14929920, damage: 14929920 },
-    13: { health: 89579520, damage: 89579520 },
-    14: { health: 1074954240, damage: 1074954240 },
-    15: { health: 6449725440, damage: 6449725440 },
-    16: { health: 154793410560, damage: 154793410560 },
-    17: { health: 2476694568960, damage: 2476694568960 },
-    18: { health: 59440669655040, damage: 59440669655040 },
-    19: { health: 161243136000, damage: 161243136000 },
-    20: { health: 161243136000, damage: 161243136000 },
-    21: { health: 1612431360000, damage: 1612431360000 },
-    22: { health: 4837294080000, damage: 4837294080000 },
-    23: { health: 14511882240000, damage: 14511882240000 },
-    24: { health: 43535646720000, damage: 43535646720000 },
-    25: { health: 130606940160000, damage: 130606940160000 },
-    26: { health: 391820820480000, damage: 391820820480000 },
-    27: { health: 1175462461440000, damage: 1175462461440000 },
-    28: { health: 3526387384320000, damage: 3526387384320000 },
-    29: { health: 10579162152960000, damage: 10579162152960000 },
+    0: { health: 1, damage: 1, freezeAccumulation: 1, freezeThreshold: 2 },
+    1: { health: 3, damage: 3, freezeAccumulation: 3, freezeThreshold: 6 },
+    2: { health: 9, damage: 9, freezeAccumulation: 9, freezeThreshold: 18 },
+    3: { health: 27, damage: 27, freezeAccumulation: 27, freezeThreshold: 54 },
+    4: { health: 81, damage: 81, freezeAccumulation: 81, freezeThreshold: 162 },
+    5: { health: 243, damage: 243, freezeAccumulation: 243, freezeThreshold: 486 },
+    6: { health: 729, damage: 729, freezeAccumulation: 729, freezeThreshold: 1458 },
+    7: { health: 2187, damage: 2187, freezeAccumulation: 2187, freezeThreshold: 4374 },
+    8: { health: 6561, damage: 6561, freezeAccumulation: 6561, freezeThreshold: 13122 },
+    9: { health: 19683, damage: 19683, freezeAccumulation: 19683, freezeThreshold: 39366 },
+    10: { health: 59049, damage: 59049, freezeAccumulation: 59049, freezeThreshold: 118098 },
+    11: { health: 177147, damage: 177147, freezeAccumulation: 177147, freezeThreshold: 354294 },
+    12: { health: 531441, damage: 531441, freezeAccumulation: 531441, freezeThreshold: 1062882 },
+    13: { health: 1594323, damage: 1594323, freezeAccumulation: 1594323, freezeThreshold: 3188646 },
+    14: { health: 4782969, damage: 4782969, freezeAccumulation: 4782969, freezeThreshold: 9565938 },
+    15: { health: 14348907, damage: 14348907, freezeAccumulation: 14348907, freezeThreshold: 28697814 },
+    16: { health: 43046721, damage: 43046721, freezeAccumulation: 43046721, freezeThreshold: 86093442 },
+    17: { health: 129140163, damage: 129140163, freezeAccumulation: 129140163, freezeThreshold: 258280326 },
+    18: { health: 387420489, damage: 387420489, freezeAccumulation: 387420489, freezeThreshold: 774840978 },
+    19: { health: 1162261467, damage: 1162261467, freezeAccumulation: 1162261467, freezeThreshold: 2324522934 },
+    20: { health: 3486784401, damage: 3486784401, freezeAccumulation: 3486784401, freezeThreshold: 6973568802 },
+    21: { health: 10460353203, damage: 10460353203, freezeAccumulation: 10460353203, freezeThreshold: 20920706406 },
+    22: { health: 31381059609, damage: 31381059609, freezeAccumulation: 31381059609, freezeThreshold: 62762119218 },
+    23: { health: 94143178827, damage: 94143178827, freezeAccumulation: 94143178827, freezeThreshold: 188286357654 },
+    24: { health: 282429536481, damage: 282429536481, freezeAccumulation: 282429536481, freezeThreshold: 564859072962 },
+    25: { health: 847288609443, damage: 847288609443, freezeAccumulation: 847288609443, freezeThreshold: 1694577218886 },
+    26: { health: 2541865828329, damage: 2541865828329, freezeAccumulation: 2541865828329, freezeThreshold: 5083731656658 },
+    27: { health: 7625597484987, damage: 7625597484987, freezeAccumulation: 7625597484987, freezeThreshold: 15251194969974 },
+    28: { health: 22876792454961, damage: 22876792454961, freezeAccumulation: 22876792454961, freezeThreshold: 45753584909922 },
+    29: { health: 68630377364883, damage: 68630377364883, freezeAccumulation: 68630377364883, freezeThreshold: 137260754729766 },
 };
-
+ 
 export function petalTierMultiplier(tier) {
     const tierData = globalThis.PETAL_TIER_TABLE?.[tier];
     if (tierData && tierData.damage !== undefined) {
         return tierData.damage;
     }
-
+ 
     // fallback so nothing breaks past the table
     return Math.pow(PetalTier.DAMAGE_SCALE, tier);
 }
-
+ 
 export function petalFreezeMultiplier(tier) {
     const tierData = globalThis.PETAL_TIER_TABLE?.[tier];
-
+ 
     if (tierData && tierData.freezeAccumulation !== undefined) {
         return tierData.freezeAccumulation;
     }
-
+ 
     return Math.pow(PetalTier.DAMAGE_SCALE, tier);
 }
-
+ 
 export function petalFreezeThresholdMultiplier(tier) {
     const tierData = globalThis.PETAL_TIER_TABLE?.[tier];
-
+ 
     if (tierData && tierData.freezeThreshold !== undefined) {
         return tierData.freezeThreshold;
     }
-
+ 
     return Math.pow(PetalTier.DAMAGE_SCALE, tier);
 }
-
+ 
 export function mobTierMultiplier(tier, stat = "damage") {
     return RARITY_TABLE[Math.min(tier, 29)]?.[stat] ?? 1;
 }
-
+ 
 export class PetalTier {
     static HEALTH_SCALE = 2;
     static DAMAGE_SCALE = 2;
-
+ 
     constructor(tier, health, damage, isProjectile = false, freezeAccumulation = 0) {
         const healthMultiplier = isProjectile
             ? mobTierMultiplier(tier, "health")
             : petalTierMultiplier(tier);
-
+ 
         const damageMultiplier = isProjectile
             ? mobTierMultiplier(tier, "damage")
             : petalTierMultiplier(tier);
-
+ 
         // arrays are only the per-rarity baseline values, they still get the rarity multiplier
         this.health = (Array.isArray(health) ? health[Math.min(tier, health.length - 1)] : health) * healthMultiplier;
         this.damage = (Array.isArray(damage) ? damage[Math.min(tier, damage.length - 1)] : damage) * damageMultiplier;
-
+ 
         const freezeMultiplier = isProjectile
             ? mobTierMultiplier(tier, "freezeAccumulation")
             : petalFreezeMultiplier(tier);
-
+ 
         this.freezeAccumulation = (
             Array.isArray(freezeAccumulation)
                 ? freezeAccumulation[Math.min(tier, freezeAccumulation.length - 1)]
                 : freezeAccumulation
         ) * freezeMultiplier;
-
+ 
         this.extraHealth = 0;
         this.freezeThreshold = 0;
         this.constantHeal = 0;
@@ -588,174 +590,171 @@ export class PetalTier {
         this.sizeRatio = 1;
         this.extraSize = 0;
         this.extraRange = 0;
-
+ 
         /** @type {{damage: number, duration: number}|null} */
         this.poison = null;
-
+ 
         /** @type {{index: number, rarity: number, timer: number}|null} */
         this.spawnable = null;
-
+ 
         /** @type {{cooldown: number, range: number, damage: number, poison: {damage: number, duration: number}, speedDebuff: {multiplier: number, duration: number}}|null} */
         this.pentagramAbility = null;
-
+ 
         /** @type {{bounces: number, range: number, damage: number, charges: number, lightningOnParentHit: boolean}|null} */
         this.lightning = null;
-
+ 
         this.extraVision = 0;
-
+ 
         this.extraPickupRange = 0;
-
+ 
         this.density = 1;
-
+ 
         this.deathDefying = null;
-
+ 
         /** @type {{maxDamage: number, period: number}|null} */
         this.absorbsDamage = null;
-
+ 
         this.shield = 0;
-
+ 
         /** @type {{length:number, delay:number}|null} */
         this.boost = null;
-
+ 
         this.healBack = 0;
-
+ 
         this.armor = 0;
-
+ 
         this.icon = null;
-
+ 
         this.description = "Not much is known about this mysterious petal.";
     }
 }
-
+ 
 export const RARITY_TABLE = {
-    0: { /*health: 2.25, damage: 0.01*/ health: 10002.25, damage: 10000.01, size: 1, armor: 0, XP: 0.2, freezeThreshold: 100, frozenDamage: 1 },
-    1: { health: 6.7, damage: 0.1, size: 1.05, armor: 1, XP: 0.7, freezeThreshold: 2, frozenDamage: 2 },
-    2: { health: 17.5, damage: 0.5, size: 1.10, armor: 4, XP: 2 },
-    3: { health: 53.7, damage: 1, size: 1.15, armor: 10, XP: 6 },
-    4: { health: 114.6, damage: 2.85, size: 1.40, armor: 25, XP: 20 },
-    5: { health: 1000.4, damage: 4, size: 1.80, armor: 51, XP: 61 },
-    6: { health: 3600.7, damage: 6.7, size: 2.25, armor: 100, XP: 185 },
-    7: { health: 6000.9, damage: 18.95, size: 3.10, armor: 360, XP: 557 },
-    8: { health: 10000.3, damage: 30.2, size: 3.65, armor: 630, XP: 1673 },
-    9: { health: 27000.2, damage: 44.24, size: 4, armor: 1200, XP: 5019 },
-    10: { health: 196000, damage: 55.85, size: 4.25, armor: 6900, XP: 15057 },
-    11: { health: 512000, damage: 110, size: 4.4, armor: 8200, XP: 45172 },
-    12: { health: 3040000, damage: 320, size: 4.6, armor: 47540, XP: 135517 },
-    13: { health: 9216000, damage: 1200, size: 4.8, armor: 265000, XP: 406552 },
-    14: { health: 84400000, damage: 3100, size: 5, armor: 402000, XP: 1219657 },
-    15: { health: 318800000, damage: 22000, size: 5.2, armor: 1375900, XP: 3658971 },
-    16: { health: 920760056, damage: 91000, size: 5.4, armor: 5100000, XP: 10976913 },
-    17: { health: 13527600560, damage: 560000, size: 5.6, armor: 17100000, XP: 32930741 },
-    18: { health: 56832000000, damage: 3400000, size: 5.8, armor: 85870000, XP: 98792224 },
-    19: { health: 186080000000, damage: 9990000, size: 6, armor: 248000000, XP: 296376674 },
-    20: { health: 1012000000000, damage: 23000000, size: 6.2, armor: 830000000, XP: 889130022 },
-    21: { health: 9960000000000, damage: 148700000, size: 6.4, armor: 5100000000, XP: 2667390066 },
-    22: { health: 14000000000000, damage: 948700000, size: 6.6, armor: 12900000000, XP: 8002170200 },
-    23: { health: 107900000000000, damage: 3500000000, size: 6.8, armor: 17400000000, XP: 24006510600 },
-    24: { health: 340000000000000, damage: 4900000000, size: 7, armor: 132100000000, XP: 72019531802 },
-    25: { health: 1274000000000000, damage: 6000000000, size: 7.2, armor: 331200000000, XP: 216058595407 },
-    26: { health: 2590000000000000, damage: 14000000000, size: 7.4, armor: 967630000000, XP: 648175786223 },
-    // Rarity 27 armor is tuned around a r16 Fire Missile and a r16 Zinc:
-    // the missile alone cannot break it, but the same missile with the
-    // r16 Zinc armor debuff can.
-    27: { health: 140704000000000000, damage: 71000000000, size: 7.6, armor: 28000000000000, XP: 1944527358671 },
-    28: { health: 906800000000000000, damage: 222000000000, size: 8, armor: 156000000000000, XP: 5833582076015 },
-    29: { health: 10050000000000000000, damage: 3700000000000, size: 10, armor: 930000000000000, XP: 17500746228045 }
+    0: { health: 1, damage: 1, size: 1, armor: 1, XP: 1, freezeThreshold: 2, frozenDamage: 0.25 },
+    1: { health: 3.75, damage: 3, size: 1.05, armor: 2, XP: 2, freezeThreshold: 6, frozenDamage: 0.9375 },
+    2: { health: 13.5, damage: 9, size: 1.10, armor: 7, XP: 6, freezeThreshold: 18, frozenDamage: 1.21 },
+    3: { health: 54, damage: 27, size: 1.15, armor: 22, XP: 44, freezeThreshold: 54, frozenDamage: 3.16 },
+    4: { health: 324, damage: 81, size: 1.40, armor: 65, XP: 400, freezeThreshold: 162, frozenDamage: 9.93 },
+    5: { health: 3159, damage: 243, size: 1.80, armor: 194, XP: 5400, freezeThreshold: 486, frozenDamage: 25.0544 },
+    6: { health: 196830, damage: 729, size: 2.25, armor: 583, XP: 276000, freezeThreshold: 1458, frozenDamage: 314.928 },
+    7: { health: 4374000, damage: 2187, size: 3.10, armor: 729, XP: 14000000, freezeThreshold: 4374, frozenDamage: 6998.4 },
+    8: { health: 26244000, damage: 6561, size: 3.65, armor: 1801, XP: 84000000, freezeThreshold: 13122, frozenDamage: 41990.4 },
+    9: { health: 157464000, damage: 19683, size: 4, armor: 6502, XP: 504000000, freezeThreshold: 39366, frozenDamage: 251942.4 },
+    10: { health: 944784000, damage: 59049, size: 4.25, armor: 14947, XP: 3024000000, freezeThreshold: 118098, frozenDamage: 1511654.4 },
+    11: { health: 5668704000, damage: 177147, size: 4.4, armor: 35049, XP: 18144000000, freezeThreshold: 354294, frozenDamage: 9069926.4 },
+    12: { health: 34012224000, damage: 531441, size: 4.6, armor: 583, XP: 108864000000, freezeThreshold: 1062882, frozenDamage: 54419558.4 },
+    13: { health: 204073344000, damage: 1594323, size: 4.8, armor: 583, XP: 653184000000, freezeThreshold: 3188646, frozenDamage: 326517350.4 },
+    14: { health: 1224440064000, damage: 4782969, size: 5, armor: 583, XP: 3919104000000, freezeThreshold: 9565938, frozenDamage: 1959104102 },
+    15: { health: 7346640384000, damage: 14348907, size: 5.2, armor: 583, XP: 23514624000000, freezeThreshold: 28697814, frozenDamage: 1.175462461e+10 },
+    16: { health: 44079842304000, damage: 43046721, size: 5.4, armor: 583, XP: 141087744000000, freezeThreshold: 86093442, frozenDamage: 7.052774769e+10 },
+    17: { health: 264479053824000, damage: 129140163, size: 5.6, armor: 583, XP: 846526464000000, freezeThreshold: 258280326, frozenDamage: 4.231664861e+11 },
+    18: { health: 1586874322944000, damage: 387420489, size: 5.8, armor: 583, XP: 5079158784000000, freezeThreshold: 774840978, frozenDamage: 2.538998917e+12 },
+    19: { health: 9521245937664000, damage: 1162261467, size: 6, armor: 583, XP: 30474952704000000, freezeThreshold: 2324522934, frozenDamage: 1.52339935e+13 },
+    20: { health: 57127475625984000, damage: 3486784401, size: 6.2, armor: 583, XP: 182849716224000000, freezeThreshold: 6973568802, frozenDamage: 9.1403961e+13 },
+    21: { health: 342764853755904000, damage: 10460353203, size: 6.4, armor: 583, XP: 1097098297344000000, freezeThreshold: 20920706406, frozenDamage: 5.48423766e+14 },
+    22: { health: 2056589122535424000, damage: 31381059609, size: 6.6, armor: 583, XP: 6582589784064000000, freezeThreshold: 62762119218, frozenDamage: 3.290542596e+15 },
+    23: { health: 12339534735212544000, damage: 94143178827, size: 6.8, armor: 583, XP: 39495538704384000000, freezeThreshold: 188286357654, frozenDamage: 1.974325558e+16 },
+    24: { health: 74037208411275264000, damage: 282429536481, size: 7, armor: 583, XP: 236973232226304000000, freezeThreshold: 564859072962, frozenDamage: 1.184595335e+17 },
+    25: { health: 444223250467651584000, damage: 847288609443, size: 7.2, armor: 583, XP: 1.42184e+21, freezeThreshold: 1694577218886, frozenDamage: 7.107572007e+17 },
+    26: { health: 2.66534e+21, damage: 2541865828329, size: 7.4, armor: 583, XP: 8.53104e+21, freezeThreshold: 5083731656658, frozenDamage: 4.264544e+18 },
+    27: { health: 1.5992e+22, damage: 7625597484987, size: 7.6, armor: 583, XP: 5.11862e+22, freezeThreshold: 15251194969974, frozenDamage: 2.55872e+19 },
+    28: { health: 9.59522e+22, damage: 22876792454961, size: 8, armor: 583, XP: 3.07117e+23, freezeThreshold: 45753584909922, frozenDamage: 1.5352352e+20 },
+    29: { health: 5.75713e+23, damage: 68630377364883, size: 10, armor: 583, XP: 1.8427e+24, freezeThreshold: 137260754729766, frozenDamage: 9.211408e+20 }
 };
-
+ 
 export const SUMMON_STATS = {
-    0: { health: 2.25, damage: 1.4, size: 0.90 },
-    1: { health: 6.7, damage: 5.1, size: 0.95 },
-    2: { health: 17.5, damage: 15.3, size: 1 },
-    3: { health: 53.7, damage: 36.4, size: 1.05 },
-    4: { health: 114.6, damage: 42.7, size: 1.1 },
-    5: { health: 500, damage: 94.2, size: 1.2 },
-    6: { health: 1210.7, damage: 204.7, size: 1.3 },
-    7: { health: 5000.9, damage: 988, size: 1.5 },
-    8: { health: 13000, damage: 2508, size: 1.6 },
-    9: { health: 90000.2, damage: 11008.24, size: 1.8 },
-    10: { health: 5050000, damage: 30004.85, size: 2.2 },
-    11: { health: 340000000, damage: 141000, size: 2.4 },
-    12: { health: 3780000000, damage: 1720000, size: 2.6 },
-    13: { health: 34520000000, damage: 20190000, size: 2.8 },
-    14: { health: 1976160000000, damage: 90300000, size: 3 },
-    15: { health: 7156960000000, damage: 1300300000, size: 3.2 },
-    16: { health: 300380002800000, damage: 19201200000, size: 3.4 },
-    17: { health: 4806080044800000, damage: 307219200000, size: 3.6 },
-    18: { health: 11040000000000, damage: 990000000, size: 3.8 },
-    19: { health: 43450000000000, damage: 400500000, size: 4 },
-    20: { health: 462000000000000, damage: 430000000, size: 4.2 },
-    21: { health: 3000000000000000, damage: 2870000000, size: 4.4 },
-    22: { health: 3400000000000000, damage: 3000000000, size: 4.6 },
-    23: { health: 3700000000000000, damage: 3500000000, size: 4.8 },
-    24: { health: 5000000000000000, damage: 4900000000, size: 5 },
-    25: { health: 6520000000000000, damage: 6000000000, size: 5.2 },
-    26: { health: 37000000000000000, damage: 34000000000, size: 5.4 },
-    27: { health: 56000000000000000, damage: 51000000000, size: 5.6 },
-    28: { health: 26800000000000000, damage: 252000000000, size: 7 },
-    29: { health: 37000000000000000, damage: 3700000000000, size: 10 }
+    0: { health: 1, damage: 1, size: 0.90 },
+    1: { health: 3.75, damage: 3, size: 0.95 },
+    2: { health: 13.5, damage: 9, size: 1 },
+    3: { health: 54, damage: 27, size: 1.05 },
+    4: { health: 324, damage: 81, size: 1.1 },
+    5: { health: 3159, damage: 243, size: 1.2 },
+    6: { health: 196830, damage: 729, size: 1.3 },
+    7: { health: 4374000, damage: 2187, size: 1.5 },
+    8: { health: 26244000, damage: 6561, size: 1.6 },
+    9: { health: 157464000, damage: 19683, size: 1.8 },
+    10: { health: 944784000, damage: 59049, size: 2.2 },
+    11: { health: 5668704000, damage: 177147, size: 2.4 },
+    12: { health: 34012224000, damage: 531441, size: 2.6 },
+    13: { health: 204073344000, damage: 1594323, size: 2.8 },
+    14: { health: 1224440064000, damage: 4782969, size: 3 },
+    15: { health: 7346640384000, damage: 14348907, size: 3.2 },
+    16: { health: 44079842304000, damage: 43046721, size: 3.4 },
+    17: { health: 264479053824000, damage: 129140163, size: 3.6 },
+    18: { health: 1586874322944000, damage: 387420489, size: 3.8 },
+    19: { health: 9521245937664000, damage: 1162261467, size: 4 },
+    20: { health: 57127475625984000, damage: 3486784401, size: 4.2 },
+    21: { health: 342764853755904000, damage: 10460353203, size: 4.4 },
+    22: { health: 2056589122535424000, damage: 31381059609, size: 4.6 },
+    23: { health: 12339534735212544000, damage: 94143178827, size: 4.8 },
+    24: { health: 74037208411275264000, damage: 282429536481, size: 5 },
+    25: { health: 444223250467651584000, damage: 847288609443, size: 5.2 },
+    26: { health: 2.66534e+21, damage: 2541865828329, size: 5.4 },
+    27: { health: 1.5992e+22, damage: 7625597484987, size: 5.6 },
+    28: { health: 9.59522e+22, damage: 22876792454961, size: 7 },
+    29: { health: 5.75713e+23, damage: 68630377364883, size: 10 }
 };
-
+ 
 export class MobTier {
     static HEALTH_SCALE = 3.15;
     static DAMAGE_SCALE = 3;
     static SIZE_STEP = 3.5;
     static RANGE_SCALE = 0.988;
-
+ 
     constructor(tier, health, damage, size, xp, freezeThreshold, frozenDamage) {
         const rarityData = RARITY_TABLE[Math.min(tier, 29)] ?? {};
-
+ 
         this.baseHealth = health;
         this.baseDamage = damage;
         this.baseSize = size;
         this.baseXP = xp;
         this.baseFreezeThreshold = freezeThreshold;
         this.baseFrozenDamage = frozenDamage;
-
+ 
         this.health = health * (rarityData.health ?? 1);
         this.damage = damage * (rarityData.damage ?? 1);
         this.size = size;
         this.armor = rarityData.armor ?? 0;
         this.XP = xp * (rarityData.XP ?? 1);
-
+ 
         this.freezeThreshold = freezeThreshold * (rarityData.freezeThreshold ?? 0);
         this.frozenDamage = frozenDamage * (rarityData.frozenDamage ?? 0);
-
+ 
         this.damageReduction = 0;
-
+ 
         /** @type {{aimbot: boolean, petalIndex: number, cooldown: number, health: number, damage: number, speed: number, range: number, size: number, multiShot: {count:number,delay:number}|null}|null} */
         this.projectile = null;
-
+ 
         /** @type {{speedMultiplier: number, duration: number}|null} */
         this.poison = null;
-
+ 
         /** @type {{cooldown: number, bounces: number, range: number, damage: number}|null} */
         this.lightning = null;
-
+ 
         /** @type {{index: number, count: number, minHealthRatio: number}[]} */
         this.antHoleSpawns = null;
     }
 }
-
+ 
 export class GunConfig {
     constructor(length, width, offsetX, offsetY, angle, delay) {
         this.length = length;
         this.width = width;
-
+ 
         this.offset = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
         this.direction = Math.atan2(offsetY, offsetX);
-
+ 
         this.angle = angle;
         this.delay = delay;
     }
 }
-
+ 
 export class PetalConfig {
     static idAccumulator = 0;
-
+ 
     #initTiers() {
         const output = [];
-
+ 
         for (let i = 0; i < tiers.length; i++) {
             output.push(new PetalTier(
                 i,
@@ -765,40 +764,40 @@ export class PetalConfig {
                 this.freezeAccumulation
             ));
         }
-
+ 
         return output;
     }
-
+ 
     constructor(name, cooldown, health, damage, freezeAccumulation = 0) {
         this.id = PetalConfig.idAccumulator++;
         this.name = name;
-
+ 
         globalThis._itemList.push(this);
-
+ 
         this.cooldown = cooldown;
         this.health = health;
         this.damage = damage;
         this.freezeAccumulation = freezeAccumulation;
         this.sizeRatio = 1;
-
+ 
         this.launchable = false;
         this.launchedSpeed = 0;
         this.launchedRange = 0;
-
+ 
         /** auto lock half angle on fire, in radians, 0 means use the default lock */
         this.autoLockAngle = 0;
-
+ 
         this.wingMovement = false;
         this.yinYangMovement = false;
         this.wearable = false;
         this.projectile = false;
-
+ 
         /** @type {{speedMultiplier: number, duration: number}|null} */
         this.enemySpeedDebuff = null;
-
+ 
         /** @type {{index: number, count: number}|null} */
         this.splits = null;
-
+ 
         this.tiers = this.#initTiers();
         this.attractsLightning = false;
         this.drawing = null;
@@ -811,67 +810,67 @@ export class PetalConfig {
         this.ignoreWalls = false;
         this.extraLighting = 0;
     }
-
+ 
     setName(name) {
         this.name = name;
         return this;
     }
-
+ 
     setHuddles(huddles) {
         this.huddles = Boolean(huddles);
         return this;
     }
-
+ 
     setCooldown(cooldown) {
         this.cooldown = cooldown;
         return this;
     }
-
+ 
     setHealth(health) {
         this.health = health;
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].health = health * petalTierMultiplier(i);
         }
-
+ 
         return this;
     }
-
+ 
     setDamage(damage) {
         this.damage = damage;
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].damage = damage * petalTierMultiplier(i);
         }
-
+ 
         return this;
     }
-
+ 
     setBodyDamageBonus(bonus) {
         this.bodyDamageBonus = bonus;
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].bodyDamageBonus = bonus * petalTierMultiplier(i);
         }
-
+ 
         return this;
     }
-
+ 
     setSize(sizeRatio) {
         if (Array.isArray(sizeRatio)) {
             this.sizeRatio = sizeRatio[sizeRatio.length - 1] ?? this.sizeRatio;
-
+ 
             for (let i = 0; i < this.tiers.length; i++) {
                 this.tiers[i].sizeRatio = sizeRatio[i] ?? sizeRatio[sizeRatio.length - 1];
             }
         } else {
             this.sizeRatio = sizeRatio;
-
+ 
             for (let i = 0; i < this.tiers.length; i++) {
                 this.tiers[i].sizeRatio = sizeRatio;
             }
         }
-
+ 
         return this;
     }
-
+ 
     /**
      * @param {number|number[]} count segments per rarity
      * @param {boolean|number} clumps whether the segments clump into one ball
@@ -883,98 +882,98 @@ export class PetalConfig {
             this.tiers[i].count = x;
             this.tiers[i].clumps = Boolean(clumps);
         }
-
+ 
         return this;
     }
-
+ 
     /** @param {Drawing} customDrawing */
     setDrawing(customDrawing) {
         if (!(customDrawing instanceof Drawing)) {
             throw new Error("Invalid drawing type");
         }
-
+ 
         this.drawing = customDrawing;
         return this;
     }
-
+ 
     setExtraRadians(extraRadians) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraRadians = extraRadians * Math.pow(1.15, i);
         }
         return this;
     }
-
+ 
     setExtraHealth(extraHealth) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraHealth = extraHealth * petalTierMultiplier(i);
         }
-
+ 
         return this;
     }
-
+ 
     setFreezeResistance(freezeThreshold) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].freezeThreshold = freezeThreshold * petalFreezeThresholdMultiplier(i);
         }
-
+ 
         return this;
     }
-
+ 
     setConstantHeal(constantHeal, healsInDefense = false, healWhenUnder = 1) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].constantHeal = (constantHeal / 22.5) * petalTierMultiplier(i);
         }
-
+ 
         this.healsInDefense = healsInDefense;
         this.healWhenUnder = healWhenUnder;
-
+ 
         return this;
     }
-
+ 
     setWingMovement(wingMovement) {
         this.wingMovement = wingMovement;
         return this;
     }
-
+ 
     setDamageReduction(damageReduction) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].damageReduction = damageReduction * Math.pow(1.1, i);
         }
-
+ 
         return this;
     }
-
+ 
     setSpeedMultiplier(speedMultiplier) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].speedMultiplier = Math.pow(speedMultiplier, 1 + i / 2.25);
         }
-
+ 
         return this;
     }
-
+ 
     setExtraSize(extraSize) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraSize = extraSize + Math.pow(1.3, i);
         }
-
+ 
         return this;
     }
-
+ 
     setDescription(description) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].description = description instanceof Array ? (description[i] ?? description[description.length - 1]) : description;
         }
-
+ 
         return this;
     }
-
+ 
     setLaunchable(launchedSpeed, launchedRange) {
         this.launchable = true;
         this.launchedSpeed = launchedSpeed;
         this.launchedRange = launchedRange;
         return this;
     }
-
+ 
     /**
      * Wall bounces: launched projectiles reflect off terrain instead of
      * breaking, up to count times at the incident angle, then despawn.
@@ -983,7 +982,7 @@ export class PetalConfig {
         this.wallBounces = count;
         return this;
     }
-
+ 
     /**
      * Pull burst: attacking consumes one live petal and yanks nearby mobs
      * toward the player. Radius in world units, strength as velocity impulse.
@@ -995,10 +994,10 @@ export class PetalConfig {
                 strength: strength instanceof Array ? (strength[i] ?? strength[strength.length - 1]) : strength
             };
         }
-
+ 
         return this;
     }
-
+ 
     /**
      * Auto lock on fire: among the enemies within angle radians of the firing direction, lock the nearest the player.
      * When unset, keeps the default nearest-to-self lock.
@@ -1008,25 +1007,25 @@ export class PetalConfig {
         this.autoLockAngle = angle;
         return this;
     }
-
+ 
     setHealing(healing) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].healing = healing * petalTierMultiplier(i);
         }
         return this;
     }
-
+ 
     setYinYang(yinYangMovement) {
         this.yinYangMovement = yinYangMovement;
         return this;
     }
-
+ 
     setEnemySpeedMultiplier(speedMultiplier, duration) {
         this.enemySpeedDebuff = {
             speedMultiplier: speedMultiplier,
             duration: duration * 22.5
         };
-
+ 
         return this;
     }
     setReloadReduction(t, e) {
@@ -1042,15 +1041,15 @@ export class PetalConfig {
                 duration: duration * 22.5
             };
         }
-
+ 
         return this;
     }
-
+ 
     setShootOut(shootIndex) {
         this.shootsOut = shootIndex;
         return this;
     }
-
+ 
     setExtraRange(extraRange) {
         for (let i = 0; i < this.tiers.length; i++) {
             this.tiers[i].extraRange = extraRange * Math.pow(1.15, i);
@@ -3265,104 +3264,104 @@ function decodeMobConfig(data, nTiers) {
 
     return output;
 }
-
+ 
 function encodeMobConfigs(configs) {
     const output = [configs.length];
-
+ 
     for (const config of configs) {
         const encoded = encodeMobConfig(config);
         output.push(...encoded);
     }
-
+ 
     return output;
 }
-
+ 
 export function decodeMobConfigs(data, nTiers) {
     const configs = [];
     const nMobs = data.shift();
-
+ 
     for (let i = 0; i < nMobs; i++) {
         configs.push(decodeMobConfig(data, nTiers));
     }
-
+ 
     return configs;
 }
-
+ 
 export function encodeEverything(tiers, petalConfigs, mobConfigs) {
     const output = [tiers.length, ...tiers.flatMap(t => [t.name, t.color])];
     output.push(...encodePetalConfigs(petalConfigs));
     output.push(...encodeMobConfigs(mobConfigs));
-
+ 
     return output;
 }
-
+ 
 export function decodeEverything(data) {
     const tiers = [];
     const nTiers = data.shift();
-
+ 
     for (let i = 0; i < nTiers; i++) {
         tiers.push({
             name: data.shift(),
             color: data.shift()
         });
     }
-
+ 
     const petals = decodePetalConfigs(data, nTiers);
     const mobs = decodeMobConfigs(data, nTiers);
-
+ 
     return {
         tiers: tiers,
         petalConfigs: petals,
         mobConfigs: mobs
     };
 }
-
+ 
 export const terrains = {};
-
+ 
 export async function loadTerrains() {
     const response = await fetch("/assets/terrains.json");
     const data = await response.json();
-
+ 
     if (Array.isArray(data["0"])) {
         terrains[0] = data;
     } else {
         Object.assign(terrains, data);
     }
 }
-
-
+ 
+ 
 export const SIDE_FLAGS = {
     TOP: 1,
     RIGHT: 2,
     BOTTOM: 4,
     LEFT: 8
 };
-
-
+ 
+ 
 export function getTerrain(flags, blockType = 0) {
     let choices = terrains[blockType]?.[flags];
     let resolvedBlockType = blockType;
-
+ 
     if (!choices?.length) {
         choices = terrains[0]?.[flags];
         resolvedBlockType = 0;
     }
-
+ 
     if (!choices?.length) {
         return {
             id: [0, 0, 0],
             terrain: terrains[0]?.["0"]?.[0]
         };
     }
-
+ 
     const choice = Math.random() * choices.length | 0;
-
+ 
     return {
         id: [flags, choice, resolvedBlockType],
         terrain: choices[choice]
     };
 }
-
+ 
 export const GAMEMODES = {
     FFA: 0,
     TDM: 1,
