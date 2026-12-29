@@ -742,11 +742,17 @@ const TRADE = {
     REQUEST_MS: 30_000,
     COMMAND_COOLDOWN_MS: 500,
     CONFIRM_MS: 5_000,
+    DECLINE_COOLDOWN_MS: 10 * 60_000,
     MAX_STACKS: 30
 };
 
 class Trade {
     static requests = new Map();
+    static declined = new Map();
+
+    static pairKey(from, to) {
+        return `${from.userId ?? from.username}>${to.userId ?? to.username}`;
+    }
 
     static find(name) {
         const lowercase = name.toLowerCase();
@@ -804,6 +810,12 @@ class Trade {
             return new Trade(target, client);
         }
 
+        const wait = (Trade.declined.get(Trade.pairKey(client, target)) ?? 0) - Date.now();
+
+        if (wait > 0) {
+            return client.systemMessage(`${target.username} declined your trade. Try again in ${Math.ceil(wait / 60_000)} min.`, TRADE.ERROR_COLOR);
+        }
+
         const key = `${client.id}>${target.id}`;
         const request = {};
 
@@ -837,6 +849,7 @@ class Trade {
         }
 
         Trade.requests.delete(key);
+        Trade.declined.set(Trade.pairKey(from, client), Date.now() + TRADE.DECLINE_COOLDOWN_MS);
         from.systemMessage(`${client.username} declined your trade request.`, TRADE.ERROR_COLOR);
     }
 
@@ -871,7 +884,7 @@ class Trade {
     }
 
     constructor(a, b) {
-        this.sides = [a, b].map(client => ({ client, offer: new Map(), ready: false }));
+        this.sides = [a, b].map(client => ({ client, offer: new Map(), ready: false, seq: 0 }));
         this.timer = null;
         this.endsAt = 0;
         a.trade = b.trade = this;
@@ -890,6 +903,7 @@ class Trade {
         const pack = side => ({
             name: side.client.username,
             ready: side.ready,
+            seq: side.seq,
             offer: [...side.offer].map(([key, count]) => {
                 const [rarity, id] = key.split(":").map(Number);
                 return { rarity, id, count };
@@ -951,13 +965,15 @@ class Trade {
         return true;
     }
 
-    act(client, { a: action, rarity, id, count, value }) {
+    act(client, { a: action, rarity, id, count, value, seq }) {
         switch (action) {
             case "add":
             case "remove":
+                this.side(client).seq = Number(seq) || 0;
                 this.change(client, action === "add", rarity, id, count);
                 break;
             case "ready":
+                this.side(client).seq = Number(seq) || 0;
                 this.setReady(client, !!value);
                 break;
             case "cancel":
@@ -981,10 +997,11 @@ class Trade {
         const amount = Math.min(Math.max(1, Math.floor(count) || 1), add ? have - offered : offered);
 
         if (amount < 1) {
-            return;
+            return this.sync();
         }
 
         if (add && !side.offer.has(key) && side.offer.size >= TRADE.MAX_STACKS) {
+            this.sync();
             return client.systemMessage("You are offering too many different petals.", TRADE.ERROR_COLOR);
         }
 

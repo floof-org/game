@@ -939,6 +939,8 @@ let tradeEnds = 0;
 let timerEl = null;
 let pendingRequest = null;
 let tradeTerms = [];
+let lastTradeRender = 0;
+let tradeSeq = 0;
 
 const tradeMain = document.createElement("div");
 tradeMain.className = "trade-panel trade-main";
@@ -976,6 +978,17 @@ tradeList.className = "inv-list";
 tradeSide.append(tradeText("inv-title inv-txt", "Inventory"), tradeText("inv-sub inv-txt", "Click a petal to offer it"), tradeRow, tradeList);
 tradeEl.append(tradeMain, tradeSide);
 
+const tradeSlots = new Map();
+
+const tradeObserver = new IntersectionObserver(
+    (entries) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting && entry.target._rec) drawSlotIcon(entry.target._rec);
+        }
+    },
+    { root: tradeList, rootMargin: "120px" }
+);
+
 function tradeSend(data) {
     net.state.socket?.talk(SERVER_BOUND.TRADE_ACTION, data);
 }
@@ -993,22 +1006,88 @@ function onPress(el, fn) {
     });
 }
 
-function tradeSlot(petalId, rarity, count, onClick) {
+function createTradeSlot(petalId, rarity) {
     const el = document.createElement("div");
     el.className = "inv-slot";
 
     const canvas = document.createElement("canvas");
-    const countEl = tradeText("inv-count", count > 1 ? "x" + formatAmount(count) : "");
+    const countEl = tradeText("inv-count", "");
     el.append(canvas, countEl);
 
-    const rec = { key: rarity + "_" + petalId, petalId, rarity, el, canvas, drawn: false };
-    drawSlotIcon(rec);
+    const rec = { key: rarity + "_" + petalId, petalId, rarity, el, canvas, countEl, drawn: false, onClick: null };
+    el._rec = rec;
 
-    onPress(el, (e) => onClick(e.shiftKey));
+    onPress(el, (e) => rec.onClick?.(e.shiftKey));
     el.addEventListener("mouseenter", () => showTooltip(rec));
     el.addEventListener("mouseleave", hideTooltip);
 
-    return el;
+    return rec;
+}
+
+function setSlotCount(rec, count) {
+    const text = count > 1 ? "x" + formatAmount(count) : "";
+    if (rec.countEl.textContent !== text) rec.countEl.textContent = text;
+}
+
+function tradeSlot(petalId, rarity, count, onClick) {
+    const rec = createTradeSlot(petalId, rarity);
+    rec.onClick = onClick;
+    setSlotCount(rec, count);
+    drawSlotIcon(rec);
+    return rec.el;
+}
+
+function inventorySlot(petalId, rarity, count, onClick) {
+    const key = rarity + "_" + petalId;
+    let rec = tradeSlots.get(key);
+
+    if (!rec) {
+        rec = createTradeSlot(petalId, rarity);
+        tradeSlots.set(key, rec);
+        tradeObserver.observe(rec.el);
+    }
+
+    rec.onClick = onClick;
+    setSlotCount(rec, count);
+    return rec.el;
+}
+
+function changeOffer(add, rarity, id, all) {
+    const trade = net.state.trade;
+    if (!trade?.open) return;
+
+    const offer = trade.you.offer;
+    const index = offer.findIndex((o) => o.rarity === rarity && o.id === id);
+    const offered = index === -1 ? 0 : offer[index].count;
+    const have = net.state.inventory?.[net.state.tiers?.[rarity]?.name]?.[id] ?? 0;
+    const amount = Math.min(all ? Infinity : 1, add ? have - offered : offered);
+
+    if (amount < 1 || (add && index === -1 && offer.length >= 30)) return;
+
+    if (index === -1) offer.push({ rarity, id, count: amount });
+    else if ((offer[index].count += add ? amount : -amount) <= 0) offer.splice(index, 1);
+
+    trade.you.ready = trade.them.ready = false;
+    tradeEnds = 0;
+    tradeSend({ a: add ? "add" : "remove", rarity, id, count: all ? 1e9 : 1, seq: ++tradeSeq });
+    renderTrade();
+}
+
+function toggleReady() {
+    const trade = net.state.trade;
+    if (!trade?.open) return;
+
+    const ready = !trade.you.ready;
+
+    if (ready && !trade.you.offer.length && !trade.them.offer.length) {
+        tradeSend({ a: "ready", value: true, seq: tradeSeq });
+        return;
+    }
+
+    trade.you.ready = ready;
+    tradeEnds = ready && trade.them.ready ? performance.now() + 5000 : 0;
+    tradeSend({ a: "ready", value: ready, seq: ++tradeSeq });
+    renderTrade();
 }
 
 function tradeColumn(title, side, onClick) {
@@ -1040,14 +1119,18 @@ function closeTrade() {
     tradeSearch.blur();
     tradeSearch.value = "";
     tradeTerms = [];
+    tradeSeq = 0;
     tradeEl.classList.remove("active");
     tradeMain.replaceChildren();
     tradeList.replaceChildren();
+    tradeObserver.disconnect();
+    tradeSlots.clear();
 }
 
 function tickTrade() {
     if (!timerEl) return;
-    timerEl.textContent = tradeEnds > 0 ? "Trading in " + Math.max(1, Math.ceil((tradeEnds - performance.now()) / 1000)) + "..." : "";
+    const text = tradeEnds > 0 ? "Trading in " + Math.max(1, Math.ceil((tradeEnds - performance.now()) / 1000)) + "..." : "";
+    if (timerEl.textContent !== text) timerEl.textContent = text;
 }
 
 function renderTrade() {
@@ -1060,6 +1143,7 @@ function renderTrade() {
 
     hideTooltip();
     tradeVersion = net.state._inventoryVersion || 0;
+    lastTradeRender = performance.now();
 
     const wasOpen = tradeEl.classList.contains("active");
     const scroll = tradeList.scrollTop;
@@ -1078,7 +1162,7 @@ function renderTrade() {
     const cols = document.createElement("div");
     cols.className = "trade-cols";
     cols.append(
-        tradeColumn("Your offer", trade.you, (o, all) => tradeSend({ a: "remove", rarity: o.rarity, id: o.id, count: all ? 1e9 : 1 })),
+        tradeColumn("Your offer", trade.you, (o, all) => changeOffer(false, o.rarity, o.id, all)),
         tradeColumn(trade.them.name + "'s offer", trade.them, () => {})
     );
 
@@ -1106,7 +1190,7 @@ function renderTrade() {
         const section = createSection(rarity);
 
         for (const p of groups.get(rarity).sort((a, b) => a.name.localeCompare(b.name))) {
-            section.slotsEl.appendChild(tradeSlot(p.petalId, rarity, p.count, (all) => tradeSend({ a: "add", rarity, id: p.petalId, count: all ? 1e9 : 1 })));
+            section.slotsEl.appendChild(inventorySlot(p.petalId, rarity, p.count, (all) => changeOffer(true, rarity, p.petalId, all)));
         }
 
         list.appendChild(section.el);
@@ -1122,7 +1206,7 @@ function renderTrade() {
     accept.className = counting ? "trade-btn cancel" : "trade-btn accept" + (trade.you.ready ? " on" : "");
     accept.textContent = counting ? "Decline" : trade.you.ready ? "Accepted" : "Accept";
     accept.tabIndex = -1;
-    onPress(accept, () => tradeSend({ a: "ready", value: !trade.you.ready }));
+    onPress(accept, toggleReady);
 
     const cancel = document.createElement("button");
     cancel.className = "trade-btn cancel";
@@ -1171,6 +1255,7 @@ function showTradeRequest(name) {
 
     const reply = (a, item) => {
         stripActions(item);
+        item.append(a === "accept" ? " Accepting..." : " Declined");
         tradeSend({ a, name });
     };
 
@@ -1185,6 +1270,12 @@ function handleTrade(data) {
         if ("request" in data) {
             showTradeRequest(data.request);
             return;
+        }
+
+        if (data.open && net.state.trade?.open && data.you.seq < tradeSeq) {
+            data.you.offer = net.state.trade.you.offer;
+            data.you.ready = net.state.trade.you.ready;
+            data.countdown = 0;
         }
 
         net.state.trade = data;
@@ -1208,7 +1299,7 @@ bindTrade();
 setInterval(() => {
     try {
         if (!tradeEl.classList.contains("active")) return;
-        if ((net.state._inventoryVersion || 0) !== tradeVersion) renderTrade();
+        if ((net.state._inventoryVersion || 0) !== tradeVersion && performance.now() - lastTradeRender > 300) renderTrade();
         else tickTrade();
     } catch {}
 }, 100);
