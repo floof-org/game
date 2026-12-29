@@ -2225,6 +2225,16 @@ mobConfigs[mobIDOf("Queen Ant")].setPoopable({
     interval: 22.5 * 2
 });
 
+mobConfigs[mobIDOf("Winter Queen Ant")].setPoopable({
+    index: mobIDOf("Winter Queen Ant Egg"),
+    interval: 22.5 * 2
+});
+
+mobConfigs[mobIDOf("Winter Queen Ant Egg")].setHatchables({
+    index: mobIDOf("Winter Soldier Ant"),
+    time: 22.5 * 1.5
+});
+
 mobConfigs[mobIDOf("Fire Ant Egg")].setHatchables([{
     index: mobIDOf("Baby Fire Ant"),
     time: 22.5 * 15
