@@ -255,7 +255,7 @@ const state = {
                 r = Math.max(0, Math.min(7, r));
                 if (r === 6 && Math.random() > 0.97) r++;
                 if (r === 7 && Math.random() > 0.92) r++;
-                if (r === 8 && Math.random() < 0.05 / 3) r++;
+                if (r === 8 && Math.random() < 0.05 / 30) r++;
                 if (r === 9 && Math.random() < 0.2) r++;
                 if (r === 10 && Math.random() < 0.2) r++;
                 return r;
