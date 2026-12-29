@@ -1478,6 +1478,8 @@ export class Entity {
         if (this.health.isDead) return;
         if (this.elementalFreezeUntil > Date.now()) return;
 
+        if (amount > 0 && amount < (this.minFreezeAccReq ?? 0)) return;
+
         this.freezeAccumulation = Math.max(
             -this.freezeThreshold,
             Math.min(this.freezeAccumulation + amount, this.freezeThreshold)
@@ -4380,6 +4382,7 @@ export class Mob extends Entity {
 
         this.freezeThreshold = tier.freezeThreshold;
         this.frozenDamage = tier.frozenDamage;
+        this.minFreezeAccReq = tier.minFreezeAccReq ?? 0;
 
         const isSummon = this.team !== -69 || this.friendly;
 

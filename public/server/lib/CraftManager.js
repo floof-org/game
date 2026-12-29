@@ -13,37 +13,37 @@ const CRAFT_CHANCES = {
     ultra: 2,
     super: 1,
     ancient: 0.5,
-    omega: 0.4,
-    eternal: 0.3,
-    unique: 0.2
+    omega: 0.1,
+    eternal: 0.05,
+    unique: 0.01
 };
 
 const PITY_INCREMENTS = {
-    uncommon: 0.5,
-    rare: 0.4,
-    epic: 0.3,
-    legendary: 0.2,
-    mythic: 0.1,
-    ultra: 0.05,
-    super: 0.04,
-    ancient: 0.016,
-    omega: 0.013,
-    eternal: 0.01,
-    unique: 0.008
+    uncommon: 0.01,
+    rare: 0.009,
+    epic: 0.008,
+    legendary: 0.007,
+    mythic: 0.005,
+    ultra: 0.004,
+    super: 0.003,
+    ancient: 0.002,
+    omega: 0.001,
+    eternal: 0.0009,
+    unique: 0.0008
 };
 
 const ATTEMPTS_FOR_BIG_PITY = {
     uncommon: 10,
     rare: 20,
     epic: 30,
-    legendary: 40,
-    mythic: 50,
-    ultra: 80,
-    super: 100,
-    ancient: 120,
-    omega: 150,
-    eternal: 200,
-    unique: 250
+    legendary: 50,
+    mythic: 100,
+    ultra: 200,
+    super: 300,
+    ancient: 350,
+    omega: 400,
+    eternal: 550,
+    unique: 600
 };
 
 export const PETALS_PER_ATTEMPT = 5;

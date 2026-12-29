@@ -630,18 +630,19 @@ export class PetalTier {
 }
  
 export const RARITY_TABLE = {
-    0: { health: 1, damage: 1, size: 1, armor: 1, XP: 1, freezeThreshold: 2, frozenDamage: 0.25 },
-    1: { health: 3.75, damage: 3, size: 1.05, armor: 2, XP: 2, freezeThreshold: 6, frozenDamage: 0.9375 },
-    2: { health: 13.5, damage: 9, size: 1.10, armor: 7, XP: 6, freezeThreshold: 18, frozenDamage: 1.21 },
-    3: { health: 54, damage: 27, size: 1.15, armor: 22, XP: 44, freezeThreshold: 54, frozenDamage: 3.16 },
-    4: { health: 324, damage: 81, size: 1.40, armor: 65, XP: 400, freezeThreshold: 162, frozenDamage: 9.93 },
-    5: { health: 3159, damage: 243, size: 1.80, armor: 194, XP: 5400, freezeThreshold: 486, frozenDamage: 25.0544 },
-    6: { health: 196830, damage: 729, size: 2.25, armor: 583, XP: 276000, freezeThreshold: 1458, frozenDamage: 314.928 },
-    7: { health: 4374000, damage: 2187, size: 3.10, armor: 729, XP: 14000000, freezeThreshold: 4374, frozenDamage: 6998.4 },
-    8: { health: 26244000, damage: 6561, size: 3.65, armor: 1801, XP: 84000000, freezeThreshold: 13122, frozenDamage: 41990.4 },
-    9: { health: 157464000, damage: 19683, size: 4, armor: 6502, XP: 504000000, freezeThreshold: 39366, frozenDamage: 251942.4 },
-    10: { health: 944784000, damage: 59049, size: 4.25, armor: 14947, XP: 3024000000, freezeThreshold: 118098, frozenDamage: 1511654.4 },
-    11: { health: 5668704000, damage: 177147, size: 4.4, armor: 35049, XP: 18144000000, freezeThreshold: 354294, frozenDamage: 9069926.4 },
+    0: { health: 1, damage: 1, size: 1, armor: 1, XP: 1, minFreezeAccReq: 0, freezeThreshold: 200, frozenDamage: 0.25 },
+    1: { health: 3.75, damage: 3, size: 1.05, armor: 2, XP: 2, minFreezeAccReq: 10, freezeThreshold: 600, frozenDamage: 0.9375 },
+    2: { health: 13.5, damage: 9, size: 1.10, armor: 7, XP: 6, minFreezeAccReq: 30, freezeThreshold: 1800, frozenDamage: 1.21 },
+    3: { health: 54, damage: 27, size: 1.15, armor: 22, XP: 44, minFreezeAccReq: 270, freezeThreshold: 5400, frozenDamage: 3.16 },
+    4: { health: 324, damage: 81, size: 1.40, armor: 65, XP: 400, minFreezeAccReq: 640, freezeThreshold: 16200, frozenDamage: 9.93 },
+    5: { health: 3159, damage: 243, size: 1.80, armor: 194, XP: 5400, minFreezeAccReq: 6310, freezeThreshold: 48600, frozenDamage: 25.0544 },
+    6: { health: 196830, damage: 729, size: 2.25, armor: 583, XP: 276000, minFreezeAccReq: 12430, freezeThreshold: 145800, frozenDamage: 314.928 },
+    7: { health: 4374000, damage: 2187, size: 3.10, armor: 729, XP: 14000000, minFreezeAccReq: 40900, freezeThreshold: 437400, frozenDamage: 6998.4 },
+    8: { health: 26244000, damage: 6561, size: 3.65, armor: 1801, XP: 84000000, minFreezeAccReq: 128700, freezeThreshold: 1312200, frozenDamage: 41990.4 },
+    9: { health: 157464000, damage: 19683, size: 4, armor: 6502, XP: 504000000, minFreezeAccReq: 386100, freezeThreshold: 3936600, frozenDamage: 251942.4 },
+    10: { health: 944784000, damage: 59049, size: 4.25, armor: 14947, XP: 3024000000, minFreezeAccReq: 1120300, freezeThreshold: 11809800, frozenDamage: 1511654.4 },
+    11: { health: 5668704000, damage: 177147, size: 4.4, armor: 35049, XP: 18144000000, minFreezeAccReq: 3404900, freezeThreshold: 35429400, frozenDamage: 9069926.4 },
+    // Optional
     12: { health: 34012224000, damage: 531441, size: 4.6, armor: 583, XP: 108864000000, freezeThreshold: 1062882, frozenDamage: 54419558.4 },
     13: { health: 204073344000, damage: 1594323, size: 4.8, armor: 583, XP: 653184000000, freezeThreshold: 3188646, frozenDamage: 326517350.4 },
     14: { health: 1224440064000, damage: 4782969, size: 5, armor: 583, XP: 3919104000000, freezeThreshold: 9565938, frozenDamage: 1959104102 },
@@ -715,6 +716,7 @@ export class MobTier {
         this.damage = damage * (rarityData.damage ?? 1);
         this.size = size;
         this.armor = rarityData.armor ?? 0;
+        this.minFreezeAccReq = rarityData.minFreezeAccReq ?? 0;
         this.XP = xp * (rarityData.XP ?? 1);
  
         this.freezeThreshold = freezeThreshold * (rarityData.freezeThreshold ?? 0);

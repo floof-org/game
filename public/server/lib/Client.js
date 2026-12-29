@@ -4539,8 +4539,18 @@ export default class Client {
             const armor = rarityData.armor ?? 0;
             const finalXP = (mob.XP ?? 1) * (rarityData.XP ?? 1);
 
+            const extraStats = [
+                ["Freeze Tolerance", rarityData.minFreezeAccReq ?? 0],
+                ["Freeze Threshold", (mob.freezeThreshold ?? 0) * (rarityData.freezeThreshold ?? 1)],
+                ["Frozen Damage", (mob.frozenDamage ?? 0) * (rarityData.frozenDamage ?? 1)],
+            ]
+                .filter(([name, value]) =>
+                    value > 0 && (name !== "Freeze Tolerance" || mob.freezeThreshold > 0)
+                )
+                .map(([name, value]) => `${name}: ${formatNumber(value)}`);
+
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}${extraStats.length ? ", " + extraStats.join(", ") : ""}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
         }
@@ -4656,8 +4666,18 @@ export default class Client {
             const xpMultiplier = globalThis.RARITY_TABLE?.[rarityIndex]?.XP ?? 1;
             const finalXP = (mob.XP ?? 1) * xpMultiplier * 3;
 
+            const extraStats = [
+                ["Freeze Tolerance", rarityData.minFreezeAccReq ?? 0],
+                ["Freeze Threshold", (mob.freezeThreshold ?? 0) * (rarityData.freezeThreshold ?? 0)],
+                ["Frozen Damage", (mob.frozenDamage ?? 0) * (rarityData.frozenDamage ?? 0)],
+            ]
+                .filter(([name, value]) =>
+                    value > 0 && (name !== "Freeze Tolerance" || mob.freezeThreshold > 0)
+                )
+                .map(([name, value]) => `${name}: ${formatNumber(value)}`);
+
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}${extraStats.length ? ", " + extraStats.join(", ") : ""}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
 

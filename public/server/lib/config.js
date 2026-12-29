@@ -114,26 +114,26 @@ const RUBY_TABLE = {
 };
 
 const EMERALD_TABLE = {
-    4: { min: 2, max: 7 },
-    5: { min: 4, max: 9 },
-    6: { min: 6, max: 11 },
-    7: { min: 7, max: 11 },
-    8: { min: 8, max: 11 },
-    9: { min: 9, max: 11 },
-    10: { min: 10, max: 11 },
-    11: { min: 11, max: 11 },
+    4: { min: 3, max: 5 },
+    5: { min: 4, max: 6 },
+    6: { min: 5, max: 7 },
+    7: { min: 6, max: 8 },
+    8: { min: 7, max: 9 },
+    9: { min: 8, max: 10 },
+    10: { min: 9, max: 11 },
+    11: { min: 10, max: 12 },
 };
 
 // duration in seconds
 const URANIUM_TABLE = {
-    4: { duration: 7, min: 2, max: 9 },
-    5: { duration: 7.5, min: 4, max: 10 },
-    6: { duration: 8, min: 5, max: 11 },
-    7: { duration: 8.5, min: 7, max: 11 },
-    8: { duration: 9, min: 8, max: 11 },
-    9: { duration: 9.5, min: 9, max: 11 },
-    10: { duration: 10, min: 10, max: 11 },
-    11: { duration: 10.5, min: 11, max: 11 },
+    4: { duration: 7, min: 2, max: 4 },
+    5: { duration: 7.5, min: 3, max: 5 },
+    6: { duration: 8, min: 4, max: 6 },
+    7: { duration: 8.5, min: 5, max: 7 },
+    8: { duration: 9, min: 6, max: 8 },
+    9: { duration: 9.5, min: 7, max: 9 },
+    10: { duration: 10, min: 8, max: 10 },
+    11: { duration: 10.5, min: 9, max: 11 },
 };
 
 const CLOVER_TABLE = {
@@ -1689,31 +1689,39 @@ export const mobConfigs = [
     new MobConfig("Oracle", 1000, 100, 25, 0),
     new MobConfig("Assembler", 1000, 100, 20, 0),
     new MobConfig("Winter Baby Ant", 10, 5, 15, 2, 10, 10, 18)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
     new MobConfig("Winter Worker Ant", 15, 5, 15, 3.25, 10, 11, 12.5)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setNeutral(1),
     new MobConfig("Winter Soldier Ant", 25, 5, 15, 3.5, 10, 12, 8)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setAggressive(1),
     new MobConfig("Winter Queen Ant", 100, 5, 25, 3.5, 10, 28, 3)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setAggressive(1),
     new MobConfig("Winter Ant Replete", 50, 5, 15, 2, 10, 35, 8)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setAggressive(1),
     new MobConfig("Winter Ant Egg", 20, 2, 15, 0, 10, 10, 10)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
     new MobConfig("Winter Queen Ant Egg", 20, 1, 15, 0, 10, 10, 10)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage),
     new MobConfig("Winter Ant Burrow", 100, 1, 25, 0, 2, 10, 25)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setPushability(0),
@@ -1924,6 +1932,7 @@ export const mobConfigs = [
             .addAction("beginPath").addAction("circle", .55, .50, .20).addAction("fill", "#000000").addAction("beginPath").addAction("circle", .55, -.50, .20).addAction("fill", "#000000")
         ),
     new MobConfig("Blizzard", 135, 45, 35, 3, 48, 64, 64).setSandstormMovement(1).setThornSpawn(0.3, "icicle.projectile", 14)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#e2f4fa", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#C9E9F2", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#A4D5E4", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#7FBBD0", .3, 0)
@@ -1932,11 +1941,13 @@ export const mobConfigs = [
         .setDrawing(new Drawing().addAction("beginPath").addAction("polygon", 8, 1, "date_0.0025").addAction("paint", "#fce803", .3, 0).addAction("beginPath").addAction("polygon", 8, .75, "date_-0.002").addAction("paint", "#e3d642", .3, 0).addAction("beginPath").addAction("polygon", 8, .5, "date_0.0015").addAction("paint", "#c9bf47", .3, 0).addAction("beginPath").addAction("polygon", 8, .25, "date_-0.001").addAction("paint", "#999243", .3, 0)
         ),
     new MobConfig("Glacier", 135, 45, 35, 0, 20, 4, 70)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", -0.95, -0.325).addAction("lineTo", -0.75, -0.675).addAction("lineTo", -0.4, -0.925).addAction("lineTo", -0.05, -1.025).addAction("lineTo", 0.3, -0.9).addAction("lineTo", 0.65, -0.775).addAction("lineTo", 0.925, -0.425).addAction("lineTo", 1.05, -0.05).addAction("lineTo", 0.95, 0.35).addAction("lineTo", 0.75, 0.7).addAction("lineTo", 0.375, 0.95).addAction("lineTo", -0.025, 1.05).addAction("lineTo", -0.4, 0.925).addAction("lineTo", -0.775, 0.7).addAction("lineTo", -1, 0.325).addAction("lineTo", -1.075, -0.025).addAction("lineTo", -0.95, -0.325).addAction("fill", "#cbe7ec").addAction("stroke", "#add6dd", 0.1, 0).addAction("closePath")
         ),
     new MobConfig("Sleet", 135, 45, 35, 0, 26, 31, 107)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing()
@@ -1989,22 +2000,26 @@ export const mobConfigs = [
             .addAction("closePath")
         ),
     new MobConfig("Ice Cube", 135, 45, 35, 0, 25, 76, 90)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5cb3ce").addAction("stroke", "#4594b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#ccedfc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92d1e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5cb3ce").addAction("closePath")
         ),
     new MobConfig("Cryogen", 135, 45, 35, 0, 68, 108, 42)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing().addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#5c97ce").addAction("stroke", "#4587b3", 0.15, 0).addAction("closePath").addAction("beginPath").addAction("moveTo", 0, -1.125).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", -1.025, -0.575).addAction("lineTo", 0, -1.125).addAction("fill", "#bddafc").addAction("closePath").addAction("beginPath").addAction("moveTo", -1.025, -0.575).addAction("lineTo", 0, 0).addAction("lineTo", 0, 1.125).addAction("lineTo", -1.025, 0.575).addAction("lineTo", -1.025, -0.575).addAction("fill", "#92c3e4").addAction("closePath").addAction("beginPath").addAction("moveTo", 0, 0).addAction("lineTo", 1.025, -0.575).addAction("lineTo", 1.025, 0.575).addAction("lineTo", 0, 1.125).addAction("lineTo", 0, 0).addAction("fill", "#5c91ce").addAction("closePath")
         ),
     new MobConfig("Snowy Shrub", 135, 45, 35, 0, 10, 42, 60)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing()
             .addAction("beginPath").addAction("moveTo", -0.9751, 0.6972).addAction("bezierCurveTo", -1.0473, 0.5969, -0.8773, 0.4078, -0.9148, 0.2902).addAction("bezierCurveTo", -0.9524, 0.1725, -1.2008, 0.1161, -1.2, -0.0073).addAction("bezierCurveTo", -1.1992, -0.1308, -0.9502, -0.1842, -0.9112, -0.3013).addAction("bezierCurveTo", -0.8722, -0.4185, -1.0399, -0.6097, -0.9665, -0.7091).addAction("bezierCurveTo", -0.8931, -0.8085, -0.6601, -0.7058, -0.5595, -0.7777).addAction("bezierCurveTo", -0.4589, -0.8496, -0.4818, -1.1026, -0.3638, -1.14).addAction("bezierCurveTo", -0.2458, -1.1774, -0.1179, -0.9578, 0.0059, -0.957).addAction("bezierCurveTo", 0.1297, -0.9563, 0.2603, -1.1743, 0.3778, -1.1355).addAction("bezierCurveTo", 0.4954, -1.0966, 0.4693, -0.844, 0.569, -0.7708).addAction("bezierCurveTo", 0.6688, -0.6976, 0.903, -0.7975, 0.9751, -0.6972).addAction("bezierCurveTo", 1.0473, -0.5969, 0.8773, -0.4078, 0.9148, -0.2902).addAction("bezierCurveTo", 0.9524, -0.1725, 1.2008, -0.1161, 1.2, 0.0073).addAction("bezierCurveTo", 1.1992, 0.1308, 0.9502, 0.1842, 0.9112, 0.3013).addAction("bezierCurveTo", 0.8722, 0.4185, 1.0399, 0.6097, 0.9665, 0.7091).addAction("bezierCurveTo", 0.8931, 0.8085, 0.6601, 0.7058, 0.5595, 0.7777).addAction("bezierCurveTo", 0.4589, 0.8496, 0.4818, 1.1026, 0.3638, 1.14).addAction("bezierCurveTo", 0.2458, 1.1774, 0.1179, 0.9578, -0.0059, 0.957).addAction("bezierCurveTo", -0.1297, 0.9563, -0.2603, 1.1743, -0.3778, 1.1355).addAction("bezierCurveTo", -0.4954, 1.0966, -0.4693, 0.844, -0.569, 0.7708).addAction("bezierCurveTo", -0.6688, 0.6976, -0.903, 0.7975, -0.9751, 0.6972).addAction("closePath").addAction("fill", "#56aa5e").addAction("stroke", "#44884a", 0.144, 0).addAction("beginPath").addAction("moveTo", -0.7021, 0.5045).addAction("bezierCurveTo", -0.7541, 0.4319, -0.6316, 0.2951, -0.6587, 0.21).addAction("bezierCurveTo", -0.6857, 0.1248, -0.8645, 0.084, -0.864, -0.0053).addAction("bezierCurveTo", -0.8635, -0.0946, -0.6841, -0.1333, -0.6561, -0.218).addAction("bezierCurveTo", -0.628, -0.3028, -0.7487, -0.4412, -0.6959, -0.5131).addAction("bezierCurveTo", -0.643, -0.585, -0.4753, -0.5107, -0.4028, -0.5627).addAction("bezierCurveTo", -0.3304, -0.6148, -0.3469, -0.7978, -0.262, -0.8249).addAction("bezierCurveTo", -0.177, -0.852, -0.0849, -0.693, 0.0042, -0.6925).addAction("bezierCurveTo", 0.0934, -0.6919, 0.1874, -0.8497, 0.272, -0.8216).addAction("bezierCurveTo", 0.3567, -0.7935, 0.3379, -0.6107, 0.4097, -0.5577).addAction("bezierCurveTo", 0.4815, -0.5048, 0.6501, -0.5771, 0.7021, -0.5045).addAction("bezierCurveTo", 0.7541, -0.4319, 0.6316, -0.2951, 0.6587, -0.21).addAction("bezierCurveTo", 0.6857, -0.1248, 0.8645, -0.084, 0.864, 0.0053).addAction("bezierCurveTo", 0.8635, 0.0946, 0.6841, 0.1333, 0.6561, 0.218).addAction("bezierCurveTo", 0.628, 0.3028, 0.7487, 0.4412, 0.6959, 0.5131).addAction("bezierCurveTo", 0.643, 0.585, 0.4753, 0.5107, 0.4028, 0.5627).addAction("bezierCurveTo", 0.3304, 0.6148, 0.3469, 0.7978, 0.262, 0.8249).addAction("bezierCurveTo", 0.177, 0.852, 0.0849, 0.693, -0.0042, 0.6925).addAction("bezierCurveTo", -0.0934, 0.6919, -0.1874, 0.8497, -0.272, 0.8216).addAction("bezierCurveTo", -0.3567, 0.7935, -0.3379, 0.6107, -0.4097, 0.5577).addAction("bezierCurveTo", -0.4815, 0.5048, -0.6501, 0.5771, -0.7021, 0.5045).addAction("closePath").addAction("fill", "#e3f5f5").addAction("stroke", "#448848", 0.048, 0)
         ),
     new MobConfig("Pine Tree", 135, 45, 35, 0, 32, 10, 22)
+        .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)
         .setDrawing(new Drawing()
@@ -2134,6 +2149,14 @@ mobConfigs[mobIDOf("Puddle")].setAntHoleSpawns([{
     minHealthRatio: .01
 }]);
 
+mobConfigs[mobIDOf("Pine Tree")].setAntHoleSpawns([{
+    index: mobIDOf("Shrub"),
+    count: [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7]
+}, {
+    index: mobIDOf("Snowy Shrub"),
+    count: 5
+}]);
+
 mobConfigs[mobIDOf("Termite Mound")].setAntHoleSpawns([{
     index: mobIDOf("Baby Termite"),
     count: 6
@@ -2152,6 +2175,24 @@ mobConfigs[mobIDOf("Termite Mound")].setAntHoleSpawns([{
     minHealthRatio: .01
 }]);
 
+mobConfigs[mobIDOf("Winter Ant Burrow")].setAntHoleSpawns([{
+    index: mobIDOf("Winter Baby Ant"),
+    count: 6
+}, {
+    index: mobIDOf("Winter Soldier Ant"),
+    count: 8
+}, {
+    index: mobIDOf("Winter Worker Ant"),
+    count: 8
+}, {
+    index: mobIDOf("Winter Ant Replete"),
+    count: 3
+}, {
+    index: mobIDOf("Winter Queen Ant"),
+    count: 1,
+    minHealthRatio: .01
+}]);
+
 mobConfigs[mobIDOf("Ant Egg")].setHatchables([{
     index: mobIDOf("Baby Ant"),
     time: 22.5 * 15
@@ -2160,6 +2201,17 @@ mobConfigs[mobIDOf("Ant Egg")].setHatchables([{
     time: 22.5 * 25
 }, {
     index: mobIDOf("Soldier Ant"),
+    time: 22.5 * 35
+}]);
+
+mobConfigs[mobIDOf("Winter Ant Egg")].setHatchables([{
+    index: mobIDOf("Winter Baby Ant"),
+    time: 22.5 * 15
+}, {
+    index: mobIDOf("Winter Worker Ant"),
+    time: 22.5 * 25
+}, {
+    index: mobIDOf("Winter Soldier Ant"),
     time: 22.5 * 35
 }]);
 
@@ -3061,7 +3113,10 @@ for (let i = 0; i < _tiers.length; i++) {
         health: normal.health * BOSS_STAT_MULTIPLIER,
         damage: normal.damage * BOSS_STAT_MULTIPLIER,
         size: normal.size * BOSS_SIZE_MULTIPLIER,
-        armor: normal.armor ?? 0
+        armor: normal.armor ?? 0,
+        freezeThreshold: (normal.freezeThreshold ?? 0) * BOSS_STAT_MULTIPLIER,
+        frozenDamage: (normal.frozenDamage ?? 0) * BOSS_STAT_MULTIPLIER,
+        minFreezeAccReq: (normal.minFreezeAccReq ?? 0) * BOSS_STAT_MULTIPLIER
     };
 }
 
