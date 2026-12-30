@@ -8,7 +8,21 @@ import craftManager, { PETALS_PER_ATTEMPT, MAX_PETALS_PER_REQUEST, CRAFT_ANNOUNC
 import { announceBossSpawn } from "./bossAnnounce.js";
 import { broadcastPetalPickup, broadcastCraft } from "./webhooks.js";
 import { parseTitleCommand } from "./title.js";
-import { SQUADS, SQUAD_LEVEL_RANGE, SQUAD_MAX_MEMBERS, inSquad, getSquadKey, squadBroadcast, validateSquadMembers, handleSquadLeave, clientByUserId, getUserId, getPlayerLevel } from "./squads.js";
+import {
+    SQUADS,
+    SQUAD_LEVEL_RANGE,
+    SQUAD_MAX_MEMBERS,
+    inSquad,
+    getSquadKey,
+    squadBroadcast,
+    validateSquadMembers,
+    handleSquadLeave,
+    clientByUserId,
+    getUserId,
+    getPlayerLevel,
+    sendSquadUpdate,
+    sendNoSquad
+} from "./squads.js";
 
 const blockList = [];
 fetch((typeof Bun !== "undefined" ? Bun.env.GAME_SERVER : "") + "/profanity.txt").then(res => res.text()).then(txt => {
@@ -2416,7 +2430,7 @@ export default class Client {
             ];
 
             if (this.masterPermissions >= 2) {
-                commands.splice(1, 0, "/killall [rarity] <mobname> - Kills all the mobs of the specified rarity and mob. Owner only.");
+                commands.splice(1, 0, "/killall [rarity] <mobname> - Kills all the mobs of the specified rarity and mob. Admin+ only.");
             }
 
             commands.forEach(cmd => this.systemMessage(cmd, "#b570ff"));
@@ -2450,7 +2464,7 @@ export default class Client {
             const uid = getUserId(this);
             const lvl = getPlayerLevel(this);
 
-            SQUADS.set(name, {
+            const squad = {
                 name,
                 ownerId: uid,
                 ownerName: this.username,
@@ -2458,9 +2472,12 @@ export default class Client {
                 members: new Set([uid]),
                 startVotes: new Set(),
                 isPublic: false
-            });
+            };
+
+            SQUADS.set(name, squad);
 
             this.systemMessage(`Squad "${name}" created.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2485,6 +2502,7 @@ export default class Client {
 
             squad.isPublic = true;
             squadBroadcast(squad, "Squad is now public.", "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2509,6 +2527,7 @@ export default class Client {
 
             squad.isPublic = false;
             squadBroadcast(squad, "Squad is now private.", "#ffaa00");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2548,6 +2567,7 @@ export default class Client {
             squad.members.add(getUserId(this));
 
             squadBroadcast(squad, `${this.username} joined the squad.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2638,6 +2658,7 @@ export default class Client {
             squad.members.add(getUserId(this));
 
             squadBroadcast(squad, `${this.username} joined the squad.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2703,6 +2724,8 @@ export default class Client {
 
             target.systemMessage("You were kicked from the squad.", "#ff5555");
             squadBroadcast(squad, `${target.username} left squad.`, "#ffaa00");
+            sendNoSquad(target);
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2766,6 +2789,7 @@ export default class Client {
 
             if (wasMember) {
                 squad.members.delete(targetUserId);
+                sendNoSquad(target);
             }
 
             target.systemMessage("You were blacklisted from the squad.", "#ff5555");
@@ -2777,6 +2801,10 @@ export default class Client {
                     : `${target.username} was blacklisted from joining the squad.`,
                 "#ff5555"
             );
+
+            if (wasMember) {
+                sendSquadUpdate(squad);
+            }
 
             return;
         }
@@ -4387,19 +4415,7 @@ export default class Client {
                 return;
             }
 
-            const rarityOrder = [
-                "Common", "Uncommon", "Rare", "Epic",
-                "Legendary", "Mythic", "Ultra", "Super",
-                "Ancient", "Omega", "Eternal", "Unique",
-                "Hyper", "Galaxium", "Millom",
-                "Fictional", "Transcestrial", "Chaos",
-                "Absiorcadinary", "Absolute Fictional",
-                "Nullified", "Hyperfixation",
-                "Atlantical", "Alpha",
-                "Finalist", "Epsilation",
-                "Improbable", "Izolational",
-                "Chronodynamic", "Multiversal"
-            ];
+            const rarityOrder = globalThis.RARITY_ORDER;
 
             const normalize = str => str.toLowerCase().replace(/\s+/g, "");
 
@@ -4493,8 +4509,18 @@ export default class Client {
             const armor = rarityData.armor ?? 0;
             const finalXP = (mob.XP ?? 1) * (rarityData.XP ?? 1);
 
+            const extraStats = [
+                ["Freeze Tolerance", rarityData.minFreezeAccReq ?? 0],
+                ["Freeze Threshold", (mob.freezeThreshold ?? 0) * (rarityData.freezeThreshold ?? 1)],
+                ["Frozen Damage", (mob.frozenDamage ?? 0) * (rarityData.frozenDamage ?? 1)],
+            ]
+                .filter(([name, value]) =>
+                    value > 0 && (name !== "Freeze Tolerance" || mob.freezeThreshold > 0)
+                )
+                .map(([name, value]) => `${name}: ${formatNumber(value)}`);
+
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}${extraStats.length ? ", " + extraStats.join(", ") : ""}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
         }
@@ -4515,19 +4541,7 @@ export default class Client {
                 return;
             }
 
-            const rarityOrder = [
-                "Common", "Uncommon", "Rare", "Epic",
-                "Legendary", "Mythic", "Ultra", "Super",
-                "Ancient", "Omega", "Eternal", "Unique",
-                "Hyper", "Galaxium", "Millom",
-                "Fictional", "Transcestrial", "Chaos",
-                "Absiorcadinary", "Absolute Fictional",
-                "Nullified", "Hyperfixation",
-                "Atlantical", "Alpha",
-                "Finalist", "Epsilation",
-                "Improbable", "Izolational",
-                "Chronodynamic", "Multiversal"
-            ];
+            const rarityOrder = globalThis.RARITY_ORDER;
 
             const normalize = str => str.toLowerCase().replace(/\s+/g, "");
 
@@ -4622,8 +4636,18 @@ export default class Client {
             const xpMultiplier = globalThis.RARITY_TABLE?.[rarityIndex]?.XP ?? 1;
             const finalXP = (mob.XP ?? 1) * xpMultiplier * 3;
 
+            const extraStats = [
+                ["Freeze Tolerance", rarityData.minFreezeAccReq ?? 0],
+                ["Freeze Threshold", (mob.freezeThreshold ?? 0) * (rarityData.freezeThreshold ?? 0)],
+                ["Frozen Damage", (mob.frozenDamage ?? 0) * (rarityData.frozenDamage ?? 0)],
+            ]
+                .filter(([name, value]) =>
+                    value > 0 && (name !== "Freeze Tolerance" || mob.freezeThreshold > 0)
+                )
+                .map(([name, value]) => `${name}: ${formatNumber(value)}`);
+
             this.systemMessage(
-                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}`,
+                `${rarityName} ${mob.name}: Health: ${formatNumber(finalHealth)}, Damage: ${formatNumber(finalDamage)}, Armor: ${formatNumber(armor)}, XP: ${formatNumber(finalXP)}${extraStats.length ? ", " + extraStats.join(", ") : ""}`,
                 tiers[rarityIndex]?.color || "#ffffff"
             );
 
@@ -5127,8 +5151,8 @@ export default class Client {
 
             // diamond
             if (gemstone === "diamond") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -5158,8 +5182,8 @@ export default class Client {
 
             // emerald
             if (gemstone === "emerald") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -5191,8 +5215,8 @@ export default class Client {
 
             // ruby
             if (gemstone === "ruby") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -5248,8 +5272,8 @@ export default class Client {
 
             // uranium
             if (gemstone === "uranium") {
-                if (tier < 7) {
-                    this.systemMessage("Gemstones must be Super+ (7)", "#ff5e5e");
+                if (tier < 4) {
+                    this.systemMessage("Gemstones must be Legendary+ (4)", "#ff5e5e");
                     return;
                 }
 
@@ -5285,8 +5309,8 @@ export default class Client {
 
             // amulet of fire
             if (gemstone === "amuletoffire" || gemstone === "fire.aura" || gemstone === "fireaura") {
-                if (tier < 11) {
-                    this.systemMessage("Amulets must be Unique+ (11)", "#ff5e5e");
+                if (tier < 6) {
+                    this.systemMessage("Amulets must be Ultra+ (6)", "#ff5e5e");
                     return;
                 }
 
@@ -5394,6 +5418,7 @@ export default class Client {
             Client.broadcastTitle(title.text, title.color, title.duration);
             return;
         }
+
         if (commandCheck("/craft")) {
 
             if (this.isCrafting) {
@@ -6035,7 +6060,7 @@ export default class Client {
                 rarityArg = shortcuts[rarityArg];
             }
 
-            const normalizedRarityOrder = RARITY_ORDER.map(r => normalizeName(r));
+            const normalizedRarityOrder = globalThis.RARITY_ORDER.map(r => normalizeName(r));
 
             let rarityIndex;
 
@@ -6045,7 +6070,7 @@ export default class Client {
                 rarityIndex = normalizedRarityOrder.indexOf(rarityArg);
             }
 
-            if (rarityIndex < 0 || rarityIndex >= RARITY_ORDER.length) {
+            if (rarityIndex < 0 || rarityIndex >= globalThis.RARITY_ORDER.length) {
                 this.systemMessage(`Invalid rarity: ${args[0]}`, "#DE1F1F");
                 return;
             }
@@ -6065,7 +6090,7 @@ export default class Client {
             }
 
             this.systemMessage(
-                `${RARITY_ORDER[rarityIndex]} ${mob.name}:`,
+                `${globalThis.RARITY_ORDER[rarityIndex]} ${mob.name}:`,
                 tiers[rarityIndex]?.color || "#FFFFFF"
             );
 
@@ -6075,7 +6100,7 @@ export default class Client {
                 this.systemMessage("----------------------------------------------", "#FFFFFF");
 
                 for (const entry of row.entries) {
-                    const itemRarity = RARITY_ORDER[entry.rarity] ?? `Tier ${entry.rarity}`;
+                    const itemRarity = globalThis.RARITY_ORDER[entry.rarity] ?? `Tier ${entry.rarity}`;
 
                     this.systemMessage(
                         `- ${itemRarity} ${getItemName(entry.index)}${formatAmount(entry.amount)} : ${formatPercent(entry.weight)}%`,
@@ -6370,14 +6395,23 @@ export default class Client {
 
             let killed = 0;
 
-            for (const ent of state.entities.values()) {
+            // Use a snapshot so deathEvent replacements aren't processed in this pass.
+            for (const ent of [...state.entities.values()]) {
                 if (ent.type !== ENTITY_TYPES.MOB || ent.rarity !== rarityValue) continue;
 
-                if (mobName !== null && ent.config?.name?.toLowerCase() !== mobName && ent.name?.toLowerCase() !== mobName) continue;
+                if (
+                    mobName !== null &&
+                    ent.config?.name?.toLowerCase() !== mobName &&
+                    ent.name?.toLowerCase() !== mobName
+                ) continue;
 
-                if (ent.health && ent.parent?.type !== ENTITY_TYPES.PLAYER && ent.team === -69 && !ent.health.isDead) {
-                    // destroy() rather than health.set(0): a combat death would pay loot
-                    // to everyone who already damaged it, which is not what /killall wants.
+                if (
+                    ent.health &&
+                    ent.parent?.type !== ENTITY_TYPES.PLAYER &&
+                    (ent.team === -69 || ent.config?.name === "Assembler") &&
+                    !ent.health.isDead
+                ) {
+                    // Remove administratively without triggering combat loot rewards.
                     ent.adminKilled = true;
                     ent.destroy();
                     killed++;
