@@ -1758,7 +1758,7 @@ export const mobConfigs = [
             health: 1,
             damage: 1,
             speed: 0,
-            range: 90
+            range: 200
         })
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
@@ -2065,7 +2065,7 @@ export const mobConfigs = [
     new MobConfig("sap.explosion", 135, 45, 35, 0, 40).setSystem(1)
         .setDrawing(new Drawing().addAction("beginPath").addAction("opacity", 0.3).addAction("circle", 0, 0, 1).addAction("paint", "#e0bd52", .1, .2).addAction("opacity", 1).addAction("closePath")
         ),
-    new MobConfig("Frozen Lichen", 135, 45, 30, 0, 90, 521, 30)
+    new MobConfig("Frozen Lichen", 135, 45, 30, 0, 90, 121, 30)
         .addCustomStat("#9bc7f3", "Freeze Tolerance", tier => tier.minFreezeAccReq)
         .addCustomStat("#79bbfd", "Freeze Resistance", tier => tier.freezeThreshold)
         .addCustomStat("#ffaa55", "Freeze Damage", tier => tier.frozenDamage)

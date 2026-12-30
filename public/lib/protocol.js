@@ -630,10 +630,10 @@ export class PetalTier {
 }
  
 export const RARITY_TABLE = {
-    0: { health: 1, damage: 1, size: 1, armor: 1, XP: 1, minFreezeAccReq: 0, freezeThreshold: 200, frozenDamage: 0.25 },
-    1: { health: 3.75, damage: 3, size: 1.05, armor: 2, XP: 2, minFreezeAccReq: 10, freezeThreshold: 600, frozenDamage: 0.9375 },
-    2: { health: 13.5, damage: 9, size: 1.10, armor: 7, XP: 6, minFreezeAccReq: 30, freezeThreshold: 1800, frozenDamage: 1.21 },
-    3: { health: 54, damage: 27, size: 1.15, armor: 22, XP: 44, minFreezeAccReq: 270, freezeThreshold: 5400, frozenDamage: 3.16 },
+    0: { health: 1, damage: 1, size: 1, armor: 1, XP: 1, minFreezeAccReq: 0, freezeThreshold: 50, frozenDamage: 0.25 },
+    1: { health: 3.75, damage: 3, size: 1.05, armor: 2, XP: 2, minFreezeAccReq: 10, freezeThreshold: 200, frozenDamage: 0.9375 },
+    2: { health: 13.5, damage: 9, size: 1.10, armor: 7, XP: 6, minFreezeAccReq: 30, freezeThreshold: 1200, frozenDamage: 1.21 },
+    3: { health: 54, damage: 27, size: 1.15, armor: 22, XP: 44, minFreezeAccReq: 270, freezeThreshold: 3400, frozenDamage: 3.16 },
     4: { health: 324, damage: 81, size: 1.40, armor: 65, XP: 400, minFreezeAccReq: 640, freezeThreshold: 16200, frozenDamage: 9.93 },
     5: { health: 3159, damage: 243, size: 1.80, armor: 194, XP: 5400, minFreezeAccReq: 6310, freezeThreshold: 48600, frozenDamage: 25.0544 },
     6: { health: 196830, damage: 729, size: 2.25, armor: 583, XP: 276000, minFreezeAccReq: 12430, freezeThreshold: 145800, frozenDamage: 314.928 },
