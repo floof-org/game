@@ -3316,7 +3316,7 @@ export default class Client {
                 for (const client of state.clients.values()) {
                     if (!client?.verified) continue;
                     if (!client.deletingAccount) {
-                        Accounts.saveClient(client);
+                        accounts.saveClient(client);
                     }
                     count++;
                 }
