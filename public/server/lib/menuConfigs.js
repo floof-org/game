@@ -1,7 +1,7 @@
 // Oracle
 export const ORACLE_CONFIG = {
     costs: [7, 11, 19, 34, 65, 128, 253, 2503],
-    cooldown: 28 * 60 * 1000,
+    cooldown: 30 * 60 * 1000,
 };
 
 // Assembler

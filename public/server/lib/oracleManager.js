@@ -126,7 +126,7 @@ class OracleManager {
 
         if (!body || body.health.isDead) return false;
 
-        const ORACLE_RANGE = 500;
+        const ORACLE_RANGE = 750;
         const rangeSquared = ORACLE_RANGE * ORACLE_RANGE;
 
         for (const entity of state.entities.values()) {

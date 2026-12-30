@@ -147,6 +147,12 @@ function nonBossLightningRange(mob) {
     return Math.min(lightning.range, size * 12 + 50);
 }
 
+const FROST_VEIL_DAMAGE_SHARE = .1;
+
+// Lichen: after this long without being hit, heal this share of max health per second.
+const LICHEN_SAFE_TIME = 5 * 1000;
+const LICHEN_HEAL_PER_SECOND = .05;
+
 // Passive healing for mobs of any rarity, boss or not. Poison blocks it,
 // the same way it blocks a boss's regen.
 const MOB_REGEN = {
@@ -569,7 +575,10 @@ export class HealthComponent {
             damageDone += dmg;
         }
 
-        this.lastDamaged = Date.now();
+        // Zero-damage calls (an empty Sponge makes one every tick) are not hits.
+        if (x > 0) {
+            this.lastDamaged = Date.now();
+        }
 
         if (this.onDamage) {
             this.onDamage(damageDone);
@@ -1490,6 +1499,18 @@ export class Entity {
         }
     }
 
+    // The first living Frost Veil petal, in slot order.
+    findFrostVeil() {
+        for (const slot of this.petalSlots ?? []) {
+            if (slot.config?.name !== "Frost Veil") continue;
+
+            const petal = slot.petals.find(p => p && !p.health.isDead);
+            if (petal) return petal;
+        }
+
+        return null;
+    }
+
     addFreeze(amount, source) {
         if (this.type !== ENTITY_TYPES.MOB && this.type !== ENTITY_TYPES.PLAYER) return;
         if (!Number.isFinite(amount) || amount === 0) return;
@@ -1498,6 +1519,17 @@ export class Entity {
         if (this.elementalFreezeUntil > Date.now()) return;
 
         if (amount > 0 && amount < (this.minFreezeAccReq ?? 0)) return;
+
+        // Frost Veil: while one is alive, the player gains no freeze buildup
+        // and that petal takes a share of it as damage instead.
+        if (amount > 0 && this.type === ENTITY_TYPES.PLAYER) {
+            const veil = this.findFrostVeil();
+
+            if (veil) {
+                veil.health.damage(amount * FROST_VEIL_DAMAGE_SHARE);
+                return;
+            }
+        }
 
         this.freezeAccumulation = Math.max(
             -this.freezeThreshold,
@@ -3846,6 +3878,8 @@ export class Player extends Entity {
         const elapsed = (now - this.lastFreezeReductionAt) / 1000;
         this.lastFreezeReductionAt = now;
 
+        this.applyLichenHealing(now, elapsed);
+
         const freezeReduction = [0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01, 0.015, 0.02, 0.025];
 
         const torch = this.petalSlots.find(
@@ -3866,6 +3900,22 @@ export class Player extends Entity {
                 this.freezeAccumulation - this.freezeThreshold * reduction * elapsed
             );
         }
+    }
+
+    // Lichen: needs a living petal, does not stack, and poison stops it.
+    applyLichenHealing(now, seconds) {
+        if (this.health.isDead || this.poison.timer > 0) return;
+        if (now - this.health.lastDamaged < LICHEN_SAFE_TIME) return;
+
+        const hasLichen = this.petalSlots.some(slot => slot.config?.name === "Lichen"
+            && slot.petals.some(petal => petal && !petal.health.isDead));
+
+        if (!hasLichen) return;
+
+        this.health.health = Math.min(
+            this.health.maxHealth,
+            this.health.health + this.health.maxHealth * LICHEN_HEAL_PER_SECOND * Math.min(seconds, 1)
+        );
     }
 
     // Glacial Core: while defending, adds freeze to nearby enemies. Only the highest rarity Core works, so several do not stack.
