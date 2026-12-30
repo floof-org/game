@@ -34195,6 +34195,1910 @@ export const DROP_TABLES = {
                 }
             ]
         }
+    },
+    "Snow Moth": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 58.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 11.4,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 43.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 6.38,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 41.82,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 7.57,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 40,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 53.3,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 6.6,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 59.23,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 35.7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 4.28,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 56.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 38.17,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 4.14,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 48.79,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 48.24,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 2.85,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 0.5,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 65.15,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 32.52,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.67,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 0.55,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 61.8,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 35.79,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 1.7,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 1.08,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 81.86,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 15.67,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 1.35,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 5.85,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 84.6,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 8.55,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.92,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 6.59,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 82.89,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 9.57,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 0.87,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 1.71,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 73.34,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 24.83,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 8.79,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 72.81,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 18.32,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 9.22,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 74.33,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 16.37,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 61.13,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 38.68,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.19,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 72.69,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 27.21,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 72.8,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 27.11,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 40.07,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 53.97,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 5.96,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 57.03,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 39.82,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 3.15,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 57.88,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 38.7,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 3.42,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 35.72,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 62.11,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 2.17,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 63.43,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 35.32,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 1.25,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 63.7,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 34.92,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 1.38,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 20.61,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 78.44,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.95,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 36.78,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 62.69,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.53,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 39.22,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 60.29,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 0.49,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 27.53,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 72.47,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 45.38,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 54.62,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 45.48,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 54.52,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Wing",
+                            "chance": 19.01,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 80.1,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Wing",
+                            "chance": 0.89,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Snow",
+                            "chance": 38.25,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 61.28,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Snow",
+                            "chance": 0.47,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 35.1,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 64.43,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frost Veil",
+                            "chance": 0.47,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "Frozen Lichen": {
+        "tiers": {
+            "0": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 21.5,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 12.8,
+                            "rarity": 0,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "1": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 58.4,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 11.6,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 56.9,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 13.1,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 42.87,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 6.52,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 43.35,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 6.04,
+                            "rarity": 1,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "2": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 39.6,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 54.5,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 5.8,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 44.4,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 49.1,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 6.4,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 60.79,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 34.9,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 3.52,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 60.48,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 34.77,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 3.96,
+                            "rarity": 2,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "3": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 47.45,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 49.65,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 2.78,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.01,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 51.08,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 45.76,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 3.04,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 0.46,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 66.43,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 31.33,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 1.62,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 0.45,
+                            "rarity": 0,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 66.05,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 31.78,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 1.56,
+                            "rarity": 3,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "4": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 0.97,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 83.13,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 14.26,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 1.6,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 1.12,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 83.63,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 13.71,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 1.5,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 6.96,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 82.56,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 9.36,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 1.04,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 7,
+                            "rarity": 1,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 81.89,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 10.08,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 0.95,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "5": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 1.9,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 68.91,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 29.07,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 1.86,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 69,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 29.02,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 9.16,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 72.61,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 18.15,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 8.74,
+                            "rarity": 2,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 73.62,
+                            "rarity": 3,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 17.56,
+                            "rarity": 4,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "6": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 62.77,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 37.04,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 0.19,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 63.64,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 36.15,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.21,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 74.85,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 25.06,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 0.09,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 71.58,
+                            "rarity": 4,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 28.32,
+                            "rarity": 5,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 0.1,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "7": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 39.75,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 55.11,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 5.14,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 41.54,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 53.09,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 5.37,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 62.25,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 34.11,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 3.64,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 63.51,
+                            "rarity": 4,
+                            "amount": 20
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 33.68,
+                            "rarity": 5,
+                            "amount": 2
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 2.81,
+                            "rarity": 6,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ],
+            "8": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 33.8,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 64.31,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 1.89,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 38.68,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 59.12,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 2.2,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 60.49,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 38.13,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 1.38,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 66.51,
+                            "rarity": 5,
+                            "amount": 25
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 32,
+                            "rarity": 6,
+                            "amount": 1
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 1.49,
+                            "rarity": 6,
+                            "amount": 5
+                        }
+                    ]
+                }
+            ],
+            "9": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 20.4,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 78.55,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 1.05,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 20.89,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 78.2,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.91,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 41.22,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 58.33,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 0.45,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 42.35,
+                            "rarity": 6,
+                            "amount": 200
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 57.12,
+                            "rarity": 7,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 0.53,
+                            "rarity": 7,
+                            "amount": 10
+                        }
+                    ]
+                }
+            ],
+            "10": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 28.2,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 71.8,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 29.25,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 70.75,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 42.18,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 57.82,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 44.41,
+                            "rarity": 7,
+                            "amount": 50
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 55.59,
+                            "rarity": 8,
+                            "amount": 2
+                        }
+                    ]
+                }
+            ],
+            "11": [
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Dust",
+                            "chance": 21.91,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 77.21,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Dust",
+                            "chance": 0.88,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Frostflower",
+                            "chance": 20.79,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 78.4,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Frostflower",
+                            "chance": 0.81,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Battery",
+                            "chance": 39.38,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 60.15,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Battery",
+                            "chance": 0.47,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                },
+                {
+                    "weight": 1,
+                    "drops": [
+                        {
+                            "petal": "Lichen",
+                            "chance": 38.03,
+                            "rarity": 8,
+                            "amount": 100
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 61.43,
+                            "rarity": 9,
+                            "amount": 3
+                        },
+                        {
+                            "petal": "Lichen",
+                            "chance": 0.54,
+                            "rarity": 10,
+                            "amount": 1
+                        }
+                    ]
+                }
+            ]
+        }
     }
 };
 globalThis.DROP_TABLES = DROP_TABLES;

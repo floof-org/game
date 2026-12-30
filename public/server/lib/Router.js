@@ -188,7 +188,7 @@ export function getBiomeMobTable(int) {
             [mobIDOf("Pine Tree")]: 1.6,
             [mobIDOf("Snowy Shrub")]: 3,
             [mobIDOf("Frozen Lichen")]: 1.4,
-            [mobIDOf("Snow Moth")]: 0.6,
+            [mobIDOf("Snow Moth")]: 1.2,
             [mobIDOf("Cryogen")]: 0.2,
         })
     }[int];
