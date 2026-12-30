@@ -1,4 +1,5 @@
 import state from "./state.js";
+import { CLIENT_BOUND } from "../../lib/protocol.js";
 
 export const SQUADS = globalThis.SQUADS ||= new Map();
 
@@ -20,6 +21,45 @@ export function clientByUserId(userId) {
     }
 
     return null;
+}
+
+export function sendNoSquad(client) {
+    client.talk(CLIENT_BOUND.SQUAD, { inSquad: false });
+}
+
+export function sendSquadUpdate(squad) {
+    if (!squad) return;
+
+    const members = [...squad.members]
+        .map(clientByUserId)
+        .filter(Boolean);
+
+    for (const viewer of members) {
+        viewer.talk(CLIENT_BOUND.SQUAD, {
+            inSquad: true,
+            code: squad.name,
+            isPublic: squad.isPublic,
+            max: SQUAD_MAX_MEMBERS,
+            you: viewer.id,
+            leader: clientByUserId(squad.ownerId)?.id ?? null,
+
+            members: members.map(member => {
+                const body = member.body;
+
+                return {
+                    id: member.id,
+                    name: member.username,
+                    level: member.level,
+                    rarity: member.highestRarity,
+                    alive: !!body,
+                    x: body ? body.x : null,
+                    y: body ? body.y : null,
+                    hp: body ? body.health.ratio : 0,
+                    shield: body ? body.health.shieldRatio : 0
+                };
+            })
+        });
+    }
 }
 
 export function inSquad(client) {
@@ -46,34 +86,32 @@ export function squadBroadcast(squad, msg, color = "#55ccff") {
 }
 
 export function validateSquadMembers(squad) {
-    if (squad.isPublic) return;
+    let changed = false;
 
-    const owner = clientByUserId(squad.ownerId);
-    if (!owner) return;
-
-    const ownerLevel = getPlayerLevel(owner);
-    squad.levelRequirement = ownerLevel;
-
-    const min = ownerLevel - SQUAD_LEVEL_RANGE;
-    const max = ownerLevel + SQUAD_LEVEL_RANGE;
-
-    for (const memberId of [...squad.members]) {
-        if (memberId === squad.ownerId) continue;
-
+    for (const memberId of squad.members) {
         const client = clientByUserId(memberId);
+
         if (!client) continue;
 
-        // Owners are exempt: they can join any squad, so the level window would
-        // otherwise kick them straight back out on the next check. They leave
-        // with /leavesquad, like anyone else.
-        if (client.masterPermissions >= 2) continue;
+        const level = getPlayerLevel(client);
 
-        const lvl = getPlayerLevel(client);
-
-        if (lvl < min || lvl > max) {
+        if (level < squad.levelRequirement) {
             squad.members.delete(memberId);
-            squadBroadcast(squad, `${client.username} left squad. Not enough lvl.`, "#ffaa00");
+
+            sendNoSquad(client);
+
+            squadBroadcast(
+                squad,
+                `${client.username} left squad. Not enough lvl.`,
+                "#ffaa00"
+            );
+
+            changed = true;
         }
+    }
+
+    if (changed) {
+        sendSquadUpdate(squad);
     }
 }
 
@@ -86,9 +124,24 @@ export function handleSquadLeave(player, reason = "Owner disconnected.") {
 
     if (uid === squad.ownerId) {
         squadBroadcast(squad, `Squad disbanded. ${reason}`, "#ff5555");
+
+        for (const memberId of squad.members) {
+            const online = clientByUserId(memberId);
+            if (online) sendNoSquad(online);
+        }
+
         SQUADS.delete(squad.name);
     } else {
-        squadBroadcast(squad, `${player.username} left squad.`, "#ffaa00");
         squad.members.delete(uid);
+        sendNoSquad(player);
+
+        squadBroadcast(squad, `${player.username} left squad.`, "#ffaa00");
+        sendSquadUpdate(squad);
     }
 }
+
+setInterval(() => {
+    for (const squad of SQUADS.values()) {
+        sendSquadUpdate(squad);
+    }
+}, 200);

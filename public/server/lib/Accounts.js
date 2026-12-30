@@ -375,23 +375,29 @@ class Accounts {
     }
 
     async deleteAccount(discordId) {
-        const id = String(discordId ?? "");
+        const id = String(discordId ?? "").trim();
         if (!id) return false;
 
-        // Prevent any further saves for this Discord ID
+        // Prevent further saves for this Discord ID on this server.
         this.deletingAccounts.add(id);
 
-        // Remove both account profiles
-        this.saves.delete(saveKey(id, "owner"));
-        this.saves.delete(saveKey(id, "player"));
+        // Delete both account profiles directly from SQLite.
+        const result = this.db.query(`
+        DELETE FROM saves
+        WHERE discord_id = ?
+    `).run(id);
 
-        // Queue the deletion after existing writes and wait for disk persistence
-        await this.persist();
-        await this.flush();
+        // Remove the account's active session record.
+        this.db.query(`
+        DELETE FROM sessions
+        WHERE discord_id = ?
+    `).run(id);
 
-        console.log(`[Accounts] Deleted account ${id}`);
+        console.log(
+            `[Accounts] Deleted account ${id} (${result.changes} profile(s) removed).`
+        );
 
-        return true;
+        return result.changes > 0;
     }
 
     /** which account the next connection loads, "owner" unless the player switched */

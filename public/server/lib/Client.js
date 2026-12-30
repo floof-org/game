@@ -10,7 +10,21 @@ import assemblerManager from "./assemblerManager.js";
 import { announceBossSpawn } from "./bossAnnounce.js";
 import { broadcastPetalPickup, broadcastCraft } from "./webhooks.js";
 import { parseTitleCommand } from "./title.js";
-import { SQUADS, SQUAD_LEVEL_RANGE, SQUAD_MAX_MEMBERS, inSquad, getSquadKey, squadBroadcast, validateSquadMembers, handleSquadLeave, clientByUserId, getUserId, getPlayerLevel } from "./squads.js";
+import {
+    SQUADS,
+    SQUAD_LEVEL_RANGE,
+    SQUAD_MAX_MEMBERS,
+    inSquad,
+    getSquadKey,
+    squadBroadcast,
+    validateSquadMembers,
+    handleSquadLeave,
+    clientByUserId,
+    getUserId,
+    getPlayerLevel,
+    sendSquadUpdate,
+    sendNoSquad
+} from "./squads.js";
 import { ORACLE_CONFIG } from "./menuConfigs.js";
 import { ASSEMBLER_CONFIG } from "./menuConfigs.js";
 
@@ -2525,7 +2539,7 @@ export default class Client {
             const uid = getUserId(this);
             const lvl = getPlayerLevel(this);
 
-            SQUADS.set(name, {
+            const squad = {
                 name,
                 ownerId: uid,
                 ownerName: this.username,
@@ -2533,9 +2547,12 @@ export default class Client {
                 members: new Set([uid]),
                 startVotes: new Set(),
                 isPublic: false
-            });
+            };
+
+            SQUADS.set(name, squad);
 
             this.systemMessage(`Squad "${name}" created.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2560,6 +2577,7 @@ export default class Client {
 
             squad.isPublic = true;
             squadBroadcast(squad, "Squad is now public.", "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2584,6 +2602,7 @@ export default class Client {
 
             squad.isPublic = false;
             squadBroadcast(squad, "Squad is now private.", "#ffaa00");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2623,6 +2642,7 @@ export default class Client {
             squad.members.add(getUserId(this));
 
             squadBroadcast(squad, `${this.username} joined the squad.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2713,6 +2733,7 @@ export default class Client {
             squad.members.add(getUserId(this));
 
             squadBroadcast(squad, `${this.username} joined the squad.`, "#55ff55");
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2778,6 +2799,8 @@ export default class Client {
 
             target.systemMessage("You were kicked from the squad.", "#ff5555");
             squadBroadcast(squad, `${target.username} left squad.`, "#ffaa00");
+            sendNoSquad(target);
+            sendSquadUpdate(squad);
             return;
         }
 
@@ -2841,6 +2864,7 @@ export default class Client {
 
             if (wasMember) {
                 squad.members.delete(targetUserId);
+                sendNoSquad(target);
             }
 
             target.systemMessage("You were blacklisted from the squad.", "#ff5555");
@@ -2852,6 +2876,10 @@ export default class Client {
                     : `${target.username} was blacklisted from joining the squad.`,
                 "#ff5555"
             );
+
+            if (wasMember) {
+                sendSquadUpdate(squad);
+            }
 
             return;
         }
@@ -6159,9 +6187,11 @@ export default class Client {
                 if (client !== this) client.systemMessage(`${this.username} has left the game. (${onlineCount} players online)`, "#00f2ff");
             });
 
-            this.body?.destroy();
+            if (accounts) {
+                accounts.saveClient(this);
+            }
 
-            if (accounts) accounts.saveClient(this);
+            this.body?.destroy();
         } else {
             console.log(`Client ${this.id} disconnected`);
         }

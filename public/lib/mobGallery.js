@@ -125,34 +125,18 @@ export function initMobGallery(buttonContainer) {
 
     var galleryObserver = null;
 
-    function renderGalleryGrid() {
-        var s = state;
+    var iconSize = 54;
+    var cellSize = 54;
+    var mobLabelWidth = 150;
 
-        if (!s || !Array.isArray(s.mobConfigs) || !Array.isArray(s.tiers)) {
-            console.warn('[Gallery] Game state is not ready yet.');
-            return;
-        }
+    var galleryCache = null;
 
-        if (galleryPanel.dataset.rendered === 'true') return;
-
-        var mobs = s.mobConfigs;
-        var tiers = s.tiers;
-        var iconSize = 54;
-        var cellSize = 54;
-        var mobLabelWidth = 150;
-
-        var killData =
-            s.MOBS_KILLED && typeof s.MOBS_KILLED === 'object'
-                ? s.MOBS_KILLED
-                : {};
-
-        var oldWrapper = document.getElementById('galleryMenuGridWrapper');
-        var savedScrollTop = oldWrapper ? oldWrapper.scrollTop : 0;
-        var savedScrollLeft = oldWrapper ? oldWrapper.scrollLeft : 0;
-
+    function createGalleryCache(tiers, signature) {
         if (galleryObserver) {
             galleryObserver.disconnect();
         }
+
+        galleryTooltip.style.display = 'none';
 
         galleryPanel.replaceChildren();
         galleryPanel.append(galleryHandle, galleryClose);
@@ -173,34 +157,6 @@ export function initMobGallery(buttonContainer) {
 
         galleryPanel.appendChild(wrapper);
 
-        var mobRows = [];
-
-        mobs.forEach(function (mob, mobIndex) {
-            if (!mob || !Array.isArray(mob.tiers)) return;
-
-            mobRows.push({
-                mob: mob,
-                mobIndex: mobIndex
-            });
-        });
-
-        if (mobRows.length === 0) {
-            var emptyMessage = document.createElement('div');
-
-            emptyMessage.textContent = 'Mob Gallery is empty.';
-            emptyMessage.style.cssText =
-                'padding:20px;' +
-                'font-family:Ubuntu,sans-serif;' +
-                'font-size:16px;' +
-                'font-weight:bold;' +
-                'color:#fff;' +
-                'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
-
-            wrapper.appendChild(emptyMessage);
-            galleryPanel.dataset.rendered = 'true';
-            return;
-        }
-
         var gridColumns =
             mobLabelWidth + 'px repeat(' + tiers.length + ',' + cellSize + 'px)';
 
@@ -213,7 +169,6 @@ export function initMobGallery(buttonContainer) {
 
         var header = document.createElement('div');
         header.style.cssText = gridStyle;
-        wrapper.appendChild(header);
 
         header.appendChild(document.createElement('div'));
 
@@ -236,6 +191,17 @@ export function initMobGallery(buttonContainer) {
             header.appendChild(heading);
         });
 
+        var emptyMessage = document.createElement('div');
+
+        emptyMessage.textContent = 'Mob Gallery is empty.';
+        emptyMessage.style.cssText =
+            'padding:20px;' +
+            'font-family:Ubuntu,sans-serif;' +
+            'font-size:16px;' +
+            'font-weight:bold;' +
+            'color:#fff;' +
+            'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
+
         galleryObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) return;
@@ -254,166 +220,313 @@ export function initMobGallery(buttonContainer) {
             rootMargin: '100px'
         });
 
-        mobRows.forEach(function (row) {
-            var mob = row.mob;
-            var mobIndex = row.mobIndex;
+        return {
+            signature: signature,
+            wrapper: wrapper,
+            header: header,
+            emptyMessage: emptyMessage,
+            gridStyle: gridStyle,
+            rows: new Map()
+        };
+    }
 
-            var mobRow = document.createElement('div');
-            mobRow.style.cssText = gridStyle + 'margin-bottom:5px;';
-            wrapper.appendChild(mobRow);
+    function createMobRow(mob, mobIndex, tierCount) {
+        var mobRow = document.createElement('div');
+        mobRow.style.cssText = galleryCache.gridStyle + 'margin-bottom:5px;';
 
-            var name = document.createElement('div');
-            name.textContent = mob.name || ('Mob ' + mobIndex);
-            name.style.cssText =
-                'width:' + mobLabelWidth + 'px;' +
-                'overflow:hidden;' +
-                'text-overflow:ellipsis;' +
-                'white-space:nowrap;' +
-                'font-family:Ubuntu,sans-serif;' +
-                'font-size:13px;' +
-                'font-weight:bold;' +
-                'color:#fff;' +
-                'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
+        var name = document.createElement('div');
+        name.textContent = mob.name || ('Mob ' + mobIndex);
+        name.style.cssText =
+            'width:' + mobLabelWidth + 'px;' +
+            'overflow:hidden;' +
+            'text-overflow:ellipsis;' +
+            'white-space:nowrap;' +
+            'font-family:Ubuntu,sans-serif;' +
+            'font-size:13px;' +
+            'font-weight:bold;' +
+            'color:#fff;' +
+            'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;';
 
-            mobRow.appendChild(name);
+        mobRow.appendChild(name);
 
-            tiers.forEach(function (_, rarityIndex) {
-                var mobTier = mob.tiers[rarityIndex];
-                var host = document.createElement('div');
+        var hosts = [];
 
-                host.style.cssText =
-                    'box-sizing:border-box;' +
-                    'position:relative;' +
-                    'width:' + cellSize + 'px;' +
-                    'height:' + cellSize + 'px;' +
-                    'display:flex;' +
-                    'align-items:center;' +
-                    'justify-content:center;' +
-                    'padding-top:0.25px;' +
-                    'background:#c4b66e;' +
-                    'border-radius:6px;' +
-                    'overflow:hidden;';
+        for (var rarityIndex = 0; rarityIndex < tierCount; rarityIndex++) {
+            var host = document.createElement('div');
 
-                var mobKillData = killData[String(mobIndex)];
+            host.style.cssText =
+                'box-sizing:border-box;' +
+                'position:relative;' +
+                'width:' + cellSize + 'px;' +
+                'height:' + cellSize + 'px;' +
+                'display:flex;' +
+                'align-items:center;' +
+                'justify-content:center;' +
+                'padding-top:0.25px;' +
+                'background:#c4b66e;' +
+                'border-radius:6px;' +
+                'overflow:hidden;';
 
-                var killCount = Number(
-                    mobKillData?.tiers?.[String(rarityIndex)] ?? 0
+            mobRow.appendChild(host);
+            hosts.push(host);
+        }
+
+        return { element: mobRow, hosts: hosts };
+    }
+
+    function unlockSlot(host, mobIndex, rarityIndex) {
+        host._unlocked = true;
+
+        host.addEventListener('mouseenter', function () {
+            if (!host._unlocked) return;
+
+            if (typeof mobTooltip !== 'function') return;
+
+            var tooltipSource = mobTooltip(mobIndex, rarityIndex);
+
+            if (
+                !tooltipSource ||
+                !tooltipSource.width ||
+                !tooltipSource.height
+            ) return;
+
+            var bw = 350;
+            var bh = 350 * tooltipSource.height / tooltipSource.width;
+
+            galleryTooltip.width = bw;
+            galleryTooltip.height = bh;
+
+            var tooltipCtx = galleryTooltip.getContext('2d');
+
+            tooltipCtx.clearRect(0, 0, bw, bh);
+            tooltipCtx.imageSmoothingEnabled = true;
+            tooltipCtx.imageSmoothingQuality = 'high';
+            tooltipCtx.drawImage(tooltipSource, 0, 0, bw, bh);
+
+            galleryTooltip.style.width = bw + 'px';
+            galleryTooltip.style.height = bh + 'px';
+            galleryTooltip.style.display = 'block';
+
+            var rect = host.getBoundingClientRect();
+
+            var x = rect.left + rect.width / 2 - bw / 2;
+            var y = rect.top - bh - 10;
+
+            x = Math.max(0, Math.min(x, window.innerWidth - bw));
+            y = Math.max(0, Math.min(y, window.innerHeight - bh));
+
+            galleryTooltip.style.left = x + 'px';
+            galleryTooltip.style.top = y + 'px';
+        });
+
+        host.addEventListener('mouseleave', function () {
+            galleryTooltip.style.display = 'none';
+        });
+    }
+
+    function queueIcon(host, mobIndex, rarityIndex) {
+        if (host._canvas || host._renderIcon) return;
+
+        host._renderIcon = function () {
+            try {
+                var source = getWaveIcon({
+                    index: mobIndex,
+                    rarity: rarityIndex,
+                    size: iconSize
+                });
+
+                if (!source || !source.width || !source.height) return;
+
+                var iconCanvas = document.createElement('canvas');
+                iconCanvas.width = source.width;
+                iconCanvas.height = source.height;
+
+                iconCanvas.style.cssText =
+                    'width:100%;' +
+                    'height:100%;' +
+                    'display:block;' +
+                    'pointer-events:none;';
+
+                iconCanvas.getContext('2d').drawImage(source, 0, 0);
+                host.appendChild(iconCanvas);
+                host._canvas = iconCanvas;
+            } catch (err) {
+                console.warn(
+                    '[Gallery] Failed to draw mob icon:',
+                    mobIndex,
+                    rarityIndex,
+                    err
                 );
+            }
+        };
 
-                if (!mobTier || !(killCount > 0)) {
-                    mobRow.appendChild(host);
-                    return;
-                }
+        galleryObserver.observe(host);
+    }
 
-                if (killCount > 1) {
-                    var amountLabel = document.createElement('div');
+    function updateSlot(host, mobIndex, rarityIndex, killCount) {
+        if (host._killCount === killCount) {
+            if (host._unlocked) queueIcon(host, mobIndex, rarityIndex);
+            return;
+        }
 
-                    var formattedAmount =
-                        typeof formatAmount === 'function'
-                            ? formatAmount(killCount)
-                            : String(killCount);
+        host._killCount = killCount;
 
-                    amountLabel.textContent = 'x' + formattedAmount + '';
-                    amountLabel.style.cssText =
-                        'position:absolute;' +
-                        'top:1px;' +
-                        'right:3px;' +
-                        'z-index:2;' +
-                        'font-family:Ubuntu,sans-serif;' +
-                        'font-size:10px;' +
-                        'font-weight:bold;' +
-                        'white-space:nowrap;' +
-                        'color:#fff;' +
-                        'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;' +
-                        'pointer-events:none;';
+        if (!(killCount > 0)) {
+            if (host._unlocked) {
+                host._unlocked = false;
+                host._renderIcon = null;
+                host._canvas = null;
+                host._label = null;
+                galleryObserver.unobserve(host);
+                host.replaceChildren();
+            }
+            return;
+        }
 
-                    host.appendChild(amountLabel);
-                }
+        if (!host._unlocked) {
+            if (!host._listening) {
+                unlockSlot(host, mobIndex, rarityIndex);
+                host._listening = true;
+            } else {
+                host._unlocked = true;
+            }
+        }
 
-                host._renderIcon = function () {
-                    try {
-                        var source = getWaveIcon({
-                            index: mobIndex,
-                            rarity: rarityIndex,
-                            size: iconSize
-                        });
+        if (killCount > 1) {
+            if (!host._label) {
+                host._label = document.createElement('div');
+                host._label.style.cssText =
+                    'position:absolute;' +
+                    'top:1px;' +
+                    'right:3px;' +
+                    'z-index:2;' +
+                    'font-family:Ubuntu,sans-serif;' +
+                    'font-size:10px;' +
+                    'font-weight:bold;' +
+                    'white-space:nowrap;' +
+                    'color:#fff;' +
+                    'text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;' +
+                    'pointer-events:none;';
 
-                        if (!source || !source.width || !source.height) return;
+                host.appendChild(host._label);
+            }
 
-                        var iconCanvas = document.createElement('canvas');
-                        iconCanvas.width = source.width;
-                        iconCanvas.height = source.height;
+            var formattedAmount =
+                typeof formatAmount === 'function'
+                    ? formatAmount(killCount)
+                    : String(killCount);
 
-                        iconCanvas.style.cssText =
-                            'width:100%;' +
-                            'height:100%;' +
-                            'display:block;' +
-                            'pointer-events:none;';
+            host._label.textContent = 'x' + formattedAmount;
+        } else if (host._label) {
+            host._label.remove();
+            host._label = null;
+        }
 
-                        iconCanvas.getContext('2d').drawImage(source, 0, 0);
-                        host.appendChild(iconCanvas);
-                    } catch (err) {
-                        console.warn(
-                            '[Gallery] Failed to draw mob icon:',
-                            mobIndex,
-                            rarityIndex,
-                            err
-                        );
-                    }
-                };
+        queueIcon(host, mobIndex, rarityIndex);
+    }
 
-                galleryObserver.observe(host);
+    function renderGalleryGrid() {
+        var s = state;
 
-                host.addEventListener('mouseenter', function () {
-                    if (typeof mobTooltip !== 'function') return;
+        if (!s || !Array.isArray(s.mobConfigs) || !Array.isArray(s.tiers)) {
+            console.warn('[Gallery] Game state is not ready yet.');
+            return;
+        }
 
-                    var tooltipSource = mobTooltip(mobIndex, rarityIndex);
+        if (galleryPanel.dataset.rendered === 'true') return;
 
-                    if (
-                        !tooltipSource ||
-                        !tooltipSource.width ||
-                        !tooltipSource.height
-                    ) return;
+        var mobs = s.mobConfigs;
+        var tiers = s.tiers;
 
-                    var bw = 350;
-                    var bh = 350 * tooltipSource.height / tooltipSource.width;
+        var killData =
+            s.MOBS_KILLED && typeof s.MOBS_KILLED === 'object'
+                ? s.MOBS_KILLED
+                : {};
 
-                    galleryTooltip.width = bw;
-                    galleryTooltip.height = bh;
+        var signature = JSON.stringify([
+            tiers.map(function (tier) { return [tier.name, tier.color]; }),
+            mobs.map(function (mob) { return mob && mob.name; })
+        ]);
 
-                    var tooltipCtx = galleryTooltip.getContext('2d');
+        if (
+            !galleryCache ||
+            galleryCache.signature !== signature ||
+            galleryCache.wrapper.parentNode !== galleryPanel
+        ) {
+            galleryCache = createGalleryCache(tiers, signature);
+        }
 
-                    tooltipCtx.clearRect(0, 0, bw, bh);
-                    tooltipCtx.imageSmoothingEnabled = true;
-                    tooltipCtx.imageSmoothingQuality = 'high';
-                    tooltipCtx.drawImage(tooltipSource, 0, 0, bw, bh);
+        var wrapper = galleryCache.wrapper;
+        var rows = galleryCache.rows;
 
-                    galleryTooltip.style.width = bw + 'px';
-                    galleryTooltip.style.height = bh + 'px';
-                    galleryTooltip.style.display = 'block';
+        var mobRows = [];
 
-                    var rect = host.getBoundingClientRect();
+        mobs.forEach(function (mob, mobIndex) {
+            if (!mob || !Array.isArray(mob.tiers)) return;
+            if (!killData[String(mobIndex)]) return;
 
-                    var x = rect.left + rect.width / 2 - bw / 2;
-                    var y = rect.top - bh - 10;
-
-                    x = Math.max(0, Math.min(x, window.innerWidth - bw));
-                    y = Math.max(0, Math.min(y, window.innerHeight - bh));
-
-                    galleryTooltip.style.left = x + 'px';
-                    galleryTooltip.style.top = y + 'px';
-                });
-
-                host.addEventListener('mouseleave', function () {
-                    galleryTooltip.style.display = 'none';
-                });
-
-                mobRow.appendChild(host);
+            mobRows.push({
+                mob: mob,
+                mobIndex: mobIndex,
+                name: String(mob.name || ('Mob ' + mobIndex))
             });
         });
 
-        wrapper.scrollTop = savedScrollTop;
-        wrapper.scrollLeft = savedScrollLeft;
+        mobRows.sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+        });
+
+        var wanted = new Set(mobRows.map(function (row) { return row.mobIndex; }));
+
+        rows.forEach(function (cached, mobIndex) {
+            if (wanted.has(mobIndex)) return;
+
+            cached.hosts.forEach(function (host) {
+                galleryObserver.unobserve(host);
+            });
+
+            cached.element.remove();
+            rows.delete(mobIndex);
+            galleryTooltip.style.display = 'none';
+        });
+
+        if (mobRows.length === 0) {
+            galleryCache.header.remove();
+            wrapper.appendChild(galleryCache.emptyMessage);
+            galleryPanel.dataset.rendered = 'true';
+            return;
+        }
+
+        galleryCache.emptyMessage.remove();
+
+        if (!galleryCache.header.parentNode) {
+            wrapper.prepend(galleryCache.header);
+        }
+
+        var previous = galleryCache.header;
+
+        mobRows.forEach(function (row) {
+            var cached = rows.get(row.mobIndex);
+
+            if (!cached) {
+                cached = createMobRow(row.mob, row.mobIndex, tiers.length);
+                rows.set(row.mobIndex, cached);
+
+                wrapper.insertBefore(cached.element, previous.nextSibling);
+            }
+
+            previous = cached.element;
+
+            var mobKillData = killData[String(row.mobIndex)];
+
+            cached.hosts.forEach(function (host, rarityIndex) {
+                var killCount = row.mob.tiers[rarityIndex]
+                    ? Number(mobKillData?.tiers?.[String(rarityIndex)] ?? 0)
+                    : 0;
+
+                updateSlot(host, row.mobIndex, rarityIndex, killCount);
+            });
+        });
 
         galleryPanel.dataset.rendered = 'true';
     }

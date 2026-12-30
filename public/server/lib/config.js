@@ -1124,7 +1124,38 @@ petalConfigs[petalIDOf("Blackberries")].setSplits(petalIDOf("projectile.blackber
     const describe = (name, text, table = null) => petal(name).tiers.forEach((tier, i) => {
         tier.description = !table || table[i] !== undefined ? text : "How did you get this?";
     });
-    const stat = (name, label, value, table = null, color = "#a7f8f1") =>
+    // Label colors, so each custom stat is easy to tell apart
+    const statColors = {
+        "Converts Mobs From": "#ff8fa3",
+        "Summon Rarity": "#ff66c4",
+        "Summon Lifetime": "#d9a6ff",
+        "Min Mob Rarity": "#8ee6a0",
+        "Max Mob Rarity": "#3ddc84",
+        "Max Mob Rarity (capped)": "#2fd3a5",
+        "Freeze Duration": "#8fd8ff",
+        "Damage Reduction": "#7fdfe8",
+        "Dupe Chance": "#b6f25c",
+        "Horns Up To": "#f5c26b",
+        "Maximum Mobs": "#e8a15a",
+        "Wave Speed": "#ffe066",
+        "Shadow Time": "#a99bd6",
+        "Reload Reduction": "#ffd23f",
+        "Crit Chance": "#ffb347",
+        "Crit Damage": "#ff5c5c",
+        "Pacify Chance": "#f7b2e0",
+        "Pacify Duration": "#c9b6ff",
+        "Armor Reduction": "#b8c4d0",
+        "Debuff Duration": "#c3a6c9",
+        "Boss Instakill Below": "#e0567a",
+        "Pass Through Mobs": "#d2b48c",
+        "Ability Cooldown": "#f1deab",
+        "Damage Below 50% Health": "#ff9466",
+        "Extra Targets": "#7ab8ff",
+        "Freeze Passed On": "#abcef1",
+        "Damage To Frozen": "#5ec8f2",
+        "Healing Near Frozen Mobs": "#a7f8a1",
+    };
+    const stat = (name, label, value, table = null, color = statColors[label] ?? "#a7f8f1") =>
         petal(name).addCustomStat(color, label, value, table && unlocked(table));
 
     const ruby = petal("Ruby");

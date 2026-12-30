@@ -1818,6 +1818,18 @@ export class Entity {
             // ready, any collision phases that side for 5s (70s cooldown),
             // skipping all damage for its players and petals.
             const shovelIndex = SHOVEL_INDEX;
+            const shovelPlayerOf = entity => {
+                let player = entity;
+                const visited = new Set();
+
+                while (player && player.type !== ENTITY_TYPES.PLAYER) {
+                    if (visited.has(player)) return null;
+                    visited.add(player);
+                    player = player.parent;
+                }
+
+                return player ?? null;
+            };
             const shovelOwnerOf = entity => entity?.player?.client ?? entity?.parent?.client ?? entity?.client ?? null;
             const hasShovel = entity => {
                 const client = shovelOwnerOf(entity);
@@ -1841,15 +1853,33 @@ export class Entity {
                     other.shovelCooldownUntil = -1;
                 }
                 const startShovel = ent => {
-                    ent.shovelTimerUntil = now + 5000;
-                    ent.shovelCooldownUntil = now + 70000;
+                    const player = shovelPlayerOf(ent);
+                    if (!player) return;
+
+                    player.shovelTimerUntil = now + 5000;
+                    player.shovelCooldownUntil = now + 70000;
+                    player.hide = true;
                 };
                 const isPlayerOrPetal = ent => ent.type === ENTITY_TYPES.PLAYER || ent.type === ENTITY_TYPES.PETAL;
-                const isActive = ent => hasShovel(ent) && ent.shovelTimerUntil > now;
-                const isReady = ent => hasShovel(ent) && ent.shovelTimerUntil < 0 && ent.shovelCooldownUntil < 0;
+                const isActive = ent => {
+                    const player = shovelPlayerOf(ent);
+                    return hasShovel(ent) && player?.shovelTimerUntil > now;
+                };
+
+                const isReady = ent => {
+                    const player = shovelPlayerOf(ent);
+                    return hasShovel(ent) &&
+                        player?.shovelTimerUntil < 0 &&
+                        player?.shovelCooldownUntil < 0;
+                };
+
                 if (isReady(this)) startShovel(this);
                 else if (isReady(other)) startShovel(other);
-                if ((isActive(this) && isPlayerOrPetal(this)) || (isActive(other) && isPlayerOrPetal(other))) {
+
+                if (
+                    (isActive(this) && isPlayerOrPetal(this)) ||
+                    (isActive(other) && isPlayerOrPetal(other))
+                ) {
                     return;
                 }
             }
@@ -2709,7 +2739,8 @@ export class Entity {
         this._onLava = touchingLava;
 
         if (this.type === ENTITY_TYPES.PLAYER) {
-            this.hide = touchingIceBricks;
+            this.touchingIceBricks = touchingIceBricks;
+            this.hide = touchingIceBricks || this.shovelTimerUntil > Date.now();
         }
 
         if (touchingLava) {
