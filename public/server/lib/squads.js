@@ -95,7 +95,7 @@ export function validateSquadMembers(squad) {
 
         const level = getPlayerLevel(client);
 
-        if (level < squad.levelRequirement) {
+        if (!squad.isPublic && level < squad.levelRequirement) {
             squad.members.delete(memberId);
 
             sendNoSquad(client);
