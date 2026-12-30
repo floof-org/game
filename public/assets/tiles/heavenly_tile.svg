@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <title>Heavenly Golden Tile</title>
+  <desc>Flat golden-yellow square floor tile with a repeating geometric engraved pattern, curved corner motifs, cross-like bands, and a central four-point diamond.</desc>
+  <rect width="1254" height="1254" fill="#D99A16"/>
+  <rect x="33" y="31" width="1188" height="1191" fill="#FFD83D" stroke="#F4C52C" stroke-width="2"/>
+  <rect x="69" y="68" width="1116" height="1092" fill="#FBC52F"/>
+  <g fill="none" stroke="#E7A51B" stroke-width="23" stroke-linejoin="round">
+    <!-- Outer inset frame and repeated corner arcs -->
+    <path d="M70 68 H1184 V1160 H70 Z"/>
+    <path d="M70 260 A192 192 0 0 0 262 68"/>
+    <path d="M70 321 A253 253 0 0 0 323 68"/>
+    <path d="M1184 260 A192 192 0 0 1 992 68"/>
+    <path d="M1184 321 A253 253 0 0 1 931 68"/>
+    <path d="M70 968 A192 192 0 0 1 262 1160"/>
+    <path d="M70 907 A253 253 0 0 1 323 1160"/>
+    <path d="M1184 968 A192 192 0 0 0 992 1160"/>
+    <path d="M1184 907 A253 253 0 0 0 931 1160"/>
+    <!-- Central cross-like bands -->
+    <path d="M584 68 V378 Q584 470 493 526 L390 566 H70"/>
+    <path d="M670 68 V378 Q670 470 761 526 L864 566 H1184"/>
+    <path d="M584 1160 V848 Q584 756 493 700 L390 660 H70"/>
+    <path d="M670 1160 V848 Q670 756 761 700 L864 660 H1184"/>
+    <!-- Parallel inner band accents -->
+    <path d="M584 68 V378 Q584 470 493 526 L390 566"/>
+    <path d="M670 68 V378 Q670 470 761 526 L864 566"/>
+    <path d="M584 1160 V848 Q584 756 493 700 L390 660"/>
+    <path d="M670 1160 V848 Q670 756 761 700 L864 660"/>
+  </g>
+  <path d="M627 428 L821 613 L627 798 L433 613 Z" fill="#FFD83D" stroke="#E7A51B" stroke-width="23" stroke-linejoin="round"/>
+  <path d="M627 488 L752 613 L627 738 L502 613 Z" fill="#FBC52F" stroke="#E7A51B" stroke-width="12" stroke-linejoin="round"/>
+  <g fill="none" stroke="#E7A51B" stroke-width="13" stroke-linecap="square">
+    <path d="M367 68 H584 M670 68 H887 M367 1160 H584 M670 1160 H887"/>
+    <path d="M70 566 H390 M864 566 H1184 M70 660 H390 M864 660 H1184"/>
+  </g>
+</svg>
