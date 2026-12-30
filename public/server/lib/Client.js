@@ -1258,6 +1258,12 @@ export default class Client {
                 }
 
                 break;
+            case SERVER_BOUND.SUICIDE:
+                if (this.verified && this.body && !this.body.health.isDead) {
+                    this.body.health.health = 0;
+                    this.body.health.lastDamaged = Date.now();
+                }
+                break;
             case SERVER_BOUND.SPAWN:
                 if (!this.verified) {
                     this.kick("Not verified");
@@ -1268,20 +1274,7 @@ export default class Client {
                     return;
                 }
 
-                this.body = new Player(state.getPlayerSpawn(this));
-                this.body.name = this.username;
-                this.body.nameColor = this.nameColor;
-                this.body.client = this;
-                this.body.health.set(this.healthAdjustement);
-                this.body.damage = this.bodyDamageAdjustment;
-                this.addXP(0)
-
-                this.body.initSlots(this.slots.length);
-                for (let i = 0; i < this.slots.length; i++) {
-                    if (this.slots[i]) {
-                        this.body.setSlot(i, this.slots[i].id, this.slots[i].rarity);
-                    }
-                }
+                this.spawn(state.getPlayerSpawn(this));
 
                 this.body.spawnInvincibility = true
 
@@ -1290,12 +1283,6 @@ export default class Client {
                         this.body.spawnInvincibility = false;
                     }
                 }, 2 * 1000);
-
-                if (state.isTDM) {
-                    this.body.team = -this.team;
-                }
-                Squad.applyTeam(this);
-                state.alivePlayers.push(this);
                 break;
             case SERVER_BOUND.INPUTS: {
                 if (!this.verified) {
@@ -1901,12 +1888,44 @@ export default class Client {
         }
 
         state.alivePlayers = state.alivePlayers.filter(m => m.id !== this.id);
+        state.corpses.delete(this.id);
         state.playerCount = Math.max(0, state.playerCount - 1);
         state.clients.delete(this.id);
     }
 
     terminate() {
         state.router.postMessage(new Uint8Array([ROUTER_PACKET_TYPES.CLOSE_CLIENT, this.id]));
+    }
+
+    spawn(position) {
+        state.corpses.delete(this.id);
+
+        this.body = new Player(position);
+        this.body.name = this.username;
+        this.body.nameColor = this.nameColor;
+        this.body.client = this;
+        this.body.health.set(this.healthAdjustement);
+        this.body.damage = this.bodyDamageAdjustment;
+        this.addXP(0)
+
+        this.body.initSlots(this.slots.length);
+        for (let i = 0; i < this.slots.length; i++) {
+            if (this.slots[i]) {
+                this.body.setSlot(i, this.slots[i].id, this.slots[i].rarity);
+            }
+        }
+
+        if (state.isTDM) {
+            this.body.team = -this.team;
+        }
+        Squad.applyTeam(this);
+        state.alivePlayers.push(this);
+    }
+
+    revive(position, healthRatio) {
+        this.spawn(position);
+        this.body.health.health = this.body.health.maxHealth * healthRatio;
+        this.talk(CLIENT_BOUND.REVIVE);
     }
 
     syncBodySlot(i) {
@@ -2007,6 +2026,15 @@ export default class Client {
         }
 
         writer.setUint8(state.playerCount);
+
+        writer.setUint8(state.corpses.size);
+        for (const corpse of state.corpses.values()) {
+            writer.setUint32(corpse.id);
+            writer.setFloat32(corpse.x);
+            writer.setFloat32(corpse.y);
+            writer.setFloat32(corpse.size);
+            writer.setUint8(Math.min(255, Math.max(0, corpse.team < 0 ? -corpse.team : 0)));
+        }
 
         writer.setUint16(this.level);
         writer.setFloat32(this.levelProgress);

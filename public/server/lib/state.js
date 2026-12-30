@@ -296,6 +296,8 @@ const state = {
     /** @type {Map<number, import("./Entity.js").Drop>} */
     drops: new Map(),
 
+    corpses: new Map(),
+
     /** @type {Map<number, import("./Client.js").default>} */
     clients: new Map(),
 

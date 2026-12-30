@@ -1,5 +1,5 @@
 import { CLIENT_BOUND, ENTITY_TYPES, getTerrain, PetalTier, tiers, WEARABLES } from "../../lib/protocol.js";
-import { angleDiff, applyArticle, applyPlural, getDropRarity, lerpAngle, quickDiff, xpForLevel } from "../../lib/util.js";
+import { angleDiff, applyArticle, getDropRarity, lerpAngle, quickDiff, xpForLevel } from "../../lib/util.js";
 import { MobConfig, mobConfigs, PetalConfig, petalConfigs, petalIDOf, randomPossiblePetal } from "./config.js";
 import state from "./state.js";
 import Vector2D from "./Vector2D.js";
@@ -108,7 +108,7 @@ export class PetalSlot {
             return this.petals.reduce((acc, petal) => acc + petal.health.ratio, 0) / this.amount;
         }
 
-        return Math.max(...this.cooldowns) / Math.max(1, this.config.cooldown);
+        return Math.max(...this.cooldowns) / Math.max(1, this.cooldownTime);
     }
 
     /** @param {PetalConfig} configType */
@@ -203,6 +203,10 @@ export class PetalSlot {
         if (this.player.client) {
             this.player.client.camera.lightingBoost -= this.config.extraLighting;
         }
+    }
+
+    get cooldownTime() {
+        return this.config.tiers[this.rarity].revive?.cooldown ?? this.config.cooldown;
     }
 
     get radianSlots() {
@@ -423,6 +427,10 @@ export class PetalSlot {
                     petal.moveAngle = Math.atan2(dy, dx);
                 }
 
+                if (this.config.revives) {
+                    this.seekCorpse(petal);
+                }
+
                 if (this.config.launchable && !petal.launched) {
                     petal.facing = (i + j) / nSpots * Math.PI * 2 + this.player.petalRotation;
 
@@ -508,7 +516,7 @@ export class PetalSlot {
                 }
 
                 this.cooldowns[j]++;
-                if (this.cooldowns[j] >= this.config.cooldown) {
+                if (this.cooldowns[j] >= this.cooldownTime) {
                     this.petals[j] = new Petal(this.player, this.index, j);
                     this.petals[j].define(this.config, this.rarity);
                     this.cooldowns[j] = 0;
@@ -519,12 +527,55 @@ export class PetalSlot {
         return this.clumps ? i + 1 : i + this.amount;
     }
 
+    seekCorpse(petal) {
+        let target = null,
+            nearest = 200;
+
+        for (const corpse of state.corpses.values()) {
+            if (state.isTDM && corpse.team !== this.player.team) {
+                continue;
+            }
+
+            const dist = Math.hypot(corpse.x - this.player.x, corpse.y - this.player.y);
+
+            if (dist < nearest) {
+                target = corpse;
+                nearest = dist;
+            }
+        }
+
+        if (target === null) {
+            petal.reviveTicks = 0;
+            return;
+        }
+
+        petal.moveStrength = 0;
+        petal.velocity.x = 0;
+        petal.velocity.y = 0;
+        petal.x += (target.x - petal.x) * .25;
+        petal.y += (target.y - petal.y) * .25;
+
+        if (Math.hypot(target.x - petal.x, target.y - petal.y) > 8) {
+            petal.reviveTicks = 0;
+            return;
+        }
+
+        petal.x = target.x;
+        petal.y = target.y;
+
+        if (++petal.reviveTicks >= 23) {
+            state.corpses.delete(target.client.id);
+            target.client.revive(target, this.config.tiers[this.rarity].revive.health);
+            petal.destroy();
+        }
+    }
+
     get gui() {
         return {
             index: this.config.id,
             rarity: this.rarity,
             alive: this.petals.some(p => p?.health.ratio > 0),
-            cooldown: Math.min(...this.cooldowns) / this.config.cooldown,
+            cooldown: Math.min(...this.cooldowns) / this.cooldownTime,
         };
     }
 }
@@ -1221,6 +1272,7 @@ export class Petal extends Entity {
         this.burst = false;
         this.faceInRelation = false;
         this.ignoreWalls = false;
+        this.reviveTicks = 0;
     }
 
     /** @param {PetalConfig} config @param {number} rarity */
@@ -1498,21 +1550,6 @@ export class Player extends Entity {
     }
 
     update() {
-        if (this.health.isDead) {
-            for (const slot of this.petalSlots) {
-                if (slot.config.tiers[slot.rarity].deathDefying?.duration > 0 && slot.petals.some(petal => petal && !petal.health.isDead)) {
-                    this.health.health = Math.min(slot.config.tiers[slot.rarity].deathDefying.health * this.health.maxHealth, this.health.maxHealth);
-                    slot.petals.forEach(petal => petal?.destroy());
-
-                    if (!this.health.invulnerable) {
-                        this.health.invulnerable = true;
-                        setTimeout(() => this.health.invulnerable = false, slot.config.tiers[slot.rarity].deathDefying.duration * 1000);
-                    }
-                    break;
-                }
-            }
-        }
-
         if (this.health.shield > 0) {
             this.health.deteriorateShield();
         }
@@ -1580,42 +1617,41 @@ export class Player extends Entity {
         super.destroy();
 
         if (this.client !== null) {
+            if (this.health.isDead && !(this.client instanceof FakeClient)) {
+                state.corpses.set(this.client.id, {
+                    id: this.id,
+                    client: this.client,
+                    team: this.team,
+                    x: this.x,
+                    y: this.y,
+                    size: this.size
+                });
+            }
+
             const topDamagers = this.getTopDamagers(10);
-            const playerKillers = [];
-            const mobKillers = {};
 
             const xpToGift = this.petalSlots.reduce((acc, slot) => slot.config === EMPTY_PETAL_CONFIG ? acc : acc + Math.pow(slot.rarity + 1, 3), 0);
             this.client.addXP(-Math.random() * .1 * this.client.xp);
 
+            const killerDamage = {};
+
+            this.getTopDamagers(Infinity).forEach(damager => {
+                killerDamage[damager.name] = (killerDamage[damager.name] || 0) + damager.damage;
+            });
+
+            const killer = Object.keys(killerDamage).sort((a, b) => killerDamage[b] - killerDamage[a])[0] ?? "the game";
+
             topDamagers.forEach(damager => {
-                if (damager.type === ENTITY_TYPES.PLAYER) {
-                    playerKillers.push(damager.name);
+                if (damager.type === ENTITY_TYPES.PLAYER && damager.clientID !== null) {
+                    const client = state.clients.get(damager.clientID);
 
-                    if (damager.clientID !== null) {
-                        const client = state.clients.get(damager.clientID);
-
-                        if (client) {
-                            client.addXP(xpToGift);
-                        }
+                    if (client) {
+                        client.addXP(xpToGift);
                     }
-                }
-
-                if (damager.type === ENTITY_TYPES.MOB) {
-                    mobKillers[damager.name] = (mobKillers[damager.name] || 0) + 1;
                 }
             });
 
-            const allKillers = [...playerKillers, ...Object.entries(mobKillers).map(([name, count]) => (count === 1 ? "a" : count) + " " + (count > 1 ? applyPlural(name) : name))];
-
-            let string = "You were killed by ";
-
-            if (allKillers.length > 0) {
-                string += allKillers.slice(0, -1).join(", ") + (allKillers.length > 1 ? " and " : "") + allKillers[allKillers.length - 1];
-            } else {
-                string += "\"the game\"";
-            }
-
-            this.client.talk(CLIENT_BOUND.DEATH, string);
+            this.client.talk(CLIENT_BOUND.DEATH, killer);
             this.client.body = null;
             state.alivePlayers = state.alivePlayers.filter(m => m.id !== this.client.id);
         }

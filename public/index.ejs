@@ -552,6 +552,117 @@
                 top: 10px;
             }
 
+            #menuContainer:has(#respawnButton.active) #closeButton {
+                left: 232px;
+            }
+
+            #respawnButton {
+                display: none;
+                position: fixed;
+                left: 200px;
+                top: 18px;
+                width: 24px;
+                height: 24px;
+                border-radius: 4px;
+                border: 3px solid #972f37;
+                background-color: #bb3b45;
+                color: #ffffff;
+                font: bold 14px/1 Ubuntu, sans-serif;
+                padding: 0;
+                cursor: pointer;
+            }
+
+            #respawnButton {
+                transition: transform 0.15s ease, filter 0.15s ease;
+            }
+
+            #respawnButton:hover {
+                filter: brightness(1.15);
+                transform: scale(1.08);
+            }
+
+            #respawnButton:active {
+                transform: scale(0.94);
+            }
+
+            #respawnButton.active {
+                display: block;
+            }
+
+            #deathScreen {
+                position: fixed;
+                inset: 0;
+                display: none;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                color: #ffffff;
+                font-family: Ubuntu, sans-serif;
+                font-weight: bold;
+                text-align: center;
+            }
+
+            #deathScreen * {
+                -webkit-text-stroke: 0.15em #000000;
+                paint-order: stroke fill;
+            }
+
+            #deathScreen.active {
+                display: flex;
+                animation: deathFade 0.45s ease-out;
+            }
+
+            @keyframes deathFade {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px);
+                }
+            }
+
+            #deathScreen span {
+                font-size: 14px;
+            }
+
+            #deathKiller {
+                font-size: 24px;
+                margin-bottom: 110px;
+            }
+
+            #deathScreen button {
+                pointer-events: auto;
+                cursor: pointer;
+                color: #ffffff;
+                font: inherit;
+                border-style: solid;
+                border-radius: 6px;
+            }
+
+            #deathContinue {
+                width: 130px;
+                height: 42px;
+                background-color: #1dd129;
+                border-color: #17a921;
+                border-width: 4px;
+            }
+
+            #deathScreen #deathContinue {
+                font-size: 18px;
+            }
+
+            #deathClose {
+                margin-top: 8px;
+                width: 70px;
+                height: 24px;
+                background-color: #666666;
+                border-color: #525252;
+                border-width: 3px;
+            }
+
+            #deathScreen #deathClose {
+                font-size: 12px;
+            }
+
             #accountTopPart {
                 width: calc(100% - 1.5vmin);
                 display: flex;
@@ -622,6 +733,13 @@
     <body oncontextmenu="return false;">
         <canvas></canvas>
 
+        <div id="deathScreen">
+            <span>You were destroyed by:</span>
+            <div id="deathKiller"></div>
+            <button id="deathContinue" tabindex="-1">Continue</button>
+            <button id="deathClose" tabindex="-1">Close</button>
+        </div>
+
         <div id="menuContainer">
             <div id="topButtons">
                 <button id="optionsMenu" tabindex="-1"></button>
@@ -631,6 +749,8 @@
 
                 <button id="closeButton" class="inactive"></button>
             </div>
+
+            <button id="respawnButton" tabindex="-1" aria-label="Die or respawn">&#10006;</button>
 
             <div id="menus">
                 <div class="menu settings" id="optionsMenu">

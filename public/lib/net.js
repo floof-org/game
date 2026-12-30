@@ -2077,6 +2077,22 @@ export class ClientSocket extends WebSocket {
 
                 state.playerCount = reader.getUint8();
 
+                {
+                    const count = reader.getUint8();
+                    const corpses = new Map();
+
+                    for (let i = 0; i < count; i++) {
+                        const id = reader.getUint32();
+                        const x = reader.getFloat32();
+                        const y = reader.getFloat32();
+                        const size = reader.getFloat32();
+                        const team = reader.getUint8();
+                        corpses.set(id, { id, x, y, size, team, diedAt: state.corpses.get(id)?.diedAt ?? performance.now() });
+                    }
+
+                    state.corpses = corpses;
+                }
+
                 state.level = reader.getUint16();
                 state.levelProgressTarget = reader.getFloat32();
 
@@ -2331,7 +2347,12 @@ export class ClientSocket extends WebSocket {
         break;
       case CLIENT_BOUND.DEATH:
         state.isDead = true;
+        state.deathClosed = false;
+        state.diedAt = performance.now();
         state.killMessage = reader.getStringUTF8();
+        break;
+      case CLIENT_BOUND.REVIVE:
+        state.isDead = false;
         break;
       case CLIENT_BOUND.UPDATE_ASSETS:
         console.warn("Server is asking us to update assets");
@@ -2707,6 +2728,9 @@ export const state = {
     disconnected: false,
     disconnectMessage: "Connection lost",
     isDead: false,
+    deathClosed: false,
+    diedAt: 0,
+    corpses: new Map(),
     killMessage: "",
 
     /** @type {{index:number,rarity:number,icon:IconItem}[]} */

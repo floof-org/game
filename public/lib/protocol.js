@@ -73,7 +73,7 @@ export class PetalTier {
 
         this.density = 1;
 
-        this.deathDefying = null;
+        this.revive = null;
 
         /** @type {{maxDamage: number, period: number}|null} */
         this.absorbsDamage = null;
@@ -468,13 +468,15 @@ export class PetalConfig {
         return this;
     }
 
-    setDeathDefying(healthRegain, durationScale) {
+    setRevive(healthRegain, cooldowns) {
         for (let i = 0; i < this.tiers.length; i++) {
-            this.tiers[i].deathDefying = {
+            this.tiers[i].revive = {
                 health: Math.min(1, healthRegain * Math.pow(1.1883, i)),
-                duration: 1.5 + i * durationScale
+                cooldown: 22.5 * cooldowns[Math.min(i, cooldowns.length - 1)]
             };
         }
+
+        this.revives = true;
 
         return this;
     }
@@ -905,6 +907,7 @@ export const CLIENT_BOUND = {
     TITLE: 0x0D,
     SQUAD: 0x0E,
     TRADE: 0x0F,
+    REVIVE: 0x10,
 
     CUSTOM_GRADIENTS: 111,
     TERRAIN_SCORES: 113,
@@ -928,6 +931,7 @@ export const SERVER_BOUND = {
     INVENTORY_CHANGE_LOADOUT: 0x07,
     CRAFT_REQUEST: 0x08,
     TRADE_ACTION: 0x09,
+    SUICIDE: 0x0A,
 };
 
 export const DEV_CHEAT_IDS = {
@@ -1358,7 +1362,7 @@ export function encodePetalConfig(config) {
         output[flagsIndex] |= 0x100000;
     }
 
-    if (config.tiers[0].deathDefying !== null) {
+    if (config.tiers[0].revive !== null) {
         output[flagsIndex] |= 0x200000;
     }
 
@@ -1474,7 +1478,7 @@ export function encodePetalConfig(config) {
         }
 
         if (output[flagsIndex] & 0x200000) {
-            tierOutput.push(tier.deathDefying.health, tier.deathDefying.duration);
+            tierOutput.push(tier.revive.health, tier.revive.cooldown);
         }
 
         if (output[flagsIndex] & 0x400000) {
@@ -1680,9 +1684,9 @@ export function decodePetalConfig(data, nTiers) {
         }
 
         if (flags & 0x200000) {
-            tier.deathDefying = {
+            tier.revive = {
                 health: data.shift(),
-                duration: data.shift()
+                cooldown: data.shift()
             };
         }
 

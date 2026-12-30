@@ -242,10 +242,6 @@ function drawButtons(ctx) {
 }
 
 canvas.addEventListener("touchstart", (e) => {
-    if (mouse.left && net.state.isDead && net.state.socket?.readyState === WebSocket.OPEN) {
-        net.state.socket.spawn();
-        net.state.isDead = false;
-    }
     for (const touch of e.changedTouches) {
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
@@ -370,6 +366,67 @@ function processInputs() {
         lastFlag = newFlags;
     }
 }
+const deathScreen = document.getElementById("deathScreen");
+const deathKiller = document.getElementById("deathKiller");
+const respawnButton = document.getElementById("respawnButton");
+
+function deathSpin(diedAt) {
+    return -Math.PI * 2 / 3 * (1 - Math.pow(0.9, (performance.now() - diedAt) / 16));
+}
+
+const DEATH_DURATION = 120;
+const deathCanvas = document.createElement("canvas");
+const deathCtx = deathCanvas.getContext("2d");
+deathCanvas.width = deathCanvas.height = 0;
+
+function drawDeath(progress, x, y, radius, extent, paint, glow = 0) {
+    const drawRadius = radius * (1 + 1.5 * Math.sin(progress * Math.PI / 2));
+    const reach = drawRadius * extent;
+    if (x + reach < 0 || y + reach < 0 || x - reach > canvas.width || y - reach > canvas.height) return;
+
+    const resolution = Math.min(radius * 2.5, 512 / extent);
+    const half = Math.ceil(resolution * extent);
+    if (deathCanvas.width < half * 2) deathCanvas.width = deathCanvas.height = half * 2;
+
+    deathCtx.clearRect(0, 0, deathCanvas.width, deathCanvas.height);
+    deathCtx.save();
+    deathCtx.lineCap = ctx.lineCap;
+    deathCtx.lineJoin = ctx.lineJoin;
+    deathCtx.setTransform(resolution, 0, 0, resolution, half, half);
+    paint(deathCtx);
+    deathCtx.restore();
+
+    const outputHalf = half * drawRadius / resolution;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1 - progress;
+    if (glow > 0) {
+        ctx.shadowBlur = glow;
+        ctx.shadowColor = "#FFFFFF";
+    }
+    ctx.drawImage(deathCanvas, 0, 0, half * 2, half * 2, x - outputHalf, y - outputHalf, outputHalf * 2, outputHalf * 2);
+    ctx.restore();
+}
+
+function respawn() {
+    if (net.state.isDead && net.state.socket?.readyState === WebSocket.OPEN) {
+        net.state.socket.spawn();
+        net.state.isDead = false;
+    }
+}
+
+document.getElementById("deathContinue").addEventListener("click", respawn);
+respawnButton.addEventListener("click", () => {
+    respawnButton.blur();
+
+    if (net.state.isDead) {
+        respawn();
+    } else {
+        net.state.socket?.talk(SERVER_BOUND.SUICIDE);
+    }
+});
+document.getElementById("deathClose").addEventListener("click", () => net.state.deathClosed = true);
+
 window.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !net.ChatMessage.showInput && !net.state.isDead) {
         e.preventDefault();
@@ -1517,6 +1574,13 @@ function draw() {
 
     const start = performance.now();
 
+    const inGame = net.state.socket?.readyState === WebSocket.OPEN && !net.state.disconnected;
+    respawnButton.classList.toggle("active", inGame);
+
+    if (!inGame) {
+        deathScreen.classList.remove("active");
+    }
+
     if (net.state.socket?.readyState !== WebSocket.OPEN) {
         net.state.camera.realX += 0.5;
         net.state.camera.realY = Math.sin(net.state.camera.realX / 100) * 50;
@@ -1579,15 +1643,15 @@ function draw() {
     net.state.players.forEach((p) => currentPlayers.set(p.id, p));
 
     net.state.previousMobs.forEach((mob, id) => {
-        if (!currentMobs.has(id)) net.state.dyingMobs.set(id, { mob, progress: 0 });
+        if (!currentMobs.has(id)) net.state.dyingMobs.set(id, { mob, start });
     });
 
     net.state.previousPetals.forEach((petal, id) => {
-        if (!currentPetals.has(id)) net.state.dyingPetals.set(id, { petal, progress: 0 });
+        if (!currentPetals.has(id)) net.state.dyingPetals.set(id, { petal, start });
     });
 
     net.state.previousPlayers.forEach((p, id) => {
-        if (!currentPlayers.has(id)) net.state.dyingPlayers.set(id, { player: p, progress: 0 });
+        if (!currentPlayers.has(id)) net.state.dyingPlayers.set(id, { player: p, start });
     });
 
     SpatialHashGrid.configure(net.state.room.width || 0, net.state.room.height || 0);
@@ -1621,8 +1685,8 @@ function draw() {
         entity.interpolate();
         addMobRenderBounds(entity);
     });
-    net.state.dyingMobs.forEach(({ mob, progress }) => {
-        addMobRenderBounds(mob, 1.35 + Math.min(1, progress + 0.2));
+    net.state.dyingMobs.forEach(({ mob }) => {
+        addMobRenderBounds(mob, 2.5);
     });
 
     const visibleMobs = mobRenderSpatialHash.retrieve({
@@ -1636,111 +1700,80 @@ function draw() {
 
     net.state.dyingPetals.forEach((data, id) => {
         const entity = data.petal;
-        data.progress += 0.2;
-        if (data.progress >= 1) return net.state.dyingPetals.delete(id);
-        const fade = 1 - data.progress;
-        const scaling = 1.35 + data.progress;
+        const progress = (start - data.start) / DEATH_DURATION;
+        if (progress >= 1) return net.state.dyingPetals.delete(id);
         const drawX = entity.x * scale - cameraX + halfWidth;
         const drawY = entity.y * scale - cameraY + halfHeight;
-        const size = entity.size * scale * scaling;
+        const size = entity.size2 ?? entity.size;
 
-        // ctx.save();
-        const oldTransform = ctx.getTransform();
-        const oldFillStyle = ctx.fillStyle;
-        const oldStrokeStyle = ctx.strokeStyle;
-        const oldLineWidth = ctx.lineWidth;
-        const oldGlobalAlpha = ctx.globalAlpha;
-        const oldShadowBlur = ctx.shadowBlur;
-        const oldShadowColor = ctx.shadowColor;
-        ctx.globalAlpha = fade;
-        // ctx.translate(drawX, drawY);
-        // ctx.scale(size, size);
-        ctx.setTransform(size, 0, 0, size, drawX, drawY);
-        ctx.rotate(entity.facing);
-        drawPetal(entity.index, entity.hit, ctx, entity.id, entity.size);
-        // ctx.restore();
-        ctx.setTransform(oldTransform);
-        ctx.fillStyle = oldFillStyle;
-        ctx.strokeStyle = oldStrokeStyle;
-        ctx.lineWidth = oldLineWidth;
-        ctx.globalAlpha = oldGlobalAlpha;
-        ctx.shadowBlur = oldShadowBlur;
-        ctx.shadowColor = oldShadowColor;
+        drawDeath(progress, drawX, drawY, size * scale, 3, (target) => {
+            target.rotate(entity.facing);
+            drawPetal(entity.index, entity.hit, target, entity.id, size);
+        });
     });
 
     net.state.dyingMobs.forEach((data, id) => {
         const entity = data.mob;
-        data.progress += 0.2;
-        if (data.progress >= 1) return net.state.dyingMobs.delete(id);
-        const fade = 1 - data.progress;
-        const scaling = 1.35 + data.progress;
+        const progress = (start - data.start) / DEATH_DURATION;
+        if (progress >= 1) return net.state.dyingMobs.delete(id);
+        if (!visibleMobs.has(entity.id)) return;
         const drawX = entity.x * scale - cameraX + halfWidth;
         const drawY = entity.y * scale - cameraY + halfHeight;
-        const size = entity.size * scale * scaling;
-        if (!visibleMobs.has(entity.id)) return;
 
-        // ctx.save();
-        const oldTransform = ctx.getTransform();
-        const oldFillStyle = ctx.fillStyle;
-        const oldStrokeStyle = ctx.strokeStyle;
-        const oldLineWidth = ctx.lineWidth;
-        const oldGlobalAlpha = ctx.globalAlpha;
-        const oldShadowBlur = ctx.shadowBlur;
-        const oldShadowColor = ctx.shadowColor;
-        ctx.globalAlpha = fade;
-        // ctx.translate(drawX, drawY);
-        // ctx.scale(size, size);
-        ctx.setTransform(size, 0, 0, size, drawX, drawY);
-        ctx.rotate(entity.facing);
-
-        if (options.fancyGraphics && net.state.room.biome === BIOME_TYPES.HELL) {
-            ctx.shadowBlur = 10 * scale * (Math.sin(performance.now() / 500 + entity.id * 3) * 0.8 + 0.8);
-            ctx.shadowColor = "#FFFFFF";
+        let extent = 3;
+        if (entity.index === 49 && Array.isArray(entity.extraData)) {
+            entity.extraData.forEach((body) => {
+                if (body && Number.isFinite(body.x) && Number.isFinite(body.y)) extent = Math.max(extent, Math.hypot(body.x, body.y) + 1.5);
+            });
         }
 
-        drawMob(entity.id, entity.index, entity.rarity, entity.hit, ctx, entity.attack, entity.friendly, entity.facing, entity.extraData);
-        // ctx.restore();
-        ctx.setTransform(oldTransform);
-        ctx.fillStyle = oldFillStyle;
-        ctx.strokeStyle = oldStrokeStyle;
-        ctx.lineWidth = oldLineWidth;
-        ctx.globalAlpha = oldGlobalAlpha;
-        ctx.shadowBlur = oldShadowBlur;
-        ctx.shadowColor = oldShadowColor;
+        const glow = options.fancyGraphics && net.state.room.biome === BIOME_TYPES.HELL ? 10 * scale * (Math.sin(start / 500 + entity.id * 3) * 0.8 + 0.8) : 0;
+
+        drawDeath(progress, drawX, drawY, entity.size * scale, extent, (target) => {
+            target.rotate(entity.facing);
+            drawMob(entity.id, entity.index, entity.rarity, entity.hit, target, entity.attack, entity.friendly, entity.facing, entity.extraData);
+        }, glow);
     });
 
     net.state.dyingPlayers.forEach((data, id) => {
         const entity = data.player;
-        data.progress += 0.2;
-        if (data.progress >= 1) return net.state.dyingPlayers.delete(id);
-        const fade = 1 - data.progress;
-        const scaling = 1 + data.progress;
-
+        const progress = (start - data.start) / DEATH_DURATION;
+        if (progress >= 1) return net.state.dyingPlayers.delete(id);
         const drawX = entity.x * scale - cameraX + halfWidth;
         const drawY = entity.y * scale - cameraY + halfHeight;
-        const size = entity.size * scale * scaling;
 
-        // ctx.save();
-        const oldAlpha = ctx.globalAlpha;
-        const oldTransform = ctx.getTransform();
-        ctx.globalAlpha = fade;
-        // ctx.translate(drawX, drawY);
-        // ctx.scale(size, size);
-        ctx.setTransform(size, 0, 0, size, drawX, drawY);
-        setStyle(mixColors([colors.playerYellow, colors.team1, colors.team2][entity.team] ?? colors.crafting, colors.legendary, entity.hit * 0.5), 0.1);
-        ctx.beginPath();
-        ctx.arc(0, 0, 1, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.stroke();
-        drawFace(1 * 0.375, 0, 1, 0.6, 1, true);
-        // ctx.restore();
-        ctx.globalAlpha = oldAlpha;
-        ctx.setTransform(oldTransform);
+        drawDeath(progress, drawX, drawY, entity.size * scale, 1.5, (target) => {
+            setStyle(mixColors([colors.playerYellow, colors.team1, colors.team2][entity.team] ?? colors.crafting, colors.legendary, entity.hit * 0.5), 0.1, 0.2, target);
+            target.beginPath();
+            target.arc(0, 0, 1, 0, 2 * Math.PI);
+            target.fill();
+            target.stroke();
+            drawFace(0.375, 0, 1, 0.6, 1, true, target);
+        });
     });
 
     net.state.previousMobs = currentMobs;
     net.state.previousPetals = currentPetals;
     net.state.previousPlayers = currentPlayers;
+
+    net.state.corpses.forEach((corpse) => {
+        const drawX = corpse.x * scale - cameraX + halfWidth,
+            drawY = corpse.y * scale - cameraY + halfHeight,
+            size = corpse.size * scale;
+
+        setStyle([colors.playerYellow, colors.team1, colors.team2][corpse.team] ?? colors.crafting, 5 * scale);
+
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, size, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fill();
+
+        const oldTransform = ctx.getTransform();
+        ctx.setTransform(1, 0, 0, 1, drawX, drawY);
+        ctx.rotate(deathSpin(corpse.diedAt));
+        drawFace(size * 0.4, 0, 1, 0.6, 1, true);
+        ctx.setTransform(oldTransform);
+    });
 
     net.state.petals.forEach((entity) => {
         entity.interpolate();
@@ -2665,6 +2698,10 @@ function draw() {
                 drawBar(70, 70 + 155 * player.shieldRatio, 0, 22.5, colors.white);
                 cuteLittleAnimations.nameText = lerp(cuteLittleAnimations.nameText, 197.5, 0.1);
             } else {
+                if (net.state.isDead) {
+                    ctx.rotate(deathSpin(net.state.diedAt));
+                }
+
                 drawFace(13, 0, 1, 0.6, 1, true);
                 cuteLittleAnimations.nameText = lerp(cuteLittleAnimations.nameText, 180, 0.1);
             }
@@ -2805,16 +2842,13 @@ function draw() {
     updateAndDrawDragDrop(mX, mY);
     updateAndDrawInventoryDragDrop(mX, mY);
 
-    if (net.state.isDead) {
-        ctx.fillStyle = "rgba(0, 0, 0, .2)";
+    const showDeathScreen = net.state.isDead && !net.state.deathClosed;
+    deathScreen.classList.toggle("active", showDeathScreen);
+
+    if (showDeathScreen) {
+        ctx.fillStyle = `rgba(0, 0, 0, ${.2 * Math.min(1, (performance.now() - net.state.diedAt) / 450)})`;
         ctx.fillRect(0, 0, width, height);
-        text("You died", width / 2, height / 2, 30);
-        text(net.state.killMessage, width / 2, height / 2 + 30, 15);
-        if (isMobile) {
-            text("(Tap anywhere to respawn)", width / 2, height / 2 + 60, 15);
-        } else {
-            text("(Press Enter to respawn)", width / 2, height / 2 + 60, 15);
-        }
+        deathKiller.textContent = net.state.killMessage;
     }
 
     if (options.showDebug) {

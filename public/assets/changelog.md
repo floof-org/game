@@ -1,3 +1,6 @@
+# Update (12/30/2026)
+- Changed Yggdrasil's behavior: it no longer gives you immortality, but it can revive other players now.
+
 # Update (12/22/2026)
 - Added trading.
 

@@ -5464,7 +5464,7 @@ function createPetalTooltip(index, rarityIndex) {
             (tier.damageReflection !== undefined) +
             (tier.damageReflection?.cap > 0) +
             (tier.density !== 1) +
-            (tier.deathDefying !== undefined) * 2 +
+            (tier.revive ? 1 : 0) +
             (tier.absorbsDamage !== undefined) +
             (tier.shield > 0) +
             (tier.boost !== undefined) +
@@ -5494,7 +5494,7 @@ function createPetalTooltip(index, rarityIndex) {
     text(petal.name, 10, 10, 22.5, "#FFFFFF", ctx);
     text(state.tiers[rarityIndex].name, 10, 35, 15, state.tiers[rarityIndex].color, ctx);
 
-    let timerString = petal.wearable ? "🎩" : (((petal.cooldown / 22.5) * 100) | 0) / 100 + "s ⟳";
+    let timerString = petal.wearable ? "🎩" : (((tier.revive?.cooldown ?? petal.cooldown) / 22.5) * 100 | 0) / 100 + "s ⟳";
 
     if (tier.count > 1) {
         timerString = tier.count + "x | " + timerString;
@@ -5676,12 +5676,10 @@ function createPetalTooltip(index, rarityIndex) {
         newY += 17.5;
     }
 
-    if (tier.deathDefying !== undefined) {
+    if (tier.revive) {
         let x = 10 + text("Resurrection Health: ", 10, newY, 15, mixColors(colors.mythic, "#FFFFFF", 0.2), ctx);
-        x += text(+(tier.deathDefying.health * 100).toFixed(2) + "%", x, newY, 15, colors.white, ctx);
-        let y = 10 + text("Resurrection Immunity: ", 10, newY + 17.5, 15, mixColors(colors.super, "#FFFFFF", 0.2), ctx);
-        y += text(+tier.deathDefying.duration.toFixed(2) + "s", y, newY + 17.5, 15, colors.white, ctx);
-        newY += 17.5 * 2;
+        x += text(+(tier.revive.health * 100).toFixed(2) + "%", x, newY, 15, colors.white, ctx);
+        newY += 17.5;
     }
 
     if (tier.absorbsDamage !== undefined) {

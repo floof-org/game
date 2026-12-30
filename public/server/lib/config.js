@@ -197,11 +197,10 @@ export const petalConfigs = [
     new PetalConfig("Jelly", 23, 9, 7)
         .setDensity(20)
         .setDescription("Super bouncy! Knocks all your enemies around. Very fun to use and cause problems with."),
-    new PetalConfig("Yggdrasil", 22.5 * 45, Infinity, 0)
-        .setDeathDefying(.15, 2.5)
+    new PetalConfig("Yggdrasil", 22.5 * 45, 10, 0)
+        .setRevive(.15, [45, 40, 35, 30, 25, 20, 15, 12, 10])
         .setHuddles(1)
-        .setPhases(1)
-        .setDescription("The tree of life. If you were to die with this petal alive, you'd be revived with a portion of your health."),
+        .setDescription("A dried leaf from the Yggdrasil tree. Rumored to be able to bring the fallen back to life."),
     new PetalConfig("Glass", 22.5 * 2, 1e-15, 2.5)
         .setPhases(1)
         .setDescription("A shard of glass that phases through enemies."),
